@@ -45,7 +45,6 @@ import { subscribeToSync, broadcastChange } from '@/lib/syncService';
 import { EventDetailsFields } from '@/components/events/EventDetailsFields';
 import { EMPTY_EVENT_DETAILS, eventDetailsToRow, missingEventDetails, requiresEventDetails, type EventDetails } from '@/lib/eventDetails';
 import { generateAccompanimentMessage, getAccompanimentSuggestions } from '@/lib/accompanimentMessages';
-import SplitStudioEditor from '@/components/studio/SplitStudioEditor';
 import { recordClientPurchaseAction } from '@/app/actions/clientPurchase';
 import CreditCardFields, { CreditCardData, validateCreditCard } from '@/components/ui/CreditCardFields';
 
@@ -1493,11 +1492,11 @@ function CreateExpressStudioContent({
         <div className="fixed inset-0 z-50 bg-[#0e0a08] flex flex-col overflow-hidden font-sans select-none">
           {/* Barre supérieure unique & ergonomique */}
           <header
-            className="w-full bg-[#13090C] border-b border-black/50 px-2.5 sm:px-6 flex items-center justify-between shrink-0 z-30 select-none shadow-md"
+            className="w-full bg-[#13090C] border-b border-black/50 px-2.5 sm:px-6 flex items-center justify-between shrink-0 z-30 select-none shadow-md gap-2"
             style={{
-              paddingTop: "max(env(safe-area-inset-top, 0px), 32px)",
+              paddingTop: "max(env(safe-area-inset-top, 0px), 12px)",
               paddingBottom: "10px",
-              minHeight: "calc(4.25rem + env(safe-area-inset-top, 0px))",
+              minHeight: "calc(3.5rem + env(safe-area-inset-top, 0px))",
             }}
           >
             {/* Côté gauche : Bouton retour vers la galerie des modèles (Échappement direct) */}
@@ -1509,18 +1508,14 @@ function CreateExpressStudioContent({
             >
               <ArrowLeft size={14} className="text-[#f0d999] shrink-0" />
               <span className="hidden sm:inline">Changer de modèle</span>
-              <span className="sm:hidden text-[11px] font-bold">Modèles</span>
+              <span className="sm:hidden text-xs font-bold">Modèles</span>
             </button>
 
-            {/* Centre : Nom du modèle & indication claire d'édition avec le crayon */}
-            <div className="flex items-center justify-center min-w-0 px-2 gap-2 text-center">
-              <span className="font-serif text-xs sm:text-sm font-bold text-white tracking-wide truncate max-w-[150px] sm:max-w-xs">
+            {/* Centre : Nom complet du modèle d'invitation (sans badge superflu d'édition) */}
+            <div className="flex-1 min-w-0 px-2 text-center">
+              <h1 className="font-serif text-xs sm:text-base font-bold text-white tracking-wide truncate">
                 {modelNameOf(publishedModels[selectedModelId], "Modèle d'invitation")}
-              </span>
-              <span className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/30 text-[#EBD6B5] text-[10px] sm:text-[11px] font-medium shrink-0">
-                <Sparkles size={11} className="text-[#D4AF37]" />
-                <span className="hidden sm:inline">Cliquez sur</span> <span>✎ Personnaliser</span>
-              </span>
+              </h1>
             </div>
 
             {/* Côté droit : Bouton Doré Unique d'Achat & Validation */}
@@ -1751,31 +1746,28 @@ function CreateExpressStudioContent({
           >
             {/* Barre de navigation supérieure claire & ergonomique avec safe-area */}
             <header
-              className="w-full bg-[#13090C]/95 backdrop-blur-md border-b border-[#D4AF37]/30 px-2.5 sm:px-6 flex items-center justify-between shrink-0 z-50 select-none shadow-md"
+              className="w-full bg-[#13090C]/95 backdrop-blur-md border-b border-[#D4AF37]/30 px-2.5 sm:px-6 flex items-center justify-between shrink-0 z-50 select-none shadow-md gap-2"
               style={{
-                paddingTop: "max(env(safe-area-inset-top, 0px), 14px)",
+                paddingTop: "max(env(safe-area-inset-top, 0px), 12px)",
                 paddingBottom: "10px",
-                minHeight: "calc(3.75rem + env(safe-area-inset-top, 0px))",
+                minHeight: "calc(3.5rem + env(safe-area-inset-top, 0px))",
               }}
             >
               {/* Bouton retour vers la galerie des modèles */}
               <button
                 type="button"
                 onClick={() => setDemoModelId(null)}
-                className="inline-flex items-center gap-1 px-2.5 sm:px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 text-white text-xs font-semibold border border-white/20 hover:border-[#D4AF37]/50 transition-all cursor-pointer shadow-sm shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 text-white text-xs font-semibold border border-white/20 hover:border-[#D4AF37]/50 transition-all cursor-pointer shadow-sm shrink-0"
               >
-                <ArrowLeft size={14} className="shrink-0" />
-                <span className="hidden sm:inline">← Retourner voir les autres modèles</span>
-                <span className="sm:hidden text-[11px]">← Autres</span>
+                <ArrowLeft size={14} className="text-[#f0d999] shrink-0" />
+                <span className="hidden sm:inline">Retourner aux modèles</span>
+                <span className="sm:hidden text-xs font-bold">Modèles</span>
               </button>
 
-              {/* Titre & Indication Démo */}
-              <div className="flex items-center gap-1.5 text-center min-w-0 px-1 justify-center">
-                <span className="font-serif text-xs sm:text-base font-bold text-white tracking-wide truncate max-w-[110px] sm:max-w-xs">
+              {/* Titre du modèle */}
+              <div className="flex-1 min-w-0 px-2 text-center">
+                <span className="font-serif text-xs sm:text-base font-bold text-white tracking-wide truncate block">
                   {modelNameOf(publishedModels[demoModelId], "Aperçu du modèle")}
-                </span>
-                <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/30 text-[#EBD6B5] text-[10px] font-bold tracking-wider uppercase shrink-0">
-                  <Eye size={11} className="text-[#D4AF37]" /> Démo
                 </span>
               </div>
 
