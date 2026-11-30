@@ -16,6 +16,18 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_BUILD_VERSION: BUILD_VERSION ?? "local",
   },
+  async rewrites() {
+    return [
+      {
+        source: "/invitations/:slug((?!.*\\.).*)",
+        destination: "/invitations/:slug/index.html",
+      },
+      {
+        source: "/invitation-henne",
+        destination: "/invitations/henne-time/index.html",
+      },
+    ];
+  },
   // Static invitation pages are edited in place: always revalidate them so purchased invitations get fixes immediately
   async headers() {
     return [

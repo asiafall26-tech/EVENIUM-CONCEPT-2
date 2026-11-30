@@ -159,7 +159,7 @@ export const slugOfModelId = (id: string) => {
 };
 
 /** Adresse de la page du modèle (servie par /m/<slug>/…) */
-export const customModelUrl = (m: Pick<CustomModelRow, "slug" | "entry">) => `/m/${m.slug}/${m.entry}`;
+export const customModelUrl = (m: Pick<CustomModelRow, "slug" | "entry">) => `/m/${m.slug}/${m.entry || "index.html"}`;
 
 /** Valeurs complètes : celles données, sinon celles d'origine du fichier. */
 export function customValues(fields: CustomField[], ...layers: (CustomValues | null | undefined)[]): CustomValues {

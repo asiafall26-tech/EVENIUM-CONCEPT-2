@@ -43,12 +43,19 @@ const RUNTIME = `${HIDE_INTERNAL_EDITS}<script src="/ev-runtime.js" defer></scri
  * Fichiers d'un modèle importé, servis depuis le stockage sur le même domaine que le site
  * (les liens relatifs du modèle fonctionnent, et la page peut dialoguer avec l'éditeur).
  */
-export async function GET(req: NextRequest, { params }: { params: Promise<{ slug: string; path: string[] }> }) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ slug: string; path?: string[] }> }) {
   const resolvedParams = await params;
-  const { slug, path } = resolvedParams;
-  if (!slug || !path || !/^[a-z0-9-]{3,60}$/.test(slug) || (Array.isArray(path) && path.some((p) => p === ".." || p === ""))) return new Response("Introuvable", { status: 404 });
+  const rawSlug = resolvedParams?.slug || "";
+  const slug = rawSlug.replace(/^custom:/, "");
+  if (!slug || !/^[a-z0-9-]{3,60}$/.test(slug)) return new Response("Introuvable", { status: 404 });
 
-  const rel = path.map((p) => decodeURIComponent(p)).join("/");
+  const rawPath = resolvedParams?.path;
+  let cleanPath = (Array.isArray(rawPath) ? rawPath : [rawPath || "index.html"]).filter((p) => p && p !== "..");
+  if (cleanPath.length === 0) cleanPath = ["index.html"];
+
+  let rel = cleanPath.map((p) => decodeURIComponent(p)).join("/");
+  if (!rel || rel === "" || rel === "index") rel = "index.html";
+
   const ext = rel.split(".").pop()?.toLowerCase() ?? "";
   const isHtml = ext === "html" || ext === "htm";
   const type = TYPES[ext] ?? "application/octet-stream";

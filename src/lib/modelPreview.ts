@@ -23,7 +23,7 @@ export const previewHref = (
 };
 
 /** Pages d'invitation présentées ainsi : démos des modèles, modèles importés, liens envoyés aux invités */
-export const STAGED_PAGE = /^\/(invitation-[a-z-]+|m\/[a-z0-9-]+\/[^?#]+\.html?|invite\/[\w-]+)$/;
+export const STAGED_PAGE = /^\/(invitation-[a-z-]+|m\/[a-z0-9-]+(\/[^?#]+\.html?)?|invitations\/[a-z0-9-]+(\/[^?#]+\.html?)?|invite\/[\w-]+)$/;
 
 /** Adresse d'une invitation sur le site, jamais un autre domaine */
 export const isModelSrc = (src: string) => STAGED_PAGE.test(src) && !src.includes("..");
