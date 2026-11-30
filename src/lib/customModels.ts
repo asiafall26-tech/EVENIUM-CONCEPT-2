@@ -123,6 +123,20 @@ export const BUILTIN_CUSTOM_MODELS: CustomModelRow[] = [
     updated_at: "2026-11-26T17:00:00.000Z",
     published_at: "2026-11-26T17:00:00.000Z",
   },
+  {
+    slug: "henne-time",
+    name: "Henné Time · Coumba",
+    entry: "index.html",
+    fields: [],
+    content: {},
+    draft_content: null,
+    cover_url: "/invitations/henne-time/henne-poster.jpg",
+    invitation_type: "animée",
+    event_types: ["Mariage", "Henné", "Henné time", "Fiançailles", "Soirée"],
+    status: "published",
+    updated_at: "2026-11-30T12:00:00.000Z",
+    published_at: "2026-11-30T12:00:00.000Z",
+  },
 ];
 
 export const isCustomModelId = (id?: string | null) =>
@@ -132,7 +146,8 @@ export const isCustomModelId = (id?: string | null) =>
     id.startsWith("invit-horizon") ||
     id.startsWith("invit-velours-or") ||
     id.startsWith("invit-conference") ||
-    id.startsWith("invit-passport")
+    id.startsWith("invit-passport") ||
+    id.startsWith("invit-henne-time")
   );
 
 export const customModelId = (slug: string) => `${CUSTOM_PREFIX}${slug}`;
