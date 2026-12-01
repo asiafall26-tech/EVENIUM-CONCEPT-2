@@ -339,6 +339,54 @@
   box-shadow: 0 18px 44px -26px rgb(90 60 25 / 0.35);
 }
 
+/* Section sombre velours & or (Comment ça marche, CTA final, Footer) */
+.bg-velvet-dark {
+  background-color: #160e08;
+  background-image:
+    radial-gradient(ellipse 65% 45% at 50% 0%, rgb(212 175 55 / 0.14), transparent 70%),
+    linear-gradient(180deg, #21150c 0%, #170f09 55%, #110b06 100%);
+}
+
+/* Carte sombre verre & or fin (sans surcharge de traits) */
+.card-velvet {
+  border-radius: 1.75rem;
+  border: 1px solid rgb(212 175 55 / 0.24);
+  background: linear-gradient(180deg, rgb(255 248 235 / 0.07) 0%, rgb(255 248 235 / 0.025) 100%);
+  box-shadow: 0 22px 50px -24px rgb(0 0 0 / 0.75);
+  transition: transform 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+}
+@media (hover: hover) {
+  .card-velvet:hover {
+    transform: translateY(-4px);
+    border-color: rgb(212 175 55 / 0.55);
+    box-shadow: 0 26px 60px -22px rgb(212 175 55 / 0.22);
+  }
+}
+
+/* Bouton doré lumineux pour fonds sombres */
+.btn-gold-foil {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  border-radius: 9999px;
+  color: #170f09;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  background: linear-gradient(115deg, #c9a04e 0%, #f3dfaa 48%, #d4af57 100%);
+  box-shadow: 0 14px 32px -10px rgb(212 175 55 / 0.48), inset 0 1px 0 rgb(255 255 255 / 0.55);
+  transition: transform 0.3s ease, box-shadow 0.3s ease, filter 0.3s ease;
+}
+@media (hover: hover) {
+  .btn-gold-foil:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.05);
+    box-shadow: 0 18px 38px -10px rgb(212 175 55 / 0.62), inset 0 1px 0 rgb(255 255 255 / 0.65);
+  }
+}
+
 /* Barres de défilement discrètes */
 * {
   scrollbar-width: thin;

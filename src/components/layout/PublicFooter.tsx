@@ -59,17 +59,19 @@ export function PublicFooter() {
 
   return (
     <footer
-      className="relative bg-[#1c140e] text-[#e9dcc6] pt-14 pb-10 mt-auto"
+      className="bg-velvet-dark relative text-[#e9dcc6] pt-14 pb-10 mt-auto border-t border-[#c9a45e]/25"
       style={{
+        backgroundColor: "#150d07",
+        backgroundImage: "linear-gradient(180deg, #1d120a 0%, #110b06 100%)",
         paddingBottom: "max(2.5rem, calc(env(safe-area-inset-bottom, 0px) + 1.25rem))",
         paddingLeft: "env(safe-area-inset-left, 0px)",
         paddingRight: "env(safe-area-inset-right, 0px)",
       }}
     >
       <div className="max-w-7xl mx-auto px-6 lg:px-8 flex flex-col items-center text-center gap-6">
-        <Image src="/logo-horizontal-light.png" alt="Evenium" width={150} height={38} className="w-[125px] h-auto object-contain" />
-        <p className="font-serif italic text-base text-[#e7c97f]/90">Invitations digitales d&apos;exception</p>
-        <nav className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-[11px] uppercase tracking-[0.2em]">
+        <Image src="/logo-horizontal-light.png" alt="Evenium" width={150} height={38} className="w-[128px] h-auto object-contain" />
+        <p className="font-serif italic text-base text-[#e7c97f]">Invitations digitales d&apos;exception</p>
+        <nav className="flex flex-wrap items-center justify-center gap-x-7 gap-y-3 text-[11px] uppercase tracking-[0.2em] text-[#f3e8d6]">
           {user ? (
             <Link href={dashboardHref} className="hover:text-[#f0d999] transition-colors flex items-center gap-2">
               <User size={14} className="text-[#c9a45e]" />
@@ -93,11 +95,11 @@ export function PublicFooter() {
           <Link href="/invitations?cat=couple" className="hover:text-[#f0d999] transition-colors">
             Espace Couple
           </Link>
-          <Link href="/admin" className="text-[#e9dcc6]/60 hover:text-[#f0d999] transition-colors">
+          <Link href="/admin" className="text-[#e9dcc6]/70 hover:text-[#f0d999] transition-colors">
             Administration
           </Link>
         </nav>
-        <p className="text-xs text-[#e9dcc6]/50">© 2026 Evenium. Tous droits réservés.</p>
+        <p className="text-xs text-[#e9dcc6]/60">© 2026 Evenium. Tous droits réservés.</p>
       </div>
     </footer>
   );

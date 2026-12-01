@@ -73,30 +73,30 @@ export default function PricingSection() {
   const [invitationType, setInvitationType] = useState<"carte" | "animee">("animee");
 
   return (
-    <section id="tarifs" className="relative py-20 md:py-28 px-4 sm:px-6 lg:px-8 bg-[#f5ede0]/55 overflow-hidden">
+    <section id="tarifs" className="relative py-20 md:py-28 px-4 sm:px-6 lg:px-8 bg-[#fbf6ee] overflow-hidden">
       <div className="relative max-w-5xl mx-auto">
-        {/* En-tête principal doux et épuré */}
+        {/* En-tête principal chic et épuré */}
         <div className="text-center max-w-2xl mx-auto mb-10">
           <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#8f6f33] mb-3.5">
             Tarifs clairs &amp; sans surprise
           </p>
-          <h2 className="font-serif not-italic text-3xl sm:text-4xl md:text-5xl text-[#1f160f] leading-tight mb-3">
+          <h2 className="font-serif not-italic text-3xl sm:text-4xl md:text-5xl text-[#1d120a] leading-tight mb-3">
             Une formule transparente pour chaque{" "}
-            <span className="italic text-[#8f6f33] font-normal">moment d&apos;exception</span>
+            <span className="italic text-gold-foil font-normal">moment d&apos;exception</span>
           </h2>
-          <p className="text-xs sm:text-sm text-[#5c4f42] mt-3 mb-7 leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#4f4134] mt-3 mb-7 leading-relaxed">
             Paiement unique, aucun abonnement caché. Votre lien officiel est disponible immédiatement après validation.
           </p>
 
           {/* Sélecteur de service */}
-          <div className="bg-white/90 p-1.5 rounded-2xl sm:rounded-full inline-flex flex-col sm:flex-row gap-1 shadow-[0_6px_24px_-8px_rgba(31,22,15,0.08)]">
+          <div className="bg-white border border-[#e4d8c4] p-1.5 rounded-2xl sm:rounded-full inline-flex flex-col sm:flex-row gap-1 shadow-sm">
             <button
               type="button"
               onClick={() => setActiveTab("events")}
-              className={`px-5 sm:px-6 py-2.5 rounded-xl sm:rounded-full text-xs font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+              className={`px-5 sm:px-6 py-2.5 rounded-xl sm:rounded-full text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
                 activeTab === "events"
-                  ? "bg-[#1f160f] text-[#f5dfaa] shadow-sm"
-                  : "text-[#5c4f42] hover:text-[#1f160f]"
+                  ? "bg-gradient-to-b from-[#3b2717] to-[#150d07] text-[#f0d999] shadow-md"
+                  : "text-gray-700 hover:text-black"
               }`}
             >
               <span>🎉</span>
@@ -105,10 +105,10 @@ export default function PricingSection() {
             <button
               type="button"
               onClick={() => setActiveTab("express")}
-              className={`px-5 sm:px-6 py-2.5 rounded-xl sm:rounded-full text-xs font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+              className={`px-5 sm:px-6 py-2.5 rounded-xl sm:rounded-full text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
                 activeTab === "express"
-                  ? "bg-[#1f160f] text-[#f5dfaa] shadow-sm"
-                  : "text-[#5c4f42] hover:text-[#1f160f]"
+                  ? "bg-gradient-to-b from-[#3b2717] to-[#150d07] text-[#f0d999] shadow-md"
+                  : "text-gray-700 hover:text-black"
               }`}
             >
               <span>🎁 Vœux, 💌 Mots doux &amp; ❤️ Espace Couple</span>
@@ -121,14 +121,14 @@ export default function PricingSection() {
           <div className="animate-in fade-in duration-300">
             {/* Toggle format animé vs carte statique */}
             <div className="text-center mb-8">
-              <div className="bg-white/90 p-1 rounded-full inline-flex shadow-[0_4px_16px_-6px_rgba(31,22,15,0.08)]">
+              <div className="bg-white border border-[#e4d8c4] p-1 rounded-full inline-flex shadow-xs">
                 <button
                   type="button"
                   onClick={() => setInvitationType("animee")}
-                  className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                  className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                     invitationType === "animee"
-                      ? "bg-[#1f160f] text-[#f5dfaa] shadow-xs"
-                      : "text-[#5c4f42] hover:text-[#1f160f]"
+                      ? "bg-gradient-to-b from-[#3b2717] to-[#150d07] text-[#f0d999] shadow-xs"
+                      : "text-gray-600 hover:text-black"
                   }`}
                 >
                   🎬 Invitation animée
@@ -136,17 +136,17 @@ export default function PricingSection() {
                 <button
                   type="button"
                   onClick={() => setInvitationType("carte")}
-                  className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                  className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                     invitationType === "carte"
-                      ? "bg-[#1f160f] text-[#f5dfaa] shadow-xs"
-                      : "text-[#5c4f42] hover:text-[#1f160f]"
+                      ? "bg-gradient-to-b from-[#3b2717] to-[#150d07] text-[#f0d999] shadow-xs"
+                      : "text-gray-600 hover:text-black"
                   }`}
                 >
                   📜 Invitation statique
                 </button>
               </div>
 
-              <p className="mt-3.5 max-w-md mx-auto text-xs text-[#5c4f42] leading-relaxed">
+              <p className="mt-3.5 max-w-md mx-auto text-xs text-[#4f4134] leading-relaxed">
                 {invitationType === "carte"
                   ? "Format Carte Statique : modèle visuel épuré haute définition, sans musique ni son."
                   : "Format Animé Immersif : scénographie interactive avec musique d'ambiance et effets animés."}
@@ -158,14 +158,14 @@ export default function PricingSection() {
               <motion.div
                 whileHover={{ y: -3 }}
                 transition={{ duration: 0.3, ease: "easeOut" }}
-                className="rounded-[2rem] bg-white p-7 sm:p-9 shadow-[0_20px_60px_-24px_rgba(31,22,15,0.12)] flex flex-col justify-between"
+                className="card-lux p-7 sm:p-9 flex flex-col justify-between"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-3 mb-3">
-                    <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#1f160f]">
+                  <div className="flex items-center justify-between gap-3 mb-3 flex-wrap">
+                    <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#1d120a]">
                       {PREMIUM_FORMULA.name}
                     </h3>
-                    <span className="text-[10px] font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-[#f7efe2] text-[#8f6f33]">
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-[#1f150e] text-[#f5dfaa]">
                       Invitation + Suivi RSVP
                     </span>
                   </div>
@@ -174,8 +174,8 @@ export default function PricingSection() {
                     {PREMIUM_FORMULA.tagline[invitationType]}
                   </p>
 
-                  <div className="flex items-baseline gap-2 mb-7 pb-6 border-b border-[#f0e8dc]">
-                    <span className="text-4xl sm:text-5xl font-serif font-bold text-[#1f160f] tracking-tight">
+                  <div className="flex items-baseline gap-2 mb-7 pb-6 border-b border-[#e8dcc7]">
+                    <span className="text-4xl sm:text-5xl font-serif font-bold text-[#1d120a] tracking-tight">
                       {PREMIUM_FORMULA.prices[invitationType]}
                     </span>
                     <span className="text-xs sm:text-sm font-medium text-[#7c6e5e]">
@@ -188,7 +188,7 @@ export default function PricingSection() {
                       <li key={i} className="flex items-start gap-3">
                         <CheckCircle2 size={17} className="text-[#b8924a] shrink-0 mt-0.5" />
                         <div>
-                          <p className="text-sm font-semibold text-[#1f160f] leading-snug">
+                          <p className="text-sm font-semibold text-[#1d120a] leading-snug">
                             {feature.title}
                           </p>
                           <p className="text-xs text-[#6b5e50] mt-0.5 leading-relaxed">
@@ -202,10 +202,10 @@ export default function PricingSection() {
 
                 <Link
                   href="/create"
-                  className="w-full py-4 px-6 rounded-full bg-[#1f160f] hover:bg-[#312217] text-[#f7e7c2] font-semibold text-xs sm:text-sm tracking-wide shadow-[0_12px_28px_-10px_rgba(31,22,15,0.4)] transition-all flex items-center justify-center gap-2 group"
+                  className="btn-lux w-full py-4 px-6 text-xs sm:text-[13px] group"
                 >
-                  <span>Choisir la Formule Premium ({PREMIUM_FORMULA.prices[invitationType]} FCFA)</span>
-                  <ArrowRight size={15} className="text-[#e7c97f] transition-transform group-hover:translate-x-1" />
+                  <span>Choisir la Formule Premium ({PREMIUM_FORMULA.prices[invitationType]} F)</span>
+                  <ArrowRight size={15} className="text-[#f0d999] transition-transform group-hover:translate-x-1" />
                 </Link>
               </motion.div>
             </div>
