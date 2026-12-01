@@ -321,7 +321,7 @@ export default async function Home() {
 
             <p
               className="relative text-sm sm:text-base max-w-lg mx-auto mb-9 leading-relaxed"
-              style={{ color: "rgba(243, 232, 214, 0.88)" }}
+              style={{ color: "rgba(243, 232, 214, 0.88)", marginBottom: "2.25rem" }}
             >
               Choisissez votre modèle, personnalisez-le en quelques minutes et partagez-le immédiatement à tous vos proches sur WhatsApp.
             </p>

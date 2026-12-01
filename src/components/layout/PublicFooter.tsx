@@ -71,7 +71,18 @@ export function PublicFooter() {
       <div className="max-w-7xl mx-auto px-6 lg:px-8 flex flex-col items-center text-center gap-6">
         <Image src="/logo-horizontal-light.png" alt="Evenium" width={150} height={38} className="w-[128px] h-auto object-contain" />
         <p className="font-serif italic text-base text-[#e7c97f]">L&apos;élite de l&apos;événementiel</p>
-        <nav className="flex flex-wrap items-center justify-center gap-x-7 gap-y-3 text-[11px] uppercase tracking-[0.2em] text-[#f3e8d6]">
+        <nav
+          className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3.5 text-[11px] uppercase tracking-[0.2em] text-[#f3e8d6]"
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "center",
+            columnGap: "1.75rem",
+            rowGap: "0.9rem",
+            color: "#f3e8d6",
+          }}
+        >
           {user ? (
             <Link href={dashboardHref} className="hover:text-[#f0d999] transition-colors flex items-center gap-2">
               <User size={14} className="text-[#c9a45e]" />
