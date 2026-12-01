@@ -1284,23 +1284,23 @@ function CreateExpressStudioContent({
   };
 
   return (
-    <div className="w-full relative min-h-screen">
+    <div className="w-full relative min-h-screen overflow-x-clip">
 
       {!hasChosenModel ? (
         /* ─────────────── 1. GALERIE DES MODÈLES (POUR CEUX QUI CRÉENT SANS MODÈLE D'ABORD) ─────────────── */
-        <div className="w-full flex flex-col">
+        <div className="w-full min-w-0 flex flex-col">
           {/* En-tête minimal de la galerie (mode public) */}
           {mode === 'public' && (
             <header
-              className="sticky top-0 z-40 bg-[#faf3e8]/95 backdrop-blur-md border-b border-[#e4d8c4] transition-all"
+              className="sticky top-0 z-40 w-full bg-[#faf3e8]/95 backdrop-blur-md border-b border-[#e4d8c4] transition-all"
               style={{
                 paddingTop: "env(safe-area-inset-top, 0px)",
                 paddingLeft: "env(safe-area-inset-left, 0px)",
                 paddingRight: "env(safe-area-inset-right, 0px)",
               }}
             >
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between">
-                <a href={inDashboard ? "/dashboard" : "/"} className="flex items-center group">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
+                <a href={inDashboard ? "/dashboard" : "/"} className="flex items-center group shrink-0">
                   <Image
                     src="/logo-horizontal-dark.png"
                     alt="Evenium Logo"
@@ -1312,7 +1312,7 @@ function CreateExpressStudioContent({
                 </a>
                 <a
                   href={inDashboard ? "/dashboard" : "/"}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-gray-600 hover:text-black hover:bg-black/5 transition-all border border-gray-200/80 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-gray-600 hover:text-black hover:bg-black/5 transition-all border border-gray-200/80 cursor-pointer shrink-0"
                 >
                   <span>{inDashboard ? "Tableau de bord" : "Accueil"}</span>
                   <X size={13} />
@@ -1321,121 +1321,119 @@ function CreateExpressStudioContent({
             </header>
           )}
 
-          <div className="w-full max-w-[1680px] mx-auto px-2 sm:px-4 lg:px-6 flex flex-col gap-6 animate-in fade-in duration-300">
-            <div className="w-full flex flex-col gap-6 animate-in fade-in duration-300">
-              {/* En-tête simple et esthétique */}
-              <div className="text-center max-w-2xl mx-auto pt-2 sm:pt-4">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-neutral-200 text-neutral-800 text-[10.5px] font-semibold tracking-wider uppercase shadow-2xs mb-2.5">
-                  <Sparkles size={12} className="text-[#b8924a]" /> Étape 1 · Sélection du modèle
-                </span>
-                <h1 className="text-2xl sm:text-4xl font-serif text-neutral-900 font-bold tracking-tight">
-                  Choisissez votre invitation
-                </h1>
-                <p className="text-xs sm:text-sm text-neutral-500 mt-2 max-w-lg mx-auto leading-relaxed">
-                  Explorez nos créations interactives d&apos;exception avec leur univers sonore et leurs animations, puis personnalisez votre modèle en direct.
-                </p>
+          <div className="w-full min-w-0 max-w-[1680px] mx-auto px-3 sm:px-4 lg:px-6 pt-4 pb-12 space-y-4 sm:space-y-6 animate-in fade-in duration-300">
+            {/* En-tête simplifié et parfaitement centré sur tous les écrans */}
+            <div className="w-full min-w-0 max-w-xl mx-auto text-center space-y-2">
+              <h1 className="text-2xl sm:text-4xl font-serif text-neutral-900 font-bold tracking-tight leading-tight">
+                Choisissez votre invitation
+              </h1>
+              <p className="text-xs sm:text-sm text-neutral-500 leading-relaxed">
+                Explorez nos modèles interactifs et personnalisez le vôtre en direct.
+              </p>
 
-                {/* Barre de recherche & filtres simples */}
-                <div className="max-w-md mx-auto w-full mt-4 px-2">
-                  <div className="relative">
-                    <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none" />
-                    <input
-                      type="text"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Rechercher un modèle ou un univers..."
-                      className="w-full pl-9 pr-9 py-2.5 rounded-full bg-white border border-neutral-200 focus:border-neutral-900 focus:ring-1 focus:ring-neutral-900 text-xs text-neutral-900 placeholder-neutral-400 outline-none transition-all shadow-2xs"
-                    />
-                    {searchQuery && (
-                      <button
-                        type="button"
-                        onClick={() => setSearchQuery("")}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700 p-0.5 cursor-pointer"
-                        aria-label="Effacer la recherche"
-                      >
-                        <X size={13} />
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {/* Filtres de catégorie d'événement en pilules épurées */}
-                <div className="flex items-center justify-start sm:justify-center gap-1.5 overflow-x-auto no-scrollbar py-1 mt-3">
-                  {eventCategories.map(cat => {
-                    const isSelected = selectedEventCategory.toLowerCase() === cat.id.toLowerCase();
-                    return (
-                      <button
-                        key={cat.id}
-                        type="button"
-                        onClick={() => {
-                          setSelectedEventCategory(cat.id);
-                          try { sessionStorage.setItem('evenium:last_category', cat.id); } catch { }
-                        }}
-                        className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${isSelected
-                          ? "bg-neutral-900 text-white font-semibold shadow-xs"
-                          : "bg-white text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 border border-neutral-200/80"
-                          }`}
-                      >
-                        <span>{cat.icon}</span>
-                        <span>{cat.label}</span>
-                        <span
-                          className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${isSelected
-                            ? "bg-white/20 text-white"
-                            : "bg-neutral-100 text-neutral-500"
-                            }`}
-                        >
-                          {cat.count}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Puce d'information si un sous-filtre ou une recherche est actif */}
-                {(selectedEventCategory !== "Tous" || searchQuery) && (
-                  <div className="flex items-center justify-center gap-2 pt-2 animate-in fade-in duration-200">
-                    <span className="text-xs text-[#8f6f33]">
-                      Filtre actif : <strong className="text-neutral-900">{selectedEventCategory !== "Tous" ? selectedEventCategory : ""}{searchQuery ? ` « ${searchQuery} »` : ""}</strong> · {filteredModels.length} modèle{filteredModels.length > 1 ? "s" : ""}
-                    </span>
+              {/* Barre de recherche compacte */}
+              <div className="w-full max-w-md mx-auto pt-1.5">
+                <div className="relative w-full">
+                  <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Rechercher un modèle..."
+                    className="w-full pl-9 pr-9 py-2.5 rounded-full bg-white border border-neutral-200 focus:border-neutral-900 focus:ring-1 focus:ring-neutral-900 text-xs text-neutral-900 placeholder-neutral-400 outline-none transition-all shadow-2xs"
+                  />
+                  {searchQuery && (
                     <button
                       type="button"
-                      onClick={() => {
-                        setSelectedEventCategory("Tous");
-                        setSearchQuery("");
-                      }}
-                      className="text-[11px] font-bold text-[#8f6f33] hover:text-neutral-900 underline cursor-pointer flex items-center gap-1 ml-1"
+                      onClick={() => setSearchQuery("")}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700 p-0.5 cursor-pointer"
+                      aria-label="Effacer la recherche"
                     >
-                      <RotateCcw size={11} /> Réinitialiser
+                      <X size={13} />
                     </button>
-                  </div>
-                )}
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Filtres de catégorie isolés dans leur propre conteneur scrollable (n'impacte jamais le centrage) */}
+            <div className="w-full min-w-0 max-w-4xl mx-auto space-y-2">
+              <div className="w-full flex items-center justify-start sm:justify-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+                {eventCategories.map(cat => {
+                  const isSelected = selectedEventCategory.toLowerCase() === cat.id.toLowerCase();
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedEventCategory(cat.id);
+                        try { sessionStorage.setItem('evenium:last_category', cat.id); } catch { }
+                      }}
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${isSelected
+                        ? "bg-neutral-900 text-white font-semibold shadow-xs"
+                        : "bg-white text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 border border-neutral-200/80"
+                        }`}
+                    >
+                      <span>{cat.icon}</span>
+                      <span>{cat.label}</span>
+                      <span
+                        className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${isSelected
+                          ? "bg-white/20 text-white"
+                          : "bg-neutral-100 text-neutral-500"
+                          }`}
+                      >
+                        {cat.count}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
 
-              {filteredModels.length === 0 && (
-                <div className="bg-white rounded-3xl border border-neutral-200 p-8 sm:p-12 text-center max-w-lg mx-auto shadow-sm">
-                  <p className="text-3xl mb-3">✨</p>
-                  <h3 className="font-serif text-xl font-bold text-neutral-900">Aucun modèle trouvé</h3>
-                  <p className="text-xs text-neutral-500 mt-2">
-                    {searchQuery
-                      ? `Aucun modèle ne correspond à « ${searchQuery} ».`
-                      : `Aucun modèle disponible pour « ${selectedEventCategory} ».`}
-                  </p>
+              {/* Puce d'information si un sous-filtre ou une recherche est actif */}
+              {(selectedEventCategory !== "Tous" || searchQuery) && (
+                <div className="flex flex-wrap items-center justify-center gap-2 pt-1 animate-in fade-in duration-200">
+                  <span className="text-xs text-[#8f6f33]">
+                    Filtre actif : <strong className="text-neutral-900">{selectedEventCategory !== "Tous" ? selectedEventCategory : ""}{searchQuery ? ` « ${searchQuery} »` : ""}</strong> · {filteredModels.length} modèle{filteredModels.length > 1 ? "s" : ""}
+                  </span>
                   <button
                     type="button"
                     onClick={() => {
                       setSelectedEventCategory("Tous");
                       setSearchQuery("");
                     }}
-                    className="mt-5 px-5 py-2.5 rounded-full bg-neutral-900 text-white text-xs font-semibold flex items-center gap-2 mx-auto cursor-pointer hover:bg-black transition-colors"
+                    className="text-[11px] font-bold text-[#8f6f33] hover:text-neutral-900 underline cursor-pointer flex items-center gap-1 ml-1"
                   >
-                    <RotateCcw size={13} className="text-[#f5dfaa]" />
-                    <span>Réinitialiser les filtres ({siteModels.length} modèles)</span>
+                    <RotateCcw size={11} /> Réinitialiser
                   </button>
                 </div>
               )}
+            </div>
 
-              {/* Grille des modèles disponibles (réduite et compacte) */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 sm:gap-2.5 max-w-6xl mx-auto w-full">
+            {filteredModels.length === 0 && (
+              <div className="bg-white rounded-3xl border border-neutral-200 p-8 sm:p-12 text-center w-full max-w-lg mx-auto shadow-sm">
+                <p className="text-3xl mb-3">✨</p>
+                <h3 className="font-serif text-xl font-bold text-neutral-900">Aucun modèle trouvé</h3>
+                <p className="text-xs text-neutral-500 mt-2">
+                  {searchQuery
+                    ? `Aucun modèle ne correspond à « ${searchQuery} ».`
+                    : `Aucun modèle disponible pour « ${selectedEventCategory} ».`}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedEventCategory("Tous");
+                    setSearchQuery("");
+                  }}
+                  className="mt-5 px-5 py-2.5 rounded-full bg-neutral-900 text-white text-xs font-semibold flex items-center gap-2 mx-auto cursor-pointer hover:bg-black transition-colors"
+                >
+                  <RotateCcw size={13} className="text-[#f5dfaa]" />
+                  <span>Réinitialiser les filtres ({siteModels.length} modèles)</span>
+                </button>
+              </div>
+            )}
+
+            {/* Grille des modèles disponibles (réduite et compacte) */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 sm:gap-2.5 max-w-6xl mx-auto w-full">
                 {filteredModels.map((model) => (
                   <ModelCard
                     key={model.id}
@@ -1473,7 +1471,7 @@ function CreateExpressStudioContent({
               </div>
 
               {/* Rassurance discrète */}
-              <div className="max-w-xl mx-auto w-full pt-4 pb-8 flex items-center justify-center gap-6 flex-wrap text-xs text-neutral-400">
+              <div className="max-w-xl mx-auto w-full pt-4 pb-8 flex items-center justify-center gap-4 sm:gap-6 flex-wrap text-xs text-neutral-400">
                 <span className="flex items-center gap-1.5">
                   <Sparkles size={12} className="text-[#b8924a]" /> Test en direct
                 </span>
@@ -1484,7 +1482,6 @@ function CreateExpressStudioContent({
                   <Smartphone size={12} className="text-[#b8924a]" /> Prêt pour WhatsApp
                 </span>
               </div>
-            </div>
           </div>
         </div>
       ) : (

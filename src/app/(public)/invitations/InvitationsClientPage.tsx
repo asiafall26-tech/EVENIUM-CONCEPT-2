@@ -354,10 +354,10 @@ export default function InvitationsClientPage({
           : "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 sm:gap-3 max-w-6xl mx-auto";
 
   return (
-    <div className="bg-[#FAF9F6] min-h-screen text-neutral-900">
+    <div className="bg-[#FAF9F6] min-h-screen text-neutral-900 overflow-x-clip">
       <main className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         {/* En-tête Collection simple & esthétique */}
-        <div className="text-center mb-8 sm:mb-12 max-w-2xl mx-auto">
+        <div className="text-center mb-8 sm:mb-12 w-full max-w-2xl mx-auto">
           <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-neutral-200/90 text-neutral-800 text-[11px] font-semibold tracking-wider uppercase shadow-2xs mb-3">
             <Sparkles size={12} className="text-[#b8924a]" /> Collection Exclusive
           </span>
