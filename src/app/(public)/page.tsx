@@ -100,8 +100,16 @@ export default async function Home() {
       {/* 2. LA COLLECTION D'INVITATIONS (temps réel automatique) */}
       <HomeShowcase initialModels={showcaseModels} />
 
-      {/* 3. COMMENT ÇA MARCHE — Section velours noir & or, chic et contrastée */}
-      <section className="bg-velvet-dark relative overflow-hidden text-white py-24 md:py-28 px-5 sm:px-6 lg:px-8">
+      {/* 3. COMMENT ÇA MARCHE — Section velours noir & or, contraste garanti */}
+      <section
+        className="bg-velvet-dark bg-gradient-to-b from-[#24170d] via-[#1c120a] to-[#140c06] relative overflow-hidden text-white py-24 md:py-28 px-5 sm:px-6 lg:px-8"
+        style={{
+          backgroundColor: "#160e08",
+          backgroundImage:
+            "radial-gradient(ellipse 65% 45% at 50% 0%, rgba(212, 175, 55, 0.16), transparent 70%), linear-gradient(180deg, #21150c 0%, #170f09 55%, #110b06 100%)",
+          color: "#fbf3e4",
+        }}
+      >
         <div className="relative max-w-6xl mx-auto">
           <SectionHeading
             dark
@@ -120,24 +128,47 @@ export default async function Home() {
               <article
                 key={s.num}
                 className="card-velvet p-7 sm:p-8 flex flex-col justify-between relative overflow-hidden"
+                style={{
+                  borderRadius: "1.5rem",
+                  border: "1px solid rgba(212, 175, 55, 0.28)",
+                  background:
+                    "linear-gradient(180deg, rgba(255, 248, 235, 0.08) 0%, rgba(255, 248, 235, 0.03) 100%)",
+                  boxShadow: "0 22px 50px -24px rgba(0, 0, 0, 0.75)",
+                }}
               >
                 <div>
                   <div className="flex items-center justify-between mb-6">
                     <span className="font-serif text-4xl sm:text-5xl leading-none text-gold-foil font-normal">
                       {s.num}
                     </span>
-                    <span className="w-11 h-11 rounded-2xl bg-[#d4af37]/12 border border-[#d4af37]/30 text-[#f0d999] flex items-center justify-center">
+                    <span
+                      className="w-11 h-11 rounded-2xl flex items-center justify-center"
+                      style={{
+                        backgroundColor: "rgba(212, 175, 55, 0.14)",
+                        border: "1px solid rgba(212, 175, 55, 0.35)",
+                        color: "#f0d999",
+                      }}
+                    >
                       <s.icon size={19} strokeWidth={1.6} />
                     </span>
                   </div>
 
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#e7c97f]/85 mb-2">
+                  <p
+                    className="text-[10px] font-semibold uppercase tracking-[0.24em] mb-2"
+                    style={{ color: "#e7c97f" }}
+                  >
                     {s.tag}
                   </p>
-                  <h3 className="font-serif text-2xl text-[#fbf3e4] leading-snug">
+                  <h3
+                    className="font-serif text-2xl leading-snug"
+                    style={{ color: "#fbf3e4" }}
+                  >
                     {s.title}
                   </h3>
-                  <p className="mt-3 text-sm text-[#e9dcc6]/75 leading-relaxed">
+                  <p
+                    className="mt-3 text-sm leading-relaxed"
+                    style={{ color: "rgba(243, 232, 214, 0.85)" }}
+                  >
                     {s.text}
                   </p>
                 </div>
@@ -148,7 +179,11 @@ export default async function Home() {
       </section>
 
       {/* 4. NOS SERVICES — Écrin soie & or, cartes éditoriales chics */}
-      <section id="services" className="bg-silk relative overflow-hidden py-24 md:py-28 px-5 sm:px-6 lg:px-8">
+      <section
+        id="services"
+        className="bg-silk relative overflow-hidden py-24 md:py-28 px-5 sm:px-6 lg:px-8"
+        style={{ backgroundColor: "#f8efe2" }}
+      >
         <div className="relative max-w-6xl mx-auto">
           <SectionHeading
             eyebrow="Savoir-faire Evenium"
@@ -170,28 +205,52 @@ export default async function Home() {
               >
                 <div>
                   <div className="flex items-center justify-between mb-6">
-                    <span className="w-12 h-12 rounded-2xl bg-gradient-to-b from-[#3b2717] to-[#150d07] text-[#f0d999] shadow-md flex items-center justify-center">
+                    <span
+                      className="w-12 h-12 rounded-2xl shadow-md flex items-center justify-center"
+                      style={{
+                        background: "linear-gradient(180deg, #3b2717 0%, #150d07 100%)",
+                        color: "#f0d999",
+                      }}
+                    >
                       <s.icon size={20} strokeWidth={1.6} />
                     </span>
                     <div className="flex items-center gap-2">
                       {"badge" in s && s.badge && (
-                        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#b8924a]/18 text-[#8f6f33]">
+                        <span
+                          className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider"
+                          style={{
+                            backgroundColor: "rgba(184, 146, 74, 0.18)",
+                            color: "#8f6f33",
+                          }}
+                        >
                           {s.badge}
                         </span>
                       )}
-                      <span className="font-serif text-2xl text-[#b8924a]/45">
+                      <span
+                        className="font-serif text-2xl"
+                        style={{ color: "rgba(143, 111, 51, 0.5)" }}
+                      >
                         {s.num}
                       </span>
                     </div>
                   </div>
 
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8f6f33] mb-1.5">
+                  <p
+                    className="text-[10px] font-semibold uppercase tracking-[0.22em] mb-1.5"
+                    style={{ color: "#8f6f33" }}
+                  >
                     {s.eyebrow}
                   </p>
-                  <h3 className="font-serif text-2xl text-[#1d120a] leading-snug">
+                  <h3
+                    className="font-serif text-2xl leading-snug"
+                    style={{ color: "#1d120a" }}
+                  >
                     {s.title}
                   </h3>
-                  <p className="mt-3 text-sm text-[#4f4134] leading-relaxed">
+                  <p
+                    className="mt-3 text-sm leading-relaxed"
+                    style={{ color: "#4a3d30" }}
+                  >
                     {s.description}
                   </p>
 
@@ -199,7 +258,11 @@ export default async function Home() {
                     {s.highlights.map((h) => (
                       <span
                         key={h}
-                        className="px-3 py-1 rounded-full bg-[#f5eee1] text-[11px] font-medium text-[#5c4a38]"
+                        className="px-3 py-1 rounded-full text-[11px] font-medium"
+                        style={{
+                          backgroundColor: "#f3eadb",
+                          color: "#4a3d30",
+                        }}
                       >
                         {h}
                       </span>
@@ -207,7 +270,10 @@ export default async function Home() {
                   </div>
                 </div>
 
-                <span className="mt-7 pt-4 border-t border-[#e8dcc7]/80 text-xs font-semibold uppercase tracking-[0.14em] text-[#8f6f33] inline-flex items-center justify-between group-hover:text-[#1d120a] transition-colors">
+                <span
+                  className="mt-7 pt-4 border-t border-[#e8dcc7] text-xs font-semibold uppercase tracking-[0.14em] inline-flex items-center justify-between transition-colors"
+                  style={{ color: "#8f6f33" }}
+                >
                   <span>{s.cta}</span>
                   <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
                 </span>
@@ -224,29 +290,57 @@ export default async function Home() {
       <section className="px-5 sm:px-6 lg:px-8 py-20 md:py-24 bg-[#fbf6ee]">
         <Reveal className="max-w-5xl mx-auto">
           <div
-            className="bg-velvet-dark relative overflow-hidden rounded-[2rem] px-6 sm:px-14 py-16 md:py-20 text-center border border-[#c9a45e]/35 shadow-2xl"
+            className="bg-velvet-dark relative overflow-hidden rounded-[2rem] px-6 sm:px-14 py-16 md:py-20 text-center shadow-2xl"
             style={{
-              background:
+              backgroundColor: "#150d07",
+              backgroundImage:
                 "radial-gradient(ellipse 70% 60% at 50% 0%, rgba(212, 175, 55, 0.2), transparent 70%), linear-gradient(160deg, #24170d 0%, #150d07 60%, #1d120a 100%)",
+              border: "1px solid rgba(201, 164, 94, 0.35)",
+              borderRadius: "2rem",
             }}
           >
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/8 border border-[#c9a45e]/35 text-[10.5px] font-semibold uppercase tracking-[0.24em] text-[#f0d999] mb-5">
-              <HeartHandshake size={13} className="text-[#e7c97f]" />
+            <div
+              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[10.5px] font-semibold uppercase tracking-[0.24em] mb-5"
+              style={{
+                backgroundColor: "rgba(255, 248, 235, 0.08)",
+                border: "1px solid rgba(201, 164, 94, 0.42)",
+                color: "#f0d999",
+              }}
+            >
+              <HeartHandshake size={13} style={{ color: "#e7c97f" }} />
               <span>Prêt à commencer</span>
             </div>
 
-            <h2 className="relative font-serif text-3xl sm:text-4xl md:text-5xl text-[#fbf3e4] mb-4 max-w-2xl mx-auto leading-tight">
+            <h2
+              className="relative font-serif text-3xl sm:text-4xl md:text-5xl mb-4 max-w-2xl mx-auto leading-tight"
+              style={{ color: "#fbf3e4" }}
+            >
               Annoncez votre événement avec{" "}
               <span className="italic text-gold-foil font-normal">élégance</span>
             </h2>
 
-            <p className="relative text-sm sm:text-base text-[#e9dcc6]/80 max-w-lg mx-auto mb-9 leading-relaxed">
+            <p
+              className="relative text-sm sm:text-base max-w-lg mx-auto mb-9 leading-relaxed"
+              style={{ color: "rgba(243, 232, 214, 0.88)" }}
+            >
               Choisissez votre modèle, personnalisez-le en quelques minutes et partagez-le immédiatement à tous vos proches sur WhatsApp.
             </p>
 
             <Link
               href="/create"
-              className="btn-gold-foil px-9 sm:px-11 py-4 text-xs sm:text-[13px] group"
+              className="btn-gold-foil inline-flex items-center justify-center gap-2.5 rounded-full px-9 sm:px-11 py-4 text-xs sm:text-[13px] font-bold uppercase tracking-[0.14em] group"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: "0.65rem",
+                borderRadius: "9999px",
+                background: "linear-gradient(115deg, #c9a04e 0%, #f3dfaa 48%, #d4af57 100%)",
+                color: "#170f09",
+                fontWeight: 700,
+                boxShadow:
+                  "0 14px 32px -10px rgba(212, 175, 55, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.55)",
+              }}
             >
               <span>Commencer maintenant</span>
               <ArrowRight size={16} strokeWidth={2} className="transition-transform group-hover:translate-x-1" />

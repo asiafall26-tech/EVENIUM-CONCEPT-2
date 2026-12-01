@@ -93,11 +93,12 @@ export default function PricingSection() {
             <button
               type="button"
               onClick={() => setActiveTab("events")}
-              className={`px-5 sm:px-6 py-2.5 rounded-xl sm:rounded-full text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+              className="px-5 sm:px-6 py-2.5 rounded-xl sm:rounded-full text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer"
+              style={
                 activeTab === "events"
-                  ? "bg-gradient-to-b from-[#3b2717] to-[#150d07] text-[#f0d999] shadow-md"
-                  : "text-gray-700 hover:text-black"
-              }`}
+                  ? { background: "linear-gradient(180deg, #3b2717, #150d07)", color: "#f0d999" }
+                  : { color: "#3d3126" }
+              }
             >
               <span>🎉</span>
               <span>Invitations événementielles</span>
@@ -105,11 +106,12 @@ export default function PricingSection() {
             <button
               type="button"
               onClick={() => setActiveTab("express")}
-              className={`px-5 sm:px-6 py-2.5 rounded-xl sm:rounded-full text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+              className="px-5 sm:px-6 py-2.5 rounded-xl sm:rounded-full text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer"
+              style={
                 activeTab === "express"
-                  ? "bg-gradient-to-b from-[#3b2717] to-[#150d07] text-[#f0d999] shadow-md"
-                  : "text-gray-700 hover:text-black"
-              }`}
+                  ? { background: "linear-gradient(180deg, #3b2717, #150d07)", color: "#f0d999" }
+                  : { color: "#3d3126" }
+              }
             >
               <span>🎁 Vœux, 💌 Mots doux &amp; ❤️ Espace Couple</span>
             </button>
@@ -125,22 +127,24 @@ export default function PricingSection() {
                 <button
                   type="button"
                   onClick={() => setInvitationType("animee")}
-                  className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                  className="px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer"
+                  style={
                     invitationType === "animee"
-                      ? "bg-gradient-to-b from-[#3b2717] to-[#150d07] text-[#f0d999] shadow-xs"
-                      : "text-gray-600 hover:text-black"
-                  }`}
+                      ? { background: "linear-gradient(180deg, #3b2717, #150d07)", color: "#f0d999" }
+                      : { color: "#4f4134" }
+                  }
                 >
                   🎬 Invitation animée
                 </button>
                 <button
                   type="button"
                   onClick={() => setInvitationType("carte")}
-                  className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                  className="px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer"
+                  style={
                     invitationType === "carte"
-                      ? "bg-gradient-to-b from-[#3b2717] to-[#150d07] text-[#f0d999] shadow-xs"
-                      : "text-gray-600 hover:text-black"
-                  }`}
+                      ? { background: "linear-gradient(180deg, #3b2717, #150d07)", color: "#f0d999" }
+                      : { color: "#4f4134" }
+                  }
                 >
                   📜 Invitation statique
                 </button>
@@ -272,7 +276,8 @@ export default function PricingSection() {
 
                 <Link
                   href="/create?category=Couple"
-                  className="w-full py-3.5 rounded-full bg-[#9e1b23] hover:bg-[#82151c] text-white font-semibold text-xs tracking-wide flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  className="w-full py-3.5 rounded-full font-semibold text-xs tracking-wide flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  style={{ backgroundColor: "#9e1b23", color: "#ffffff" }}
                 >
                   <span>Créer un Mot Doux (1 000 F)</span>
                   <ArrowRight size={14} />
@@ -283,7 +288,7 @@ export default function PricingSection() {
               <motion.div
                 whileHover={{ y: -3 }}
                 transition={{ duration: 0.3, ease: "easeOut" }}
-                className="rounded-3xl bg-white p-6 shadow-[0_14px_40px_-16px_rgba(143,111,51,0.18)] transition-all flex flex-col justify-between"
+                className="card-lux p-6 transition-all flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-4">
@@ -295,21 +300,21 @@ export default function PricingSection() {
                     </span>
                   </div>
 
-                  <h3 className="font-serif text-2xl font-bold text-[#1f160f] mb-1.5">
+                  <h3 className="font-serif text-2xl font-bold text-[#1d120a] mb-1.5">
                     Vœux &amp; Célébrations
                   </h3>
-                  <p className="text-xs text-[#6b5e50] mb-5 leading-relaxed">
+                  <p className="text-xs text-[#4f4134] mb-5 leading-relaxed">
                     Carte interactive de vœux, d&apos;anniversaire et de moments inoubliables.
                   </p>
 
-                  <div className="flex items-baseline gap-1.5 mb-5 pb-4 border-b border-[#f4ece2]">
-                    <span className="text-3xl font-serif font-bold text-[#1f160f] tracking-tight">
+                  <div className="flex items-baseline gap-1.5 mb-5 pb-4 border-b border-[#e8dcc7]">
+                    <span className="text-3xl font-serif font-bold text-[#1d120a] tracking-tight">
                       2 000
                     </span>
                     <span className="text-xs font-medium text-gray-500">FCFA · unique</span>
                   </div>
 
-                  <ul className="space-y-3 mb-6 text-xs text-[#4d3f35]">
+                  <ul className="space-y-3 mb-6 text-xs text-[#4a3d30]">
                     <li className="flex items-start gap-2">
                       <CheckCircle2 size={15} className="text-[#b8924a] shrink-0 mt-0.5" />
                       <span>Carte interactive animée haute définition</span>
@@ -331,10 +336,10 @@ export default function PricingSection() {
 
                 <Link
                   href="/create?category=Vœux"
-                  className="w-full py-3.5 rounded-full bg-[#1f160f] hover:bg-[#312217] text-[#f5dfaa] font-semibold text-xs tracking-wide flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  className="btn-lux w-full py-3.5 text-xs"
                 >
                   <span>Créer des Vœux (2 000 F)</span>
-                  <ArrowRight size={14} className="text-[#e7c97f]" />
+                  <ArrowRight size={14} className="text-[#f0d999]" />
                 </Link>
               </motion.div>
 
@@ -342,22 +347,30 @@ export default function PricingSection() {
               <motion.div
                 whileHover={{ y: -3 }}
                 transition={{ duration: 0.3, ease: "easeOut" }}
-                className="rounded-3xl bg-[#241619] p-6 text-white shadow-[0_14px_40px_-16px_rgba(36,22,25,0.35)] transition-all flex flex-col justify-between"
+                className="rounded-3xl p-6 text-white shadow-xl transition-all flex flex-col justify-between"
+                style={{
+                  background: "linear-gradient(180deg, #2a171b 0%, #140b0d 100%)",
+                  border: "1px solid rgba(214, 40, 40, 0.45)",
+                  color: "#ffffff",
+                }}
               >
                 <div>
                   <div className="flex items-center justify-between mb-4">
                     <span className="w-11 h-11 rounded-2xl bg-white/10 flex items-center justify-center text-2xl">
                       ❤️
                     </span>
-                    <span className="text-[10px] uppercase font-semibold tracking-wider px-2.5 py-1 rounded-full bg-white/10 text-[#f9c6cf]">
+                    <span
+                      className="text-[10px] uppercase font-semibold tracking-wider px-2.5 py-1 rounded-full"
+                      style={{ backgroundColor: "rgba(255,255,255,0.12)", color: "#fecdd3" }}
+                    >
                       Espace Couple
                     </span>
                   </div>
 
-                  <h3 className="font-serif text-2xl font-bold text-[#f9dec9] mb-1.5">
+                  <h3 className="font-serif text-2xl font-bold mb-1.5" style={{ color: "#fed7aa" }}>
                     Espace Couple
                   </h3>
-                  <p className="text-xs text-white/70 mb-5 leading-relaxed">
+                  <p className="text-xs mb-5 leading-relaxed" style={{ color: "rgba(255,255,255,0.78)" }}>
                     Carton d&apos;invitation secret haute couture pour surprendre votre partenaire.
                   </p>
 
@@ -365,24 +378,26 @@ export default function PricingSection() {
                     <span className="text-3xl font-serif font-bold text-white tracking-tight">
                       4 000
                     </span>
-                    <span className="text-xs font-medium text-white/55">FCFA · unique</span>
+                    <span className="text-xs font-medium" style={{ color: "rgba(255,255,255,0.6)" }}>
+                      FCFA · unique
+                    </span>
                   </div>
 
-                  <ul className="space-y-3 mb-6 text-xs text-white/80">
+                  <ul className="space-y-3 mb-6 text-xs" style={{ color: "rgba(255,255,255,0.86)" }}>
                     <li className="flex items-start gap-2">
-                      <CheckCircle2 size={15} className="text-[#f47286] shrink-0 mt-0.5" />
+                      <CheckCircle2 size={15} className="text-[#f43f5e] shrink-0 mt-0.5" />
                       <span>Invitation romantique secrète en tête-à-tête</span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <CheckCircle2 size={15} className="text-[#f47286] shrink-0 mt-0.5" />
+                      <CheckCircle2 size={15} className="text-[#f43f5e] shrink-0 mt-0.5" />
                       <span>Date, heure, lieu secret &amp; dress-code</span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <CheckCircle2 size={15} className="text-[#f47286] shrink-0 mt-0.5" />
+                      <CheckCircle2 size={15} className="text-[#f43f5e] shrink-0 mt-0.5" />
                       <span>Bouton de confirmation complice &amp; musique</span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <CheckCircle2 size={15} className="text-[#f47286] shrink-0 mt-0.5" />
+                      <CheckCircle2 size={15} className="text-[#f43f5e] shrink-0 mt-0.5" />
                       <span>Message d&apos;accompagnement WhatsApp inclus</span>
                     </li>
                   </ul>
@@ -390,7 +405,8 @@ export default function PricingSection() {
 
                 <Link
                   href="/create?category=Couple"
-                  className="w-full py-3.5 rounded-full bg-[#d63b4c] hover:bg-[#be2d3d] text-white font-semibold text-xs tracking-wide flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  className="w-full py-3.5 rounded-full font-semibold text-xs tracking-wide flex items-center justify-center gap-2 transition-all cursor-pointer shadow-lg"
+                  style={{ background: "linear-gradient(90deg, #e63946, #b91c1c)", color: "#ffffff" }}
                 >
                   <span>Créer une Invitation Couple (4 000 F)</span>
                   <ArrowRight size={14} />

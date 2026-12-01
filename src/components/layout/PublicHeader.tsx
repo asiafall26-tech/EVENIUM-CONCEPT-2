@@ -65,8 +65,10 @@ export function PublicHeader() {
 
   return (
     <header
-      className="sticky top-0 z-50 bg-[#fbf8f3]/92 backdrop-blur-xl transition-all border-b border-[#ece3d5]/80"
+      className="sticky top-0 z-50 bg-[#faf3e8]/95 backdrop-blur-xl transition-all border-b border-[#e6dac7]"
       style={{
+        backgroundColor: "rgba(250, 243, 232, 0.97)",
+        borderBottom: "1px solid rgba(217, 192, 140, 0.45)",
         paddingTop: "env(safe-area-inset-top, 0px)",
         paddingLeft: "env(safe-area-inset-left, 0px)",
         paddingRight: "env(safe-area-inset-right, 0px)",
