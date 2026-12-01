@@ -71,8 +71,6 @@ export function DashboardSidebar() {
                       <span className="truncate">{event.name}</span>
                       {event.status === 'completed' ? (
                         <span className="px-1.5 py-0.5 bg-gray-200 text-gray-500 rounded text-[10px] uppercase font-bold shrink-0">Clos</span>
-                      ) : event.plan === "Gold" ? (
-                        <span className="px-1.5 py-0.5 bg-amber-100 text-[#7a5e2b] rounded text-[9px] font-bold shrink-0">Gold</span>
                       ) : (
                         <span className="px-1.5 py-0.5 bg-[#1f150e] text-[#f5dfaa] rounded text-[9px] font-extrabold shrink-0">Premium</span>
                       )}
@@ -94,19 +92,6 @@ export function DashboardSidebar() {
                     <div className="pl-3 space-y-0.5 mt-1.5 border-l border-[#b8924a]/30 ml-6 pb-2">
                       <SubLink href={`/dashboard/events/${event.id}`} label="Accueil / Aperçu" currentPath={pathname} exact />
                       <SubLink href={`/dashboard/events/${event.id}/invitations`} label="Invitation & Réponses Invités" currentPath={pathname} badge={badgeLabel(newRsvps[event.id] ?? 0)} />
-                      
-                      {/* GOLD Features - Réservé formule Gold */}
-                      {(() => {
-                        const isGold = (event.plan || "").toLowerCase() === "gold";
-                        return (
-                          <>
-                            <SubLink href={`/dashboard/events/${event.id}/budget`} label="Budget" currentPath={pathname} locked={!isGold} />
-                            <SubLink href={`/dashboard/events/${event.id}/checklist`} label="Checklist / Tâches" currentPath={pathname} locked={!isGold} />
-                            <SubLink href={`/dashboard/events/${event.id}/prestataires`} label="Prestataires" currentPath={pathname} locked={!isGold} />
-                            <SubLink href={`/dashboard/events/${event.id}/statistiques`} label="Statistiques" currentPath={pathname} locked={!isGold} />
-                          </>
-                        );
-                      })()}
                     </div>
                   )}
                 </div>
@@ -165,7 +150,7 @@ function SubLink({ href, label, currentPath, exact = false, locked = false, badg
       >
         <span className="flex items-center gap-2">{label}</span>
         <span className="flex items-center gap-1 text-[10px] text-[#b8924a] font-semibold bg-[#b8924a]/10 px-1.5 py-0.5 rounded group-hover:bg-[#b8924a]/20 transition-colors">
-          <Lock size={10} /> Gold
+          <Lock size={10} /> Bientôt
         </span>
       </Link>
     );

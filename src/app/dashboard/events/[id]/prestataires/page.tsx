@@ -616,7 +616,7 @@ export default function PrestatairesDashboardPage({
     notFound();
   }
 
-  const isGold = (event?.plan || "").toLowerCase() === "gold";
+  const isGold = false;
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full animate-in fade-in duration-500">
@@ -628,15 +628,9 @@ export default function PrestatairesDashboardPage({
             Mes Prestataires &amp; Découvertes <Store size={24} className="text-[#b8924a]" />
           </h1>
           <div className="flex items-center gap-2">
-            {isGold ? (
-              <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#b8924a]/15 text-[#8f6f33] border border-[#b8924a]/30">
-                Formule Gold VIP · Tout-en-un
-              </span>
-            ) : (
-              <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#1f150e] text-[#f5dfaa] shadow-xs">
-                Formule Premium · INVITATION + SUIVI
-              </span>
-            )}
+            <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#1f150e] text-[#f5dfaa] shadow-xs">
+              Formule Premium · INVITATION + SUIVI
+            </span>
           </div>
         </div>
         <p className="text-gray-500 text-sm">Gérez l&apos;équipe de professionnels qui fera le succès de votre événement et découvrez les offres sponsorisées.</p>
@@ -938,28 +932,25 @@ export default function PrestatairesDashboardPage({
         </section>
       )}
 
-      {/* ─────────────── 3. FORMULE PREMIUM : GESTION CENTRALISÉE DES DEVIS RÉSERVÉE GOLD ─────────────── */}
+      {/* ─────────────── 3. FORMULE PREMIUM ─────────────── */}
       {!isGold ? (
-        <section className="bg-white rounded-3xl border border-[#ecdcc8] p-6 sm:p-10 shadow-sm text-center max-w-3xl mx-auto my-8 space-y-4">
-          <div className="w-16 h-16 rounded-full bg-[#fbf7f0] border border-[#b8924a]/30 text-[#8f6f33] mx-auto flex items-center justify-center shadow-xs">
-            <Lock size={28} />
-          </div>
+        <section className="bg-white rounded-3xl border border-[#ecdcc8] p-6 sm:p-10 shadow-sm text-center max-w-2xl mx-auto my-8 space-y-4">
           <div>
-            <div className="inline-block bg-[#1f150e] text-[#f5dfaa] text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-md mb-2 shadow-xs">
-              INVITATION + SUIVI DES RÉPONSES
+            <div className="inline-block bg-[#1f150e] text-[#f5dfaa] text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-2">
+              Formule Premium Active
             </div>
             <h3 className="font-serif text-2xl font-bold text-gray-900">
-              Formule Premium Activée
+              Invitation &amp; Suivi des réponses
             </h3>
-            <p className="text-xs sm:text-sm text-gray-600 max-w-xl mx-auto mt-2 leading-relaxed">
-              Votre formule Premium inclut l&apos;envoi illimité de vos invitations haute couture, le suivi complet des réponses (RSVP) et le livre d&apos;or. Pour centraliser vos devis, comparer automatiquement les offres prestataires et suivre les acomptes réglés, passez à la <strong>Formule Gold VIP (Tout-en-un)</strong>.
+            <p className="text-xs sm:text-sm text-gray-600 max-w-lg mx-auto mt-2 leading-relaxed">
+              Votre Formule Premium inclut l&apos;envoi illimité de votre invitation interactive, le suivi complet des confirmations (RSVP) et le livre d&apos;or de vos invités.
             </p>
           </div>
           <Link
-            href={`/dashboard/events/${event.id}/settings`}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-[#b8924a] to-[#8f6f33] text-white text-xs font-bold uppercase tracking-wider shadow-md hover:brightness-110 transition cursor-pointer"
+            href={`/dashboard/events/${event.id}/invitations`}
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#1f160f] hover:bg-[#312217] text-[#f7e7c2] text-xs font-semibold tracking-wide transition cursor-pointer"
           >
-            <Sparkles size={14} /> <span>Évoluer vers la Formule Gold VIP</span>
+            <span>Accéder à mon invitation &amp; RSVP</span>
           </Link>
         </section>
       ) : (

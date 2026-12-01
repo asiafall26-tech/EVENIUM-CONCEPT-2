@@ -65,7 +65,7 @@ export function PublicHeader() {
 
   return (
     <header
-      className="sticky top-0 z-50 bg-[#faf3e8]/95 backdrop-blur-xl transition-all after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-gradient-to-r after:from-transparent after:via-[#c9a45e]/60 after:to-transparent"
+      className="sticky top-0 z-50 bg-[#fbf8f3]/92 backdrop-blur-xl transition-all border-b border-[#ece3d5]/80"
       style={{
         paddingTop: "env(safe-area-inset-top, 0px)",
         paddingLeft: "env(safe-area-inset-left, 0px)",
@@ -73,22 +73,20 @@ export function PublicHeader() {
       }}
     >
       <div className="max-w-7xl mx-auto px-3.5 sm:px-5 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-3 md:gap-4">
-        {/* Logo & Navigation gauche : les 4 services + prestataires */}
-        <div className="flex items-center gap-2 sm:gap-3 md:gap-4 shrink-0">
+        {/* Logo & Navigation gauche */}
+        <div className="flex items-center gap-3 sm:gap-5 md:gap-7 shrink-0">
           <Link href="/" className="flex items-center shrink-0 group">
             <Image
               src="/logo-horizontal-dark.png"
               alt="Evenium Logo"
               width={140}
               height={36}
-              className="object-contain w-[82px] sm:w-[98px] md:w-[120px] lg:w-[136px] h-auto transition-transform group-hover:scale-105"
+              className="object-contain w-[82px] sm:w-[98px] md:w-[120px] lg:w-[132px] h-auto transition-transform group-hover:scale-105"
               priority
             />
           </Link>
 
-          <span aria-hidden className="hidden md:block h-6 sm:h-7 w-px bg-gradient-to-b from-transparent via-[#b8924a] to-transparent shrink-0" />
-
-          {/* Liens principaux affichés à partir de md: (tablettes larges et ordinateurs) : Les 4 Services épurés */}
+          {/* Liens principaux affichés à partir de md: */}
           <nav className="hidden md:flex items-center gap-1 lg:gap-2 shrink-0">
             {/* Service 1 : Invitations */}
             <Link
@@ -124,14 +122,6 @@ export function PublicHeader() {
                 }`}
             >
               <span>❤️ Espace Couple</span>
-            </Link>
-
-            {/* Prestataires */}
-            <Link
-              href="/espace-prestataire"
-              className="py-1.5 px-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-[#2b1d12] hover:text-[#8f6f33] transition-colors whitespace-nowrap shrink-0 rounded-lg"
-            >
-              <span>Prestataires</span>
             </Link>
           </nav>
         </div>
@@ -257,28 +247,6 @@ export function PublicHeader() {
               </div>
             </div>
             <ChevronRight size={15} className="text-gray-400 group-hover:text-[#d62828] transition-colors" />
-          </Link>
-
-          {/* Espace Prestataire (Pro) */}
-          <Link
-            href="/espace-prestataire"
-            onClick={() => setMobileMenuOpen(false)}
-            className="flex items-center justify-between p-3.5 rounded-2xl bg-gradient-to-r from-[#2a1b0f] to-[#120b06] text-[#fbf3e4] shadow-md transition-all group"
-          >
-            <div className="flex items-center gap-3">
-              <span className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center text-sm">
-                <Store size={15} className="text-[#e2c178]" />
-              </span>
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[#f0d999]">
-                  Espace Prestataire (Pro)
-                </p>
-                <p className="text-[10px] text-gray-300 font-normal">
-                  Proposez vos prestations et vos services
-                </p>
-              </div>
-            </div>
-            <ArrowRight size={15} className="text-[#f0d999]" />
           </Link>
 
           {/* Boutons d'action inférieurs mobile */}

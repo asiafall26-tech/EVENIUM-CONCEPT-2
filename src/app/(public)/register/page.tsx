@@ -1,62 +1,53 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, CalendarHeart, Store } from "lucide-react";
+import { ArrowRight, CalendarHeart } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { Fleuron, DiamondRule } from "@/components/landing/LuxOrnaments";
 
-/**
- * Inscription : deux parcours à jour.
- * - Organisateur : le tunnel de création (modèle → personnalisation → compte créé à la validation).
- * - Prestataire : l'inscription en 2 étapes de l'espace prestataire (coordonnées puis activité).
- */
 export default function RegisterPage() {
   const searchParams = useSearchParams();
   const redirectTo = searchParams.get("redirectTo");
 
   return (
-    <main className="bg-silk flex-1 px-4 py-14 sm:py-20">
-      <div className="max-w-3xl mx-auto">
+    <main className="bg-[#fbf8f3] flex-1 px-4 py-16 sm:py-24">
+      <div className="max-w-lg mx-auto">
         <div className="text-center mb-10">
-          <Fleuron className="mx-auto w-44 h-auto mb-3" />
-          <h1 className="font-serif not-italic text-4xl sm:text-5xl text-[#1d120a]">Créer un compte</h1>
-          <DiamondRule className="mt-5" />
-          <p className="font-serif italic text-xl text-[#3d3126] mt-5">Vous êtes…</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#8f6f33] mb-3">
+            Bienvenue sur Evenium
+          </p>
+          <h1 className="font-serif not-italic text-4xl sm:text-5xl text-[#1f160f]">
+            Créer un compte
+          </h1>
+          <p className="text-sm sm:text-base text-[#5c4f42] mt-3 leading-relaxed">
+            Choisissez votre invitation et personnalisez-la. Votre espace organisateur est créé automatiquement au moment de valider votre événement.
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {/* Organisateur */}
-          <section className="card-lux p-7 flex flex-col">
-            <span className="w-12 h-12 rounded-full bg-gradient-to-b from-[#3b2717] to-[#150d07] text-[#f0d999] border border-[#c9a45e]/70 flex items-center justify-center">
-              <CalendarHeart size={22} />
-            </span>
-            <h2 className="font-serif not-italic text-2xl text-[#1d120a] mt-4">Organisateur</h2>
-            <p className="text-sm text-[#3d3126] mt-2 flex-1 leading-relaxed">
-              Choisissez votre invitation et personnalisez-la. Votre compte est créé au moment de valider votre événement.
-            </p>
-            <Link href="/create" className="btn-lux mt-6 w-full py-3.5 text-[11px] sm:text-xs">
-              Créer mon événement <ArrowRight size={16} strokeWidth={1.5} className="text-[#f0d999]" />
-            </Link>
-          </section>
+        <section className="rounded-3xl bg-white p-8 shadow-[0_14px_40px_-16px_rgba(31,22,15,0.1)] flex flex-col items-center text-center">
+          <span className="w-12 h-12 rounded-2xl bg-[#f7efe2] text-[#8f6f33] flex items-center justify-center">
+            <CalendarHeart size={22} />
+          </span>
+          <h2 className="font-serif not-italic text-2xl text-[#1f160f] mt-4">
+            Espace Organisateur
+          </h2>
+          <p className="text-sm text-[#5c4f42] mt-2 leading-relaxed">
+            Créez votre invitation interactive, partagez votre lien officiel et suivez les confirmations (RSVP) de vos invités en temps réel.
+          </p>
+          <Link
+            href="/create"
+            className="mt-7 w-full py-3.5 px-6 rounded-full bg-[#1f160f] hover:bg-[#312217] text-[#f7e7c2] text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all"
+          >
+            <span>Créer mon invitation</span>
+            <ArrowRight size={16} strokeWidth={1.75} className="text-[#e7c97f]" />
+          </Link>
+        </section>
 
-          {/* Prestataire */}
-          <section className="card-lux p-7 flex flex-col">
-            <span className="w-12 h-12 rounded-full bg-gradient-to-b from-[#3b2717] to-[#150d07] text-[#f0d999] border border-[#c9a45e]/70 flex items-center justify-center">
-              <Store size={22} />
-            </span>
-            <h2 className="font-serif not-italic text-2xl text-[#1d120a] mt-4">Prestataire</h2>
-            <p className="text-sm text-[#3d3126] mt-2 flex-1 leading-relaxed">
-              Inscription en 2 étapes : vos coordonnées, puis votre activité (événements, prestations et zones d&apos;intervention).
-            </p>
-            <Link href="/espace-prestataire/inscription" className="btn-lux-light mt-6 w-full py-3.5 text-[11px] sm:text-xs">
-              Rejoindre Evenium <ArrowRight size={16} strokeWidth={1.5} className="text-[#8f6f33]" />
-            </Link>
-          </section>
-        </div>
-
-        <p className="text-center text-sm text-[#3d3126] mt-10">
+        <p className="text-center text-sm text-[#5c4f42] mt-8">
           Déjà inscrit ?{" "}
-          <Link href={redirectTo ? `/login?redirectTo=${encodeURIComponent(redirectTo)}` : "/login"} className="link-lux ml-1 text-xs">
+          <Link
+            href={redirectTo ? `/login?redirectTo=${encodeURIComponent(redirectTo)}` : "/login"}
+            className="font-semibold text-[#8f6f33] hover:underline ml-1"
+          >
             Se connecter
           </Link>
         </p>

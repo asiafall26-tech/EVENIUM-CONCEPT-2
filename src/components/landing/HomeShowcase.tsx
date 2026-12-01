@@ -117,7 +117,7 @@ export default function HomeShowcase({ initialModels }: HomeShowcaseProps) {
   };
 
   return (
-    <section className="py-16 md:py-24 px-4 sm:px-6 lg:px-8 bg-[#FAF9F6] border-y border-neutral-200/60">
+    <section className="py-16 md:py-24 px-4 sm:px-6 lg:px-8 bg-white">
       <div className="max-w-6xl mx-auto">
         <SectionHeading
           eyebrow="Collection Exclusive"

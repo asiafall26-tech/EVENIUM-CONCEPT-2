@@ -36,9 +36,7 @@ import {
   MessageCircle
 } from 'lucide-react';
 import { createClient } from '@/utils/supabase/client';
-import EventQRCode from '@/components/ui/EventQRCode';
 import ModelCard from '@/components/landing/ModelCard';
-import { Fleuron, DiamondRule, LuxFrame } from '@/components/landing/LuxOrnaments';
 import { EVENT_TYPES, EVENT_TYPE_ICONS as EVENT_ICONS } from '@/lib/eventTypes';
 import { defaultClassification, mockInvitationModels } from '@/data/mock/invitations';
 import { subscribeToSync, broadcastChange } from '@/lib/syncService';
@@ -730,9 +728,8 @@ function CreateExpressStudioContent({
     };
   }, []);
 
-  // Formule & Paiement (2 formules : Premium = Invitation + Suivi des réponses | Gold = Tout-en-un)
-  const [selectedPlan, setSelectedPlan] = useState<'Standard' | 'Premium' | 'Gold'>('Premium');
-  // Formule Gold : détails de l'événement obligatoires, repris dans le dashboard
+  // Formule & Paiement (Formule Premium unique : Invitation + Suivi des réponses)
+  const selectedPlan = 'Premium' as const;
   const [eventDetails, setEventDetails] = useState<EventDetails>(EMPTY_EVENT_DETAILS);
   const [showDetailsErrors, setShowDetailsErrors] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<'wave' | 'om' | 'card'>('wave');
@@ -957,9 +954,7 @@ function CreateExpressStudioContent({
   const microFixedPrice = isMotDoux ? 1000 : isVoeu ? 2000 : isCouple ? 4000 : 5000;
   const currentActualPrice = isMicroService
     ? microFixedPrice
-    : selectedPlan === "Gold"
-      ? (isStaticCard ? 15000 : 20000)
-      : (isStaticCard ? 7500 : 10000);
+    : (isStaticCard ? 7500 : 10000);
 
   // Message d'accompagnement chic qui précède le lien lors des partages WhatsApp / SMS
   const defaultAccompaniment = useMemo(() => {
@@ -1022,14 +1017,10 @@ function CreateExpressStudioContent({
     }
   }, [defaultAccompaniment, accompanimentMessage]);
 
-  // Montant selon la formule pour grands événements (Gold: 20 000 / 15 000 | Premium: 10 000 / 7 500)
+  // Montant selon la formule Premium (Animée: 10 000 | Statique: 7 500)
   const planPrice = isMicroService
     ? microFixedPrice
-    : selectedPlan === "Gold"
-      ? (isStaticCard ? 15000 : 20000)
-      : (isStaticCard ? 7500 : 10000);
-
-  const choosePlan = (plan: 'Premium' | 'Gold') => setSelectedPlan(plan);
+    : (isStaticCard ? 7500 : 10000);
 
   // Date, heure et lieu de l'invitation reportés dans les détails tant que l'organisateur ne les modifie pas
   const detailsWithInvitation: EventDetails = {
@@ -1220,7 +1211,7 @@ function CreateExpressStudioContent({
           userId: effectiveUserId,
           fullName: fullName?.trim() || user.user_metadata?.full_name || "Client Organisateur",
           email: email ? email.trim().toLowerCase() : user.email || "",
-          plan: (selectedPlan === "Standard" ? "Premium" : selectedPlan) as any,
+          plan: "Premium",
           format: isStaticCard ? "Carte" : "Animée",
           modelName: currentModel?.name || "Modèle Haute Couture",
           amount: currentActualPrice,
@@ -2208,7 +2199,7 @@ function CreateExpressStudioContent({
                             </div>
                             <div className="flex items-center gap-1.5 font-medium">
                               <CheckCircle2 size={13} className="text-[#b8924a] shrink-0" />
-                              <span>QR Code actif &amp; validité illimitée</span>
+                              <span>Lien officiel permanent &amp; validité illimitée</span>
                             </div>
                           </div>
                         </div>
@@ -2257,128 +2248,60 @@ function CreateExpressStudioContent({
                       </div>
                     ) : (
                       <>
-                        {/* 1. Choix Formule Grands Événements */}
+                        {/* 1. Formule Premium unique (Invitation + Suivi des réponses) */}
                         <div>
                           <div className="flex items-center justify-between mb-2">
                             <label className="text-xs font-bold uppercase tracking-wider text-gray-800 flex items-center gap-1.5">
-                              <Crown size={15} className="text-[#b8924a] shrink-0" /> 1. Choisissez votre formule Evenium
+                              <Crown size={15} className="text-[#b8924a] shrink-0" /> 1. Votre Formule Evenium
                             </label>
                           </div>
-                          <p className="text-[11px] text-gray-500 mb-3">
-                            Sélectionnez la formule correspondant à votre besoin d&apos;organisation.
-                          </p>
 
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
-                            {/* Formule Premium (Regroupe Standard + Premium : INVITATION + SUIVI DES RÉPONSES) */}
-                            <div
-                              onClick={() => choosePlan('Premium')}
-                              className={`p-4 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between ${selectedPlan === 'Premium' || selectedPlan === 'Standard'
-                                ? "border-[#b8924a] bg-[#fbf7f0] shadow-sm"
-                                : "border-gray-200 hover:border-gray-300 bg-white"
-                                }`}
-                            >
-                              <div>
-                                <div className="flex items-center justify-between mb-1">
-                                  <div className="flex items-center gap-1.5">
-                                    <span className="font-serif font-bold text-base text-gray-900">Formule Premium</span>
-                                    <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                                      Invitation + Suivi
-                                    </span>
-                                  </div>
-                                  {(selectedPlan === 'Premium' || selectedPlan === 'Standard') && <CheckCircle2 size={18} className="text-[#b8924a] shrink-0" />}
+                          <div className="p-4 sm:p-5 rounded-2xl border border-[#b8924a]/50 bg-[#fbf7f0] shadow-xs flex flex-col justify-between">
+                            <div>
+                              <div className="flex items-center justify-between mb-1.5 gap-2">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <span className="font-serif font-bold text-base sm:text-lg text-gray-900">Formule Premium</span>
+                                  <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#1f150e] text-[#f5dfaa]">
+                                    Invitation + Suivi des réponses
+                                  </span>
                                 </div>
-                                <p className="text-xl font-bold text-black mb-1.5">
-                                  {isStaticCard ? "7 500" : "10 000"} <span className="text-xs text-gray-500 font-normal">FCFA</span>
-                                </p>
-                                <div className="inline-block bg-[#1f150e] text-[#f5dfaa] text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-md mb-3 shadow-xs">
-                                  INVITATION + SUIVI DES RÉPONSES
-                                </div>
-                                <ul className="text-xs text-gray-700 space-y-2">
-                                  <li className="flex items-start gap-1.5 font-medium">
-                                    <span className="text-emerald-600 font-bold shrink-0">✓</span>
-                                    <span><strong>Faire-part haute couture</strong> ({isStaticCard ? "Carte graphique de prestige" : "Modèle animé avec musique & effets"})</span>
-                                  </li>
-                                  <li className="flex items-start gap-1.5 font-medium">
-                                    <span className="text-emerald-600 font-bold shrink-0">✓</span>
-                                    <span><strong>Suivi des confirmations RSVP en temps réel</strong></span>
-                                  </li>
-                                  <li className="flex items-start gap-1.5 font-medium">
-                                    <span className="text-emerald-600 font-bold shrink-0">✓</span>
-                                    <span><strong>Livre d&apos;or des convives</strong> (vœux, messages &amp; réponses 1 clic)</span>
-                                  </li>
-                                  <li className="flex items-start gap-1.5 font-medium">
-                                    <span className="text-emerald-600 font-bold shrink-0">✓</span>
-                                    <span>Partage WhatsApp illimité &amp; QR Code haute définition</span>
-                                  </li>
-                                  <li className="flex items-start gap-1.5 font-medium">
-                                    <span className="text-emerald-600 font-bold shrink-0">✓</span>
-                                    <span>Lien officiel permanent sans publicité</span>
-                                  </li>
-                                </ul>
+                                <CheckCircle2 size={18} className="text-[#b8924a] shrink-0" />
                               </div>
-                            </div>
-
-                            {/* Formule Gold (TOUTES LES FONCTIONNALITÉS) */}
-                            <div
-                              onClick={() => choosePlan('Gold')}
-                              className={`p-4 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between relative mt-2.5 sm:mt-0 ${selectedPlan === 'Gold'
-                                ? "border-[#b8924a] bg-[#fbf7f0] shadow-sm"
-                                : "border-gray-200 hover:border-gray-300 bg-white"
-                                }`}
-                            >
-                              <span className="absolute -top-2.5 right-3 bg-gradient-to-r from-[#b8924a] to-[#8f6f33] text-white text-[9px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-xs">
-                                Recommandée · Tout-en-un
-                              </span>
-                              <div>
-                                <div className="flex items-center justify-between mb-1">
-                                  <div className="flex items-center gap-1.5">
-                                    <span className="font-serif font-bold text-base text-gray-900">Formule Gold VIP</span>
-                                  </div>
-                                  {selectedPlan === 'Gold' && <CheckCircle2 size={18} className="text-[#b8924a] shrink-0" />}
-                                </div>
-                                <p className="text-xl font-bold text-black mb-1.5">
-                                  {isStaticCard ? "15 000" : "20 000"} <span className="text-xs text-gray-500 font-normal">FCFA</span>
-                                </p>
-                                <div className="inline-block bg-gradient-to-r from-[#b8924a] to-[#d9c08c] text-[#1c120a] text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-md mb-3 shadow-xs">
-                                  TOUTES LES FONCTIONNALITÉS
-                                </div>
-                                <ul className="text-xs text-gray-700 space-y-2">
-                                  <li className="flex items-start gap-1.5 font-medium">
-                                    <span className="text-emerald-600 font-bold shrink-0">✓</span>
-                                    <span><strong>Tout le pack Premium inclus</strong> (Invitation + Suivi RSVP + Livre d&apos;or)</span>
-                                  </li>
-                                  <li className="flex items-start gap-1.5 font-medium">
-                                    <span className="text-emerald-600 font-bold shrink-0">✓</span>
-                                    <span><strong>Gestion du Budget</strong> &amp; suivi des acomptes avec alertes</span>
-                                  </li>
-                                  <li className="flex items-start gap-1.5 font-medium">
-                                    <span className="text-emerald-600 font-bold shrink-0">✓</span>
-                                    <span><strong>To-do List &amp; Checklist</strong> intelligente du Jour J</span>
-                                  </li>
-                                  <li className="flex items-start gap-1.5 font-medium">
-                                    <span className="text-emerald-600 font-bold shrink-0">✓</span>
-                                    <span><strong>Réseau Prestataires certifiés</strong> (accès direct &amp; devis)</span>
-                                  </li>
-                                  <li className="flex items-start gap-1.5 font-medium">
-                                    <span className="text-emerald-600 font-bold shrink-0">✓</span>
-                                    <span>Statistiques complètes &amp; export des convives</span>
-                                  </li>
-                                </ul>
-                              </div>
+                              <p className="text-xl sm:text-2xl font-bold text-black mb-3">
+                                {isStaticCard ? "7 500" : "10 000"} <span className="text-xs text-gray-500 font-normal">FCFA · paiement unique</span>
+                              </p>
+                              <ul className="text-xs text-gray-700 space-y-2">
+                                <li className="flex items-start gap-1.5 font-medium">
+                                  <span className="text-emerald-600 font-bold shrink-0">✓</span>
+                                  <span><strong>Faire-part haute couture</strong> ({isStaticCard ? "Carte graphique de prestige" : "Modèle animé avec musique & effets"})</span>
+                                </li>
+                                <li className="flex items-start gap-1.5 font-medium">
+                                  <span className="text-emerald-600 font-bold shrink-0">✓</span>
+                                  <span><strong>Suivi des confirmations (RSVP) en temps réel</strong></span>
+                                </li>
+                                <li className="flex items-start gap-1.5 font-medium">
+                                  <span className="text-emerald-600 font-bold shrink-0">✓</span>
+                                  <span><strong>Livre d&apos;or des convives</strong> (vœux, messages &amp; réponses en 1 clic)</span>
+                                </li>
+                                <li className="flex items-start gap-1.5 font-medium">
+                                  <span className="text-emerald-600 font-bold shrink-0">✓</span>
+                                  <span>Partage WhatsApp illimité &amp; lien officiel permanent sans publicité</span>
+                                </li>
+                              </ul>
                             </div>
                           </div>
                         </div>
 
-                        {/* Processus express : Réservons les détails de l'événement au dashboard organisateur */}
+                        {/* Information Espace Organisateur */}
                         <div className="pt-2 border-t border-gray-100">
                           <div className="bg-gradient-to-r from-[#fbf7f0] to-[#f8f0e3] p-3.5 sm:p-4 rounded-2xl border border-[#b8924a]/30 flex items-start gap-3">
                             <div className="w-8 h-8 rounded-full bg-[#b8924a]/15 border border-[#b8924a]/40 flex items-center justify-center shrink-0 mt-0.5">
                               <Sparkles size={16} className="text-[#b8924a]" />
                             </div>
                             <div className="min-w-0 flex-1">
-                              <p className="text-xs font-bold text-gray-900">Processus d&apos;organisation express</p>
+                              <p className="text-xs font-bold text-gray-900">Votre Espace Organisateur inclus</p>
                               <p className="text-[11px] text-gray-600 mt-0.5 leading-relaxed">
-                                Vos détails d&apos;organisation (budget prévisionnel, nombre d&apos;invités, prestataires) seront complétés en toute liberté directement depuis votre <strong>Dashboard Organisateur</strong> une fois votre compte activé.
+                                Vous pourrez modifier votre invitation et suivre les confirmations ainsi que les messages de vos invités à tout moment depuis votre <strong>Espace Organisateur</strong>.
                               </p>
                             </div>
                           </div>
@@ -2391,7 +2314,7 @@ function CreateExpressStudioContent({
                               <User size={15} className="text-[#b8924a] shrink-0" /> 2. Nom de l&apos;organisateur &amp; Éléments d&apos;authentification
                             </label>
                             <p className="text-[11px] text-gray-500 mt-0.5">
-                              Renseignez le nom de l&apos;organisateur et vos éléments d&apos;authentification (mail et mot de passe) pour télécharger votre lien officiel, votre QR Code actif et accéder à votre tableau de bord Organisateur.
+                              Renseignez le nom de l&apos;organisateur et vos éléments d&apos;authentification (mail et mot de passe) pour obtenir votre lien officiel et accéder à votre Espace Organisateur.
                             </p>
                           </div>
 
@@ -2688,7 +2611,7 @@ function CreateExpressStudioContent({
                     {/* Prix Total */}
                     <div className="pt-3 border-t border-gray-200">
                       <div className="flex items-center justify-between text-xs text-gray-500 mb-1">
-                        <span>{isMicroService ? "Tarif unique accès direct :" : `Formule ${selectedPlan === "Gold" ? "Gold VIP" : selectedPlan} :`}</span>
+                        <span>{isMicroService ? "Tarif unique accès direct :" : "Formule Premium :"}</span>
                         <span>{currentActualPrice.toLocaleString('fr-FR')} FCFA</span>
                       </div>
                       <div className="flex items-center justify-between text-base font-bold text-black">
@@ -2697,7 +2620,7 @@ function CreateExpressStudioContent({
                       </div>
                     </div>
 
-                    {/* Bouton de confirmation adapté selon formule */}
+                    {/* Bouton de confirmation */}
                     <button
                       type="submit"
                       disabled={isSubmitting}
@@ -2717,14 +2640,14 @@ function CreateExpressStudioContent({
                         <>
                           <ShieldCheck size={18} className="shrink-0" />
                           <span className="sm:hidden">Confirmer &amp; Accéder au Dashboard</span>
-                          <span className="hidden sm:inline">Confirmer &amp; Accéder au Dashboard ({selectedPlan === "Gold" ? "Gold VIP" : selectedPlan})</span>
+                          <span className="hidden sm:inline">Confirmer &amp; Accéder au Dashboard (Premium)</span>
                         </>
                       )}
                     </button>
 
                     <p className="text-[10px] text-gray-400 text-center flex items-center justify-center gap-1">
                       <Lock size={11} className="shrink-0" />
-                      <span>{isMicroService ? "Paiement sécurisé — Lien direct copiable & Partage WhatsApp immédiat" : "Paiement sécurisé — Lien officiel, QR Code actif & Dashboard"}</span>
+                      <span>{isMicroService ? "Paiement sécurisé — Lien direct copiable & Partage WhatsApp immédiat" : "Paiement sécurisé — Lien officiel & Espace Organisateur"}</span>
                     </p>
 
                   </div>

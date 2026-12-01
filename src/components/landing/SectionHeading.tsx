@@ -1,13 +1,12 @@
 import Reveal from "./Reveal";
-import { Fleuron, DiamondRule } from "./LuxOrnaments";
 
-/** Shared section header: gold fleuron, eyebrow, Playfair title, diamond rule, optional lead. */
+/** En-tête de section épuré et doux, sans traits ni ornements superflus. */
 export default function SectionHeading({
   eyebrow,
   title,
   lead,
   dark,
-  className = "mb-16",
+  className = "mb-12 md:mb-16",
 }: {
   eyebrow: string;
   title: React.ReactNode;
@@ -16,14 +15,30 @@ export default function SectionHeading({
   className?: string;
 }) {
   return (
-    <Reveal className={`text-center max-w-3xl mx-auto ${className}`}>
-      <Fleuron className="mx-auto w-40 md:w-48 h-auto mb-3" />
-      <p className={`pl-[0.35em] text-[11px] md:text-xs font-medium tracking-[0.35em] uppercase mb-5 ${dark ? "text-[#e7c97f]" : "text-[#8f6f33]"}`}>
+    <Reveal className={`text-center max-w-2xl mx-auto ${className}`}>
+      <p
+        className={`text-[11px] font-semibold tracking-[0.26em] uppercase mb-3.5 ${
+          dark ? "text-[#e7c97f]" : "text-[#9a7b43]"
+        }`}
+      >
         {eyebrow}
       </p>
-      <h2 className={`font-serif not-italic text-3xl md:text-5xl leading-tight ${dark ? "text-[#fbf3e4]" : "text-[#1d120a]"}`}>{title}</h2>
-      <DiamondRule className="mt-6" />
-      {lead && <p className={`mt-5 text-lg leading-relaxed ${dark ? "text-white/70" : "text-[#3d3126]"}`}>{lead}</p>}
+      <h2
+        className={`font-serif not-italic text-3xl md:text-5xl leading-[1.15] tracking-tight ${
+          dark ? "text-[#fbf3e4]" : "text-[#1f160f]"
+        }`}
+      >
+        {title}
+      </h2>
+      {lead && (
+        <p
+          className={`mt-4 text-sm sm:text-base md:text-lg leading-relaxed ${
+            dark ? "text-white/70" : "text-[#5c4f42]"
+          }`}
+        >
+          {lead}
+        </p>
+      )}
     </Reveal>
   );
 }

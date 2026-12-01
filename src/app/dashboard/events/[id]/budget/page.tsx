@@ -393,80 +393,34 @@ export default function BudgetDashboardPage({
     );
   }
 
-  // 3. VÉRIFICATION DE LA FORMULE (GOLD REQUISE)
-  const isGold = (event.plan || "").toLowerCase() === "gold";
+  // 3. FONCTIONNALITÉ MOMENTANÉMENT DÉSACTIVÉE (LANCEMENT FORMULE PREMIUM UNIQUEMENT)
+  const isGold = false;
 
   if (!isGold) {
     return (
       <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full space-y-6">
-        <EventBreadcrumb eventId={event.id} eventName={event.name} currentPage="Budget & Finances" />
+        <EventBreadcrumb eventId={event.id} eventName={event.name} currentPage="Aperçu" />
 
         <div className="min-h-[60vh] flex items-center justify-center py-6">
-          <div className="bg-white rounded-3xl p-6 sm:p-10 border border-gray-100 shadow-xl max-w-lg text-center relative overflow-hidden">
-            {/* Ruban décoratif */}
-            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#b8924a] via-[#f7e7ce] to-[#b8924a]" />
-
-            <div className="w-20 h-20 bg-gradient-to-br from-[#fbf7f0] to-[#f4ebe1] text-[#8f6f33] rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-inner border border-[#b8924a]/20">
-              <Lock size={34} strokeWidth={1.8} />
+          <div className="bg-white rounded-3xl p-6 sm:p-10 border border-gray-100 shadow-lg max-w-md text-center">
+            <div className="w-16 h-16 bg-[#f7efe2] text-[#8f6f33] rounded-2xl flex items-center justify-center mx-auto mb-5">
+              <Sparkles size={28} />
             </div>
 
-            <span className="inline-block px-3 py-1 rounded-full bg-[#b8924a]/10 text-[#8f6f33] text-[11px] font-bold uppercase tracking-wider mb-3">
-              Fonctionnalité Formule Gold
-            </span>
-
-            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-gray-900 mb-3">
-              Maîtrisez votre budget à 100%
+            <h2 className="font-serif text-2xl font-bold text-gray-900 mb-3">
+              Bientôt disponible
             </h2>
 
             <p className="text-gray-600 mb-6 text-sm leading-relaxed">
-              Votre formule actuelle (<strong className="text-gray-900">{event.plan || "Premium"}</strong>) inclut{" "}
-              <strong>l&apos;Invitation Digitale &amp; le Suivi des Réponses (RSVP)</strong>.
-              <br />
-              La gestion avancée du <strong>Budget</strong>, des <strong>Dépenses réelles</strong>, de la{" "}
-              <strong>Checklist Jour J</strong> et des <strong>Prestataires</strong> est exclusivement disponible avec la{" "}
-              <strong className="text-[#8f6f33]">Formule Gold</strong>.
+              Votre <strong>Formule Premium</strong> vous donne un accès complet à votre invitation interactive, au suivi des confirmations (RSVP) en direct et au livre d&apos;or de vos invités.
             </p>
 
-            <div className="bg-[#fcfaf7] border border-[#b8924a]/20 rounded-2xl p-4 text-left mb-6 space-y-2 text-xs text-gray-700">
-              <p className="font-semibold text-gray-900 flex items-center gap-1.5">
-                <Sparkles size={14} className="text-[#b8924a]" /> Ce que vous débloquez avec la Formule Gold :
-              </p>
-              <ul className="space-y-1.5 pl-5 list-disc text-gray-600">
-                <li>Suivi complet du budget prévu vs montant dépensé</li>
-                <li>Répartition automatique par catégorie de prestataire</li>
-                <li>Historique des acomptes et reste à charge calculé en direct</li>
-                <li>Checklist et rétroplanning personnalisés pour le Jour J</li>
-                <li>Accès direct au catalogue de prestataires certifiés</li>
-              </ul>
-            </div>
-
-            <div className="space-y-3">
-              <button
-                type="button"
-                onClick={handleUpgradeToGold}
-                disabled={isUpgrading}
-                className="w-full bg-gradient-to-r from-[#b8924a] via-[#c9a762] to-[#b8924a] hover:brightness-105 text-white px-6 py-4 rounded-xl text-sm font-bold shadow-lg shadow-[#b8924a]/25 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
-              >
-                {isUpgrading ? (
-                  <>
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    <span>Activation de la Formule Gold...</span>
-                  </>
-                ) : (
-                  <>
-                    <Sparkles size={16} />
-                    <span>Activer la Formule Gold pour cet événement</span>
-                  </>
-                )}
-              </button>
-
-              <Link
-                href={`/dashboard/events/${event.id}`}
-                className="block w-full py-3 text-xs text-gray-500 hover:text-gray-800 transition-colors font-medium"
-              >
-                Retour à l&apos;aperçu de l&apos;événement
-              </Link>
-            </div>
+            <Link
+              href={`/dashboard/events/${event.id}/invitations`}
+              className="block w-full bg-[#1f160f] hover:bg-[#312217] text-[#f7e7c2] px-6 py-3.5 rounded-full text-sm font-semibold transition-colors text-center"
+            >
+              Accéder à mon invitation &amp; RSVP
+            </Link>
           </div>
         </div>
       </div>

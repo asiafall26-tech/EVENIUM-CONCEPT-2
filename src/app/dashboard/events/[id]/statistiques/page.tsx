@@ -114,24 +114,21 @@ export default function StatistiquesPage({
     return <div className="p-4 sm:p-6 lg:p-8 text-gray-500 animate-pulse">Chargement des statistiques...</div>;
   }
 
-  if (event && (event.plan || "").toLowerCase() !== "gold") {
+  if (event) {
     return (
       <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full">
-        <EventBreadcrumb eventId={event.id} eventName={event.name} currentPage="Statistiques & Rapports" />
+        <EventBreadcrumb eventId={event.id} eventName={event.name} currentPage="Aperçu" />
         <div className="min-h-[60vh] flex items-center justify-center">
-          <div className="bg-white rounded-3xl p-5 sm:p-8 lg:p-10 border border-gray-100 shadow-xl max-w-md text-center">
-            <div className="w-20 h-20 bg-[#f5eee1] text-[#8f6f33] rounded-full flex items-center justify-center mx-auto mb-6">
-              <Lock size={32} />
-            </div>
-            <h2 className="font-serif text-2xl font-bold text-black mb-3">Fonctionnalité Gold</h2>
+          <div className="bg-white rounded-3xl p-6 sm:p-10 border border-gray-100 shadow-lg max-w-md text-center">
+            <h2 className="font-serif text-2xl font-bold text-black mb-3">Bientôt disponible</h2>
             <p className="text-gray-500 mb-8 text-sm leading-relaxed">
-              Le tableau de bord analytique et les statistiques avancées sont réservés aux organisateurs ayant souscrit à la formule Gold (Organisation complète).
+              Retrouvez toutes les confirmations de présence (RSVP) et les messages de vos invités directement dans l&apos;onglet Invitation &amp; Réponses.
             </p>
             <Link
-              href={`/dashboard/events/${event.id}/settings`}
-              className="block w-full bg-[#8f6f33] hover:bg-[#7a5e2b] text-white px-6 py-3.5 rounded-xl text-sm font-bold shadow-md shadow-[#8f6f33]/20 transition-colors text-center"
+              href={`/dashboard/events/${event.id}/invitations`}
+              className="block w-full bg-[#1f160f] hover:bg-[#312217] text-[#f7e7c2] px-6 py-3.5 rounded-full text-sm font-semibold transition-colors text-center"
             >
-              Évoluer vers la formule Gold
+              Accéder à mon invitation &amp; RSVP
             </Link>
           </div>
         </div>

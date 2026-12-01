@@ -286,15 +286,13 @@ export default function EventDashboardPage({
             </div>
             <div className="flex items-center gap-1.5 text-[#b8924a] font-bold text-sm sm:text-base sm:justify-end">
               <Sparkles size={16} className="shrink-0" />
-              <span>Formule {event.plan === "Gold" ? "Gold VIP" : "Premium"}</span>
+              <span>Formule Premium</span>
             </div>
-            {event.plan !== "Gold" && (
-              <div className="mt-1 sm:text-right">
-                <span className="inline-block bg-[#1f150e] text-[#f5dfaa] text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded shadow-xs">
-                  INVITATION + SUIVI DES RÉPONSES
-                </span>
-              </div>
-            )}
+            <div className="mt-1 sm:text-right">
+              <span className="inline-block bg-[#1f150e] text-[#f5dfaa] text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded shadow-xs">
+                INVITATION + SUIVI DES RÉPONSES
+              </span>
+            </div>
             <p className="text-xs text-gray-600 font-medium mt-1 sm:text-right">
               Modèle : <strong className="text-gray-900">{getInvitationModelName(event.invitationModelId)}</strong>
             </p>
@@ -345,28 +343,27 @@ export default function EventDashboardPage({
         />
       </div>
 
-      {/* ─────────────── DÉTAILS DE L'ÉVÉNEMENT (saisis à l'achat Premium / Gold, modifiables) ─────────────── */}
+      {/* ─────────────── DÉTAILS DE L'ÉVÉNEMENT ─────────────── */}
       {(() => {
         const d = eventDetailsFromRow(event);
-        if (!requiresEventDetails(event.plan) && !d.guestsCount && !d.budget && !hasExtraDetails(d)) return null;
+        if (!requiresEventDetails(event.plan) && !d.guestsCount && !hasExtraDetails(d)) return null;
         const facts = [
           { label: "Invités prévus", value: d.guestsCount ? `${Number(d.guestsCount).toLocaleString("fr-FR")} invités` : "" },
           { label: "Date", value: [d.date && new Date(d.date).toString() !== "Invalid Date" ? new Date(d.date).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : d.date, d.time && `à ${d.time}`].filter(Boolean).join(" ") },
           { label: "Lieu", value: d.location },
-          { label: "Budget prévisionnel", value: d.budget ? `${Number(d.budget).toLocaleString("fr-FR")} FCFA` : "" },
         ];
         return (
           <div className="bg-white rounded-2xl border border-gray-200 shadow-sm mb-8 overflow-hidden">
             <div className="px-6 sm:px-8 pt-6 flex items-start justify-between gap-4 flex-wrap">
               <div>
                 <p className="text-[11px] uppercase tracking-[0.25em] text-[#8f6f33]">Votre événement</p>
-                <h2 className="font-serif text-2xl text-gray-900 mt-1">Détails de l'événement</h2>
+                <h2 className="font-serif text-2xl text-gray-900 mt-1">Détails de l&apos;événement</h2>
               </div>
               <Link href={`/dashboard/events/${event.id}/settings`} className="shrink-0 text-sm font-semibold text-[#8f6f33] border border-[#b8924a]/40 rounded-lg px-4 py-2 hover:bg-[#f5eee1]">
                 Modifier
               </Link>
             </div>
-            <dl className="px-6 sm:px-8 py-6 grid grid-cols-2 lg:grid-cols-4 gap-5">
+            <dl className="px-6 sm:px-8 py-6 grid grid-cols-1 sm:grid-cols-3 gap-5">
               {facts.map((f) => (
                 <div key={f.label}>
                   <dt className="text-[11px] uppercase tracking-wider text-gray-500">{f.label}</dt>
@@ -374,31 +371,17 @@ export default function EventDashboardPage({
                 </div>
               ))}
             </dl>
-            {hasExtraDetails(d) && (
-              <div className="px-6 sm:px-8 pb-6 pt-5 border-t border-gray-100 grid grid-cols-1 md:grid-cols-2 gap-5">
-                {d.prestationsRecherchees.length > 0 && (
-                  <div className="md:col-span-2">
-                    <p className="text-[11px] uppercase tracking-wider text-gray-500 mb-2">Prestations recherchées</p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {d.prestationsRecherchees.map((p) => (
-                        <span key={p} className="px-3 py-1 rounded-full text-xs bg-[#f5eee1] text-[#7a5e2b] border border-[#e4d8c4]">{p}</span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                {d.notes && (
-                  <div className="md:col-span-2">
-                    <p className="text-[11px] uppercase tracking-wider text-gray-500">Informations importantes</p>
-                    <p className="mt-1 text-sm text-gray-900 whitespace-pre-wrap">{d.notes}</p>
-                  </div>
-                )}
+            {d.notes && (
+              <div className="px-6 sm:px-8 pb-6 pt-5 border-t border-gray-100">
+                <p className="text-[11px] uppercase tracking-wider text-gray-500">Informations importantes</p>
+                <p className="mt-1 text-sm text-gray-900 whitespace-pre-wrap">{d.notes}</p>
               </div>
             )}
           </div>
         );
       })()}
 
-      <div className={`grid grid-cols-1 md:grid-cols-2 ${event.plan === "Gold" ? "lg:grid-cols-4" : "lg:grid-cols-3"} gap-6 mb-8`}>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
         {/* Formule Card */}
         <Link href={`/dashboard/events/${event.id}/settings`} className="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm flex flex-col relative overflow-hidden hover:border-[#b8924a]/50 hover:shadow-md transition-all group">
           <div className="absolute top-0 right-0 p-3 opacity-[0.03]">
@@ -406,92 +389,32 @@ export default function EventDashboardPage({
           </div>
           <div className="flex justify-between items-start mb-4 text-gray-600 font-medium relative z-10">
             <div className="flex items-center gap-2 group-hover:text-[#8f6f33] transition-colors">
-              <Sparkles size={18} className="text-accent" /> Formule {event.plan === "Gold" ? "Gold VIP" : "Premium"}
+              <Sparkles size={18} className="text-accent" /> Formule Premium
             </div>
             <span className="bg-accent/10 text-accent px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider">
               {event.format === "Animée" ? "Animée · Musique" : "Statique · Sans son"}
             </span>
           </div>
-          {event.plan !== "Gold" && (
-            <div className="mb-2 relative z-10">
-              <span className="inline-block bg-[#1f150e] text-[#f5dfaa] text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded shadow-xs">
-                INVITATION + SUIVI DES RÉPONSES
-              </span>
-            </div>
-          )}
+          <div className="mb-2 relative z-10">
+            <span className="inline-block bg-[#1f150e] text-[#f5dfaa] text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded shadow-xs">
+              INVITATION + SUIVI DES RÉPONSES
+            </span>
+          </div>
           <div className="mb-2 relative z-10">
             <span className="text-3xl font-semibold">
-              {event.plan === "Gold"
-                ? (event.format === "Animée" ? "20 000" : "15 000")
-                : (event.format === "Animée" ? "10 000" : "7 500")}
+              {event.format === "Animée" ? "10 000" : "7 500"}
             </span>
             <span className="text-gray-500 text-sm ml-1">FCFA</span>
           </div>
           <p className="text-sm text-gray-500 mb-4">Paiement unique réglé</p>
 
           <ul className="text-xs text-gray-500 space-y-1.5 mt-auto relative z-10">
-            {event.plan === "Gold" ? (
-              <>
-                <li>• Catalogue prestataires certifiés &amp; devis directs</li>
-                <li>• Suivi du budget global &amp; dépenses</li>
-                <li>• To-do list &amp; Planning Jour J</li>
-                <li>• Suivi des réponses RSVP &amp; Livre d&apos;or</li>
-              </>
-            ) : (
-              <>
-                <li>• Envoi d&apos;invitations illimité</li>
-                <li>• Suivi des réponses (RSVP) en direct</li>
-                <li>• Livre d&apos;or &amp; vœux des invités</li>
-                <li>• {event.format === "Animée" ? "Musique d'ambiance & galerie photos" : "Carte digitale haute définition"}</li>
-              </>
-            )}
+            <li>• Envoi d&apos;invitations illimité</li>
+            <li>• Suivi des réponses (RSVP) en direct</li>
+            <li>• Livre d&apos;or &amp; vœux des invités</li>
+            <li>• {event.format === "Animée" ? "Musique d'ambiance & galerie photos" : "Carte digitale haute définition"}</li>
           </ul>
         </Link>
-
-        {/* Budget Card (Gold Only) */}
-        {(() => {
-          const isGold = (event.plan || "").toLowerCase() === "gold";
-          return isGold ? (
-            <Link href={`/dashboard/events/${event.id}/budget`} className="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm flex flex-col hover:border-[#b8924a]/50 hover:shadow-md transition-all group">
-              <div className="flex items-center gap-2 mb-4 text-gray-600 font-medium group-hover:text-[#8f6f33] transition-colors">
-                <Wallet size={18} /> Budget &amp; Finances
-              </div>
-              <div className="mb-2">
-                <span className="text-3xl font-semibold">{budget.spent.toLocaleString()}</span>
-                <span className="text-gray-500 text-sm ml-1">FCFA dépensés</span>
-              </div>
-              <p className="text-sm text-gray-500 mb-4">Sur un total de {budget.total.toLocaleString()} FCFA</p>
-              <div className="w-full bg-gray-100 rounded-full h-2 mt-auto overflow-hidden">
-                <div
-                  className="bg-primary h-2 rounded-full"
-                  style={{ width: `${budget.total > 0 ? Math.min(100, (budget.spent / budget.total) * 100) : 0}%` }}
-                />
-              </div>
-            </Link>
-          ) : (
-            <Link href={`/dashboard/events/${event.id}/budget`} className="bg-gradient-to-br from-[#1c1209] via-[#24170d] to-[#140b06] text-[#f7eedc] rounded-2xl p-6 border border-[#c9a45e]/40 shadow-sm hover:border-[#c9a45e] hover:shadow-lg transition-all flex flex-col justify-between group relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-[#c9a45e]/15 rounded-full blur-xl pointer-events-none" />
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#d4af37] bg-[#c9a45e]/20 px-2 py-0.5 rounded-full">
-                    Formule Gold VIP
-                  </span>
-                  <Sparkles size={16} className="text-[#d4af37]" />
-                </div>
-                <h4 className="font-serif text-lg font-bold text-white mb-1 group-hover:text-[#f0d999] transition-colors">
-                  Suivi du Budget &amp; Finances
-                </h4>
-                <p className="text-xs text-gray-300 leading-relaxed mb-3">
-                  Débloquez le suivi du budget, les dépenses réelles, la to-do list et le catalogue de prestataires certifiés.
-                </p>
-              </div>
-              <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs font-semibold text-[#f0d999]">
-                <span>Débloquer la Formule Gold</span>
-                <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
-              </div>
-            </Link>
-          );
-        })()}
 
         {/* Guests Card */}
         <Link href={`/dashboard/events/${event.id}/invitations#rsvps`} className="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm hover:border-[#b8924a]/50 hover:shadow-md transition-all group flex flex-col">
@@ -513,50 +436,6 @@ export default function EventDashboardPage({
             Livre d&apos;or &amp; vœux inclus
           </p>
         </Link>
-
-        {/* Tasks Card (Gold Only) */}
-        {(() => {
-          const isGold = (event.plan || "").toLowerCase() === "gold";
-          return isGold ? (
-            <Link href={`/dashboard/events/${event.id}/checklist`} className="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm hover:border-[#b8924a]/50 hover:shadow-md transition-all group flex flex-col">
-              <div className="flex items-center gap-2 mb-4 text-gray-600 font-medium group-hover:text-[#8f6f33] transition-colors">
-                <CheckSquare size={18} /> To-do List &amp; Planning
-              </div>
-              <div className="mb-2">
-                <span className="text-3xl font-semibold">{tasks.completed}</span>
-                <span className="text-gray-500 text-sm ml-1">/ {tasks.total} tâches</span>
-              </div>
-              <p className="text-sm text-gray-500 mb-4">{tasks.total - tasks.completed} tâches restantes</p>
-              <div className="w-full bg-gray-100 rounded-full h-2 mt-auto overflow-hidden">
-                <div
-                  className="bg-accent h-2 rounded-full"
-                  style={{ width: `${tasks.total > 0 ? (tasks.completed / tasks.total) * 100 : 0}%` }}
-                />
-              </div>
-            </Link>
-          ) : (
-            <Link href={`/dashboard/events/${event.id}/checklist`} className="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm hover:border-[#b8924a]/50 hover:shadow-md transition-all group flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between mb-3 text-gray-500">
-                  <span className="flex items-center gap-2 font-medium text-xs"><CheckSquare size={16} /> To-do List &amp; Planning</span>
-                  <span className="text-[10px] font-bold text-[#b8924a] bg-[#b8924a]/10 px-2 py-0.5 rounded-full flex items-center gap-1">
-                    <Lock size={10} /> Gold
-                  </span>
-                </div>
-                <h4 className="font-serif text-lg font-bold text-gray-900 mb-1">
-                  Rétroplanning Jour J
-                </h4>
-                <p className="text-xs text-gray-500 leading-relaxed">
-                  Gérez chaque étape clé de vos préparatifs avec une to-do list sur-mesure.
-                </p>
-              </div>
-              <div className="pt-3 border-t border-gray-100 flex items-center justify-between text-xs font-semibold text-[#8f6f33] mt-4">
-                <span>Découvrir la To-do List</span>
-                <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
-              </div>
-            </Link>
-          );
-        })()}
       </div>
 
       {/* VŒUX & MOTS DOUX REÇUS DES INVITÉS */}

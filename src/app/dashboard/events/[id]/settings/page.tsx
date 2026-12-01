@@ -238,38 +238,32 @@ export default function EventSettingsPage({
           </div>
         </div>
 
-        {/* SECTION 3: Formule Evenium & Évolution */}
+        {/* SECTION 3: Formule Evenium */}
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200/90 shadow-xs space-y-4">
           <div>
             <h3 className="font-serif text-lg font-bold text-stone-900">
               Formule Evenium souscrite
             </h3>
             <p className="text-xs text-stone-500 mt-0.5">
-              Débloque vos fonctionnalités avancées (site vitrine, QR code invité, gestion de budget, catalogue).
+              Inclut votre invitation interactive, le suivi complet des confirmations (RSVP) et le livre d&apos;or.
             </p>
           </div>
 
           <div className="bg-[#fbf7f0] border border-[#b8924a]/40 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-[#8f6f33] block mb-1">
-                Formule {event.plan === "Gold" ? "Gold VIP" : "Premium"}
+                Formule Premium
               </span>
               <p className="text-sm font-bold text-stone-900">
-                {event.plan === "Gold"
-                  ? "Formule Gold VIP — Organisation complète (Invitation, RSVP, Budget, Checklist, Prestataires, Statistiques)"
-                  : "Formule Premium — Invitation interactive & Suivi complet des réponses (RSVP & Livre d'or)"}
+                Formule Premium — Invitation interactive &amp; Suivi complet des réponses (RSVP &amp; Livre d&apos;or)
               </p>
               <p className="text-xs text-stone-500 mt-0.5">
                 Valable pendant toute la durée de préparation de votre événement.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => alert("Votre demande d'évolution de formule a bien été transmise à votre conseiller Evenium.")}
-              className="px-4 py-2 rounded-xl bg-white text-[#8f6f33] border border-[#b8924a]/30 text-xs font-bold hover:bg-[#efe6d6] transition-colors shrink-0 cursor-pointer"
-            >
-              Changer de formule
-            </button>
+            <span className="px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold shrink-0">
+              Active
+            </span>
           </div>
         </div>
 
