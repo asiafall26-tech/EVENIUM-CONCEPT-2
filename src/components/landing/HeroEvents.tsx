@@ -22,7 +22,7 @@ export default function HeroEvents() {
           className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/85 border border-[#d9c08c]/55 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#8f6f33] shadow-xs"
         >
           <Sparkles size={12} className="text-[#b8924a]" />
-          <span>Maison d&apos;invitations digitales</span>
+          <span>L&apos;élite de l&apos;événementiel</span>
         </motion.span>
 
         <motion.h1
