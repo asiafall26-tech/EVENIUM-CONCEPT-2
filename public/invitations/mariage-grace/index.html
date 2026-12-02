@@ -1016,55 +1016,91 @@ if (location.hash === "#edition") setTimeout(openEditor, 400);
 /* ===================== mode vitrine mobile auto (accueil Evenium) ===================== */
 if (location.search.includes("autoShowcase=1")) {
   const scStyle = document.createElement("style");
-  scStyle.textContent = "html,body,.deck{scrollbar-width:none;-ms-overflow-style:none;}html::-webkit-scrollbar,body::-webkit-scrollbar,.deck::-webkit-scrollbar{display:none!important;}#customBtn,.ed-bar,#musicBtn,#dots{display:none!important;}";
+  scStyle.textContent =
+    "html,body{scroll-snap-type:none!important;scroll-behavior:auto!important;overscroll-behavior-y:contain;}" +
+    "html,body,.deck{scrollbar-width:none;-ms-overflow-style:none;}" +
+    "html::-webkit-scrollbar,body::-webkit-scrollbar,.deck::-webkit-scrollbar{display:none!important;}" +
+    "#customBtn,.ed-bar,#musicBtn,#dots{display:none!important;}";
   document.head.appendChild(scStyle);
 
   let userPaused = false;
-  let tourTimer = null;
+  let rafId = null;
+  let waitTimer = null;
+  let openTimer = null;
+  let startTourTimer = null;
   let secIdx = 0;
+
+  const clearAllTimers = () => {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    if (waitTimer) { clearTimeout(waitTimer); waitTimer = null; }
+    if (openTimer) { clearTimeout(openTimer); openTimer = null; }
+    if (startTourTimer) { clearTimeout(startTourTimer); startTourTimer = null; }
+  };
 
   const stopTour = () => {
     userPaused = true;
-    if (tourTimer) { clearInterval(tourTimer); tourTimer = null; }
+    clearAllTimers();
   };
   ["wheel", "touchstart", "pointerdown"].forEach(evName => {
     window.addEventListener(evName, stopTour, { passive: true });
   });
 
-  const scrollToSec = (idx) => {
-    const secs = $$(".sec");
-    if (!secs.length) return;
-    const target = secs[idx % secs.length];
-    if (!target) return;
-    if (deck && deck.scrollHeight > deck.clientHeight + 20) {
-      deck.scrollTo({ top: target.offsetTop, behavior: "smooth" });
-    } else {
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
+  // Défilement interne ultra-doux (NE touche JAMAIS la page parente)
+  const smoothScrollInternal = (targetY, durationMs, onDone) => {
+    if (userPaused) return;
+    const startY = window.scrollY || document.documentElement.scrollTop || 0;
+    const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const destY = Math.min(Math.max(0, targetY), maxY);
+    const diff = destY - startY;
+    if (Math.abs(diff) < 2) {
+      if (onDone) onDone();
+      return;
     }
+    const startTime = performance.now();
+    const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+    const step = (now) => {
+      if (userPaused) return;
+      const p = Math.min(1, (now - startTime) / durationMs);
+      const y = startY + diff * easeInOutCubic(p);
+      window.scrollTo(0, y);
+      if (p < 1) {
+        rafId = requestAnimationFrame(step);
+      } else {
+        rafId = null;
+        if (onDone) onDone();
+      }
+    };
+    rafId = requestAnimationFrame(step);
   };
 
-  const startTour = () => {
-    if (tourTimer) clearInterval(tourTimer);
-    secIdx = 0;
-    tourTimer = setInterval(() => {
+  const scheduleNextSection = () => {
+    if (userPaused) return;
+    waitTimer = setTimeout(() => {
       if (userPaused) return;
       const secs = $$(".sec");
       if (secs.length < 2) return;
       secIdx = (secIdx + 1) % secs.length;
-      scrollToSec(secIdx);
-    }, 3600);
+      const target = secs[secIdx];
+      if (!target) return;
+      const targetTop = target.getBoundingClientRect().top + (window.scrollY || document.documentElement.scrollTop || 0);
+      const dur = secIdx === 0 ? 1100 : 1650;
+      smoothScrollInternal(targetTop, dur, scheduleNextSection);
+    }, secIdx === 0 ? 3800 : 3400);
   };
 
   const runAutoOpen = () => {
     userPaused = false;
-    if (tourTimer) { clearInterval(tourTimer); tourTimer = null; }
-    setTimeout(() => {
+    clearAllTimers();
+    secIdx = 0;
+    openTimer = setTimeout(() => {
+      if (userPaused) return;
       openInvitation();
-      setTimeout(() => {
+      startTourTimer = setTimeout(() => {
         if (!named) showNames();
-        if (!userPaused) startTour();
-      }, 5200);
-    }, 850);
+        if (!userPaused) scheduleNextSection();
+      }, 5400);
+    }, 750);
   };
 
   runAutoOpen();
@@ -1072,7 +1108,7 @@ if (location.search.includes("autoShowcase=1")) {
   window.addEventListener("message", (ev) => {
     if (!ev.data || ev.data.type !== "evenium:replay-showcase") return;
     userPaused = false;
-    if (tourTimer) { clearInterval(tourTimer); tourTimer = null; }
+    clearAllTimers();
     opened = false;
     named = false;
     body.classList.add("locked");
@@ -1080,8 +1116,7 @@ if (location.search.includes("autoShowcase=1")) {
     if (op) op.classList.remove("named", "fly", "ended", "opening");
     const c = $("#cover");
     if (c) c.classList.remove("open", "gone");
-    if (deck) deck.scrollTo({ top: 0, behavior: "instant" });
-    else window.scrollTo(0, 0);
+    window.scrollTo(0, 0);
     runAutoOpen();
   });
 }

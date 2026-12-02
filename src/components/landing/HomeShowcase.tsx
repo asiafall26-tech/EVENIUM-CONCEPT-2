@@ -3,7 +3,7 @@
 import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import ModelCard from "@/components/landing/ModelCard";
-import { ArrowRight, Sparkles, Heart, Calendar, Eye } from "lucide-react";
+import { ArrowRight, Eye } from "lucide-react";
 import Reveal from "@/components/landing/Reveal";
 import SectionHeading from "@/components/landing/SectionHeading";
 import type { InvitationModel } from "@/data/mock/invitations";
@@ -20,7 +20,7 @@ import {
   type ServiceCategory,
   FALLBACK_CATEGORIES,
 } from "@/lib/serviceCategories";
-import { SERVICE_EVENT_FILTERS, EVENT_TYPE_ICONS } from "@/lib/eventTypes";
+import { SERVICE_EVENT_FILTERS } from "@/lib/eventTypes";
 
 interface HomeShowcaseProps {
   initialModels: InvitationModel[];
@@ -48,9 +48,7 @@ export default function HomeShowcase({ initialModels }: HomeShowcaseProps) {
         ]);
         const ordered = buildShowcase(rows, customs);
         setShowcaseModels(ordered);
-        if (cats && cats.length > 0) {
-          setCategories(cats);
-        }
+        if (cats && cats.length > 0) setCategories(cats);
       } catch (err) {
         console.error("Erreur lors de l'actualisation des modèles vitrine :", err);
       }
@@ -82,46 +80,40 @@ export default function HomeShowcase({ initialModels }: HomeShowcaseProps) {
     };
   }, []);
 
-  // Événements réellement disponibles dans la vitrine d'accueil pour la catégorie active
+  // Catégories réellement peuplées (évite les onglets vides encombrants sur la vitrine d'accueil)
+  const populatedCategories = useMemo(() => {
+    const active = categories.filter((c) =>
+      showcaseModels.some((m) => modelMatchesCategory(m, c.slug))
+    );
+    return active.length > 0 ? active : categories;
+  }, [categories, showcaseModels]);
+
+  // Événements réellement disponibles pour la catégorie active
   const homeAvailableEvents = useMemo(() => {
     const base = showcaseModels.filter((m) => modelMatchesCategory(m, selectedCategory));
-    const counts: Record<string, number> = {};
+    const list: string[] = [];
     for (const evt of SERVICE_EVENT_FILTERS) {
-      const c = base.filter((m) => modelMatchesEvent(m, evt)).length;
-      if (c > 0) counts[evt] = c;
+      if (base.some((m) => modelMatchesEvent(m, evt))) {
+        list.push(evt);
+      }
     }
-    return Object.keys(counts).map((name) => ({
-      name,
-      count: counts[name],
-      icon: EVENT_TYPE_ICONS[name as keyof typeof EVENT_TYPE_ICONS] || "🎉",
-    }));
+    return list;
   }, [showcaseModels, selectedCategory]);
 
-  // Filtrage strict par catégorie et par événement sélectionné
+  // Modèles affichés
   const displayedModels = useMemo(() => {
     let list = showcaseModels.filter((m) => modelMatchesCategory(m, selectedCategory));
-    if (selectedEvent !== "all" && selectedEvent !== "Tous" && selectedEvent !== "tous") {
+    if (selectedEvent !== "all") {
       list = list.filter((m) => modelMatchesEvent(m, selectedEvent));
     }
     return list.slice(0, 8);
   }, [showcaseModels, selectedCategory, selectedEvent]);
 
-  const activeCategory = categories.find((c) => c.slug === selectedCategory) || categories[0];
-
-  const getCategoryIcon = (slug: string) => {
-    if (slug === "invitations" || slug === "evenementielles") return <span className="text-sm">🎉</span>;
-    if (slug === "voeux" || slug === "celebrations") return <span className="text-sm">🎁</span>;
-    if (slug === "mots_doux") return <span className="text-sm">💌</span>;
-    if (slug === "couple") return <span className="text-sm">❤️</span>;
-    return <span className="text-sm">✨</span>;
-  };
-
   return (
     <section
-      className="py-24 sm:py-32 px-5 sm:px-8 lg:px-10 bg-white"
       style={{
         backgroundColor: "#ffffff",
-        padding: "clamp(4rem, 7vw, 6.25rem) clamp(1.25rem, 4vw, 2.5rem)",
+        padding: "clamp(4rem, 7vw, 6.5rem) clamp(1.15rem, 4vw, 2.5rem)",
       }}
     >
       <div className="max-w-7xl mx-auto">
@@ -132,68 +124,42 @@ export default function HomeShowcase({ initialModels }: HomeShowcaseProps) {
               Nos <span className="italic text-gold-foil font-normal">Modèles</span>
             </>
           }
-          className="mb-10 md:mb-14"
+          className="mb-8 md:mb-12"
         />
 
-        {/* Sélecteur des catégories épuré */}
-        <div className="flex justify-center mb-6 sm:mb-8">
-          <div className="bg-[#fbf8f3] border border-[#e4d8c4] p-1.5 rounded-2xl sm:rounded-full inline-flex flex-wrap justify-center gap-1.5 shadow-2xs max-w-full">
-            {categories.map((cat) => {
-              const isSelected = selectedCategory === cat.slug;
-              return (
-                <button
-                  key={cat.id || cat.slug}
-                  type="button"
-                  onClick={() => {
-                    setSelectedCategory(cat.slug);
-                    setSelectedEvent("all");
-                  }}
-                  className={`px-4 sm:px-6 py-2.5 rounded-xl sm:rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer ${isSelected
-                      ? "bg-[#1f150e] text-[#f5dfaa] shadow-xs"
-                      : "text-neutral-700 hover:text-neutral-900 hover:bg-white/80"
-                    }`}
-                  style={
-                    isSelected
-                      ? { background: "linear-gradient(180deg, #3b2717, #150d07)", color: "#f0d999" }
-                      : undefined
-                  }
-                >
-                  {getCategoryIcon(cat.slug)}
-                  <span>{cat.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Filtre par événement */}
-        {homeAvailableEvents.length > 0 && (
-          <div className="flex justify-center -mt-1 mb-10 max-w-5xl mx-auto px-2">
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1.5 px-2.5 bg-[#fbf8f3] rounded-full border border-[#e4d8c4] scroll-smooth max-w-full">
-              <button
-                type="button"
-                onClick={() => setSelectedEvent("all")}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${selectedEvent === "all"
-                    ? "bg-neutral-900 text-[#f5dfaa] shadow-xs"
-                    : "text-neutral-600 hover:text-neutral-900"
-                  }`}
-              >
-                Tous
-              </button>
-              {homeAvailableEvents.map((evt) => {
-                const isSelected = selectedEvent.toLowerCase() === evt.name.toLowerCase();
+        {/* Onglets catégories sobres (affichés uniquement si plusieurs catégories ont des modèles) */}
+        {populatedCategories.length > 1 && (
+          <div
+            style={{
+              borderBottom: "1px solid #ece2d2",
+              marginBottom: "1.5rem",
+            }}
+          >
+            <div
+              className="flex items-center justify-center overflow-x-auto no-scrollbar"
+              style={{ gap: "clamp(1.25rem, 3.5vw, 2.5rem)" }}
+            >
+              {populatedCategories.map((cat) => {
+                const isSelected = selectedCategory === cat.slug;
                 return (
                   <button
-                    key={evt.name}
+                    key={cat.id || cat.slug}
                     type="button"
-                    onClick={() => setSelectedEvent(isSelected ? "all" : evt.name)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${isSelected
-                        ? "bg-neutral-900 text-[#f5dfaa] font-semibold shadow-xs"
-                        : "text-neutral-600 hover:text-neutral-900 hover:bg-white/70"
-                      }`}
+                    onClick={() => {
+                      setSelectedCategory(cat.slug);
+                      setSelectedEvent("all");
+                    }}
+                    className="shrink-0 whitespace-nowrap transition-colors cursor-pointer"
+                    style={{
+                      padding: "0.75rem 0.25rem",
+                      fontSize: "0.88rem",
+                      fontWeight: isSelected ? 600 : 500,
+                      color: isSelected ? "#1d120a" : "#7c6f60",
+                      borderBottom: isSelected ? "2px solid #b8924a" : "2px solid transparent",
+                      marginBottom: "-1px",
+                    }}
                   >
-                    <span>{evt.icon}</span>
-                    <span>{evt.name}</span>
+                    {cat.label}
                   </button>
                 );
               })}
@@ -201,12 +167,73 @@ export default function HomeShowcase({ initialModels }: HomeShowcaseProps) {
           </div>
         )}
 
+        {/* Filtre par type d'événement — 1 seule rangée sobre, sans emojis */}
+        {homeAvailableEvents.length > 1 && (
+          <div
+            className="flex items-center justify-start sm:justify-center overflow-x-auto no-scrollbar"
+            style={{
+              gap: "0.55rem",
+              marginBottom: "clamp(1.75rem, 3.5vw, 2.5rem)",
+              padding: "0.15rem 0",
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setSelectedEvent("all")}
+              className="shrink-0 whitespace-nowrap rounded-full transition-all cursor-pointer"
+              style={{
+                padding: "0.52rem 1.1rem",
+                fontSize: "0.78rem",
+                fontWeight: 600,
+                backgroundColor: selectedEvent === "all" ? "#1d120a" : "#fbf7f0",
+                color: selectedEvent === "all" ? "#f5dfaa" : "#5a4d3f",
+                border: selectedEvent === "all" ? "1px solid #1d120a" : "1px solid #e4d8c4",
+              }}
+            >
+              Tous
+            </button>
+            {homeAvailableEvents.map((evt) => {
+              const isSelected = selectedEvent.toLowerCase() === evt.toLowerCase();
+              return (
+                <button
+                  key={evt}
+                  type="button"
+                  onClick={() => setSelectedEvent(isSelected ? "all" : evt)}
+                  className="shrink-0 whitespace-nowrap rounded-full transition-all cursor-pointer"
+                  style={{
+                    padding: "0.52rem 1.1rem",
+                    fontSize: "0.78rem",
+                    fontWeight: isSelected ? 600 : 500,
+                    backgroundColor: isSelected ? "#1d120a" : "#fbf7f0",
+                    color: isSelected ? "#f5dfaa" : "#5a4d3f",
+                    border: isSelected ? "1px solid #1d120a" : "1px solid #e4d8c4",
+                  }}
+                >
+                  {evt}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         {displayedModels.length === 0 ? (
-          <div className="text-center py-14 text-neutral-500 bg-[#fbf8f3] rounded-3xl border border-[#e4d8c4] max-w-lg mx-auto p-8 mb-12">
-            <p className="font-serif text-xl text-neutral-800 mb-4">Nouveaux modèles bientôt disponibles.</p>
+          <div
+            className="text-center max-w-lg mx-auto"
+            style={{
+              backgroundColor: "#fbf8f3",
+              borderRadius: "1.75rem",
+              border: "1px solid #e4d8c4",
+              padding: "2.5rem 1.75rem",
+              marginBottom: "2.5rem",
+            }}
+          >
+            <p className="font-serif" style={{ fontSize: "1.25rem", color: "#1d120a", marginBottom: "0.85rem" }}>
+              Nouveaux modèles bientôt disponibles.
+            </p>
             <Link
-              href="/invitations?cat=tous"
-              className="inline-flex items-center gap-2 text-xs font-semibold text-[#8f6f33] hover:underline"
+              href="/invitations"
+              className="inline-flex items-center gap-2 hover:underline"
+              style={{ fontSize: "0.8rem", fontWeight: 600, color: "#8f6f33" }}
             >
               <Eye size={14} /> Voir tous les modèles
             </Link>
@@ -215,9 +242,13 @@ export default function HomeShowcase({ initialModels }: HomeShowcaseProps) {
           <Reveal
             className={
               displayedModels.length >= 3
-                ? "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 mb-12"
-                : "flex flex-wrap justify-center gap-4 sm:gap-6 mb-12"
+                ? "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
+                : "flex flex-wrap justify-center"
             }
+            style={{
+              gap: "clamp(0.9rem, 2.2vw, 1.5rem)",
+              marginBottom: "clamp(2.25rem, 4.5vw, 3.25rem)",
+            }}
           >
             {displayedModels.map((model) => (
               <ModelCard
@@ -240,11 +271,19 @@ export default function HomeShowcase({ initialModels }: HomeShowcaseProps) {
 
         <div className="text-center">
           <Link
-            href={`/invitations?cat=${selectedCategory}`}
-            className="btn-lux px-9 py-4 text-xs sm:text-sm group"
+            href="/invitations"
+            className="btn-lux group"
+            style={{
+              padding: "1rem 2.25rem",
+              fontSize: "0.78rem",
+            }}
           >
-            <span>Voir tous les modèles</span>
-            <ArrowRight size={16} strokeWidth={1.75} className="text-[#f0d999] transition-transform group-hover:translate-x-1" />
+            <span>Voir toute la collection</span>
+            <ArrowRight
+              size={16}
+              strokeWidth={1.75}
+              className="text-[#f0d999] transition-transform group-hover:translate-x-1"
+            />
           </Link>
         </div>
       </div>
