@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Check, RotateCcw } from "lucide-react";
 
 const MODEL_IFRAME_SRC =
-  "/m/mariage-grace/index.html?demo=1&hideEdit=1&hideCta=1&autoShowcase=1";
+  "/m/loy/index.html?demo=1&hideEdit=1&hideCta=1&autoShowcase=1";
 
 const HIGHLIGHTS = [
   "Vidéo d'ouverture & musique d'ambiance",
@@ -142,7 +142,7 @@ export default function MobileModelShowcase() {
             style={{ gap: "0.85rem" }}
           >
             <Link
-              href="/create?model=custom%3Amariage-grace"
+              href="/create?model=custom%3Aloy"
               className="btn-gold-foil inline-flex items-center justify-center gap-2.5 rounded-full font-bold uppercase w-full sm:w-auto group"
               style={{
                 padding: "1rem 1.9rem",
@@ -311,7 +311,7 @@ export default function MobileModelShowcase() {
                     <iframe
                       ref={iframeRef}
                       src={MODEL_IFRAME_SRC}
-                      title="Démonstration — Mariage Grâce & Emmanuel"
+                      title="Démonstration — Loy · Lin & Or"
                       allow="autoplay"
                       style={{
                         width: "100%",
@@ -323,8 +323,8 @@ export default function MobileModelShowcase() {
                     />
                   ) : (
                     <img
-                      src="/invitations/mariage-grace/ouverture.jpg"
-                      alt="Mariage Grâce & Emmanuel — Lin & Or"
+                      src="/invitations/loy/media/ouverture.jpg"
+                      alt="Loy · Lin & Or"
                       style={{
                         width: "100%",
                         height: "100%",

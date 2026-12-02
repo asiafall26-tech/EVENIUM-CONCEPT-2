@@ -70,8 +70,10 @@ import {
   customValues,
   fetchCustomModel,
   fetchCustomModels,
+  hasNativeStudio,
   invalidateCustomModelsCache,
   isCustomModelId,
+  nativeStudioDraftKey,
   slugOfModelId,
   withoutMusicValues,
   type CustomModelRow,
@@ -615,6 +617,33 @@ function CreateExpressStudioContent({
     setIsCheckoutModalOpen(true);
   };
 
+  // Studio natif (modèle avec son propre éditeur, ex. Loy) : une seule barre Modifier en ligne · Aperçu · Sauvegarder
+  const selectedSlug = isCustomModelId(selectedModelId) ? slugOfModelId(selectedModelId) : null;
+  const isNativeStudio = hasNativeStudio(selectedSlug);
+  const [studioTab, setStudioTab] = useState<'edit' | 'preview'>('edit');
+  const [studioBusy, setStudioBusy] = useState(0);
+  const [studioReady, setStudioReady] = useState(false);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setStudioTab('edit');
+    setStudioBusy(0);
+    setStudioReady(false);
+  }, [selectedModelId, hasChosenModel]);
+  const switchStudioTab = (tab: 'edit' | 'preview') => {
+    setStudioTab(tab);
+    try {
+      iframeRef.current?.contentWindow?.postMessage({ type: 'loy:tab', tab }, window.location.origin);
+    } catch { }
+  };
+  const handleStudioSave = () => {
+    if (studioBusy > 0) return;
+    // Dernier état de l'éditeur (déjà reçu en direct), puis tunnel de paiement
+    try {
+      iframeRef.current?.contentWindow?.postMessage({ type: 'loy:get' }, window.location.origin);
+    } catch { }
+    setTimeout(() => setIsCheckoutModalOpen(true), 120);
+  };
+
   // Raccourci clavier universel Échap pour fermer les modales et studios
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -660,6 +689,17 @@ function CreateExpressStudioContent({
     window.addEventListener('evenium:open-checkout', handleCheckout);
 
     const handleMessage = (e: MessageEvent) => {
+      // Seules les pages des modèles (même domaine) dialoguent avec le studio
+      if (e.origin !== window.location.origin) return;
+      if (e.data?.type === 'loy:busy') {
+        setStudioBusy(Math.max(0, Number(e.data.busy) || 0));
+        return;
+      }
+      if (e.data?.type === 'loy:ready') {
+        setStudioReady(true);
+        return;
+      }
+      if (e.data?.type === 'evenium:content-change' && e.data?.content?.config) setStudioReady(true);
       if (e.data?.type === 'evenium:close-preview') handleClose();
       if (e.data?.type === 'evenium:open-checkout') handleCheckout();
       if (
@@ -675,9 +715,8 @@ function CreateExpressStudioContent({
           else if (currentId === IVOIRE_MODEL_ID) setIvoireContent((prev: any) => ({ ...prev, ...updated }));
           else if (currentId === ROSE_OR_MODEL_ID) setRoseOrContent((prev: any) => ({ ...prev, ...updated }));
           else if (currentId === ANNIVERSAIRE_MODEL_ID) setAnniversaireContent((prev: any) => ({ ...prev, ...updated }));
-          else {
-            const m = customOf(currentId);
-            if (m) setCustomContents((all) => ({ ...all, [customModelId(m.slug)]: updated }));
+          else if (isCustomModelId(currentId)) {
+            setCustomContents((all) => ({ ...all, [customModelId(slugOfModelId(currentId))]: updated }));
           }
         }
       }
@@ -755,7 +794,9 @@ function CreateExpressStudioContent({
     else if (selectedModelId === ANNIVERSAIRE_MODEL_ID) base = "/invitation-anniversaire";
     else if (isCustomModelId(selectedModelId)) {
       const custom = customOf(selectedModelId);
-      base = custom ? customModelUrl(custom) : `/m/${selectedModelId.slice(7)}/index.html`;
+      base = custom ? customModelUrl(custom) : `/m/${slugOfModelId(selectedModelId)}/index.html`;
+      // Éditeur intégré au modèle : ouvert directement, sans barre interne (celle du site suffit)
+      if (hasNativeStudio(slugOfModelId(selectedModelId))) return `${base}${base.includes("?") ? "&" : "?"}studio=1`;
     }
     const delim = base.includes("?") ? "&" : "?";
     return `${base}${delim}preview=1&hideEdit=1&hideCta=1`;
@@ -840,8 +881,19 @@ function CreateExpressStudioContent({
     } else if (isCustomModelId(selectedModelId)) {
       const m = customOf(selectedModelId);
       if (m) {
-        const val: any = customContentOf(m) || {};
-        const txt = val.texts || {};
+        const raw: any = customContentOf(m) || {};
+        const val: any = { ...raw };
+        const txt = { ...(val.texts || {}) };
+        // Modèle à éditeur intégré : noms, date et lieu lus dans sa configuration
+        const cfg = val.config;
+        if (cfg && typeof cfg === "object" && cfg.couple && Array.isArray(cfg.events) && cfg.events.length) {
+          const first = [...cfg.events].sort((a: any, b: any) => String(a.datetime).localeCompare(String(b.datetime)))[0];
+          if (!txt.n1 && cfg.couple.bride) txt.n1 = cfg.couple.bride;
+          if (!txt.n2 && cfg.couple.groom) txt.n2 = cfg.couple.groom;
+          if (!val.date && first?.datetime) val.date = String(first.datetime);
+          if (!txt.venue && first?.place) txt.venue = first.place;
+          if (!txt.city && (first?.address || cfg.opening?.city)) txt.city = first.address || cfg.opening.city;
+        }
         // Prénoms du couple : chercher n1/n2 (Redesign Fatou & Ibrahima), pA/pB, partnerA/partnerB, prenom1/prenom2, mariee/marie
         const pA = txt.n1 || txt.pA || txt.partnerA || txt.prenom1 || txt.mariee || val.n1 || val.partnerA || val.celebrant || '';
         const pB = txt.n2 || txt.pB || txt.partnerB || txt.prenom2 || txt.marie || val.n2 || val.partnerB || '';
@@ -868,7 +920,7 @@ function CreateExpressStudioContent({
         }
         welcomeTitle = name;
         welcomeText = txt.quote || txt.welcome || welcomeText;
-        contentJson = { values: val };
+        contentJson = { values: raw };
       }
     }
 
@@ -1204,6 +1256,10 @@ function CreateExpressStudioContent({
       broadcastChange("events");
       broadcastChange("profiles");
       broadcastChange("transactions");
+      // Invitation achetée : le prochain passage dans le studio repart du modèle d'origine
+      if (isNativeStudio && selectedSlug) {
+        try { localStorage.removeItem(nativeStudioDraftKey(selectedSlug)); } catch { }
+      }
       setStandardSuccessEvent(newEvent);
       setIsSubmitting(false);
 
@@ -1458,9 +1514,59 @@ function CreateExpressStudioContent({
             >
               <ArrowLeft size={14} className="text-[#f0d999] shrink-0" />
               <span className="hidden sm:inline">Changer de modèle</span>
-              <span className="sm:hidden text-xs font-bold">Modèles</span>
+              <span className={`sm:hidden text-xs font-bold ${isNativeStudio ? "hidden" : ""}`}>Modèles</span>
             </button>
 
+            {isNativeStudio ? (
+              <>
+                {/* Une seule commande d'affichage : modifier en ligne ou voir l'aperçu invité */}
+                <div className="flex-1 min-w-0 flex justify-center">
+                  <div
+                    role="tablist"
+                    aria-label="Mode du studio"
+                    className="inline-flex items-center p-1 rounded-full bg-white/10 border border-white/15"
+                  >
+                    {([
+                      { id: 'edit', label: 'Modifier en ligne', short: 'Modifier', Icon: Layers },
+                      { id: 'preview', label: 'Aperçu', short: 'Aperçu', Icon: Eye },
+                    ] as const).map(({ id, label, short, Icon }) => {
+                      const active = studioTab === id;
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          disabled={!studioReady}
+                          onClick={() => switchStudioTab(id)}
+                          className={`inline-flex items-center gap-1.5 rounded-full px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold transition-all cursor-pointer disabled:opacity-50 disabled:cursor-wait ${active
+                            ? "bg-white text-[#13090C] shadow"
+                            : "text-white/80 hover:text-white"
+                            }`}
+                        >
+                          <Icon size={14} className="shrink-0" />
+                          <span className="hidden sm:inline">{label}</span>
+                          <span className="sm:hidden">{short}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Sauvegarder = enregistrer les modifications puis valider (paiement) */}
+                <button
+                  type="button"
+                  onClick={handleStudioSave}
+                  disabled={studioBusy > 0}
+                  title={`Enregistrer et valider (${currentActualPrice.toLocaleString('fr-FR')} FCFA)`}
+                  className="inline-flex items-center gap-1.5 px-3 sm:px-6 py-1.5 sm:py-2 rounded-full bg-gradient-to-r from-[#D4AF37] via-[#F3E5AB] to-[#D4AF37] text-black text-xs sm:text-sm font-extrabold shadow-lg shadow-[#D4AF37]/25 hover:brightness-105 active:scale-95 transition-all border border-[#D4AF37]/60 cursor-pointer shrink-0 disabled:opacity-60 disabled:cursor-wait"
+                >
+                  <Save size={14} className="text-black shrink-0" />
+                  <span>{studioBusy > 0 ? "Envoi…" : "Sauvegarder"}</span>
+                </button>
+              </>
+            ) : (
+            <>
             {/* Nom exact du modèle sélectionné */}
             <div className="flex-1 min-w-0 px-2 text-center">
               <h1 className="font-serif text-xs sm:text-base font-bold text-white tracking-wide truncate">
@@ -1478,6 +1584,8 @@ function CreateExpressStudioContent({
               <span className="hidden md:inline">Valider &amp; Obtenir mon lien ({currentActualPrice.toLocaleString('fr-FR')} FCFA)</span>
               <span className="md:hidden text-[11px] font-black">Valider ({currentActualPrice.toLocaleString('fr-FR')} F)</span>
             </button>
+            </>
+            )}
           </header>
 
           {/* Zone modèle sélectionné (aperçu propre, prêt pour l'éditeur Claude) */}

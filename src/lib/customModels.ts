@@ -52,96 +52,39 @@ export interface CustomModelRow {
   published_at: string | null;
 }
 
+/** Modèle de base de la nouvelle collection : « Loy · Lin & Or » (public/invitations/loy) */
+export const LOY_SLUG = "loy";
+
 export const BUILTIN_CUSTOM_MODELS: CustomModelRow[] = [
   {
-    slug: "mariage-grace",
-    name: "Grâce & Emmanuel · Lin & Or",
+    slug: LOY_SLUG,
+    name: "Loy · Lin & Or",
     entry: "index.html",
     fields: [],
     content: {},
     draft_content: null,
-    cover_url: "/invitations/mariage-grace/ouverture.jpg",
+    cover_url: "/invitations/loy/media/ouverture.jpg",
     invitation_type: "animée",
-    event_types: ["Mariage", "Anniversaire de mariage", "Fiançailles"],
+    event_types: ["Mariage", "Fiançailles", "Anniversaire de mariage"],
     status: "published",
-    updated_at: "2026-12-02T14:30:00.000Z",
-    published_at: "2026-12-02T14:30:00.000Z",
-  },
-  {
-    slug: "notre-histoire",
-    name: "Aminata & Moussa · Notre histoire",
-    entry: "index.html",
-    fields: [],
-    content: {},
-    draft_content: null,
-    cover_url: "/invitations/notre-histoire/holo.jpg",
-    invitation_type: "animée",
-    event_types: ["Mariage", "Anniversaire de mariage", "Couple"],
-    status: "published",
-    updated_at: "2026-11-26T17:00:00.000Z",
-    published_at: "2026-11-26T17:00:00.000Z",
-  },
-  {
-    slug: "horizon",
-    name: "Cheikh & Aïssatou · Horizon",
-    entry: "index.html",
-    fields: [],
-    content: {},
-    draft_content: null,
-    cover_url: "/invitations/horizon/poster.jpg",
-    invitation_type: "animée",
-    event_types: ["Mariage", "Anniversaire de mariage", "Fiançailles"],
-    status: "published",
-    updated_at: "2026-11-26T17:00:00.000Z",
-    published_at: "2026-11-26T17:00:00.000Z",
-  },
-  {
-    slug: "velours-or",
-    name: "Fatou & Ibrahima · Velours & Or",
-    entry: "index.html",
-    fields: [],
-    content: {},
-    draft_content: null,
-    cover_url: "/invitations/velours-or/hero.jpg",
-    invitation_type: "animée",
-    event_types: ["Mariage", "Anniversaire de mariage", "Gala", "Soirée"],
-    status: "published",
-    updated_at: "2026-11-26T17:00:00.000Z",
-    published_at: "2026-11-26T17:00:00.000Z",
-  },
-  {
-    slug: "conference",
-    name: "Forum Leadership & Innovation",
-    entry: "index.html",
-    fields: [],
-    content: {},
-    draft_content: null,
-    cover_url: "/invitations/conference/panel-carre.jpg",
-    invitation_type: "animée",
-    event_types: ["Corporate", "Conférence", "Gala", "Graduation"],
-    status: "published",
-    updated_at: "2026-11-26T17:00:00.000Z",
-    published_at: "2026-11-26T17:00:00.000Z",
-  },
-  {
-    slug: "passport",
-    name: "Wedding Passport · Tropical",
-    entry: "index.html",
-    fields: [],
-    content: {},
-    draft_content: null,
-    cover_url: "/invitations/passport/img0.jpg",
-    invitation_type: "animée",
-    event_types: ["Mariage", "Anniversaire", "Enterrement de vie de jeune fille", "Picnic"],
-    status: "published",
-    updated_at: "2026-11-26T17:00:00.000Z",
-    published_at: "2026-11-26T17:00:00.000Z",
+    updated_at: "2026-12-02T18:00:00.000Z",
+    published_at: "2026-12-02T18:00:00.000Z",
   },
 ];
+
+/**
+ * Modèles qui embarquent leur propre éditeur complet (mode ?studio=1) :
+ * le studio du site n'affiche alors qu'une barre « Modifier en ligne · Aperçu · Sauvegarder ».
+ */
+export const NATIVE_STUDIO_SLUGS = [LOY_SLUG];
+export const hasNativeStudio = (slug?: string | null) => !!slug && NATIVE_STUDIO_SLUGS.includes(slug);
+/** Brouillon local du studio natif (à effacer une fois l'invitation achetée) */
+export const nativeStudioDraftKey = (slug: string) => `evenium-${slug}-draft-v1`;
 
 export const isCustomModelId = (id?: string | null) =>
   !!id && (
     id.startsWith(CUSTOM_PREFIX) ||
+    id.startsWith("invit-loy") ||
     id.startsWith("invit-mariage-grace") ||
     id.startsWith("invit-notre-histoire") ||
     id.startsWith("invit-horizon") ||

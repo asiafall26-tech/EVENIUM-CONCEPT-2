@@ -85,7 +85,7 @@ export default async function Home() {
       {/* 1. HERO */}
       <HeroEvents />
 
-      {/* 2. APERÇU MOBILE EN DIRECT — Mariage Grâce & Emmanuel */}
+      {/* 2. APERÇU MOBILE EN DIRECT — modèle Loy · Lin & Or */}
       <MobileModelShowcase />
 
       {/* 3. LA COLLECTION */}
