@@ -131,19 +131,8 @@ export default function EventDashboardPage({
     fetchDirect();
   }, [id, eventFromContext, isLoaded, supabase, refreshEvents]);
 
-  if (loadingDirect && !event) {
-    return (
-      <div className="flex h-[60vh] w-full flex-col items-center justify-center gap-4 text-[#8f6f33]">
-        <div className="w-10 h-10 border-3 border-[#b8924a] border-t-transparent rounded-full animate-spin" />
-        <p className="text-sm font-medium text-gray-500 animate-pulse">Ouverture de votre événement...</p>
-      </div>
-    );
-  }
-
-  if (notFoundTriggered || (!event && !loadingDirect && isLoaded)) {
-    notFound();
-  }
-
+  // Tous les hooks sont déclarés avant les retours anticipés (chargement / introuvable) :
+  // sinon React plante au premier affichage après un achat (« Rendered more hooks… »).
   const [budget, setBudget] = useState({ total: 0, spent: 0 });
   const [guests, setGuests] = useState({ total: 0, confirmed: 0, pending: 0 });
   const [tasks, setTasks] = useState({ total: 0, completed: 0 });
@@ -226,6 +215,19 @@ export default function EventDashboardPage({
 
     fetchStats();
   }, [id, event?.id]);
+
+  if (loadingDirect && !event) {
+    return (
+      <div className="flex h-[60vh] w-full flex-col items-center justify-center gap-4 text-[#8f6f33]">
+        <div className="w-10 h-10 border-3 border-[#b8924a] border-t-transparent rounded-full animate-spin" />
+        <p className="text-sm font-medium text-gray-500 animate-pulse">Ouverture de votre événement...</p>
+      </div>
+    );
+  }
+
+  if (notFoundTriggered || (!event && !loadingDirect && isLoaded)) {
+    notFound();
+  }
 
   return (
     <div className="max-w-5xl mx-auto">
