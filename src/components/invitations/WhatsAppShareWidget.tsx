@@ -4,6 +4,8 @@ import React, { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
 import { MessageCircle, Copy, Check, ExternalLink, Edit2, Sparkles, CheckCheck } from "lucide-react";
 import { generateAccompanimentMessage, AccompanimentTone } from "@/lib/accompanimentMessages";
+import { createClient } from "@/utils/supabase/client";
+import { BUILTIN_CUSTOM_MODELS, fetchCustomModel, isCustomModelId, slugOfModelId } from "@/lib/customModels";
 
 interface WhatsAppShareWidgetProps {
   eventId: string;
@@ -27,6 +29,11 @@ export function resolveModelThumbnail(modelId?: string, coverImage?: string): st
     return coverImage;
   }
   const mid = (modelId || "").toLowerCase();
+  // Modèle importé (ex. Loy) : sa propre couverture
+  if (modelId && isCustomModelId(modelId)) {
+    const builtin = BUILTIN_CUSTOM_MODELS.find((m) => m.slug === slugOfModelId(modelId));
+    if (builtin?.cover_url) return builtin.cover_url;
+  }
   if (mid.includes("sceau")) return "/invit-sceau-dor-cover.jpg";
   if (mid.includes("ivoire")) return "/invit-ivoire-cover.jpg";
   if (mid.includes("rose-or")) return "/invit-rose-or-cover.jpg";
@@ -77,7 +84,22 @@ export default function WhatsAppShareWidget({
   const [copiedLink, setCopiedLink] = useState(false);
 
   const formattedDate = useMemo(() => formatEventDate(date), [date]);
-  const thumbnail = useMemo(() => resolveModelThumbnail(modelId, coverImage), [modelId, coverImage]);
+  // Couverture d'un modèle importé telle que réglée dans l'admin (la même que l'aperçu du lien WhatsApp)
+  const [customCover, setCustomCover] = useState<string | null>(null);
+  useEffect(() => {
+    if (coverImage || !modelId || !isCustomModelId(modelId)) return;
+    let cancelled = false;
+    fetchCustomModel(createClient(), slugOfModelId(modelId)).then((m) => {
+      if (!cancelled && m?.cover_url) setCustomCover(m.cover_url);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [modelId, coverImage]);
+  const thumbnail = useMemo(
+    () => resolveModelThumbnail(modelId, coverImage || customCover || undefined),
+    [modelId, coverImage, customCover]
+  );
 
   // Clean event title for the preview card header
   const previewTitle = useMemo(() => {
