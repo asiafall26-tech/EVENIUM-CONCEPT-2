@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Sparkles, Users, Gift, Palette, Send } from "lucide-react";
 import PricingSection from "@/components/ui/PricingSection";
 import HeroEvents from "@/components/landing/HeroEvents";
+import MobileModelShowcase from "@/components/landing/MobileModelShowcase";
 import Reveal from "@/components/landing/Reveal";
 import SectionHeading from "@/components/landing/SectionHeading";
 import HomeShowcase from "@/components/landing/HomeShowcase";
@@ -84,17 +85,21 @@ export default async function Home() {
       {/* 1. HERO */}
       <HeroEvents />
 
-      {/* 2. LA COLLECTION */}
+      {/* 2. APERÇU MOBILE EN DIRECT — Mariage Grâce & Emmanuel */}
+      <MobileModelShowcase />
+
+      {/* 3. LA COLLECTION */}
       <HomeShowcase initialModels={showcaseModels} />
 
-      {/* 3. COMMENT ÇA MARCHE — Grand format velours & or */}
+      {/* 4. COMMENT ÇA MARCHE — Grand format velours & or */}
       <section
-        className="bg-velvet-dark bg-gradient-to-b from-[#24170d] via-[#1c120a] to-[#140c06] relative overflow-hidden text-white py-28 sm:py-36 px-5 sm:px-8 lg:px-10"
+        className="bg-velvet-dark relative overflow-hidden text-white"
         style={{
           backgroundColor: "#160e08",
           backgroundImage:
             "radial-gradient(ellipse 65% 45% at 50% 0%, rgba(212, 175, 55, 0.16), transparent 70%), linear-gradient(180deg, #21150c 0%, #170f09 55%, #110b06 100%)",
           color: "#fbf3e4",
+          padding: "clamp(4.5rem, 8vw, 7rem) clamp(1.25rem, 4vw, 2.5rem)",
         }}
       >
         <div className="relative max-w-7xl mx-auto">
@@ -108,12 +113,17 @@ export default async function Home() {
             }
           />
 
-          <Reveal className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+          <Reveal
+            className="grid grid-cols-1 md:grid-cols-3"
+            style={{ gap: "clamp(1.25rem, 2.5vw, 2rem)" }}
+          >
             {STEPS.map((s) => (
               <article
                 key={s.num}
-                className="card-velvet p-9 sm:p-11 lg:p-12 flex flex-col justify-between min-h-[250px] sm:min-h-[290px]"
+                className="card-velvet flex flex-col justify-between"
                 style={{
+                  padding: "clamp(1.85rem, 3.5vw, 2.75rem)",
+                  minHeight: "240px",
                   borderRadius: "1.75rem",
                   border: "1px solid rgba(212, 175, 55, 0.28)",
                   background:
@@ -122,12 +132,18 @@ export default async function Home() {
                 }}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-serif text-5xl sm:text-6xl leading-none text-gold-foil font-normal">
+                  <span
+                    className="font-serif text-gold-foil font-normal"
+                    style={{ fontSize: "clamp(2.6rem, 5vw, 3.6rem)", lineHeight: 1 }}
+                  >
                     {s.num}
                   </span>
                   <span
-                    className="w-12 h-12 rounded-2xl flex items-center justify-center"
+                    className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0"
                     style={{
+                      width: "3rem",
+                      height: "3rem",
+                      borderRadius: "1rem",
                       backgroundColor: "rgba(212, 175, 55, 0.14)",
                       border: "1px solid rgba(212, 175, 55, 0.35)",
                       color: "#f0d999",
@@ -137,16 +153,23 @@ export default async function Home() {
                   </span>
                 </div>
 
-                <div className="mt-10">
+                <div style={{ marginTop: "2.25rem" }}>
                   <h3
-                    className="font-serif text-2xl sm:text-3xl leading-snug"
-                    style={{ color: "#fbf3e4" }}
+                    className="font-serif leading-snug"
+                    style={{
+                      color: "#fbf3e4",
+                      fontSize: "clamp(1.5rem, 3vw, 1.85rem)",
+                    }}
                   >
                     {s.title}
                   </h3>
                   <p
-                    className="mt-3 text-base sm:text-lg leading-relaxed"
-                    style={{ color: "rgba(243, 232, 214, 0.85)" }}
+                    className="leading-relaxed"
+                    style={{
+                      marginTop: "0.65rem",
+                      fontSize: "1rem",
+                      color: "rgba(243, 232, 214, 0.85)",
+                    }}
                   >
                     {s.text}
                   </p>
@@ -157,11 +180,14 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* 4. NOS SERVICES — Grand format soie & or */}
+      {/* 5. NOS SERVICES — Grand format soie & or */}
       <section
         id="services"
-        className="bg-silk relative overflow-hidden py-28 sm:py-36 px-5 sm:px-8 lg:px-10"
-        style={{ backgroundColor: "#f8efe2" }}
+        className="bg-silk relative overflow-hidden"
+        style={{
+          backgroundColor: "#f8efe2",
+          padding: "clamp(4.5rem, 8vw, 7rem) clamp(1.25rem, 4vw, 2.5rem)",
+        }}
       >
         <div className="relative max-w-7xl mx-auto">
           <SectionHeading
@@ -173,49 +199,77 @@ export default async function Home() {
             }
           />
 
-          <Reveal className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+          <Reveal
+            className="grid grid-cols-1 md:grid-cols-3"
+            style={{ gap: "clamp(1.25rem, 2.5vw, 2rem)" }}
+          >
             {SERVICES.map((s) => (
               <Link
                 key={s.title}
                 href={s.href}
-                className="card-lux group p-9 sm:p-11 lg:p-12 flex flex-col justify-between min-h-[280px] sm:min-h-[320px] hover:-translate-y-1.5 hover:shadow-[0_26px_55px_-22px_rgba(143,111,51,0.38)] transition-all duration-500"
+                className="card-lux group flex flex-col justify-between hover:-translate-y-1.5 hover:shadow-[0_26px_55px_-22px_rgba(143,111,51,0.38)] transition-all duration-500"
+                style={{
+                  padding: "clamp(1.85rem, 3.5vw, 2.75rem)",
+                  minHeight: "265px",
+                  borderRadius: "1.75rem",
+                }}
               >
                 <div className="flex items-center justify-between">
                   <span
-                    className="w-14 h-14 rounded-2xl shadow-md flex items-center justify-center"
+                    className="rounded-2xl shadow-md flex items-center justify-center shrink-0"
                     style={{
+                      width: "3.25rem",
+                      height: "3.25rem",
+                      borderRadius: "1rem",
                       background: "linear-gradient(180deg, #3b2717 0%, #150d07 100%)",
                       color: "#f0d999",
                     }}
                   >
-                    <s.icon size={23} strokeWidth={1.6} />
+                    <s.icon size={22} strokeWidth={1.6} />
                   </span>
                   <span
-                    className="font-serif text-3xl"
-                    style={{ color: "rgba(143, 111, 51, 0.45)" }}
+                    className="font-serif"
+                    style={{
+                      fontSize: "1.85rem",
+                      lineHeight: 1,
+                      color: "rgba(143, 111, 51, 0.45)",
+                    }}
                   >
                     {s.num}
                   </span>
                 </div>
 
-                <div className="my-8">
+                <div style={{ margin: "1.75rem 0" }}>
                   <h3
-                    className="font-serif text-2xl sm:text-3xl leading-snug"
-                    style={{ color: "#1d120a" }}
+                    className="font-serif leading-snug"
+                    style={{
+                      color: "#1d120a",
+                      fontSize: "clamp(1.5rem, 3vw, 1.85rem)",
+                    }}
                   >
                     {s.title}
                   </h3>
                   <p
-                    className="mt-3 text-base leading-relaxed"
-                    style={{ color: "#4a3d30" }}
+                    className="leading-relaxed"
+                    style={{
+                      marginTop: "0.6rem",
+                      fontSize: "1rem",
+                      color: "#4a3d30",
+                    }}
                   >
                     {s.text}
                   </p>
                 </div>
 
                 <span
-                  className="pt-4 border-t border-[#e8dcc7] text-xs sm:text-sm font-semibold uppercase tracking-[0.16em] inline-flex items-center justify-between"
-                  style={{ color: "#8f6f33" }}
+                  className="font-semibold uppercase inline-flex items-center justify-between"
+                  style={{
+                    paddingTop: "1rem",
+                    borderTop: "1px solid #e8dcc7",
+                    fontSize: "0.75rem",
+                    letterSpacing: "0.16em",
+                    color: "#8f6f33",
+                  }}
                 >
                   <span>{s.cta}</span>
                   <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
@@ -226,25 +280,35 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* 5. TARIFS */}
+      {/* 6. TARIFS */}
       <PricingSection />
 
-      {/* 6. CTA FINAL — Grand format sombre velours & or */}
-      <section className="px-5 sm:px-8 lg:px-10 py-24 sm:py-32 bg-[#fbf6ee]">
+      {/* 7. CTA FINAL — Grand format sombre velours & or */}
+      <section
+        style={{
+          backgroundColor: "#fbf6ee",
+          padding: "clamp(3.75rem, 7vw, 6rem) clamp(1.25rem, 4vw, 2.5rem)",
+        }}
+      >
         <Reveal className="max-w-7xl mx-auto">
           <div
-            className="bg-velvet-dark relative overflow-hidden rounded-[2rem] px-8 sm:px-16 py-20 sm:py-28 text-center shadow-2xl"
+            className="bg-velvet-dark relative overflow-hidden text-center shadow-2xl"
             style={{
               backgroundColor: "#150d07",
               backgroundImage:
                 "radial-gradient(ellipse 70% 60% at 50% 0%, rgba(212, 175, 55, 0.2), transparent 70%), linear-gradient(160deg, #24170d 0%, #150d07 60%, #1d120a 100%)",
               border: "1px solid rgba(201, 164, 94, 0.35)",
               borderRadius: "2rem",
+              padding: "clamp(3.5rem, 7vw, 5.75rem) clamp(1.5rem, 5vw, 3.5rem)",
             }}
           >
             <h2
-              className="relative font-serif text-4xl sm:text-5xl md:text-6xl max-w-3xl mx-auto leading-[1.12]"
-              style={{ color: "#fbf3e4", marginBottom: "2.5rem" }}
+              className="relative font-serif max-w-3xl mx-auto leading-[1.12]"
+              style={{
+                color: "#fbf3e4",
+                fontSize: "clamp(2.2rem, 5.2vw, 3.6rem)",
+                marginBottom: "2.25rem",
+              }}
             >
               Invitez avec{" "}
               <span className="italic text-gold-foil font-normal">élégance</span>.
@@ -252,16 +316,20 @@ export default async function Home() {
 
             <Link
               href="/create"
-              className="btn-gold-foil inline-flex items-center justify-center gap-3 rounded-full px-10 sm:px-12 py-4 sm:py-5 text-xs sm:text-sm font-bold uppercase tracking-[0.16em] group"
+              className="btn-gold-foil group"
               style={{
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
                 gap: "0.75rem",
+                padding: "1.05rem 2.35rem",
                 borderRadius: "9999px",
                 background: "linear-gradient(115deg, #c9a04e 0%, #f3dfaa 48%, #d4af57 100%)",
                 color: "#170f09",
+                fontSize: "0.8rem",
                 fontWeight: 700,
+                letterSpacing: "0.16em",
+                textTransform: "uppercase",
                 boxShadow:
                   "0 14px 32px -10px rgba(212, 175, 55, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.55)",
               }}

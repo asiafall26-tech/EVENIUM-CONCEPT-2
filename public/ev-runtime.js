@@ -32,9 +32,9 @@
 
   if (isGuestOrDiscovery) {
     var HIDE_PENCIL_CSS =
-      "#fab, #fabEdit, #editFab, #editBtn, #edit-toggle, #editRsvp, #floating-edit, " +
+      "#fab, #fabEdit, #editFab, #editBtn, #customBtn, #edit-toggle, #editRsvp, #floating-edit, " +
       ".fab, button.fab, a.fab, .edit-fab, .fab-edit, .btn-edit, .edit-btn, .floating-edit-btn, " +
-      "#ebar, .ebar, div.ebar, " +
+      "#ebar, .ebar, div.ebar, .ed-bar, div.ed-bar, " +
       "[aria-label*='Personnaliser'], [aria-label*='Modifier'], [aria-label*='Éditer'], " +
       "[title*='Personnaliser'], [title*='Modifier'], [title*='Éditer'], " +
       "#panel, #pf, #editor, .editor, .editor[role='dialog'], [id*='edit-modal'], aside.editor { " +
@@ -50,9 +50,9 @@
 
     function purgeInternalEditButtons() {
       var selectors = [
-        "#fab", "#fabEdit", "#editFab", "#editBtn", "#edit-toggle", "#editRsvp", "#floating-edit",
+        "#fab", "#fabEdit", "#editFab", "#editBtn", "#customBtn", "#edit-toggle", "#editRsvp", "#floating-edit",
         ".fab", "button.fab", "a.fab", ".edit-fab", ".fab-edit", ".btn-edit", ".edit-btn", ".floating-edit-btn",
-        "#ebar", ".ebar", "div.ebar",
+        "#ebar", ".ebar", "div.ebar", ".ed-bar", "div.ed-bar",
         "[aria-label*='Personnaliser']", "[aria-label*='Modifier']", "[aria-label*='Éditer']",
         "[title*='Personnaliser']", "[title*='Modifier']", "[title*='Éditer']",
         "#panel", "#pf", "#editor", ".editor", "aside.editor", "[id*='edit-modal']"
@@ -104,7 +104,7 @@
   } else {
     // Mode ÉDITION (canEdit=1) : Le crayon « ✎ Personnaliser » est actif, visible et interactif
     function revealEditPencil() {
-      var editBtns = document.querySelectorAll("#fab, #editBtn, .fab-edit, [aria-label*='Personnaliser']");
+      var editBtns = document.querySelectorAll("#fab, #editBtn, #customBtn, .fab-edit, [aria-label*='Personnaliser']");
       for (var i = 0; i < editBtns.length; i++) {
         try {
           editBtns[i].hidden = false;
@@ -121,10 +121,10 @@
     }
 
     function ensureSaveButton() {
-      var ebar = document.getElementById("ebar");
+      var ebar = document.getElementById("ebar") || document.querySelector(".ed-bar");
       if (!ebar) return;
       if (document.getElementById("ev-save-btn") || document.getElementById("saveEdit")) return;
-      var doneBtn = document.getElementById("doneEdit");
+      var doneBtn = document.getElementById("doneEdit") || document.getElementById("doneBtn");
       var saveBtn = document.createElement("button");
       saveBtn.id = "ev-save-btn";
       saveBtn.type = "button";
@@ -216,6 +216,10 @@
           var fab = document.getElementById("fab");
           if (fab && typeof fab.onclick === "function" && !document.body.classList.contains("editing")) {
             try { fab.click(); } catch (err) { }
+          }
+          var customBtn = document.getElementById("customBtn");
+          if (customBtn && !document.body.classList.contains("edit")) {
+            try { customBtn.click(); } catch (err) { }
           }
         }
       } else if (e.data.type === "evenium:trigger-save") {

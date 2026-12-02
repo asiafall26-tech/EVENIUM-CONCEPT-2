@@ -117,7 +117,13 @@ export default function HomeShowcase({ initialModels }: HomeShowcaseProps) {
   };
 
   return (
-    <section className="py-24 sm:py-32 px-5 sm:px-8 lg:px-10 bg-white">
+    <section
+      className="py-24 sm:py-32 px-5 sm:px-8 lg:px-10 bg-white"
+      style={{
+        backgroundColor: "#ffffff",
+        padding: "clamp(4rem, 7vw, 6.25rem) clamp(1.25rem, 4vw, 2.5rem)",
+      }}
+    >
       <div className="max-w-7xl mx-auto">
         <SectionHeading
           eyebrow="Collection"

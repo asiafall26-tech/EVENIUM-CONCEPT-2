@@ -54,6 +54,20 @@ export interface CustomModelRow {
 
 export const BUILTIN_CUSTOM_MODELS: CustomModelRow[] = [
   {
+    slug: "mariage-grace",
+    name: "Grâce & Emmanuel · Lin & Or",
+    entry: "index.html",
+    fields: [],
+    content: {},
+    draft_content: null,
+    cover_url: "/invitations/mariage-grace/ouverture.jpg",
+    invitation_type: "animée",
+    event_types: ["Mariage", "Anniversaire de mariage", "Fiançailles"],
+    status: "published",
+    updated_at: "2026-12-02T14:30:00.000Z",
+    published_at: "2026-12-02T14:30:00.000Z",
+  },
+  {
     slug: "notre-histoire",
     name: "Aminata & Moussa · Notre histoire",
     entry: "index.html",
@@ -123,31 +137,17 @@ export const BUILTIN_CUSTOM_MODELS: CustomModelRow[] = [
     updated_at: "2026-11-26T17:00:00.000Z",
     published_at: "2026-11-26T17:00:00.000Z",
   },
-  {
-    slug: "henne-time",
-    name: "Henné Time · Coumba",
-    entry: "index.html",
-    fields: [],
-    content: {},
-    draft_content: null,
-    cover_url: "/invitations/henne-time/henne-poster.jpg",
-    invitation_type: "animée",
-    event_types: ["Mariage", "Henné", "Henné time", "Fiançailles", "Soirée"],
-    status: "published",
-    updated_at: "2026-11-30T12:00:00.000Z",
-    published_at: "2026-11-30T12:00:00.000Z",
-  },
 ];
 
 export const isCustomModelId = (id?: string | null) =>
   !!id && (
     id.startsWith(CUSTOM_PREFIX) ||
+    id.startsWith("invit-mariage-grace") ||
     id.startsWith("invit-notre-histoire") ||
     id.startsWith("invit-horizon") ||
     id.startsWith("invit-velours-or") ||
     id.startsWith("invit-conference") ||
-    id.startsWith("invit-passport") ||
-    id.startsWith("invit-henne-time")
+    id.startsWith("invit-passport")
   );
 
 export const customModelId = (slug: string) => `${CUSTOM_PREFIX}${slug}`;
@@ -159,7 +159,7 @@ export const slugOfModelId = (id: string) => {
 };
 
 /** Adresse de la page du modèle (servie par /m/<slug>/…) */
-export const customModelUrl = (m: Pick<CustomModelRow, "slug" | "entry">) => `/m/${m.slug}/${m.entry || "index.html"}`;
+export const customModelUrl = (m: Pick<CustomModelRow, "slug" | "entry">) => `/m/${m.slug}/${m.entry}`;
 
 /** Valeurs complètes : celles données, sinon celles d'origine du fichier. */
 export function customValues(fields: CustomField[], ...layers: (CustomValues | null | undefined)[]): CustomValues {

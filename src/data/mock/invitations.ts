@@ -202,12 +202,12 @@ export function getInvitationModelName(id?: string | null, customNames?: Record<
   if (id === "invit-9" || lower.includes("ivoire")) return "Ivoire Couture";
   if (id === "invit-10" || lower.includes("rose")) return "Rose Poudrée & Or Impérial";
   if (id === "invit-11" || lower.includes("anniversaire")) return "Anniversaire Bordeaux & Or";
+  if (id === "invit-mariage-grace" || lower.includes("mariage-grace") || lower.includes("grace")) return "Grâce & Emmanuel · Lin & Or";
   if (id === "invit-notre-histoire" || lower.includes("notre-histoire") || lower.includes("aminata")) return "Aminata & Moussa · Notre histoire";
   if (id === "invit-horizon" || lower.includes("horizon") || lower.includes("cheikh")) return "Cheikh & Aïssatou · Horizon";
   if (id === "invit-velours-or" || lower.includes("velours-or") || lower.includes("fatou")) return "Fatou & Ibrahima · Velours & Or";
   if (id === "invit-conference" || lower.includes("conference") || lower.includes("forum")) return "Forum Leadership & Innovation";
   if (id === "invit-passport" || lower.includes("passport") || lower.includes("passeport")) return "Wedding Passport · Tropical";
-  if (id === "invit-henne-time" || lower.includes("henne") || lower.includes("coumba")) return "Henné Time · Coumba";
 
   if (id.startsWith("custom:")) {
     const slug = id.replace("custom:", "").replace(/-v\d+$/i, "");
@@ -230,11 +230,11 @@ export function getInvitationModelThumbnail(id?: string | null): string {
   if (id === "invit-9" || lower.includes("ivoire")) return "/invit-ivoire-cover.jpg";
   if (id === "invit-10" || lower.includes("rose")) return "/invit-rose-or-cover.jpg";
   if (id === "invit-11" || lower.includes("anniversaire")) return "/invit-anniversaire-cover.jpg";
+  if (id === "invit-mariage-grace" || lower.includes("mariage-grace") || lower.includes("grace")) return "/invitations/mariage-grace/ouverture.jpg";
   if (id === "invit-notre-histoire" || lower.includes("notre-histoire")) return "/invitations/notre-histoire/holo.jpg";
   if (id === "invit-horizon" || lower.includes("horizon")) return "/invitations/horizon/poster.jpg";
   if (id === "invit-velours-or" || lower.includes("velours-or")) return "/invitations/velours-or/hero.jpg";
   if (id === "invit-conference" || lower.includes("conference")) return "/invitations/conference/panel-carre.jpg";
   if (id === "invit-passport" || lower.includes("passport") || lower.includes("passeport")) return "/invitations/passport/img0.jpg";
-  if (id === "invit-henne-time" || lower.includes("henne")) return "/invitations/henne-time/henne-poster.jpg";
   return "/invit-velours-cover.jpg";
 }

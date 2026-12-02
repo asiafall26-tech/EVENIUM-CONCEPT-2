@@ -6,7 +6,15 @@ import { useEffect, useRef, useState } from "react";
  * Fades/slides its direct children in, one after another, when scrolled into view.
  * Children keep their own layout classes (no wrapper elements are added).
  */
-export default function Reveal({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+export default function Reveal({
+  children,
+  className = "",
+  style,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
 
@@ -27,7 +35,7 @@ export default function Reveal({ children, className = "" }: { children: React.R
   }, []);
 
   return (
-    <div ref={ref} className={`reveal-stagger ${visible ? "is-visible" : ""} ${className}`}>
+    <div ref={ref} className={`reveal-stagger ${visible ? "is-visible" : ""} ${className}`} style={style}>
       {children}
     </div>
   );
