@@ -124,10 +124,11 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
   }
 
   if (isHtml) {
-    const isSelfContained = html.includes('id="editor"') || html.includes('id="fab"');
-    const isEditMode = req.nextUrl.searchParams.get("canEdit") === "1" || req.nextUrl.searchParams.get("edit") === "1";
     const eventId = req.nextUrl.searchParams.get("eventId") || req.nextUrl.searchParams.get("event");
-    const shouldHideEdit = !isEditMode || req.nextUrl.searchParams.get("guest") === "1" || req.nextUrl.searchParams.get("hideEdit") === "1" || req.nextUrl.searchParams.get("demo") === "1";
+    const shouldHideEdit =
+      req.nextUrl.searchParams.get("guest") === "1" ||
+      req.nextUrl.searchParams.get("hideEdit") === "1" ||
+      req.nextUrl.searchParams.get("demo") === "1";
 
     // Injecter les données réelles (de l'événement si invité ou client, sinon du modèle custom_invitation_models)
     try {
@@ -164,9 +165,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
             .eq("slug", slug)
             .maybeSingle();
 
-          modelData = isEditMode
-            ? (row?.draft_content && Object.keys(row.draft_content).length > 0 ? row.draft_content : row?.content)
-            : row?.content;
+          modelData = row?.content;
         }
 
         if (modelData && typeof modelData === "object" && Object.keys(modelData).length > 0) {

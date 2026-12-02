@@ -46,29 +46,23 @@ import { generateAccompanimentMessage, getAccompanimentSuggestions } from '@/lib
 import { recordClientPurchaseAction } from '@/app/actions/clientPurchase';
 import CreditCardFields, { CreditCardData, validateCreditCard } from '@/components/ui/CreditCardFields';
 
-// Full Studio components
-import VeloursStudio from '@/components/invitations/velours/VeloursStudio';
+// Model defaults & read-only invitations
 import { VELOURS_MODEL_ID, DEFAULT_VELOURS, withDefaults as veloursDefaults, type VeloursContent } from '@/components/invitations/velours/content';
 import VeloursInvitation from '@/components/invitations/velours/VeloursInvitation';
 
-import SceauStudio from '@/components/invitations/sceau/SceauStudio';
 import { SCEAU_MODEL_ID, DEFAULT_SCEAU, withDefaults as sceauDefaults, type SceauContent } from '@/components/invitations/sceau/content';
 import SceauInvitation from '@/components/invitations/sceau/SceauInvitation';
 
-import IvoireStudio from '@/components/invitations/ivoire/IvoireStudio';
 import { IVOIRE_MODEL_ID, DEFAULT_IVOIRE, withDefaults as ivoireDefaults, type IvoireContent } from '@/components/invitations/ivoire/content';
 import IvoireInvitation from '@/components/invitations/ivoire/IvoireInvitation';
 
-import RoseOrStudio from '@/components/invitations/rose-or/RoseOrStudio';
 import { ROSE_OR_MODEL_ID, DEFAULT_ROSE_OR, withDefaults as roseOrDefaults, type RoseOrContent } from '@/components/invitations/rose-or/content';
 import RoseOrInvitation from '@/components/invitations/rose-or/RoseOrInvitation';
 
-import AnniversaireStudio from '@/components/invitations/anniversaire/AnniversaireStudio';
 import { ANNIVERSAIRE_MODEL_ID, DEFAULT_ANNIVERSAIRE, withDefaults as anniversaireDefaults, type AnniversaireContent } from '@/components/invitations/anniversaire/content';
 import AnniversaireInvitation from '@/components/invitations/anniversaire/AnniversaireInvitation';
 import { InvitationCtaContext } from '@/components/invitations/InvitationCtaContext';
 import { forInvitationKind } from '@/lib/staticCard';
-import CustomSectionsEditor from '@/components/invitations/custom/CustomSectionsEditor';
 import CustomInvitationFrame from '@/components/invitations/custom/CustomInvitationFrame';
 import {
   customModelId,
@@ -404,7 +398,6 @@ function CreateExpressStudioContent({
     if (model && selectedEventCategory !== "Tous" && !model.compatibleEvents.includes(selectedEventCategory)) setSelectedEventCategory(model.category);
     setSelectedModelId(modelId);
     setHasChosenModel(true);
-    setIsIframeEditing(true);
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
       url.searchParams.set('model', modelId);
@@ -415,7 +408,6 @@ function CreateExpressStudioContent({
   // Revenir à la galerie des modèles
   const handleReturnToGallery = () => {
     setHasChosenModel(false);
-    setIsIframeEditing(false);
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
       url.searchParams.delete('model');
@@ -617,33 +609,10 @@ function CreateExpressStudioContent({
 
   // Modale de finalisation & paiement
   const [isCheckoutModalOpen, setIsCheckoutModalOpen] = useState(false);
-  // Mode d'édition interne actif dans l'iframe (pour adapter l'en-tête sur mobile et éviter les barres en double)
-  const [isIframeEditing, setIsIframeEditing] = useState(true);
-  // Onglet d'édition actif sur mobile ("edit" pour modifier les champs, "preview" pour tester l'invitation)
-  const [mobileEditorTab, setMobileEditorTab] = useState<'edit' | 'preview'>('edit');
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
-  const handleSetMobileEditorTab = (tab: 'edit' | 'preview') => {
-    setMobileEditorTab(tab);
-    try {
-      iframeRef.current?.contentWindow?.postMessage({ type: 'evenium:set-tab', tab }, '*');
-    } catch { }
-  };
-
   const handleFinalizeFromEditor = () => {
-    try {
-      iframeRef.current?.contentWindow?.postMessage({ type: 'evenium:trigger-save' }, '*');
-    } catch { }
     setIsCheckoutModalOpen(true);
-  };
-
-  const [saveNotice, setSaveNotice] = useState<string | null>(null);
-  const handleSaveFromEditor = () => {
-    try {
-      iframeRef.current?.contentWindow?.postMessage({ type: 'evenium:trigger-save' }, '*');
-    } catch { }
-    setSaveNotice("Enregistré ✓");
-    setTimeout(() => setSaveNotice(null), 2500);
   };
 
   // Raccourci clavier universel Échap pour fermer les modales et studios
@@ -677,7 +646,6 @@ function CreateExpressStudioContent({
       }
     };
     const handleCheckout = () => {
-      setIsIframeEditing(false);
       if (demoOpenRef.current && demoModelIdRef.current) {
         handleChooseModel(demoModelIdRef.current);
         setDemoModelId(null);
@@ -694,14 +662,6 @@ function CreateExpressStudioContent({
     const handleMessage = (e: MessageEvent) => {
       if (e.data?.type === 'evenium:close-preview') handleClose();
       if (e.data?.type === 'evenium:open-checkout') handleCheckout();
-      if (e.data?.type === 'evenium:tab-changed') {
-        if (e.data.tab === 'preview' || e.data.tab === 'edit') {
-          setMobileEditorTab(e.data.tab);
-        }
-      }
-      if (e.data?.type === 'evenium:edit-mode') {
-        setIsIframeEditing(Boolean(e.data.isEditing));
-      }
       if (
         e.data?.type === 'evenium:content-change' ||
         e.data?.type === 'velours:content' ||
@@ -786,7 +746,7 @@ function CreateExpressStudioContent({
     });
   }, [supabase]);
 
-  // URL de l'iframe de prévisualisation et personnalisation avec crayon intégré
+  // URL de l'iframe du modèle sélectionné (aperçu propre sans l'ancien système d'édition superposé)
   const previewIframeSrc = useMemo(() => {
     let base = "/invitation-mariage";
     if (selectedModelId === SCEAU_MODEL_ID) base = "/invitation-sceau-dor";
@@ -798,7 +758,7 @@ function CreateExpressStudioContent({
       base = custom ? customModelUrl(custom) : `/m/${selectedModelId.slice(7)}/index.html`;
     }
     const delim = base.includes("?") ? "&" : "?";
-    return `${base}${delim}preview=1&canEdit=1&hideCta=1`;
+    return `${base}${delim}preview=1&hideEdit=1&hideCta=1`;
   }, [selectedModelId, customModels]);
 
   // Extraction automatique des métadonnées de l'événement depuis le contenu complet de l'invitation
@@ -1475,9 +1435,12 @@ function CreateExpressStudioContent({
           </div>
         </div>
       ) : (
-        /* ─────────────── 2. TEST & PERSONNALISATION IMMERSIVE AVEC CRAYON (PUIS ACHAT) ─────────────── */
-        <div className="fixed inset-0 z-50 bg-[#0e0a08] flex flex-col overflow-hidden font-sans select-none">
-          {/* Barre supérieure unique & ergonomique */}
+        /* ─────────────── 2. MODÈLE SÉLECTIONNÉ (PRÊT POUR L'INTÉGRATION EDIT CLAUDE) ─────────────── */
+        <div
+          data-claude-edit-slot="true"
+          className="fixed inset-0 z-50 bg-[#0e0a08] flex flex-col overflow-hidden font-sans select-none"
+        >
+          {/* Barre supérieure sobre : retour galerie / nom du modèle / validation */}
           <header
             className="w-full bg-[#13090C] border-b border-black/50 px-2.5 sm:px-6 flex items-center justify-between shrink-0 z-30 select-none shadow-md gap-2"
             style={{
@@ -1486,7 +1449,7 @@ function CreateExpressStudioContent({
               minHeight: "calc(3.5rem + env(safe-area-inset-top, 0px))",
             }}
           >
-            {/* Côté gauche : Bouton retour vers la galerie des modèles (Échappement direct) */}
+            {/* Retour vers le choix des modèles */}
             <button
               type="button"
               onClick={handleReturnToGallery}
@@ -1498,14 +1461,14 @@ function CreateExpressStudioContent({
               <span className="sm:hidden text-xs font-bold">Modèles</span>
             </button>
 
-            {/* Centre : Nom complet du modèle d'invitation (sans badge superflu d'édition) */}
+            {/* Nom exact du modèle sélectionné */}
             <div className="flex-1 min-w-0 px-2 text-center">
               <h1 className="font-serif text-xs sm:text-base font-bold text-white tracking-wide truncate">
-                {modelNameOf(publishedModels[selectedModelId], "Modèle d'invitation")}
+                {currentModel?.name || modelNameOf(publishedModels[selectedModelId], "Modèle d'invitation")}
               </h1>
             </div>
 
-            {/* Côté droit : Bouton Doré Unique d'Achat & Validation */}
+            {/* Validation & accès au lien */}
             <button
               type="button"
               onClick={handleFinalizeFromEditor}
@@ -1517,13 +1480,13 @@ function CreateExpressStudioContent({
             </button>
           </header>
 
-          {/* Corps : Affichage plein écran immersif de l'invitation */}
+          {/* Zone modèle sélectionné (aperçu propre, prêt pour l'éditeur Claude) */}
           <main className="flex-1 w-full h-full bg-[#0e0a08] relative flex items-center justify-center overflow-hidden p-0">
             <div className="w-full h-full bg-black overflow-hidden flex flex-col relative">
               <iframe
                 ref={iframeRef}
                 src={previewIframeSrc}
-                title="Aperçu interactif du modèle Evenium"
+                title={currentModel?.name || "Modèle Evenium"}
                 className="w-full h-full border-0 bg-black block"
                 allow="autoplay; fullscreen"
               />

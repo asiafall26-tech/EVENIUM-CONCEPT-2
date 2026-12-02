@@ -8,26 +8,15 @@
   window.__evRuntime = true;
 
   /*
-   * RÈGLE D'OR EVENIUM :
-   * 1. Mode Découverte (visiteur sans choix, demo=1, hideEdit=1) ou Invités (guest=1, /invite/) :
-   *    -> AUCUN CRAYON. Tous les boutons d'édition internes sont masqués et purgés.
-   * 2. Mode Édition (après avoir cliqué sur Choisir, canEdit=1 ou edit=1) :
-   *    -> Le crayon « ✎ Personnaliser » est PRÉSENT et ACTIF.
-   *    -> En cliquant sur le crayon, l'éditeur du modèle s'ouvre avec ses deux onglets :
-   *       « Modifier » et « Aperçu », et les sections propres au modèle.
-   *    -> Un bouton « Enregistrer » permet de sauvegarder les modifications.
+   * En mode découverte / aperçu / invité (guest=1, hideEdit=1, demo=1 ou /invite/),
+   * masquer proprement tout contrôle d'édition interne.
+   * Le système d'édition superposé Evenium a été retiré afin de laisser place à l'éditeur dédié.
    */
-  var isEditMode = (
-    location.search.indexOf("canEdit=1") !== -1 ||
-    location.search.indexOf("edit=1") !== -1
-  );
-
   var isGuestOrDiscovery = (
     location.search.indexOf("guest=1") !== -1 ||
     location.search.indexOf("hideEdit=1") !== -1 ||
     location.search.indexOf("demo=1") !== -1 ||
-    location.pathname.indexOf("/invite/") !== -1 ||
-    !isEditMode
+    location.pathname.indexOf("/invite/") !== -1
   );
 
   if (isGuestOrDiscovery) {
@@ -101,148 +90,6 @@
     try {
       pencilObserver.observe(document.documentElement, { childList: true, subtree: true });
     } catch (e) { }
-  } else {
-    // Mode ÉDITION (canEdit=1) : Le crayon « ✎ Personnaliser » est actif, visible et interactif
-    function revealEditPencil() {
-      var editBtns = document.querySelectorAll("#fab, #editBtn, #customBtn, .fab-edit, [aria-label*='Personnaliser']");
-      for (var i = 0; i < editBtns.length; i++) {
-        try {
-          editBtns[i].hidden = false;
-          editBtns[i].style.display = "";
-          editBtns[i].style.visibility = "visible";
-          editBtns[i].style.opacity = "1";
-          editBtns[i].style.pointerEvents = "auto";
-        } catch (e) { }
-      }
-
-      // S'assurer que la barre d'édition du modèle possède un bouton Enregistrer
-      ensureSaveButton();
-      setupTabs();
-    }
-
-    function ensureSaveButton() {
-      var ebar = document.getElementById("ebar") || document.querySelector(".ed-bar");
-      if (!ebar) return;
-      if (document.getElementById("ev-save-btn") || document.getElementById("saveEdit")) return;
-      var doneBtn = document.getElementById("doneEdit") || document.getElementById("doneBtn");
-      var saveBtn = document.createElement("button");
-      saveBtn.id = "ev-save-btn";
-      saveBtn.type = "button";
-      saveBtn.textContent = "💾 Enregistrer";
-      saveBtn.setAttribute("style", "background: #d4af37 !important; color: #13090c !important; font-weight: 700 !important; font-size: 11px !important; padding: 6px 14px !important; border-radius: 20px !important; border: none !important; cursor: pointer !important; margin-right: 8px !important; text-transform: uppercase !important; letter-spacing: .06em !important; box-shadow: 0 2px 8px rgba(0,0,0,0.2) !important;");
-      saveBtn.onclick = function () {
-        try {
-          if (typeof window.save === "function") window.save();
-        } catch (e) { }
-        try {
-          window.parent && window.parent.postMessage({ type: "evenium:content-change", triggerSave: true }, "*");
-        } catch (e) { }
-        try {
-          var t = document.getElementById("toast");
-          if (t) {
-            t.textContent = "Modifications enregistrées ✓";
-            t.hidden = false;
-            setTimeout(function () { t.hidden = true; }, 3200);
-          }
-        } catch (e) { }
-      };
-      if (doneBtn && doneBtn.parentNode) {
-        doneBtn.parentNode.insertBefore(saveBtn, doneBtn);
-      } else {
-        ebar.appendChild(saveBtn);
-      }
-    }
-
-    function setupTabs() {
-      var tEdit = document.getElementById("tabEdit");
-      var tPrev = document.getElementById("tabPrev");
-      if (tEdit && !tEdit.__evHooked) {
-        tEdit.__evHooked = true;
-        tEdit.addEventListener("click", function () {
-          document.body.classList.remove("tab-preview");
-          tEdit.setAttribute("aria-pressed", "true");
-          if (tPrev) tPrev.setAttribute("aria-pressed", "false");
-        });
-      }
-      if (tPrev && !tPrev.__evHooked) {
-        tPrev.__evHooked = true;
-        tPrev.addEventListener("click", function () {
-          document.body.classList.add("tab-preview");
-          tPrev.setAttribute("aria-pressed", "true");
-          if (tEdit) tEdit.setAttribute("aria-pressed", "false");
-        });
-      }
-    }
-
-    revealEditPencil();
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", revealEditPencil);
-    }
-    window.addEventListener("load", revealEditPencil);
-    var editObserver = new MutationObserver(revealEditPencil);
-    try {
-      editObserver.observe(document.documentElement, { childList: true, subtree: true });
-    } catch (e) { }
-
-    // Écoute des commandes provenant de la barre Evenium parente (MODIFIER / APERÇU / ENREGISTRER)
-    window.addEventListener("message", function (e) {
-      if (!e.data || typeof e.data !== "object") return;
-      if (e.data.type === "evenium:set-tab") {
-        var isPrev = e.data.tab === "preview";
-        if (isPrev) {
-          document.body.classList.add("tab-preview");
-          var tPrev = document.getElementById("tabPrev");
-          var tEdit = document.getElementById("tabEdit");
-          if (tPrev) tPrev.setAttribute("aria-pressed", "true");
-          if (tEdit) tEdit.setAttribute("aria-pressed", "false");
-          var passEd = document.getElementById("editor");
-          if (passEd && passEd.classList.contains("open")) {
-            passEd.classList.remove("open");
-          }
-        } else {
-          document.body.classList.remove("tab-preview");
-          document.body.classList.add("editing");
-          var tPrev2 = document.getElementById("tabPrev");
-          var tEdit2 = document.getElementById("tabEdit");
-          if (tEdit2) tEdit2.setAttribute("aria-pressed", "true");
-          if (tPrev2) tPrev2.setAttribute("aria-pressed", "false");
-          var eb = document.getElementById("ebar");
-          if (eb) eb.hidden = false;
-          var ed = document.getElementById("editor");
-          if (ed) {
-            ed.hidden = false;
-            ed.classList.add("open");
-          }
-          var fab = document.getElementById("fab");
-          if (fab && typeof fab.onclick === "function" && !document.body.classList.contains("editing")) {
-            try { fab.click(); } catch (err) { }
-          }
-          var customBtn = document.getElementById("customBtn");
-          if (customBtn && !document.body.classList.contains("edit")) {
-            try { customBtn.click(); } catch (err) { }
-          }
-        }
-      } else if (e.data.type === "evenium:trigger-save") {
-        try {
-          if (typeof window.save === "function") window.save();
-        } catch (err) { }
-        try {
-          var t = document.getElementById("toast");
-          if (t) {
-            t.textContent = "Modifications enregistrées ✓";
-            t.hidden = false;
-            t.classList.add("on");
-            setTimeout(function () {
-              t.hidden = true;
-              t.classList.remove("on");
-            }, 3000);
-          }
-        } catch (err) { }
-        try {
-          window.parent && window.parent.postMessage({ type: "evenium:content-change", triggerSave: true }, "*");
-        } catch (err) { }
-      }
-    });
   }
 
   /*

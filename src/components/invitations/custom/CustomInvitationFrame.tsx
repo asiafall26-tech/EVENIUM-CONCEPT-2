@@ -59,7 +59,6 @@ export default function CustomInvitationFrame({ model, values, eventId, pick, on
     const base = customModelUrl(model);
     const delim = base.includes("?") ? "&" : "?";
     const evParam = eventId ? `&eventId=${encodeURIComponent(eventId)}` : "";
-    if (canEdit) return `${base}${delim}canEdit=1${evParam}`;
     return `${base}${delim}guest=1&hideEdit=1&hideCta=1${evParam}`;
   })();
 
