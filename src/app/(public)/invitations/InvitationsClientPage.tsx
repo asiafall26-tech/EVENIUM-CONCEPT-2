@@ -108,6 +108,9 @@ export default function InvitationsClientPage({
       if (serviceCats && serviceCats.length > 0) setCategories(serviceCats);
     };
 
+    // Rechargement frais au montage pour garantir que les classements/filtres modifiés dans l'admin sont toujours à jour
+    reload(true);
+
     const unsubSyncModels = subscribeToSync("models", () => reload(true));
     const unsubSyncCats = subscribeToSync("categories", () => reload(true));
 
@@ -232,8 +235,20 @@ export default function InvitationsClientPage({
       return true;
     });
 
+    // Collecter tous les événements réellement classés par l'admin (y compris tout nouvel événement personnalisé)
+    const allEventNames = new Set<string>(EVENT_TYPES as readonly string[]);
+    for (const m of base) {
+      if (Array.isArray(m.events)) {
+        for (const e of m.events) {
+          if (e && e.trim()) allEventNames.add(e.trim());
+        }
+      } else if (m.category && String(m.category).trim()) {
+        allEventNames.add(String(m.category).trim());
+      }
+    }
+
     const counts: Record<string, number> = {};
-    for (const evt of EVENT_TYPES) {
+    for (const evt of allEventNames) {
       const c = base.filter((m) => modelMatchesEvent(m, evt)).length;
       if (c > 0) counts[evt] = c;
     }

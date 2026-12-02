@@ -108,7 +108,7 @@ try {
 /** Toutes les lignes, indexées par identifiant de modèle (vide si la table n'existe pas encore). */
 export async function fetchModelDefaults(supabase: SupabaseClient, force = false): Promise<Record<string, ModelDefaultRow>> {
   const now = Date.now();
-  if (!force && defaultsCache && now - defaultsCache.timestamp < 20000) {
+  if (!force && defaultsCache && now - defaultsCache.timestamp < 5000) {
     return defaultsCache.data;
   }
   try {

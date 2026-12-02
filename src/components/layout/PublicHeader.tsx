@@ -4,8 +4,31 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { X, ArrowRight, Menu, Sparkles, Heart, Store, Calendar, ChevronRight, LayoutDashboard, User } from "lucide-react";
+import { X, ArrowRight, Menu, ChevronRight, LayoutDashboard, User } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
+
+const MENU_LINKS = [
+  {
+    href: "/invitations?cat=invitations",
+    label: "Invitations événementielles",
+    sub: "Mariages, anniversaires, galas & cérémonies",
+  },
+  {
+    href: "/invitations?cat=voeux",
+    label: "Vœux & Célébrations",
+    sub: "Cartes animées et félicitations",
+  },
+  {
+    href: "/invitations?cat=mots_doux",
+    label: "Mots doux",
+    sub: "Lettres scellées & attentions romantiques",
+  },
+  {
+    href: "/invitations?cat=couple",
+    label: "Espace Couple",
+    sub: "Invitations secrètes à deux",
+  },
+];
 
 export function PublicHeader() {
   const pathname = usePathname();
@@ -15,23 +38,31 @@ export function PublicHeader() {
   useEffect(() => {
     const supabase = createClient();
     const loadUser = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
       if (!session?.user) {
         setUser(null);
         return;
       }
       const u = session.user;
-      const role = u.user_metadata?.role || (u.email === "asiafall26@gmail.com" ? "admin" : "client");
+      const role =
+        u.user_metadata?.role ||
+        (u.email === "asiafall26@gmail.com" ? "admin" : "client");
       const name = u.user_metadata?.full_name || u.email?.split("@")[0] || "";
       setUser({ id: u.id, role, name });
     };
 
     loadUser();
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
       if (session?.user) {
         const u = session.user;
-        const role = u.user_metadata?.role || (u.email === "asiafall26@gmail.com" ? "admin" : "client");
+        const role =
+          u.user_metadata?.role ||
+          (u.email === "asiafall26@gmail.com" ? "admin" : "client");
         const name = u.user_metadata?.full_name || u.email?.split("@")[0] || "";
         setUser({ id: u.id, role, name });
       } else {
@@ -44,8 +75,7 @@ export function PublicHeader() {
     };
   }, []);
 
-  // In the event creation funnel, CreateStudio manages its own dedicated layout & navigation
-  if (pathname.startsWith('/create')) {
+  if (pathname.startsWith("/create")) {
     return null;
   }
 
@@ -65,83 +95,136 @@ export function PublicHeader() {
 
   return (
     <header
-      className="sticky top-0 z-50 bg-[#faf3e8]/95 backdrop-blur-xl transition-all border-b border-[#e6dac7]"
+      className="sticky top-0 z-50 backdrop-blur-xl transition-all"
       style={{
-        backgroundColor: "rgba(250, 243, 232, 0.97)",
+        backgroundColor: "rgba(250, 243, 232, 0.96)",
         borderBottom: "1px solid rgba(217, 192, 140, 0.45)",
         paddingTop: "env(safe-area-inset-top, 0px)",
         paddingLeft: "env(safe-area-inset-left, 0px)",
         paddingRight: "env(safe-area-inset-right, 0px)",
       }}
     >
-      <div className="max-w-7xl mx-auto px-3.5 sm:px-5 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-3 md:gap-4">
-        {/* Logo & Navigation gauche */}
-        <div className="flex items-center gap-3 sm:gap-5 md:gap-7 shrink-0">
-          <Link href="/" className="flex items-center shrink-0 group">
+      <div
+        className="max-w-7xl mx-auto h-16 sm:h-20 grid grid-cols-3 md:flex items-center justify-between"
+        style={{
+          paddingLeft: "clamp(0.85rem, 3vw, 2rem)",
+          paddingRight: "clamp(0.85rem, 3vw, 2rem)",
+          gap: "0.5rem",
+        }}
+      >
+        {/* GAUCHE : Menu hamburger élégant (mobile) / Logo + nav (desktop) */}
+        <div className="flex items-center justify-start" style={{ gap: "1.75rem" }}>
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label={mobileMenuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+            className="md:hidden inline-flex items-center justify-center rounded-full transition-colors cursor-pointer"
+            style={{
+              width: "2.35rem",
+              height: "2.35rem",
+              border: "1px solid rgba(201, 164, 94, 0.45)",
+              backgroundColor: "#fffdf9",
+              color: "#22160d",
+            }}
+          >
+            {mobileMenuOpen ? <X size={17} /> : <Menu size={17} />}
+          </button>
+
+          {/* Logo desktop */}
+          <Link href="/" className="hidden md:flex items-center shrink-0 group">
             <Image
               src="/logo-horizontal-dark.png"
-              alt="Evenium Logo"
+              alt="Evenium"
               width={140}
               height={36}
-              className="object-contain w-[82px] sm:w-[98px] md:w-[120px] lg:w-[132px] h-auto transition-transform group-hover:scale-105"
+              className="object-contain w-[118px] lg:w-[132px] h-auto transition-transform group-hover:scale-105"
               priority
             />
           </Link>
 
-          {/* Liens principaux affichés à partir de md: */}
-          <nav className="hidden md:flex items-center gap-1 lg:gap-2 shrink-0">
-            {/* Service 1 : Invitations */}
+          {/* Navigation desktop sobre (sans emojis) */}
+          <nav className="hidden md:flex items-center" style={{ gap: "1.4rem" }}>
             <Link
-              href="/invitations?cat=invitations"
-              className={`py-1.5 px-2.5 text-xs font-semibold uppercase tracking-[0.08em] transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 rounded-lg ${pathname === '/invitations' ? 'text-[#8f6f33] font-bold bg-[#b8924a]/10' : 'text-[#2b1d12] hover:text-[#8f6f33]'
-                }`}
+              href="/invitations"
+              className="text-xs font-semibold uppercase tracking-[0.14em] transition-colors whitespace-nowrap"
+              style={{
+                color: pathname === "/invitations" ? "#8f6f33" : "#2b1d12",
+              }}
             >
-              <span>🎉 Invitations</span>
+              Collection
             </Link>
-
-            {/* Service 2 : Vœux */}
             <Link
               href="/invitations?cat=voeux"
-              className={`py-1.5 px-2.5 text-xs font-semibold uppercase tracking-[0.08em] transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 rounded-lg ${pathname.startsWith('/voeux') ? 'text-[#8f6f33] font-bold bg-[#b8924a]/10' : 'text-[#2b1d12] hover:text-[#8f6f33]'
-                }`}
+              className="text-xs font-semibold uppercase tracking-[0.14em] transition-colors whitespace-nowrap"
+              style={{
+                color: pathname.startsWith("/voeux") ? "#8f6f33" : "#2b1d12",
+              }}
             >
-              <span>🎁 Vœux</span>
+              Vœux
             </Link>
-
-            {/* Service 3 : Mots doux */}
             <Link
               href="/invitations?cat=mots_doux"
-              className={`py-1.5 px-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-[#9e1b23] hover:text-[#d62828] transition-colors whitespace-nowrap shrink-0 font-serif flex items-center gap-1.5 rounded-lg ${pathname.startsWith('/mots-doux') ? 'font-bold bg-[#9e1b23]/10' : ''
-                }`}
+              className="text-xs font-semibold uppercase tracking-[0.14em] transition-colors whitespace-nowrap"
+              style={{
+                color: pathname.startsWith("/mots-doux") ? "#8f6f33" : "#2b1d12",
+              }}
             >
-              <span>💌 Mots doux</span>
+              Mots doux
             </Link>
-
-            {/* Service 4 : Espace Couple */}
             <Link
               href="/invitations?cat=couple"
-              className={`py-1.5 px-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-[#7a1c22] hover:text-[#d62828] transition-colors whitespace-nowrap shrink-0 font-serif flex items-center gap-1.5 rounded-lg ${pathname.startsWith('/couple') ? 'font-bold bg-[#7a1c22]/10' : ''
-                }`}
+              className="text-xs font-semibold uppercase tracking-[0.14em] transition-colors whitespace-nowrap"
+              style={{
+                color: pathname.startsWith("/couple") ? "#8f6f33" : "#2b1d12",
+              }}
             >
-              <span>❤️ Espace Couple</span>
+              Couple
             </Link>
           </nav>
         </div>
 
-        {/* Côté droit : CTA Principal et Bouton Menu Mobile/Tablette */}
-        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        {/* CENTRE (mobile uniquement) : Logo Evenium centré */}
+        <div className="flex md:hidden items-center justify-center">
+          <Link href="/" onClick={() => setMobileMenuOpen(false)} className="inline-flex items-center">
+            <Image
+              src="/logo-horizontal-dark.png"
+              alt="Evenium"
+              width={120}
+              height={32}
+              className="object-contain w-[94px] h-auto"
+              priority
+            />
+          </Link>
+        </div>
+
+        {/* DROITE : Action principale sobre & équilibrée */}
+        <div className="flex items-center justify-end" style={{ gap: "0.75rem" }}>
           {user ? (
             <Link
               href={dashboardHref}
-              className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#281a10] hover:bg-[#1a1008] text-[#f7e7b4] text-xs font-bold transition-all shadow-sm border border-[#b8924a]/40 group"
+              className="hidden md:inline-flex items-center rounded-full font-semibold transition-all"
+              style={{
+                gap: "0.45rem",
+                padding: "0.55rem 1rem",
+                fontSize: "0.75rem",
+                backgroundColor: "#281a10",
+                color: "#f7e7b4",
+                border: "1px solid rgba(184, 146, 74, 0.4)",
+              }}
             >
-              <LayoutDashboard size={14} className="text-[#c9a45e] transition-transform group-hover:scale-110" />
+              <LayoutDashboard size={14} style={{ color: "#c9a45e" }} />
               <span>{dashboardLabel}</span>
             </Link>
           ) : (
             <Link
               href="/login"
-              className="hidden md:inline-flex items-center gap-1 px-3 py-2 text-xs font-bold text-[#2b1d12] hover:text-[#8f6f33] transition-colors"
+              className="hidden md:inline-flex items-center font-semibold transition-colors"
+              style={{
+                gap: "0.35rem",
+                padding: "0.5rem 0.75rem",
+                fontSize: "0.78rem",
+                color: "#2b1d12",
+              }}
             >
               <User size={14} />
               <span>Connexion</span>
@@ -150,171 +233,157 @@ export function PublicHeader() {
 
           <Link
             href="/create"
-            className="btn-lux shrink-0 px-3 sm:px-4 lg:px-5 py-2 sm:py-2.5 lg:py-2.5 text-[10px] sm:text-[11px] !tracking-[0.06em] sm:!tracking-[0.12em] !gap-1.5 whitespace-nowrap shadow-md"
+            className="btn-lux shrink-0 whitespace-nowrap shadow-md"
+            style={{
+              padding: "0.58rem 1rem",
+              fontSize: "0.68rem",
+              letterSpacing: "0.1em",
+            }}
           >
-            <span>Créer mon événement</span>
-            <ArrowRight size={13} className="hidden sm:inline-block text-[#f0d999]" />
+            <span className="md:hidden">Créer</span>
+            <span className="hidden md:inline">Créer mon invitation</span>
+            <ArrowRight size={13} style={{ color: "#f0d999" }} className="hidden sm:inline-block" />
           </Link>
-
-          {/* Bouton Hamburger mobile / tablette */}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Menu principal"
-            className="md:hidden p-2 rounded-xl border border-[#c9a45e]/40 bg-[#fbf5ec] text-[#2b1d12] hover:bg-white transition-colors cursor-pointer"
-          >
-            {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
-          </button>
         </div>
       </div>
 
-      {/* Menu déroulant mobile raffiné Haute Couture présentant les 4 services sans prix */}
+      {/* Menu déroulant mobile épuré Haute Couture */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-[#faf3e8] border-b border-[#c9a45e]/40 px-4 py-4 space-y-2.5 shadow-2xl animate-in slide-in-from-top-2 duration-200">
-          {/* Service 1 : Invitations événementielles */}
-          <Link
-            href="/invitations?cat=invitations"
-            onClick={() => setMobileMenuOpen(false)}
-            className="flex items-center justify-between p-3.5 rounded-2xl bg-white border border-[#e4d8c4] text-[#2b1d12] shadow-xs hover:border-[#b8924a] transition-all group"
+        <div
+          className="md:hidden shadow-2xl animate-in slide-in-from-top-2 duration-200"
+          style={{
+            backgroundColor: "#faf4ea",
+            borderTop: "1px solid rgba(217, 192, 140, 0.4)",
+            borderBottom: "1px solid rgba(201, 164, 94, 0.45)",
+            padding: "1.25rem 1.15rem 1.5rem",
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: "#ffffff",
+              borderRadius: "1.25rem",
+              border: "1px solid #e8dcc7",
+              overflow: "hidden",
+              marginBottom: "1rem",
+            }}
           >
-            <div className="flex items-center gap-3">
-              <span className="text-xl">🎉</span>
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[#2b1d12] group-hover:text-[#8f6f33]">
-                  Invitations événementielles
-                </p>
-                <p className="text-[10px] text-gray-500 font-normal">
-                  Invitation animée / Invitation statique
-                </p>
-              </div>
-            </div>
-            <ChevronRight size={15} className="text-gray-400 group-hover:text-[#8f6f33] transition-colors" />
-          </Link>
-
-          {/* Service 2 : Vœux & Célébrations */}
-          <Link
-            href="/invitations?cat=voeux"
-            onClick={() => setMobileMenuOpen(false)}
-            className="flex items-center justify-between p-3.5 rounded-2xl bg-white border border-[#e4d8c4] text-[#2b1d12] shadow-xs hover:border-[#b8924a] transition-all group"
-          >
-            <div className="flex items-center gap-3">
-              <span className="text-xl">🎁</span>
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[#2b1d12] group-hover:text-[#8f6f33]">
-                  Vœux &amp; Célébrations
-                </p>
-                <p className="text-[10px] text-gray-500 font-normal">
-                  Vœux chaleureux, félicitations et célébrations
-                </p>
-              </div>
-            </div>
-            <ChevronRight size={15} className="text-gray-400 group-hover:text-[#8f6f33] transition-colors" />
-          </Link>
-
-          {/* Service 3 : Mots doux */}
-          <Link
-            href="/invitations?cat=mots_doux"
-            onClick={() => setMobileMenuOpen(false)}
-            className="flex items-center justify-between p-3.5 rounded-2xl bg-white border border-[#eed7dc] text-[#9e1b23] shadow-xs hover:border-[#d62828] transition-all group"
-          >
-            <div className="flex items-center gap-3">
-              <span className="text-xl">💌</span>
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[#9e1b23] font-serif">
-                  Mots doux
-                </p>
-                <p className="text-[10px] text-gray-500 font-normal font-sans">
-                  Messages affectueux et attentions romantiques
-                </p>
-              </div>
-            </div>
-            <ChevronRight size={15} className="text-gray-400 group-hover:text-[#d62828] transition-colors" />
-          </Link>
-
-          {/* Service 4 : Espace Couple */}
-          <Link
-            href="/invitations?cat=couple"
-            onClick={() => setMobileMenuOpen(false)}
-            className="flex items-center justify-between p-3.5 rounded-2xl bg-white border border-[#eed7dc] text-[#7a1c22] shadow-xs hover:border-[#d62828] transition-all group"
-          >
-            <div className="flex items-center gap-3">
-              <span className="text-xl">❤️</span>
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[#7a1c22] font-serif">
-                  Espace Couple
-                </p>
-                <p className="text-[10px] text-gray-500 font-normal font-sans">
-                  Invitations secrètes et moments intimes à deux
-                </p>
-              </div>
-            </div>
-            <ChevronRight size={15} className="text-gray-400 group-hover:text-[#d62828] transition-colors" />
-          </Link>
-
-          {/* Boutons d'action inférieurs mobile */}
-          <div className="pt-2 border-t border-[#c9a45e]/30 flex flex-col gap-2">
-            {user ? (
-              <div className="space-y-2">
-                <div className="p-3 bg-white/90 rounded-2xl border border-[#e4d8c4] flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-full bg-[#281a10] text-[#f7e7b4] flex items-center justify-center font-bold text-xs shadow-xs">
-                      {user.name ? user.name.charAt(0).toUpperCase() : "U"}
-                    </div>
-                    <div className="text-left">
-                      <p className="text-xs font-bold text-gray-900 leading-tight truncate max-w-[170px]">
-                        {user.name || "Compte connecté"}
-                      </p>
-                      <p className="text-[10px] text-gray-500 capitalize">{user.role}</p>
-                    </div>
-                  </div>
-                  <Link
-                    href={dashboardHref}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="px-3 py-1.5 rounded-xl bg-[#281a10] text-[#f7e7b4] text-xs font-bold flex items-center gap-1 shadow-xs"
+            {MENU_LINKS.map((item, idx) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-between transition-colors"
+                style={{
+                  padding: "1rem 1.15rem",
+                  borderBottom: idx < MENU_LINKS.length - 1 ? "1px solid #f1e7d7" : "none",
+                }}
+              >
+                <div>
+                  <p
+                    className="font-serif font-semibold"
+                    style={{ fontSize: "1.02rem", color: "#1d120a", lineHeight: 1.25 }}
                   >
-                    <LayoutDashboard size={13} className="text-[#c9a45e]" />
-                    <span>Ouvrir</span>
-                  </Link>
+                    {item.label}
+                  </p>
+                  <p style={{ fontSize: "0.76rem", color: "#7c6f60", marginTop: "0.18rem" }}>
+                    {item.sub}
+                  </p>
                 </div>
-
-                <div className="flex gap-2">
-                  <Link
-                    href={dashboardHref}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex-1 py-2.5 text-center text-xs font-bold rounded-xl bg-[#281a10] text-[#f7e7b4] shadow-md flex items-center justify-center gap-1.5"
-                  >
-                    <LayoutDashboard size={14} className="text-[#c9a45e]" />
-                    <span>{dashboardLabel}</span>
-                  </Link>
-                  <Link
-                    href="/create"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex-1 py-2.5 text-center text-xs font-bold rounded-xl bg-[#b8924a] text-white shadow-md hover:bg-[#8f6f33] transition-colors"
-                  >
-                    Créer un événement
-                  </Link>
-                </div>
-              </div>
-            ) : (
-              <div className="flex gap-2">
-                <Link
-                  href="/login"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex-1 py-2.5 text-center text-xs font-semibold rounded-xl border border-gray-300 bg-white text-gray-800 shadow-2xs hover:bg-gray-50 flex items-center justify-center gap-1.5"
-                >
-                  <User size={13} />
-                  <span>Connexion</span>
-                </Link>
-                <Link
-                  href="/create"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex-1 py-2.5 text-center text-xs font-bold rounded-xl bg-[#b8924a] text-white shadow-md hover:bg-[#8f6f33] transition-colors"
-                >
-                  Créer un événement
-                </Link>
-              </div>
-            )}
+                <ChevronRight size={16} style={{ color: "#b8924a" }} className="shrink-0" />
+              </Link>
+            ))}
           </div>
+
+          {/* Compte & action bas de menu */}
+          {user ? (
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+              <div
+                className="flex items-center justify-between"
+                style={{
+                  backgroundColor: "#ffffff",
+                  borderRadius: "1.1rem",
+                  border: "1px solid #e8dcc7",
+                  padding: "0.85rem 1rem",
+                }}
+              >
+                <div className="flex items-center" style={{ gap: "0.75rem" }}>
+                  <div
+                    className="rounded-full flex items-center justify-center font-bold"
+                    style={{
+                      width: "2.15rem",
+                      height: "2.15rem",
+                      backgroundColor: "#281a10",
+                      color: "#f7e7b4",
+                      fontSize: "0.8rem",
+                    }}
+                  >
+                    {user.name ? user.name.charAt(0).toUpperCase() : "U"}
+                  </div>
+                  <div>
+                    <p style={{ fontSize: "0.85rem", fontWeight: 700, color: "#1d120a", lineHeight: 1.2 }}>
+                      {user.name || "Compte connecté"}
+                    </p>
+                    <p style={{ fontSize: "0.72rem", color: "#7c6f60", textTransform: "capitalize" }}>
+                      {user.role}
+                    </p>
+                  </div>
+                </div>
+                <Link
+                  href={dashboardHref}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-full font-semibold inline-flex items-center"
+                  style={{
+                    gap: "0.35rem",
+                    padding: "0.5rem 0.95rem",
+                    fontSize: "0.75rem",
+                    backgroundColor: "#281a10",
+                    color: "#f7e7b4",
+                  }}
+                >
+                  <LayoutDashboard size={13} style={{ color: "#c9a45e" }} />
+                  <span>{dashboardLabel}</span>
+                </Link>
+              </div>
+
+              <Link
+                href="/create"
+                onClick={() => setMobileMenuOpen(false)}
+                className="btn-lux w-full"
+                style={{ padding: "0.95rem 1.5rem", fontSize: "0.76rem" }}
+              >
+                <span>Créer mon invitation</span>
+                <ArrowRight size={15} style={{ color: "#f0d999" }} />
+              </Link>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2" style={{ gap: "0.65rem" }}>
+              <Link
+                href="/login"
+                onClick={() => setMobileMenuOpen(false)}
+                className="rounded-full font-semibold inline-flex items-center justify-center"
+                style={{
+                  gap: "0.4rem",
+                  padding: "0.85rem 1rem",
+                  fontSize: "0.76rem",
+                  backgroundColor: "#ffffff",
+                  color: "#1d120a",
+                  border: "1px solid #dfd1ba",
+                }}
+              >
+                <User size={14} />
+                <span>Connexion</span>
+              </Link>
+              <Link
+                href="/create"
+                onClick={() => setMobileMenuOpen(false)}
+                className="btn-lux"
+                style={{ padding: "0.85rem 1rem", fontSize: "0.72rem" }}
+              >
+                <span>Créer</span>
+                <ArrowRight size={14} style={{ color: "#f0d999" }} />
+              </Link>
+            </div>
+          )}
         </div>
       )}
     </header>

@@ -205,12 +205,12 @@ export async function fetchCustomModels(
 ): Promise<CustomModelRow[]> {
   const now = Date.now();
   const cacheKey = opts.publishedOnly ? "published" : "all";
-  if (!opts.force && !opts.full && customModelsCache[cacheKey] && now - customModelsCache.timestamp < 30000) {
+  if (!opts.force && !opts.full && customModelsCache[cacheKey] && now - customModelsCache.timestamp < 5000) {
     return customModelsCache[cacheKey]!;
   }
   try {
     const selectCols = opts.full ? "*" : LIGHT_CUSTOM_COLUMNS;
-    let q = supabase.from(CUSTOM_MODELS_TABLE).select(selectCols).order("created_at", { ascending: false });
+    let q = supabase.from(CUSTOM_MODELS_TABLE).select(selectCols).order("published_at", { ascending: false, nullsFirst: false });
     if (opts.publishedOnly) q = q.eq("status", "published");
     const { data, error } = await q;
     if (error) {

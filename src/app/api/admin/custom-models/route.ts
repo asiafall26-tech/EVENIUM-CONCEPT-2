@@ -1,9 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
 import { createClient as createServerClient } from "@/utils/supabase/server";
-import { CUSTOM_MODELS_TABLE, CUSTOM_STORAGE_DIR, storageKey } from "@/lib/customModels";
+import { CUSTOM_MODELS_TABLE, CUSTOM_STORAGE_DIR, invalidateCustomModelsCache, storageKey } from "@/lib/customModels";
+import { MODEL_DEFAULTS_TABLE, invalidateModelDefaultsCache } from "@/lib/modelDefaults";
 
 export const dynamic = "force-dynamic";
+
+function purgeSiteCaches() {
+  invalidateCustomModelsCache();
+  invalidateModelDefaultsCache();
+  try {
+    revalidatePath("/", "layout");
+    revalidatePath("/invitations");
+    revalidatePath("/create");
+    revalidatePath("/admin/modeles");
+  } catch {
+    // ignore
+  }
+}
 
 const BUCKET = "evenium_assets";
 
@@ -79,13 +94,14 @@ export async function DELETE(req: NextRequest) {
 
     // Enregistrer un tombstone d'exclusion définitive pour neutraliser tout retour intempestif
     try {
-      await admin().from("invitation_models_settings").upsert([
+      await admin().from(MODEL_DEFAULTS_TABLE).upsert([
         { model_id: `custom:${slug}`, content: { model_deleted: true }, is_hidden: true, updated_at: new Date().toISOString() },
         { model_id: slug, content: { model_deleted: true }, is_hidden: true, updated_at: new Date().toISOString() },
         { model_id: `invit-${slug}`, content: { model_deleted: true }, is_hidden: true, updated_at: new Date().toISOString() }
       ], { onConflict: "model_id" });
     } catch { }
 
+    purgeSiteCaches();
     return NextResponse.json({ ok: true });
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : "Erreur serveur." }, { status: 500 });
@@ -107,6 +123,7 @@ export async function PATCH(req: NextRequest) {
       .update({ ...patch, updated_at: new Date().toISOString() })
       .eq("slug", slug);
     if (error) throw new Error(error.message);
+    purgeSiteCaches();
     return NextResponse.json({ ok: true });
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : "Erreur serveur." }, { status: 500 });
@@ -125,6 +142,7 @@ export async function PUT(req: NextRequest) {
     }
     const { error } = await admin().from(CUSTOM_MODELS_TABLE).insert(row);
     if (error) throw new Error(error.message);
+    purgeSiteCaches();
     return NextResponse.json({ ok: true });
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : "Erreur serveur." }, { status: 500 });

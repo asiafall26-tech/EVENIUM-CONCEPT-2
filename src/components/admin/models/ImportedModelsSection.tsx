@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { FileArchive, Loader2, UploadCloud, VolumeX } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
-import { customModelUrl, fetchCustomModel, fetchCustomModels, type CustomModelRow } from "@/lib/customModels";
+import { customModelUrl, fetchCustomModel, fetchCustomModels, invalidateCustomModelsCache, type CustomModelRow } from "@/lib/customModels";
 import { removeModelSoundAction, saveCustomModelAction } from "@/app/actions/adminModelActions";
 import { broadcastChange, subscribeToSync } from "@/lib/syncService";
 import type { InvitationKind } from "@/lib/modelDefaults";
@@ -54,16 +54,17 @@ export default function ImportedModelsSection({ kindFilter, eventFilter, searchQ
   const [renamingSlug, setRenamingSlug] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    setModels(await fetchCustomModels(supabase));
+  const load = useCallback(async (force = false) => {
+    if (force) invalidateCustomModelsCache();
+    setModels(await fetchCustomModels(supabase, { force }));
     setLoading(false);
   }, [supabase]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    load();
+    load(true);
     const unsub = subscribeToSync("models", () => {
-      load();
+      load(true);
       onReload?.();
     });
     return () => unsub();
@@ -74,9 +75,10 @@ export default function ImportedModelsSection({ kindFilter, eventFilter, searchQ
     onNotice(null);
     try {
       await action();
+      invalidateCustomModelsCache();
       onNotice({ ok: true, text: done });
       broadcastChange("models");
-      await load();
+      await load(true);
       await onReload?.();
     } catch (e) {
       onNotice({ ok: false, text: e instanceof Error ? e.message : "Une erreur est survenue." });

@@ -227,6 +227,8 @@ function CreateExpressStudioContent({
   // Événement & Modèle sélectionné
   const categoryParam = searchParams.get('category') || searchParams.get('cat');
   const [selectedEventCategory, setSelectedEventCategory] = useState<string>(() => {
+    // Si un modèle précis est demandé dans l'URL, ne jamais appliquer un vieux filtre de catégorie stocké en session
+    if (searchParams.get('model') && !categoryParam) return "Tous";
     const raw = categoryParam || (typeof window !== "undefined" ? sessionStorage.getItem('evenium:last_category') : null);
     if (raw) {
       const lower = raw.toLowerCase().trim();
@@ -304,7 +306,7 @@ function CreateExpressStudioContent({
   }, []);
 
   useEffect(() => {
-    reloadCustoms();
+    reloadCustoms(true);
   }, [reloadCustoms]);
   const customItems = useMemo(
     () =>
@@ -335,8 +337,8 @@ function CreateExpressStudioContent({
       return r.is_hidden || isModelDeleted(r);
     };
     return [
-      ...classifiedModels.filter((m) => !isExcluded(m.id)),
       ...customItems.filter((m) => !isExcluded(m.id)),
+      ...classifiedModels.filter((m) => !isExcluded(m.id)),
     ];
   }, [classifiedModels, publishedModels, customItems]);
   const customOf = (id: string) => {
@@ -583,11 +585,12 @@ function CreateExpressStudioContent({
 
   // Si le modèle actuellement sélectionné n'est pas compatible avec la nouvelle catégorie, basculer sur le premier disponible
   useEffect(() => {
+    if (hasChosenModel && siteModels.some((m) => m.id === selectedModelId)) return;
     const isCurrentCompatible = filteredModels.some(m => m.id === selectedModelId);
     if (!isCurrentCompatible && filteredModels.length > 0) {
       setSelectedModelId(filteredModels[0].id);
     }
-  }, [selectedEventCategory, filteredModels, selectedModelId]);
+  }, [selectedEventCategory, filteredModels, selectedModelId, hasChosenModel, siteModels]);
 
   const [demoModelId, setDemoModelId] = useState<string | null>(null);
   const demoOpenRef = useRef(false);
