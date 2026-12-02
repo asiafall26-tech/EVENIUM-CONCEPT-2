@@ -66,15 +66,36 @@ export default function HomeShowcase({ initialModels }: HomeShowcaseProps) {
 
   // Vitrine d'accueil volontairement limitée à 4 modèles, sans filtres
   const featuredModels = showcaseModels.slice(0, SHOWCASE_SIZE);
+  const count = featuredModels.length;
+
+  const gridClass =
+    count === 1
+      ? "grid grid-cols-1 mx-auto"
+      : count === 2
+        ? "grid grid-cols-1 sm:grid-cols-2 mx-auto"
+        : count === 3
+          ? "grid grid-cols-1 sm:grid-cols-3 mx-auto"
+          : "grid grid-cols-2 lg:grid-cols-4";
+
+  const gridMaxWidth =
+    count === 1
+      ? "380px"
+      : count === 2
+        ? "780px"
+        : count === 3
+          ? "1080px"
+          : "100%";
 
   return (
     <section
+      className="flex flex-col justify-center"
       style={{
         backgroundColor: "#ffffff",
-        padding: "clamp(4rem, 7vw, 6.5rem) clamp(1.15rem, 4vw, 2.5rem)",
+        minHeight: "max(680px, 78vh)",
+        padding: "clamp(5rem, 9vw, 8rem) clamp(1.25rem, 4vw, 2.5rem)",
       }}
     >
-      <div className="max-w-7xl mx-auto">
+      <div className="max-w-7xl mx-auto w-full">
         <SectionHeading
           eyebrow="Collection"
           title={
@@ -84,12 +105,13 @@ export default function HomeShowcase({ initialModels }: HomeShowcaseProps) {
           }
         />
 
-        {featuredModels.length > 0 && (
+        {count > 0 && (
           <Reveal
-            className="grid grid-cols-2 lg:grid-cols-4"
+            className={gridClass}
             style={{
-              gap: "clamp(0.9rem, 2.2vw, 1.5rem)",
-              marginBottom: "clamp(2.25rem, 4.5vw, 3.25rem)",
+              maxWidth: gridMaxWidth,
+              gap: "clamp(1.25rem, 2.5vw, 2rem)",
+              marginBottom: "clamp(3rem, 5.5vw, 4.25rem)",
             }}
           >
             {featuredModels.map((model) => (
@@ -100,7 +122,13 @@ export default function HomeShowcase({ initialModels }: HomeShowcaseProps) {
                 image={model.thumbnail}
                 kind={model.type}
                 eyebrow={model.category}
-                sizes="(min-width: 1024px) 24vw, 48vw"
+                sizes={
+                  count === 1
+                    ? "(min-width: 640px) 380px, 90vw"
+                    : count === 2
+                      ? "(min-width: 640px) 380px, 90vw"
+                      : "(min-width: 1024px) 24vw, 48vw"
+                }
                 className="w-full"
               />
             ))}
@@ -112,13 +140,13 @@ export default function HomeShowcase({ initialModels }: HomeShowcaseProps) {
             href="/invitations"
             className="btn-lux group"
             style={{
-              padding: "1.05rem 2.35rem",
-              fontSize: "0.78rem",
+              padding: "1.18rem 2.6rem",
+              fontSize: "0.82rem",
             }}
           >
             <span>Voir toute la collection</span>
             <ArrowRight
-              size={16}
+              size={17}
               strokeWidth={1.75}
               className="text-[#f0d999] transition-transform group-hover:translate-x-1"
             />

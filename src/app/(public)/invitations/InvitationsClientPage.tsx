@@ -551,11 +551,29 @@ export default function InvitationsClientPage({
           )}
         </div>
 
-        {/* 4. GRILLE DES MODÈLES */}
+        {/* 4. GRILLE DES MODÈLES (centrée et généreuse même avec 1 ou 2 modèles) */}
         {filteredModels.length > 0 ? (
           <div
-            className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
-            style={{ gap: "clamp(0.9rem, 2.2vw, 1.5rem)" }}
+            className={
+              filteredModels.length === 1
+                ? "grid grid-cols-1 mx-auto"
+                : filteredModels.length === 2
+                  ? "grid grid-cols-1 sm:grid-cols-2 mx-auto"
+                  : filteredModels.length === 3
+                    ? "grid grid-cols-1 sm:grid-cols-3 mx-auto"
+                    : "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
+            }
+            style={{
+              maxWidth:
+                filteredModels.length === 1
+                  ? "380px"
+                  : filteredModels.length === 2
+                    ? "780px"
+                    : filteredModels.length === 3
+                      ? "1080px"
+                      : "100%",
+              gap: "clamp(1.15rem, 2.5vw, 1.85rem)",
+            }}
           >
             {filteredModels.map((model) => (
               <ModelCard
@@ -565,7 +583,11 @@ export default function InvitationsClientPage({
                 image={model.thumbnail}
                 kind={model.type as "animée" | "carte" | "voeu" | "mot_doux" | "couple"}
                 eyebrow={model.category || "Evenium"}
-                sizes="(min-width: 1024px) 24vw, (min-width: 768px) 32vw, 48vw"
+                sizes={
+                  filteredModels.length <= 2
+                    ? "(min-width: 640px) 380px, 90vw"
+                    : "(min-width: 1024px) 24vw, (min-width: 768px) 32vw, 48vw"
+                }
               />
             ))}
           </div>
