@@ -106,10 +106,22 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
     }
   } else {
     const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const res = await fetch(`${base}/storage/v1/object/public/evenium_assets/${CUSTOM_STORAGE_DIR}/${slug}/${storageKey(rel)}`, {
+    let res = await fetch(`${base}/storage/v1/object/public/evenium_assets/${CUSTOM_STORAGE_DIR}/${slug}/${storageKey(rel)}`, {
       cache: "no-store",
       headers: range ? { Range: range } : undefined,
     });
+    // Sur Vercel serverless, public/ est servi par le CDN et absent du disque local : repli vers /invitations/<slug>/<rel>
+    if (!res.ok && res.status !== 416) {
+      const cdnPath = rel.split("/").map((seg) => encodeURIComponent(seg)).join("/");
+      const cdnUrl = new URL(`/invitations/${encodeURIComponent(slug)}/${cdnPath}`, req.nextUrl.origin);
+      const cdnRes = await fetch(cdnUrl.toString(), {
+        cache: "no-store",
+        headers: range ? { Range: range } : undefined,
+      });
+      if (cdnRes.ok || cdnRes.status === 416) {
+        res = cdnRes;
+      }
+    }
     if (!res.ok) return new Response(res.status === 416 ? "Plage invalide" : "Introuvable", { status: res.status === 416 ? 416 : 404 });
     if (isHtml) {
       html = await res.text();

@@ -202,6 +202,7 @@ export function getInvitationModelName(id?: string | null, customNames?: Record<
   if (id === "invit-9" || lower.includes("ivoire")) return "Ivoire Couture";
   if (id === "invit-10" || lower.includes("rose")) return "Rose Poudrée & Or Impérial";
   if (id === "invit-11" || lower.includes("anniversaire")) return "Anniversaire Bordeaux & Or";
+  if (id === "invit-loy" || id === "custom:loy" || lower === "loy") return "Loy · Lin & Or";
   if (id === "invit-mariage-grace" || lower.includes("mariage-grace") || lower.includes("grace")) return "Grâce & Emmanuel · Lin & Or";
   if (id === "invit-notre-histoire" || lower.includes("notre-histoire") || lower.includes("aminata")) return "Aminata & Moussa · Notre histoire";
   if (id === "invit-horizon" || lower.includes("horizon") || lower.includes("cheikh")) return "Cheikh & Aïssatou · Horizon";
@@ -230,6 +231,7 @@ export function getInvitationModelThumbnail(id?: string | null): string {
   if (id === "invit-9" || lower.includes("ivoire")) return "/invit-ivoire-cover.jpg";
   if (id === "invit-10" || lower.includes("rose")) return "/invit-rose-or-cover.jpg";
   if (id === "invit-11" || lower.includes("anniversaire")) return "/invit-anniversaire-cover.jpg";
+  if (id === "invit-loy" || id === "custom:loy" || lower === "loy") return "/invitations/loy/media/ouverture.jpg";
   if (id === "invit-mariage-grace" || lower.includes("mariage-grace") || lower.includes("grace")) return "/invitations/mariage-grace/ouverture.jpg";
   if (id === "invit-notre-histoire" || lower.includes("notre-histoire")) return "/invitations/notre-histoire/holo.jpg";
   if (id === "invit-horizon" || lower.includes("horizon")) return "/invitations/horizon/poster.jpg";
