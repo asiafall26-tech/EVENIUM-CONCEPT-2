@@ -117,23 +117,21 @@ export default function HomeShowcase({ initialModels }: HomeShowcaseProps) {
   };
 
   return (
-    <section className="py-16 md:py-24 px-4 sm:px-6 lg:px-8 bg-white">
-      <div className="max-w-6xl mx-auto">
+    <section className="py-24 sm:py-32 px-5 sm:px-8 lg:px-10 bg-white">
+      <div className="max-w-7xl mx-auto">
         <SectionHeading
-          eyebrow="Collection Exclusive"
+          eyebrow="Collection"
           title={
             <>
-              Des créations d&apos;exception,{" "}
-              <span className="italic font-normal">sublimées par l&apos;émotion</span>
+              Nos <span className="italic text-gold-foil font-normal">Modèles</span>
             </>
           }
-          lead="Faites votre choix parmi nos univers raffinés : invitations interactives, célébrations, vœux et attentions précieuses."
-          className="mb-8 md:mb-12"
+          className="mb-10 md:mb-14"
         />
 
         {/* Sélecteur des catégories épuré */}
         <div className="flex justify-center mb-6 sm:mb-8">
-          <div className="bg-white border border-neutral-200/80 p-1.5 rounded-2xl sm:rounded-full inline-flex flex-wrap justify-center gap-1.5 shadow-2xs max-w-full">
+          <div className="bg-[#fbf8f3] border border-[#e4d8c4] p-1.5 rounded-2xl sm:rounded-full inline-flex flex-wrap justify-center gap-1.5 shadow-2xs max-w-full">
             {categories.map((cat) => {
               const isSelected = selectedCategory === cat.slug;
               return (
@@ -144,10 +142,15 @@ export default function HomeShowcase({ initialModels }: HomeShowcaseProps) {
                     setSelectedCategory(cat.slug);
                     setSelectedEvent("all");
                   }}
-                  className={`px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl sm:rounded-full text-xs font-semibold transition-all flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer ${isSelected
-                      ? "bg-neutral-900 text-white shadow-xs"
-                      : "text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100/60"
+                  className={`px-4 sm:px-6 py-2.5 rounded-xl sm:rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer ${isSelected
+                      ? "bg-[#1f150e] text-[#f5dfaa] shadow-xs"
+                      : "text-neutral-700 hover:text-neutral-900 hover:bg-white/80"
                     }`}
+                  style={
+                    isSelected
+                      ? { background: "linear-gradient(180deg, #3b2717, #150d07)", color: "#f0d999" }
+                      : undefined
+                  }
                 >
                   {getCategoryIcon(cat.slug)}
                   <span>{cat.label}</span>
@@ -157,14 +160,14 @@ export default function HomeShowcase({ initialModels }: HomeShowcaseProps) {
           </div>
         </div>
 
-        {/* Filtre par événement pour la vitrine */}
+        {/* Filtre par événement */}
         {homeAvailableEvents.length > 0 && (
-          <div className="flex justify-center -mt-2 mb-8 max-w-5xl mx-auto px-2 animate-in fade-in duration-300">
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1.5 px-2 bg-white/90 backdrop-blur-sm rounded-full border border-neutral-200/80 shadow-2xs scroll-smooth max-w-full">
+          <div className="flex justify-center -mt-1 mb-10 max-w-5xl mx-auto px-2">
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1.5 px-2.5 bg-[#fbf8f3] rounded-full border border-[#e4d8c4] scroll-smooth max-w-full">
               <button
                 type="button"
                 onClick={() => setSelectedEvent("all")}
-                className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${selectedEvent === "all"
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${selectedEvent === "all"
                     ? "bg-neutral-900 text-[#f5dfaa] shadow-xs"
                     : "text-neutral-600 hover:text-neutral-900"
                   }`}
@@ -178,14 +181,13 @@ export default function HomeShowcase({ initialModels }: HomeShowcaseProps) {
                     key={evt.name}
                     type="button"
                     onClick={() => setSelectedEvent(isSelected ? "all" : evt.name)}
-                    className={`px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap transition-all cursor-pointer flex items-center gap-1 ${isSelected
+                    className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${isSelected
                         ? "bg-neutral-900 text-[#f5dfaa] font-semibold shadow-xs"
-                        : "text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100/60"
+                        : "text-neutral-600 hover:text-neutral-900 hover:bg-white/70"
                       }`}
                   >
                     <span>{evt.icon}</span>
                     <span>{evt.name}</span>
-                    <span className="text-[10px] opacity-70">({evt.count})</span>
                   </button>
                 );
               })}
@@ -193,40 +195,22 @@ export default function HomeShowcase({ initialModels }: HomeShowcaseProps) {
           </div>
         )}
 
-        {/* Bandeau d'information sur la catégorie sélectionnée */}
-        {activeCategory && (
-          <div className="text-center max-w-2xl mx-auto mb-8 space-y-1.5 animate-in fade-in duration-300">
-            <span className="inline-block px-3 py-0.5 rounded-full bg-neutral-100 text-neutral-700 text-[10px] font-bold uppercase tracking-widest">
-              {activeCategory.label}
-            </span>
-            <h3 className="font-serif text-xl sm:text-2xl font-bold text-neutral-900">
-              {activeCategory.label}
-            </h3>
-            {activeCategory.description && (
-              <p className="text-xs sm:text-sm text-neutral-500 leading-relaxed max-w-xl mx-auto">
-                {activeCategory.description}
-              </p>
-            )}
-          </div>
-        )}
-
         {displayedModels.length === 0 ? (
-          <div className="text-center py-12 text-neutral-500 bg-white rounded-3xl border border-neutral-200 max-w-lg mx-auto p-8 mb-12 shadow-2xs">
-            <p className="font-serif text-lg text-neutral-800 mb-2">Notre collection se renouvelle.</p>
-            <p className="text-sm">De nouveaux modèles exclusifs pour cette catégorie seront bientôt disponibles.</p>
+          <div className="text-center py-14 text-neutral-500 bg-[#fbf8f3] rounded-3xl border border-[#e4d8c4] max-w-lg mx-auto p-8 mb-12">
+            <p className="font-serif text-xl text-neutral-800 mb-4">Nouveaux modèles bientôt disponibles.</p>
             <Link
               href="/invitations?cat=tous"
-              className="mt-6 inline-flex items-center gap-2 text-xs font-semibold text-[#8f6f33] hover:underline"
+              className="inline-flex items-center gap-2 text-xs font-semibold text-[#8f6f33] hover:underline"
             >
-              <Eye size={14} /> Voir tous les modèles disponibles
+              <Eye size={14} /> Voir tous les modèles
             </Link>
           </div>
         ) : (
           <Reveal
             className={
-              displayedModels.length >= 4
-                ? "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 sm:gap-3 mb-10 max-w-6xl mx-auto"
-                : "flex flex-wrap justify-center gap-2 sm:gap-3 mb-10 max-w-6xl mx-auto"
+              displayedModels.length >= 3
+                ? "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 mb-12"
+                : "flex flex-wrap justify-center gap-4 sm:gap-6 mb-12"
             }
           >
             {displayedModels.map((model) => (
@@ -236,13 +220,12 @@ export default function HomeShowcase({ initialModels }: HomeShowcaseProps) {
                 name={model.name}
                 image={model.thumbnail}
                 kind={model.type}
-                eyebrow={activeCategory?.label || `Collection ${model.category}`}
-                compact
-                sizes="(min-width: 1280px) 16vw, (min-width: 1024px) 20vw, (min-width: 640px) 33vw, 50vw"
+                eyebrow={model.category}
+                sizes="(min-width: 1024px) 24vw, (min-width: 768px) 32vw, 48vw"
                 className={
-                  displayedModels.length >= 4
+                  displayedModels.length >= 3
                     ? "w-full"
-                    : "w-[calc(50%-0.5rem)] max-w-[165px] md:w-44"
+                    : "w-[calc(50%-0.5rem)] sm:w-64 md:w-72"
                 }
               />
             ))}
@@ -252,10 +235,10 @@ export default function HomeShowcase({ initialModels }: HomeShowcaseProps) {
         <div className="text-center">
           <Link
             href={`/invitations?cat=${selectedCategory}`}
-            className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-neutral-900 hover:bg-black text-[#f5dfaa] font-semibold text-xs sm:text-sm shadow-xs transition-all hover:scale-[1.02] cursor-pointer"
+            className="btn-lux px-9 py-4 text-xs sm:text-sm group"
           >
-            <span>Explorer la collection {activeCategory?.label}</span>
-            <ArrowRight size={15} strokeWidth={2} className="text-[#f5dfaa]" />
+            <span>Voir tous les modèles</span>
+            <ArrowRight size={16} strokeWidth={1.75} className="text-[#f0d999] transition-transform group-hover:translate-x-1" />
           </Link>
         </div>
       </div>

@@ -1313,17 +1313,14 @@ function CreateExpressStudioContent({
           )}
 
           <div className="w-full min-w-0 max-w-[1680px] mx-auto px-3 sm:px-4 lg:px-6 pt-4 pb-12 space-y-4 sm:space-y-6 animate-in fade-in duration-300">
-            {/* En-tête simplifié et parfaitement centré sur tous les écrans */}
-            <div className="w-full min-w-0 max-w-xl mx-auto text-center space-y-2">
-              <h1 className="text-2xl sm:text-4xl font-serif text-neutral-900 font-bold tracking-tight leading-tight">
-                Choisissez votre invitation
+            {/* En-tête minimaliste et parfaitement centré */}
+            <div className="w-full min-w-0 max-w-xl mx-auto text-center space-y-3 pt-2">
+              <h1 className="text-3xl sm:text-5xl font-serif text-neutral-900 font-bold tracking-tight leading-tight">
+                Choisissez votre modèle
               </h1>
-              <p className="text-xs sm:text-sm text-neutral-500 leading-relaxed">
-                Explorez nos modèles interactifs et personnalisez le vôtre en direct.
-              </p>
 
               {/* Barre de recherche compacte */}
-              <div className="w-full max-w-md mx-auto pt-1.5">
+              <div className="w-full max-w-md mx-auto pt-1">
                 <div className="relative w-full">
                   <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none" />
                   <input
@@ -1423,20 +1420,19 @@ function CreateExpressStudioContent({
               </div>
             )}
 
-            {/* Grille des modèles disponibles (réduite et compacte) */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 sm:gap-2.5 max-w-6xl mx-auto w-full">
-                {filteredModels.map((model) => (
-                  <ModelCard
-                    key={model.id}
-                    name={model.name}
-                    image={model.image}
-                    kind={model.kind}
-                    badge={model.badge}
-                    eyebrow={model.category}
-                    description={model.subtitle}
-                    compact
-                    onPreview={() => setDemoModelId(model.id)}
-                    sizes="(min-width: 1024px) 20vw, (min-width: 640px) 33vw, 50vw"
+            {/* Grille des modèles disponibles grand format */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5 max-w-7xl mx-auto w-full">
+              {filteredModels.map((model) => (
+                <ModelCard
+                  key={model.id}
+                  name={model.name}
+                  image={model.image}
+                  kind={model.kind}
+                  badge={model.badge}
+                  eyebrow={model.category}
+                  description={model.subtitle}
+                  onPreview={() => setDemoModelId(model.id)}
+                  sizes="(min-width: 1024px) 24vw, (min-width: 640px) 32vw, 48vw"
                     actions={
                       <div className="grid grid-cols-2 gap-1 pt-1 border-t border-neutral-100">
                         <button

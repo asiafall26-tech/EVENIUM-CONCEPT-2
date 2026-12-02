@@ -45,7 +45,7 @@ export default function ModelCard({
   className = "",
 }: ModelCardProps) {
   const visual = (
-    <div className="relative aspect-[4/5] w-full overflow-hidden rounded-lg sm:rounded-xl bg-neutral-100 shadow-2xs">
+    <div className={`relative aspect-[4/5] w-full overflow-hidden bg-neutral-100 shadow-2xs ${compact ? "rounded-lg sm:rounded-xl" : "rounded-2xl"}`}>
       <Image
         src={image}
         alt={`Modèle d'invitation ${name}`}
@@ -56,38 +56,38 @@ export default function ModelCard({
       />
 
       {/* Badges discrets et élégants */}
-      <div className="absolute top-1 sm:top-1.5 left-1 sm:left-1.5 right-1 sm:right-1.5 flex items-center justify-between gap-1 z-10 pointer-events-none">
-        <span className="inline-flex items-center gap-1 rounded-full bg-white/95 backdrop-blur-md px-1.5 py-0.5 text-[8px] font-medium text-neutral-800 shadow-2xs border border-white/70">
+      <div className={`absolute flex items-center justify-between gap-1 z-10 pointer-events-none ${compact ? "top-1 sm:top-1.5 left-1 sm:left-1.5 right-1 sm:right-1.5" : "top-2.5 left-2.5 right-2.5"}`}>
+        <span className={`inline-flex items-center gap-1 rounded-full bg-white/95 backdrop-blur-md font-medium text-neutral-800 shadow-2xs border border-white/70 ${compact ? "px-1.5 py-0.5 text-[8px]" : "px-2.5 py-1 text-[10px]"}`}>
           {kind === "voeu" ? (
             <>
-              <Sparkles size={8} className="text-amber-500" />
+              <Sparkles size={compact ? 8 : 10} className="text-amber-500" />
               <span>Vœux</span>
             </>
           ) : kind === "mot_doux" ? (
             <>
-              <Heart size={8} className="text-rose-500 fill-rose-500" />
+              <Heart size={compact ? 8 : 10} className="text-rose-500 fill-rose-500" />
               <span>Mot doux</span>
             </>
           ) : kind === "couple" ? (
             <>
-              <Heart size={8} className="text-purple-500" />
+              <Heart size={compact ? 8 : 10} className="text-purple-500" />
               <span>Couple</span>
             </>
           ) : kind === "animée" ? (
             <>
-              <PlayCircle size={8} className="text-[#b8924a]" />
-              <span>3D Animé</span>
+              <PlayCircle size={compact ? 8 : 10} className="text-[#b8924a]" />
+              <span>Animé</span>
             </>
           ) : (
             <>
-              <FileImage size={8} className="text-gray-600" />
-              <span>Prestige</span>
+              <FileImage size={compact ? 8 : 10} className="text-gray-600" />
+              <span>Carte</span>
             </>
           )}
         </span>
 
         {badge && (
-          <span className="rounded-full bg-neutral-900/90 backdrop-blur-md px-1.5 py-0.5 text-[7px] font-bold uppercase tracking-wider text-[#f5dfaa] shadow-2xs">
+          <span className={`rounded-full bg-neutral-900/90 backdrop-blur-md font-bold uppercase tracking-wider text-[#f5dfaa] shadow-2xs ${compact ? "px-1.5 py-0.5 text-[7px]" : "px-2.5 py-1 text-[9px]"}`}>
             {badge}
           </span>
         )}
@@ -95,8 +95,8 @@ export default function ModelCard({
 
       {/* Survol élégant avec bouton Aperçu rapide */}
       <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/25 backdrop-blur-[1px] opacity-0 transition-opacity duration-300 group-hover:opacity-100 pointer-events-none">
-        <span className="px-2.5 py-1 rounded-full bg-white text-neutral-900 text-[10px] font-semibold shadow-md flex items-center gap-1 transform scale-95 group-hover:scale-100 transition-transform duration-300">
-          <Eye size={10} className="text-[#b8924a]" />
+        <span className="px-3.5 py-1.5 rounded-full bg-white text-neutral-900 text-xs font-semibold shadow-md flex items-center gap-1.5 transform scale-95 group-hover:scale-100 transition-transform duration-300">
+          <Eye size={12} className="text-[#b8924a]" />
           <span>Aperçu</span>
         </span>
       </div>
@@ -104,21 +104,21 @@ export default function ModelCard({
   );
 
   const caption = (
-    <div className="px-0.5 pt-1.5 pb-0.5">
+    <div className={compact ? "px-0.5 pt-1.5 pb-0.5" : "px-1.5 pt-3 pb-1.5"}>
       <div>
         {eyebrow && (
-          <p className="text-[8px] sm:text-[9px] font-semibold uppercase tracking-wider text-[#9a7b38] mb-0.5 truncate">
+          <p className={`font-semibold uppercase tracking-wider text-[#9a7b38] mb-0.5 truncate ${compact ? "text-[8px] sm:text-[9px]" : "text-[10px]"}`}>
             {eyebrow}
           </p>
         )}
-        <h3 className="font-serif text-neutral-900 font-bold leading-tight transition-colors duration-200 group-hover:text-[#b8924a] text-xs sm:text-[13px] truncate">
+        <h3 className={`font-serif text-neutral-900 font-bold leading-snug transition-colors duration-200 group-hover:text-[#b8924a] truncate ${compact ? "text-xs sm:text-[13px]" : "text-sm sm:text-base"}`}>
           {name}
         </h3>
       </div>
     </div>
   );
 
-  const cardStyle = `group relative flex flex-col p-1 sm:p-1.5 rounded-xl bg-white border border-neutral-200/80 hover:border-[#b8924a]/60 shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:shadow-[0_4px_14px_rgba(184,146,74,0.12)] transition-all duration-300 hover:-translate-y-0.5 ${className}`;
+  const cardStyle = `group relative flex flex-col bg-white border border-neutral-200/80 hover:border-[#b8924a]/60 shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-[0_12px_28px_rgba(143,111,51,0.14)] transition-all duration-300 hover:-translate-y-1 ${compact ? "p-1 sm:p-1.5 rounded-xl" : "p-2 sm:p-2.5 rounded-3xl"} ${className}`;
 
   if (href) {
     return (

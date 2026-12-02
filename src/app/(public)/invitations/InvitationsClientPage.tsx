@@ -348,25 +348,22 @@ export default function InvitationsClientPage({
     count === 1
       ? "grid grid-cols-1 max-w-[180px] mx-auto gap-2.5"
       : count === 2
-        ? "grid grid-cols-2 max-w-[360px] mx-auto gap-2 sm:gap-3"
+        ? "grid grid-cols-2 max-w-2xl mx-auto gap-4 sm:gap-6"
         : count === 3
-          ? "grid grid-cols-2 sm:grid-cols-3 max-w-[540px] mx-auto gap-2 sm:gap-3"
-          : "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 sm:gap-3 max-w-6xl mx-auto";
+          ? "grid grid-cols-2 sm:grid-cols-3 max-w-5xl mx-auto gap-4 sm:gap-6"
+          : "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 max-w-7xl mx-auto";
 
   return (
     <div className="bg-[#FAF9F6] min-h-screen text-neutral-900 overflow-x-clip">
-      <main className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        {/* En-tête Collection simple & esthétique */}
-        <div className="text-center mb-8 sm:mb-12 w-full max-w-2xl mx-auto">
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-neutral-200/90 text-neutral-800 text-[11px] font-semibold tracking-wider uppercase shadow-2xs mb-3">
-            <Sparkles size={12} className="text-[#b8924a]" /> Collection Exclusive
-          </span>
-          <h1 className="font-serif text-3xl sm:text-5xl text-neutral-900 font-bold tracking-tight">
-            Nos Modèles d&apos;Invitations
-          </h1>
-          <p className="text-neutral-500 text-sm sm:text-base mt-2.5 leading-relaxed font-sans">
-            Touchez un modèle pour explorer son univers immersif, tester les animations et écouter sa musique d&apos;ambiance.
+      <main className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        {/* En-tête Collection minimaliste et grand format */}
+        <div className="text-center mb-10 sm:mb-14 w-full max-w-2xl mx-auto">
+          <p className="text-[11px] sm:text-xs font-semibold tracking-[0.26em] uppercase text-[#8f6f33] mb-3">
+            Collection
           </p>
+          <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl text-neutral-900 font-bold tracking-tight">
+            Nos Modèles
+          </h1>
         </div>
 
         {/* 1. Barre des Catégories en pilules sobres */}
@@ -552,11 +549,9 @@ export default function InvitationsClientPage({
                   name={model.name}
                   image={model.thumbnail}
                   kind={model.type as any}
-                  eyebrow={model.category ? `Modèle ${model.category}` : "Création Haute Couture"}
-                  description={model.description}
+                  eyebrow={model.category || "Evenium"}
                   badge={model.isPremium ? "Signature" : undefined}
-                  compact
-                  sizes="(min-width: 1280px) 20vw, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+                  sizes="(min-width: 1024px) 24vw, (min-width: 768px) 32vw, 48vw"
                 />
               ))}
             </div>
@@ -583,29 +578,18 @@ export default function InvitationsClientPage({
           )}
         </div>
 
-        {/* CTA final simple et esthétique */}
-        <div className="max-w-3xl mx-auto mt-16 sm:mt-20 p-8 sm:p-12 text-center bg-white rounded-3xl border border-neutral-200/90 shadow-sm">
-          <h2 className="font-serif text-2xl sm:text-3xl text-neutral-900 font-bold mb-3 tracking-tight">
-            Vous avez trouvé votre inspiration ?
+        {/* CTA final épuré */}
+        <div className="max-w-4xl mx-auto mt-16 sm:mt-24 p-10 sm:p-16 text-center bg-white rounded-3xl border border-neutral-200/90 shadow-sm">
+          <h2 className="font-serif text-3xl sm:text-4xl text-neutral-900 font-bold mb-7 tracking-tight">
+            Prêt à créer la vôtre ?
           </h2>
-          <p className="text-xs sm:text-sm text-neutral-500 max-w-lg mx-auto mb-7 leading-relaxed">
-            Créez votre événement en quelques minutes, personnalisez vos textes en direct et commencez à inviter vos proches.
-          </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
-            <Link
-              href="/create"
-              className="w-full sm:w-auto px-7 py-3.5 rounded-full bg-neutral-900 hover:bg-black text-[#f5dfaa] text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-md transition-all active:scale-95"
-            >
-              <span>Personnaliser mon invitation</span>
-              <ArrowRight size={15} className="text-[#f5dfaa]" />
-            </Link>
-            <Link
-              href="/"
-              className="text-xs font-semibold text-neutral-500 hover:text-neutral-900 transition-colors py-2 px-4"
-            >
-              Retour à l&apos;accueil
-            </Link>
-          </div>
+          <Link
+            href="/create"
+            className="btn-lux px-10 py-4 text-xs sm:text-sm group"
+          >
+            <span>Personnaliser maintenant</span>
+            <ArrowRight size={15} className="text-[#f0d999] transition-transform group-hover:translate-x-1" />
+          </Link>
         </div>
       </main>
     </div>

@@ -95,19 +95,19 @@ export function PublicFooter() {
             </Link>
           )}
           <Link href="/invitations?cat=invitations" className="hover:text-[#f0d999] transition-colors">
-            Invitations événementielles
+            Invitations
           </Link>
           <Link href="/invitations?cat=voeux" className="hover:text-[#f0d999] transition-colors">
-            Vœux &amp; Célébrations
+            Vœux
           </Link>
           <Link href="/invitations?cat=mots_doux" className="hover:text-[#f0d999] transition-colors">
             Mots doux
           </Link>
           <Link href="/invitations?cat=couple" className="hover:text-[#f0d999] transition-colors">
-            Espace Couple
+            Couple
           </Link>
           <Link href="/admin" className="text-[#e9dcc6]/70 hover:text-[#f0d999] transition-colors">
-            Administration
+            Admin
           </Link>
         </nav>
         <p className="text-xs text-[#e9dcc6]/60">© 2026 Evenium. Tous droits réservés.</p>
