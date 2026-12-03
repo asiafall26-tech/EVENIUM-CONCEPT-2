@@ -16,6 +16,16 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_BUILD_VERSION: BUILD_VERSION ?? "local",
   },
+  // Espace client épuré : invitation, réponses et détails de l'événement seulement.
+  // Les outils de gestion (budget, prestataires, checklist, devis, messagerie…) sont mis de côté pour le moment.
+  async redirects() {
+    return [
+      { source: "/dashboard/events/:id/(budget|prestataires|checklist|statistiques|participants|messages|settings)", destination: "/dashboard/events/:id", permanent: false },
+      { source: "/dashboard/events/:id/(budget|prestataires|checklist|statistiques|participants|messages|settings)/:path*", destination: "/dashboard/events/:id", permanent: false },
+      { source: "/dashboard/(devis|messages|cartes)", destination: "/dashboard", permanent: false },
+      { source: "/dashboard/(devis|messages|cartes)/:path*", destination: "/dashboard", permanent: false },
+    ];
+  },
   // Static invitation pages are edited in place: always revalidate them so purchased invitations get fixes immediately
   async headers() {
     return [

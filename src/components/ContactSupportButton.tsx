@@ -21,7 +21,21 @@ const SUBJECT_SUGGESTIONS = [
   "Autre demande"
 ];
 
-export function ContactSupportButton({ className = "" }: { className?: string }) {
+/** Sujets proposés aux clients (organisateurs) : invitation et réponses */
+const CLIENT_SUBJECTS = ["Paiement", "Mon invitation", "Réponses des invités", "Problème technique", "Autre demande"];
+
+export function ContactSupportButton({
+  className = "",
+  label = "Support & Réclamations",
+  fullWidth = true,
+  audience = "prestataire",
+}: {
+  className?: string;
+  label?: string;
+  fullWidth?: boolean;
+  audience?: "client" | "prestataire";
+}) {
+  const subjects = audience === "client" ? CLIENT_SUBJECTS : SUBJECT_SUGGESTIONS;
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<"new" | "history">("new");
   
@@ -221,10 +235,10 @@ export function ContactSupportButton({ className = "" }: { className?: string })
       <button 
         type="button"
         onClick={() => { setIsOpen(true); setActiveTab("new"); }}
-        className={`flex items-center gap-4 px-4 py-3 rounded-xl font-medium transition-all duration-300 text-sm w-full text-left text-gray-600 hover:bg-red-50 hover:text-red-600 cursor-pointer ${className}`}
+        className={`flex items-center gap-4 px-4 py-3 rounded-xl font-medium transition-all duration-300 text-sm ${fullWidth ? "w-full" : "w-auto"} text-left text-gray-600 hover:bg-red-50 hover:text-red-600 cursor-pointer ${className}`}
       >
         <LifeBuoy size={20} strokeWidth={1.5} />
-        Support & Réclamations
+        {label}
       </button>
 
       {/* GRAND PLAN - Modal Plein Écran Luxueux et Élargi */}
@@ -314,7 +328,7 @@ export function ContactSupportButton({ className = "" }: { className?: string })
 
                     {/* Chips de suggestions */}
                     <div className="flex flex-wrap gap-2 mt-2.5">
-                      {SUBJECT_SUGGESTIONS.map((sug) => (
+                      {subjects.map((sug) => (
                         <button
                           key={sug}
                           type="button"
@@ -554,7 +568,9 @@ export function ContactSupportButton({ className = "" }: { className?: string })
                       <div className="text-xs text-stone-700">
                         <p className="font-bold text-stone-900">Traitement en direct par les équipes Evenium</p>
                         <p className="text-stone-500 mt-0.5">
-                          Dès qu'un conseiller traite ou résout votre demande, une confirmation vous sera envoyée dans votre messagerie globale.
+                          {audience === "client"
+                            ? "La réponse de l'équipe apparaît ici, dans l'historique de vos demandes."
+                            : "Dès qu'un conseiller traite ou résout votre demande, une confirmation vous sera envoyée dans votre messagerie globale."}
                         </p>
                       </div>
                     </div>

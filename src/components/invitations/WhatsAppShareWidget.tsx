@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
-import { MessageCircle, Copy, Check, ExternalLink, Edit2, Sparkles, CheckCheck } from "lucide-react";
+import { MessageCircle, MessageSquare, Copy, Check, ExternalLink, Edit2, Sparkles, CheckCheck } from "lucide-react";
 import { generateAccompanimentMessage, AccompanimentTone } from "@/lib/accompanimentMessages";
 import { createClient } from "@/utils/supabase/client";
 import { BUILTIN_CUSTOM_MODELS, fetchCustomModel, isCustomModelId, slugOfModelId } from "@/lib/customModels";
@@ -103,7 +103,8 @@ export default function WhatsAppShareWidget({
 
   // Clean event title for the preview card header
   const previewTitle = useMemo(() => {
-    const cleanName = eventName.replace(/^mariage\s*[·:\-]?\s*(de\s*)?/i, "").trim();
+    // « Mariage de A & B » / « Baptême de Nour » / « Baptême · Fatou & Ibrahima » → noms seuls
+    const cleanName = eventName.replace(/^(mariage|baptême|bapteme|anniversaire)\s*[·:\-]?\s*(de\s+|d['’]\s*)?/i, "").trim();
     if (eventType.toLowerCase().includes("mariage")) {
       return `Vous êtes invités au mariage de ${cleanName || eventName}`;
     }
@@ -178,20 +179,7 @@ export default function WhatsAppShareWidget({
     <div className={`bg-white rounded-3xl border border-neutral-200/90 shadow-sm overflow-hidden ${className}`}>
       {/* En-tête Widget */}
       <div className="p-4 sm:p-6 border-b border-neutral-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-neutral-50/70 to-white">
-        <div>
-          <div className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-[#25D366] animate-pulse" />
-            <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-[#075e54] font-bold">
-              Partage WhatsApp Officiel
-            </p>
-          </div>
-          <h3 className="font-serif text-lg sm:text-2xl text-neutral-900 mt-0.5">
-            Aperçu de votre invitation sur WhatsApp
-          </h3>
-          <p className="text-xs text-neutral-500 mt-0.5">
-            Vos invités reçoivent l&apos;aperçu visuel de votre modèle et votre message personnalisé.
-          </p>
-        </div>
+        <h3 className="font-serif text-xl sm:text-2xl text-neutral-900">Partager l&apos;invitation</h3>
 
         {/* Sélecteur de style / ton */}
         <div className="flex items-center gap-1 bg-neutral-100/80 p-1 rounded-xl self-start sm:self-auto overflow-x-auto no-scrollbar max-w-full">
@@ -320,12 +308,8 @@ export default function WhatsAppShareWidget({
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8f6f33] hover:text-[#735824] transition-colors cursor-pointer"
           >
             <Edit2 size={13} />
-            <span>{isEditing ? "Masquer la zone de texte" : "Personnaliser le texte avant envoi"}</span>
+            <span>{isEditing ? "Terminer" : "Modifier le message"}</span>
           </button>
-
-          <span className="text-[10px] text-neutral-400 font-mono">
-            {activeMessageText.length} caractères
-          </span>
         </div>
 
         {/* Zone de saisie si mode édition */}
@@ -338,69 +322,63 @@ export default function WhatsAppShareWidget({
               placeholder="Personnalisez le message WhatsApp..."
               className="w-full p-3 bg-neutral-50 border border-neutral-200 rounded-xl text-xs text-neutral-800 leading-relaxed outline-none focus:bg-white focus:ring-2 focus:ring-[#25D366] focus:border-transparent transition-all"
             />
-            <p className="text-[10px] text-neutral-400">
-              Le lien officiel est inclus dans le message. Modifiez le texte à votre convenance.
-            </p>
           </div>
         )}
 
-        {/* Boutons d'action principaux */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+        {/* Boutons d'action principaux : WhatsApp · SMS · Copier */}
+        <div className="grid grid-cols-3 gap-2 pt-1">
           {/* Bouton Partager sur WhatsApp */}
           <a
             href={whatsappHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full py-3.5 px-5 rounded-2xl bg-[#25D366] hover:bg-[#20ba5a] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all active:scale-[0.99] cursor-pointer"
+            className="w-full py-3.5 px-2 rounded-2xl bg-[#25D366] hover:bg-[#20ba5a] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-md transition-all active:scale-[0.99] cursor-pointer"
           >
-            <MessageCircle size={18} />
-            <span>Partager sur WhatsApp</span>
+            <MessageCircle size={17} />
+            <span>WhatsApp</span>
           </a>
 
-          {/* Bouton Copier le message complet */}
+          <a
+            href={`sms:?&body=${encodeURIComponent(activeMessageText)}`}
+            className="w-full py-3.5 px-2 rounded-2xl bg-neutral-900 hover:bg-black text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-md transition-all active:scale-[0.99] cursor-pointer"
+          >
+            <MessageSquare size={17} />
+            <span>SMS</span>
+          </a>
+
           <button
             type="button"
             onClick={handleCopyFullMessage}
-            className={`w-full py-3.5 px-5 rounded-2xl border font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer ${
+            className={`w-full py-3.5 px-2 rounded-2xl border font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all active:scale-[0.99] cursor-pointer ${
               copiedMessage
-                ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
-                : "bg-white text-neutral-800 border-neutral-300 hover:bg-neutral-50 shadow-2xs"
+                ? "bg-emerald-600 text-white border-emerald-600"
+                : "bg-white text-neutral-800 border-neutral-300 hover:bg-neutral-50"
             }`}
           >
             {copiedMessage ? <Check size={16} /> : <Copy size={16} />}
-            <span>{copiedMessage ? "Message copié !" : "Copier le message complet"}</span>
+            <span>{copiedMessage ? "Copié" : "Copier"}</span>
           </button>
         </div>
 
-        {/* Lien direct & bouton copier le lien seul */}
-        <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-neutral-500 border-t border-neutral-100">
-          <div className="flex items-center gap-1.5 truncate">
-            <span className="font-semibold text-neutral-700">Lien direct :</span>
-            <span className="font-mono text-[11px] text-neutral-600 truncate">{shareUrl}</span>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={handleCopyLinkOnly}
-              className="text-xs font-semibold text-[#8f6f33] hover:underline flex items-center gap-1 cursor-pointer"
-            >
-              {copiedLink ? <Check size={12} className="text-emerald-600" /> : <Copy size={12} />}
-              <span>{copiedLink ? "Lien copié !" : "Copier juste le lien"}</span>
-            </button>
-
-            <span className="text-neutral-300">|</span>
-
-            <a
-              href={shareUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs font-semibold text-neutral-700 hover:underline flex items-center gap-1 cursor-pointer"
-            >
-              <ExternalLink size={12} />
-              <span>Tester le lien</span>
-            </a>
-          </div>
+        {/* Lien seul */}
+        <div className="pt-3 flex items-center justify-between gap-3 text-xs border-t border-neutral-100">
+          <button
+            type="button"
+            onClick={handleCopyLinkOnly}
+            className="font-semibold text-[#8f6f33] hover:underline flex items-center gap-1 cursor-pointer"
+          >
+            {copiedLink ? <Check size={12} className="text-emerald-600" /> : <Copy size={12} />}
+            <span>{copiedLink ? "Lien copié" : "Copier le lien"}</span>
+          </button>
+          <a
+            href={shareUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-neutral-700 hover:underline flex items-center gap-1 cursor-pointer"
+          >
+            <ExternalLink size={12} />
+            <span>Voir l&apos;invitation</span>
+          </a>
         </div>
       </div>
     </div>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect } from "react";
-import { ChevronRight, ArrowLeft, Home, Calendar, Send, Wallet, Users, CheckSquare } from "lucide-react";
+import { ChevronRight, ArrowLeft, Home, Send } from "lucide-react";
 
 interface Props {
   eventId: string;
@@ -68,38 +68,17 @@ export default function EventBreadcrumb({
   const eventTabs = [
     {
       id: "apercu",
-      label: "Aperçu",
+      label: "Invitation",
       href: `/dashboard/events/${eventId}`,
       icon: Home,
       isActive: pathname === `/dashboard/events/${eventId}`,
     },
     {
       id: "invitations",
-      label: "Invitations & RSVP",
+      label: "Réponses",
       href: `/dashboard/events/${eventId}/invitations`,
       icon: Send,
       isActive: pathname.includes(`/dashboard/events/${eventId}/invitations`),
-    },
-    {
-      id: "budget",
-      label: "Budget",
-      href: `/dashboard/events/${eventId}/budget`,
-      icon: Wallet,
-      isActive: pathname.includes(`/dashboard/events/${eventId}/budget`),
-    },
-    {
-      id: "prestataires",
-      label: "Prestataires",
-      href: `/dashboard/events/${eventId}/prestataires`,
-      icon: Users,
-      isActive: pathname.includes(`/dashboard/events/${eventId}/prestataires`),
-    },
-    {
-      id: "checklist",
-      label: "Checklist",
-      href: `/dashboard/events/${eventId}/checklist`,
-      icon: CheckSquare,
-      isActive: pathname.includes(`/dashboard/events/${eventId}/checklist`),
     },
   ];
 

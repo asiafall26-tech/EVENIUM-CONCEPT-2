@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { BellRing, X, CheckCircle2, Loader2, Sparkles } from "lucide-react";
 import { isPushSupported, subscribeToPush } from "@/lib/notifications/pushManager";
 
@@ -12,6 +13,8 @@ export function PushNotificationPrompt({ userId }: Props) {
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  // Espace client : seules les réponses des invités comptent
+  const isClientArea = (usePathname() || "").startsWith("/dashboard");
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -79,10 +82,12 @@ export function PushNotificationPrompt({ userId }: Props) {
               <div className="leading-tight">
                 <span className="font-bold text-white flex items-center gap-1.5">
                   <Sparkles size={12} className="text-[#d4af37]" />
-                  Alertes Même Application Fermée
+                  {isClientArea ? "Être prévenu des réponses" : "Alertes Même Application Fermée"}
                 </span>
                 <p className="text-stone-300 text-[11px] sm:text-xs mt-0.5">
-                  Recevez vos messages, devis et réservations instantanément sur ce téléphone ou ordinateur.
+                  {isClientArea
+                    ? "Une notification à chaque réponse d'un invité."
+                    : "Recevez vos messages, devis et réservations instantanément sur ce téléphone ou ordinateur."}
                 </p>
               </div>
             )}

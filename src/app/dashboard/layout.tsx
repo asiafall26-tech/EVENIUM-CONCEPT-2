@@ -1,10 +1,9 @@
-import { Home as TabHome, PlusCircle as TabNew, FileText as TabDevis, MessageSquare as TabMessages, User as TabUser } from "lucide-react";
+import { Home as TabHome, User as TabUser } from "lucide-react";
 import { DashboardFrame } from "@/components/layout/DashboardFrame";
 import { DashboardSidebar } from "@/components/layout/DashboardSidebar";
 import { Bell, Plus, ChevronDown } from "lucide-react";
 import { NotificationBell } from "@/components/ui/NotificationBell";
 import { UserMenu } from "@/components/ui/UserMenu";
-import { PinAppButton } from "@/components/pwa/PinAppButton";
 import { createClient } from "@/utils/supabase/server";
 import { redirect } from "next/navigation";
 
@@ -45,9 +44,6 @@ export default async function DashboardLayout({
     <DashboardFrame
       mobileTabs={[
         { href: "/dashboard", label: "Accueil", icon: <TabHome size={21} />, exact: true },
-        { href: "/dashboard/new", label: "Créer", icon: <TabNew size={21} /> },
-        { href: "/dashboard/devis", label: "Devis", icon: <TabDevis size={21} />, badge: "pendingDevis" },
-        { href: "/dashboard/messages", label: "Messages", icon: <TabMessages size={21} />, badge: "unreadMessages" },
         { href: "/dashboard/settings", label: "Compte", icon: <TabUser size={21} /> },
       ]}
       homeHref="/dashboard"
@@ -66,7 +62,6 @@ export default async function DashboardLayout({
                 <span>Panneau Admin ⚡</span>
               </a>
             )}
-            <PinAppButton />
             <NotificationBell role="client" />
             <span className="hidden sm:block w-px h-8 bg-gray-100" />
             <UserMenu

@@ -1939,803 +1939,192 @@ function CreateExpressStudioContent({
 
       {isCheckoutModalOpen && (
         <div
-          className="fixed inset-0 z-[150] flex items-start justify-center p-3 sm:p-6 md:p-8 pt-[max(env(safe-area-inset-top,0px),48px)] pb-8 bg-black/80 backdrop-blur-md animate-in fade-in duration-200 overflow-y-auto"
+          className="fixed inset-0 z-[150] flex items-start sm:items-center justify-center p-3 sm:p-6 pt-[max(env(safe-area-inset-top,0px),40px)] pb-8 bg-black/80 backdrop-blur-md animate-in fade-in duration-200 overflow-y-auto"
           onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              setIsCheckoutModalOpen(false);
-              if (standardSuccessEvent) setStandardSuccessEvent(null);
-            }
+            if (e.target === e.currentTarget && !standardSuccessEvent) setIsCheckoutModalOpen(false);
           }}
         >
-          <div className="w-full max-w-4xl lg:max-w-5xl bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-white/20 overflow-hidden my-auto animate-in zoom-in-95 duration-200">
-
-            {/* Header Modal */}
-            <div
-              className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-5 border-b border-gray-100 bg-[#fbf7f0] gap-3"
-              style={{
-                paddingTop: "max(env(safe-area-inset-top, 0px), 24px)",
-              }}
-            >
-              <div className="min-w-0">
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#8f6f33] bg-white px-2.5 py-0.5 rounded-full border border-[#b8924a]/30">
-                  {standardSuccessEvent
-                    ? "Paiement Validé · Lien Officiel Débloqué"
-                    : isMicroService
-                      ? `${isMotDoux ? "💌 Service Mots doux" : isVoeu ? "🎁 Service Vœux & Célébrations" : "❤️ Service Espace Couple"} · ${microFixedPrice.toLocaleString('fr-FR')} FCFA`
-                      : "Étape finale · Formule & Organisation"}
-                </span>
-                <h3 className="font-serif text-lg sm:text-2xl font-bold text-gray-900 mt-1 leading-snug">
-                  {standardSuccessEvent
-                    ? (isMicroService ? "Votre Création est Prête à Être Partagée !" : "Votre Événement & Votre Dashboard sont Prêts !")
-                    : (isMicroService ? `Finalisez votre ${isMotDoux ? "Mot doux" : isVoeu ? "Vœu & Célébration" : "Invitation Couple"} & Obtenez votre Lien` : "Activez votre Événement & Partagez votre Invitation")}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsCheckoutModalOpen(false);
-                  if (standardSuccessEvent) setStandardSuccessEvent(null);
-                }}
-                className="w-9 h-9 rounded-full bg-white hover:bg-gray-100 border border-gray-200 text-gray-500 hover:text-black flex items-center justify-center transition-colors shrink-0 cursor-pointer shadow-xs"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            {/* Corps Modal : Écran de Succès avec Téléchargement Direct & Accès Dashboard */}
+          <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden my-auto animate-in zoom-in-95 duration-200">
             {standardSuccessEvent ? (
-              <div className="p-6 sm:p-8 space-y-6 animate-in fade-in zoom-in-95 duration-200">
-                <div className="text-center max-w-lg mx-auto">
-                  <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#b8924a] to-[#d4af37] p-[2px] mx-auto mb-4 shadow-xl shadow-[#b8924a]/25 flex items-center justify-center">
-                    <div className="w-full h-full rounded-full bg-white flex items-center justify-center">
-                      <CheckCircle2 size={32} className="text-[#b8924a]" />
-                    </div>
-                  </div>
-                  <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#8f6f33] bg-[#fbf7f0] px-3 py-1 rounded-full border border-[#b8924a]/30">
-                    {isMicroService
-                      ? `${standardSuccessEvent.type || "Création"} Activée · ${currentActualPrice.toLocaleString('fr-FR')} FCFA`
-                      : `Formule ${standardSuccessEvent.plan || selectedPlan} Activée · ${planPrice.toLocaleString('fr-FR')} FCFA`}
-                  </span>
-                  <h3 className="font-serif text-2xl sm:text-3xl font-bold text-gray-900 mt-2">
-                    Félicitations {fullName || "Expéditeur"} !
-                  </h3>
-                  <p className="text-xs sm:text-sm text-gray-600 mt-1.5 leading-relaxed">
-                    {isMicroService
-                      ? "Votre paiement est confirmé. Votre création interactive est active et diffusable immédiatement en 1 clic !"
-                      : "Votre paiement est validé. Votre invitation interactive et vos accès à votre Dashboard Organisateur sont désormais actifs."}
-                  </p>
+              /* Paiement validé : un seul chemin, le dashboard */
+              <div className="px-6 py-10 sm:px-8 sm:py-12 text-center">
+                <div className="w-16 h-16 rounded-full bg-[#fbf7f0] border border-[#b8924a]/40 mx-auto flex items-center justify-center">
+                  <CheckCircle2 size={34} className="text-[#b8924a]" />
                 </div>
-
-                {/* Carte d'accès & Lien direct */}
-                <div className="bg-[#fbf7f0] p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-[#b8924a]/30 space-y-4 max-w-xl mx-auto">
-                  <div className="flex items-center gap-3 pb-3 border-b border-gray-200">
-                    <div className="w-12 h-16 rounded-xl overflow-hidden relative border border-gray-300 shrink-0">
-                      <Image
-                        key={currentModel.id}
-                        src={currentModel.image}
-                        alt={currentModel.name}
-                        fill
-                        className="object-cover"
-                      />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <span className="text-[9px] font-bold uppercase tracking-wider text-[#8f6f33]">
-                        {currentModel.badge} · {isMicroService ? "Lien Direct Prêt à Envoyer" : "Invitation & Dashboard Débloqués"}
-                      </span>
-                      <h4 className="font-serif font-bold text-gray-900 text-sm truncate">
-                        {standardSuccessEvent.name || customEventName?.trim() || eventMetadata.name}
-                      </h4>
-                      <p className="text-[11px] text-gray-500">
-                        {standardSuccessEvent.date || eventMetadata.date}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Le lien officiel */}
-                  <div className="pt-1">
-                    <label className="block text-[11px] font-bold text-gray-700 mb-1.5 flex items-center gap-1.5">
-                      <Share2 size={13} className="text-[#b8924a]" />
-                      Lien officiel direct de votre création (copiable en 1 clic) :
-                    </label>
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                      <input
-                        type="text"
-                        readOnly
-                        value={typeof window !== 'undefined' ? `${window.location.origin}/invite/${standardSuccessEvent.id}` : `/invite/${standardSuccessEvent.id}`}
-                        className="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-xs font-mono font-bold text-gray-900 outline-none select-all truncate"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const url = `${window.location.origin}/invite/${standardSuccessEvent.id}`;
-                          navigator.clipboard.writeText(url);
-                          setCopiedLink(true);
-                          setTimeout(() => setCopiedLink(false), 2500);
-                        }}
-                        className={`w-full sm:w-auto px-4 py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-xs shrink-0 cursor-pointer ${copiedLink
-                          ? "bg-emerald-600 text-white"
-                          : "bg-black hover:bg-gray-800 text-[#b8924a] border border-[#b8924a]/30"
-                          }`}
-                      >
-                        {copiedLink ? (
-                          <>
-                            <Check size={14} />
-                            <span>Copié !</span>
-                          </>
-                        ) : (
-                          <>
-                            <Share2 size={14} />
-                            <span>Copier le lien</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Message d'accompagnement éditable directement avant partage WhatsApp */}
-                  <div className="pt-2 text-left space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <label className="text-xs font-bold text-gray-800 flex items-center gap-1.5">
-                        <MessageSquare size={13} className="text-[#b8924a]" />
-                        Message d&apos;accompagnement WhatsApp (éditable) :
-                      </label>
-                      <span className="text-[10px] text-gray-400 font-normal">
-                        {accompanimentMessage.length} caractères
-                      </span>
-                    </div>
-                    <textarea
-                      rows={3}
-                      value={accompanimentMessage}
-                      onChange={(e) => setAccompanimentMessage(e.target.value)}
-                      placeholder="Personnalisez le message qui accompagnera votre lien officiel..."
-                      className="w-full bg-white border border-gray-300 rounded-xl p-3 text-xs text-gray-800 focus:bg-white focus:ring-2 focus:ring-[#b8924a] focus:border-transparent outline-none transition-all leading-relaxed shadow-inner"
-                    />
-                  </div>
-
-                  {/* Boutons d'action : WhatsApp + Tester l'invitation */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                    <a
-                      href={`https://api.whatsapp.com/send?text=${encodeURIComponent(
-                        `${accompanimentMessage}\n\n👉 ${typeof window !== 'undefined' ? window.location.origin : ''}/invite/${standardSuccessEvent.id}`
-                      )}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full py-3.5 px-4 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all active:scale-98 cursor-pointer"
-                    >
-                      <MessageCircle size={18} />
-                      <span>Partager sur WhatsApp</span>
-                    </a>
-
-                    <a
-                      href={`/invite/${standardSuccessEvent.id}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full py-3.5 px-4 rounded-xl bg-white hover:bg-gray-50 text-gray-900 border border-gray-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs transition-all active:scale-98 cursor-pointer"
-                    >
-                      <Eye size={16} className="text-[#b8924a]" />
-                      <span>Tester / Voir mon lien</span>
-                    </a>
-                  </div>
-
-                  {/* Récapitulatif sécurisé des identifiants générés / enregistrés */}
-                  {email && (
-                    <div className="bg-[#fbf7f0] border border-[#b8924a]/30 rounded-xl p-3 text-left space-y-1.5">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#8f6f33] flex items-center gap-1">
-                          <Lock size={11} /> Vos accès au Dashboard enregistrés :
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const credsText = `Vos identifiants Evenium :\nEmail : ${email}\n${password ? `Mot de passe : ${password}\n` : ''}Connexion : ${typeof window !== 'undefined' ? window.location.origin : ''}/login`;
-                            navigator.clipboard.writeText(credsText);
-                            setCopiedCreds(true);
-                            setTimeout(() => setCopiedCreds(false), 2000);
-                          }}
-                          className="text-[10px] text-[#b8924a] font-bold hover:underline cursor-pointer"
-                        >
-                          {copiedCreds ? "Identifiants copiés !" : "Copier mes identifiants"}
-                        </button>
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-gray-700 font-mono">
-                        <div className="bg-white px-2.5 py-1.5 rounded-lg border border-gray-200 truncate">
-                          <span className="text-gray-400 select-none font-sans text-[10px] block">Email :</span>
-                          {email}
-                        </div>
-                        {password && (
-                          <div className="bg-white px-2.5 py-1.5 rounded-lg border border-gray-200 truncate">
-                            <span className="text-gray-400 select-none font-sans text-[10px] block">Mot de passe :</span>
-                            {password}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Bouton pour copier le message complet avec lien */}
+                <h3 className="font-serif text-2xl sm:text-3xl text-gray-900 mt-5">Paiement validé</h3>
+                <p className="text-sm text-gray-500 mt-1.5 truncate">{standardSuccessEvent.name || eventMetadata.name}</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const targetId = standardSuccessEvent.id;
+                    window.location.href = isMicroService || String(targetId).startsWith("evt-") ? "/dashboard" : `/dashboard/events/${targetId}`;
+                  }}
+                  className="mt-8 w-full py-4 rounded-2xl bg-black hover:bg-neutral-800 text-[#f0d999] font-bold text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.98] cursor-pointer"
+                >
+                  <LayoutDashboard size={18} />
+                  <span>Accéder à mon dashboard</span>
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleFinalActivation}>
+                {/* En-tête */}
+                <div className="flex items-center justify-between px-5 sm:px-6 pt-5 pb-4 border-b border-gray-100">
+                  <h3 className="font-serif text-xl sm:text-2xl text-gray-900">Valider mon invitation</h3>
                   <button
                     type="button"
-                    onClick={() => {
-                      const fullText = `${accompanimentMessage}\n\n👉 ${window.location.origin}/invite/${standardSuccessEvent.id}`;
-                      navigator.clipboard.writeText(fullText);
-                      setCopiedLink(true);
-                      setTimeout(() => setCopiedLink(false), 2500);
-                    }}
-                    className="w-full py-2.5 px-3 rounded-xl bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                    onClick={() => setIsCheckoutModalOpen(false)}
+                    aria-label="Fermer"
+                    className="w-9 h-9 rounded-full hover:bg-gray-100 text-gray-500 hover:text-black flex items-center justify-center transition-colors cursor-pointer"
                   >
-                    <span>📋</span>
-                    <span>Copier le message complet d&apos;accompagnement + lien</span>
+                    <X size={18} />
                   </button>
                 </div>
 
-                {/* Boutons de navigation post-activation */}
-                <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-                  {!isMicroService ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsCheckoutModalOpen(false);
-                          const targetId = standardSuccessEvent.id;
-                          setStandardSuccessEvent(null);
-                          window.location.href = `/dashboard/events/${targetId}`;
-                        }}
-                        className="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-[#b8924a] via-[#F3E5AB] to-[#b8924a] text-black font-extrabold text-sm shadow-xl shadow-[#b8924a]/25 hover:brightness-105 active:scale-95 transition-all flex items-center justify-center gap-2 border border-[#b8924a]/60 cursor-pointer"
-                      >
-                        <LayoutDashboard size={17} />
-                        <span>Accéder à mon Dashboard Organisateur</span>
-                        <ArrowRight size={15} />
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsCheckoutModalOpen(false);
-                          setStandardSuccessEvent(null);
-                          window.location.href = '/dashboard';
-                        }}
-                        className="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-white hover:bg-gray-50 text-gray-800 font-bold text-xs sm:text-sm border border-gray-300 shadow-xs transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer"
-                      >
-                        <span>Tous mes événements</span>
-                      </button>
-                    </>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsCheckoutModalOpen(false);
-                        setStandardSuccessEvent(null);
-                        window.location.href = isVoeu ? '/voeux' : '/mots-doux';
-                      }}
-                      className="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-black via-gray-900 to-black text-[#f0d999] font-extrabold text-xs sm:text-sm shadow-lg hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-2 border border-[#b8924a]/40 cursor-pointer"
-                    >
-                      <Sparkles size={16} className="text-[#d4af37]" />
-                      <span>Créer une autre attention</span>
-                      <ArrowRight size={15} />
-                    </button>
-                  )}
-                </div>
-              </div>
-            ) : (
-              /* Corps Modal Formulaire : Choix formule + Nom organisateur & Auth + Paiement */
-              <form onSubmit={handleFinalActivation} className="p-3.5 sm:p-8 space-y-5 sm:space-y-6">
-
-                {errorMessage && (
-                  <div className="p-3.5 sm:p-4 bg-red-50 text-red-700 border border-red-200 rounded-2xl text-xs sm:text-sm font-medium">
-                    {errorMessage}
-                  </div>
-                )}
-
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
-
-                  {/* Colonne Gauche : Formule, Compte & Paiement (7 cols) */}
-                  <div className="lg:col-span-7 space-y-5 sm:space-y-6 min-w-0">
-
-                    {/* Tunnel simplifié pour Micro-Services : Vœux, Mots Doux, Couple */}
-                    {isMicroService ? (
-                      <div className="space-y-5">
-                        {/* Offre dédiée avec tarif fixe */}
-                        <div className="bg-gradient-to-br from-[#fbf7f0] via-[#f7f0e4] to-[#fbf7f0] p-4 sm:p-5 rounded-2xl border-2 border-[#b8924a]/80 shadow-sm space-y-3">
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="min-w-0">
-                              <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#8f6f33] bg-white/90 px-2.5 py-0.5 rounded-full border border-[#b8924a]/30">
-                                Service Dédié · Accès Direct
-                              </span>
-                              <h4 className="font-serif font-bold text-gray-900 text-lg sm:text-xl mt-1">
-                                {isMotDoux ? "💌 Mots doux" : isVoeu ? "🎁 Vœux & Célébrations" : "❤️ Espace Couple"}
-                              </h4>
-                              <p className="text-xs text-gray-600 mt-0.5">
-                                {isMotDoux
-                                  ? "Lettre d'amour scellée interactive & confidentielle pour faire fondre son cœur."
-                                  : isVoeu
-                                    ? "Vœux d'anniversaire et de félicitations féeriques en haute définition."
-                                    : "Invitation intime et romantique pour une soirée exclusive à deux."}
-                              </p>
-                            </div>
-                            <div className="text-right shrink-0 bg-white/85 px-3.5 py-2 rounded-xl border border-[#b8924a]/40 shadow-xs">
-                              <span className="text-[10px] text-gray-500 font-bold uppercase tracking-wider block">Tarif Unique</span>
-                              <span className="font-serif font-black text-xl sm:text-2xl text-black">
-                                {microFixedPrice.toLocaleString('fr-FR')}
-                              </span>
-                              <span className="text-[10px] text-gray-600 font-bold block">FCFA</span>
-                            </div>
-                          </div>
-
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-[#b8924a]/20 text-[11px] text-gray-700">
-                            <div className="flex items-center gap-1.5 font-medium">
-                              <CheckCircle2 size={13} className="text-[#b8924a] shrink-0" />
-                              <span>Modèle personnalisé &amp; animations</span>
-                            </div>
-                            <div className="flex items-center gap-1.5 font-medium">
-                              <CheckCircle2 size={13} className="text-[#b8924a] shrink-0" />
-                              <span><strong>Lien direct copiable en 1 clic</strong></span>
-                            </div>
-                            <div className="flex items-center gap-1.5 font-medium">
-                              <CheckCircle2 size={13} className="text-[#b8924a] shrink-0" />
-                              <span>Message chic WhatsApp inclus</span>
-                            </div>
-                            <div className="flex items-center gap-1.5 font-medium">
-                              <CheckCircle2 size={13} className="text-[#b8924a] shrink-0" />
-                              <span>Lien officiel permanent &amp; validité illimitée</span>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Coordonnées Simplifiées */}
-                        <div className="bg-[#fbf7f0] p-4 sm:p-5 rounded-2xl border border-gray-200 space-y-3">
-                          <div>
-                            <label className="text-xs font-bold uppercase tracking-wider text-gray-800 flex items-center gap-1.5">
-                              <User size={15} className="text-[#b8924a] shrink-0" /> Coordonnées &amp; Signature
-                            </label>
-                            <p className="text-[11px] text-gray-500 mt-0.5">
-                              Indiquez votre nom ou signature et votre email pour la confirmation et le lien direct.
-                            </p>
-                          </div>
-
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                              <label className="block text-[11px] font-bold text-gray-700 mb-1">
-                                Votre Nom ou Signature
-                              </label>
-                              <input
-                                type="text"
-                                required
-                                value={fullName}
-                                onChange={(e) => setFullName(e.target.value)}
-                                placeholder={isMotDoux ? "Ex: Mon Chéri, Ton Amoureux..." : "Ex: Alexandre Diop"}
-                                className="w-full bg-white border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs font-medium focus:ring-2 focus:ring-[#b8924a] outline-none"
-                              />
-                            </div>
-
-                            <div>
-                              <label className="block text-[11px] font-bold text-gray-700 mb-1">
-                                Votre Adresse Email
-                              </label>
-                              <input
-                                type="email"
-                                required
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                                placeholder="votre-email@exemple.com"
-                                className="w-full bg-white border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs font-medium focus:ring-2 focus:ring-[#b8924a] outline-none"
-                              />
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    ) : (
-                      <>
-                        {/* 1. Formule Premium unique (Invitation + Suivi des réponses) */}
-                        <div>
-                          <div className="flex items-center justify-between mb-2">
-                            <label className="text-xs font-bold uppercase tracking-wider text-gray-800 flex items-center gap-1.5">
-                              <Crown size={15} className="text-[#b8924a] shrink-0" /> 1. Votre Formule Evenium
-                            </label>
-                          </div>
-
-                          <div className="p-4 sm:p-5 rounded-2xl border border-[#b8924a]/50 bg-[#fbf7f0] shadow-xs flex flex-col justify-between">
-                            <div>
-                              <div className="flex items-center justify-between mb-1.5 gap-2">
-                                <div className="flex items-center gap-2 flex-wrap">
-                                  <span className="font-serif font-bold text-base sm:text-lg text-gray-900">Formule Premium</span>
-                                  <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#1f150e] text-[#f5dfaa]">
-                                    Invitation + Suivi des réponses
-                                  </span>
-                                </div>
-                                <CheckCircle2 size={18} className="text-[#b8924a] shrink-0" />
-                              </div>
-                              <p className="text-xl sm:text-2xl font-bold text-black mb-3">
-                                {isStaticCard ? "7 500" : "10 000"} <span className="text-xs text-gray-500 font-normal">FCFA · paiement unique</span>
-                              </p>
-                              <ul className="text-xs text-gray-700 space-y-2">
-                                <li className="flex items-start gap-1.5 font-medium">
-                                  <span className="text-emerald-600 font-bold shrink-0">✓</span>
-                                  <span><strong>Faire-part haute couture</strong> ({isStaticCard ? "Carte graphique de prestige" : "Modèle animé avec musique & effets"})</span>
-                                </li>
-                                <li className="flex items-start gap-1.5 font-medium">
-                                  <span className="text-emerald-600 font-bold shrink-0">✓</span>
-                                  <span><strong>Suivi des confirmations (RSVP) en temps réel</strong></span>
-                                </li>
-                                <li className="flex items-start gap-1.5 font-medium">
-                                  <span className="text-emerald-600 font-bold shrink-0">✓</span>
-                                  <span><strong>Livre d&apos;or des convives</strong> (vœux, messages &amp; réponses en 1 clic)</span>
-                                </li>
-                                <li className="flex items-start gap-1.5 font-medium">
-                                  <span className="text-emerald-600 font-bold shrink-0">✓</span>
-                                  <span>Partage WhatsApp illimité &amp; lien officiel permanent sans publicité</span>
-                                </li>
-                              </ul>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Information Espace Organisateur */}
-                        <div className="pt-2 border-t border-gray-100">
-                          <div className="bg-gradient-to-r from-[#fbf7f0] to-[#f8f0e3] p-3.5 sm:p-4 rounded-2xl border border-[#b8924a]/30 flex items-start gap-3">
-                            <div className="w-8 h-8 rounded-full bg-[#b8924a]/15 border border-[#b8924a]/40 flex items-center justify-center shrink-0 mt-0.5">
-                              <Sparkles size={16} className="text-[#b8924a]" />
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <p className="text-xs font-bold text-gray-900">Votre Espace Organisateur inclus</p>
-                              <p className="text-[11px] text-gray-600 mt-0.5 leading-relaxed">
-                                Vous pourrez modifier votre invitation et suivre les confirmations ainsi que les messages de vos invités à tout moment depuis votre <strong>Espace Organisateur</strong>.
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* 2. Nom de l'Organisateur & Éléments d'Authentification */}
-                        <div className={`pt-2 border-t border-gray-100 ${inDashboard && currentUser ? 'hidden' : ''}`}>
-                          <div className="mb-2.5">
-                            <label className="text-xs font-bold uppercase tracking-wider text-gray-800 flex items-center gap-1.5">
-                              <User size={15} className="text-[#b8924a] shrink-0" /> 2. Nom de l&apos;organisateur &amp; Éléments d&apos;authentification
-                            </label>
-                            <p className="text-[11px] text-gray-500 mt-0.5">
-                              Renseignez le nom de l&apos;organisateur et vos éléments d&apos;authentification (mail et mot de passe) pour obtenir votre lien officiel et accéder à votre Espace Organisateur.
-                            </p>
-                          </div>
-
-                          {currentUser ? (
-                            <div className="space-y-3 bg-[#fbf7f0] p-3.5 sm:p-4 rounded-2xl border border-[#b8924a]/30">
-                              <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2 min-w-0">
-                                  <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
-                                  <span className="text-xs font-bold text-gray-900 truncate">Compte Organisateur vérifié</span>
-                                </div>
-                                <span className="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full shrink-0">
-                                  Connecté
-                                </span>
-                              </div>
-
-                              <div>
-                                <label className="block text-[11px] font-bold text-gray-700 mb-1">
-                                  Nom de l&apos;organisateur
-                                </label>
-                                <input
-                                  type="text"
-                                  required={!inDashboard}
-                                  value={fullName}
-                                  onChange={(e) => setFullName(e.target.value)}
-                                  placeholder="Ex: Alexandre Diop ou Famille Diop"
-                                  className="w-full min-w-0 bg-white border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs font-medium focus:ring-2 focus:ring-[#b8924a] outline-none"
-                                />
-                              </div>
-
-                              <div className="p-2.5 bg-white rounded-xl border border-gray-200 flex items-center justify-between text-xs gap-2 min-w-0">
-                                <div className="flex items-center gap-2 min-w-0">
-                                  <Mail size={14} className="text-gray-400 shrink-0" />
-                                  <span className="text-gray-600 font-medium truncate">{currentUser.email}</span>
-                                </div>
-                                <span className="text-[10px] text-gray-400 shrink-0 whitespace-nowrap">Authentification validée</span>
-                              </div>
-
-                              <p className="text-[10px] text-gray-500 italic">
-                                💡 Vos modèles et votre lien de téléchargement direct seront rattachés à ce compte organisateur.
-                              </p>
-                            </div>
-                          ) : (
-                            <div className="space-y-3 bg-gray-50 p-3.5 sm:p-4 rounded-2xl border border-gray-200">
-                              <div>
-                                <label className="block text-[11px] font-bold text-gray-800 mb-1 flex items-center justify-between">
-                                  <span>Nom de l&apos;organisateur</span>
-                                  <span className="text-[10px] font-normal text-gray-500">Requis</span>
-                                </label>
-                                <input
-                                  type="text"
-                                  required
-                                  value={fullName}
-                                  onChange={(e) => setFullName(e.target.value)}
-                                  placeholder="Ex: Alexandre Diop (ou Famille Diop)"
-                                  className="w-full min-w-0 bg-white border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs font-medium focus:ring-2 focus:ring-[#b8924a] outline-none"
-                                />
-                              </div>
-
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div className="min-w-0">
-                                  <label className="block text-[11px] font-bold text-gray-800 mb-1 flex items-center justify-between">
-                                    <span>Adresse Mail (Identifiant)</span>
-                                    <Mail size={12} className="text-gray-400 shrink-0" />
-                                  </label>
-                                  <input
-                                    type="email"
-                                    required
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                    placeholder="organisateur@exemple.com"
-                                    className="w-full min-w-0 bg-white border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs focus:ring-2 focus:ring-[#b8924a] outline-none"
-                                  />
-                                </div>
-
-                                <div className="min-w-0">
-                                  <label className="block text-[11px] font-bold text-gray-800 mb-1 flex items-center justify-between">
-                                    <span>Mot de passe</span>
-                                    <Lock size={12} className="text-gray-400 shrink-0" />
-                                  </label>
-                                  <input
-                                    type="password"
-                                    required
-                                    value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
-                                    placeholder="••••••••"
-                                    className="w-full min-w-0 bg-white border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs focus:ring-2 focus:ring-[#b8924a] outline-none"
-                                  />
-                                </div>
-                              </div>
-
-                              <div className="p-2.5 bg-amber-50/70 rounded-xl border border-amber-200/60 text-[10px] text-amber-900 flex items-start gap-2">
-                                <Lock size={13} className="text-[#b8924a] shrink-0 mt-0.5" />
-                                <span>
-                                  Ces éléments d&apos;authentification (mail et mot de passe) vous permettront d&apos;avoir accès à votre modèle par téléchargement direct du lien d&apos;invitation à tout moment.
-                                </span>
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      </>
-                    )}
-
-                    {/* 3. Moyen de paiement */}
-                    <div className="pt-2 border-t border-gray-100">
-                      <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-2.5 flex items-center gap-1.5">
-                        <CreditCard size={15} className="text-[#b8924a] shrink-0" /> 3. Moyen de paiement
-                      </label>
-
-                      <div className="grid grid-cols-3 gap-1.5 sm:gap-3 mb-3">
-                        <button
-                          type="button"
-                          onClick={() => setPaymentMethod('wave')}
-                          className={`p-2 sm:p-3 rounded-xl border-2 flex flex-col items-center justify-center gap-0.5 sm:gap-1 transition-all text-center min-w-0 ${paymentMethod === 'wave'
-                            ? "border-[#1DA1F2] bg-[#E8F5FD] text-[#1DA1F2] font-bold"
-                            : "border-gray-200 hover:border-gray-300 text-gray-700 bg-white"
-                            }`}
-                        >
-                          <span className="text-base sm:text-lg">🌊</span>
-                          <span className="text-[10px] sm:text-[11px] font-bold truncate w-full">Wave</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => setPaymentMethod('om')}
-                          className={`p-2 sm:p-3 rounded-xl border-2 flex flex-col items-center justify-center gap-0.5 sm:gap-1 transition-all text-center min-w-0 ${paymentMethod === 'om'
-                            ? "border-[#FF6600] bg-[#FFF2E8] text-[#FF6600] font-bold"
-                            : "border-gray-200 hover:border-gray-300 text-gray-700 bg-white"
-                            }`}
-                        >
-                          <span className="text-base sm:text-lg">🟠</span>
-                          <span className="text-[10px] sm:text-[11px] font-bold leading-tight truncate w-full">Orange Money</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => setPaymentMethod('card')}
-                          className={`p-2 sm:p-3 rounded-xl border-2 flex flex-col items-center justify-center gap-0.5 sm:gap-1 transition-all text-center min-w-0 ${paymentMethod === 'card'
-                            ? "border-black bg-gray-50 text-black font-bold"
-                            : "border-gray-200 hover:border-gray-300 text-gray-700 bg-white"
-                            }`}
-                        >
-                          <CreditCard size={16} className="sm:w-[18px] sm:h-[18px]" />
-                          <span className="text-[10px] sm:text-[11px] font-bold leading-tight truncate w-full">Carte Bancaire</span>
-                        </button>
-                      </div>
-
-                      {(paymentMethod === 'wave' || paymentMethod === 'om') && (
-                        <div>
-                          <label className="block text-[11px] font-medium text-gray-700 mb-1">
-                            Numéro de téléphone pour la validation
-                          </label>
-                          <input
-                            type="tel"
-                            value={phoneNumber}
-                            onChange={(e) => setPhoneNumber(e.target.value)}
-                            placeholder="Ex: 77 000 00 00"
-                            className="w-full min-w-0 bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs focus:ring-2 focus:ring-[#b8924a] outline-none"
-                          />
-                        </div>
-                      )}
-
-                      {paymentMethod === 'card' && (
-                        <div className="pt-2">
-                          <CreditCardFields
-                            cardData={cardData}
-                            onChange={(data) => {
-                              setCardData(data);
-                              if (cardError) setCardError(null);
-                            }}
-                            error={cardError}
-                            compact
-                          />
-                        </div>
-                      )}
+                <div className="px-5 sm:px-6 py-5 space-y-5">
+                  {/* Invitation */}
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-16 rounded-xl overflow-hidden relative border border-gray-200 shrink-0 bg-[#fbf7f0]">
+                      <Image key={currentModel.id} src={currentModel.image} alt={currentModel.name} fill sizes="48px" className="object-cover" />
                     </div>
-
-                  </div>
-
-                  {/* Colonne Droite : Récapitulatif Direct de l'Événement (5 cols) */}
-                  <div className="lg:col-span-5 bg-[#fbf7f0] p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-gray-200 space-y-3.5 sm:space-y-4 min-w-0">
-
-                    <div className="flex items-center gap-3 pb-3 border-b border-gray-200 min-w-0">
-                      <div className="w-14 h-20 rounded-xl overflow-hidden relative border border-gray-300 shrink-0">
-                        <Image
-                          key={currentModel.id}
-                          src={currentModel.image}
-                          alt={currentModel.name}
-                          fill
-                          className="object-cover"
-                        />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#8f6f33]">
-                          {currentModel.badge}
-                        </span>
-                        <h4 className="font-serif font-bold text-gray-900 text-sm truncate">
-                          {currentModel.name}
-                        </h4>
-                        <p className="text-[11px] text-gray-500 truncate">
-                          {selectedEventCategory}
+                    <div className="min-w-0 flex-1">
+                      <input
+                        type="text"
+                        aria-label="Nom de l'événement"
+                        value={customEventName !== '' ? customEventName : eventMetadata.name}
+                        onChange={(e) => {
+                          const newName = e.target.value;
+                          setCustomEventName(newName);
+                          setAccompanimentMessage(generateAccompanimentMessage({
+                            serviceType: currentModel?.kind,
+                            eventType: selectedEventCategory || currentModel?.category,
+                            eventName: newName.trim() || currentModel?.name,
+                            isVoeu,
+                            isMotDoux,
+                            isCouple,
+                            dateFormatted: eventMetadata.rawDate,
+                            time: eventMetadata.rawTime,
+                            location: eventMetadata.rawLocation,
+                          }));
+                        }}
+                        className="w-full font-serif text-base sm:text-lg text-gray-900 bg-transparent border-0 border-b border-dashed border-gray-300 focus:border-[#b8924a] px-0 py-0.5 outline-none"
+                      />
+                      {!isMicroService && eventMetadata.rawDate && (
+                        <p className="text-xs text-gray-500 mt-1">
+                          {new Date(`${eventMetadata.rawDate}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+                          {eventMetadata.rawTime ? ` · ${eventMetadata.rawTime.replace(':', 'h')}` : ''}
                         </p>
-                      </div>
-                    </div>
-
-                    {/* Informations reprises automatiquement */}
-                    {isMicroService ? (
-                      <div className="space-y-2.5 text-xs">
-                        <div className="bg-white p-3 rounded-xl border border-gray-200/80 space-y-1.5 min-w-0">
-                          <div className="flex items-center justify-between">
-                            <p className="text-gray-500 text-[11px] font-medium">
-                              {isMotDoux ? "Titre / Destinataire du Mot Doux :" : isVoeu ? "Vœux destinés à :" : "Titre de l'Invitation :"}
-                            </p>
-                            <span className="text-[10px] text-[#b8924a] font-bold">Modifiable</span>
-                          </div>
-                          <input
-                            type="text"
-                            value={customEventName !== '' ? customEventName : eventMetadata.name}
-                            onChange={(e) => {
-                              const newName = e.target.value;
-                              setCustomEventName(newName);
-                              setAccompanimentMessage(generateAccompanimentMessage({
-                                serviceType: currentModel?.kind,
-                                eventType: selectedEventCategory || currentModel?.category,
-                                eventName: newName.trim() || currentModel?.name,
-                                isVoeu,
-                                isMotDoux,
-                                isCouple,
-                                dateFormatted: eventMetadata.rawDate,
-                                time: eventMetadata.rawTime,
-                                location: eventMetadata.rawLocation,
-                              }));
-                            }}
-                            placeholder="Ex: Mon Événement..."
-                            className="w-full text-xs sm:text-sm font-serif font-bold text-gray-900 bg-amber-50/40 border border-[#b8924a]/30 focus:border-[#b8924a] focus:ring-1 focus:ring-[#b8924a] rounded-lg px-2.5 py-1.5 outline-none transition-all"
-                          />
-                        </div>
-
-                        {/* Message chic d'accompagnement */}
-                        <div className="bg-white p-3 rounded-xl border border-gray-200/80 space-y-1.5 min-w-0">
-                          <p className="text-[10px] font-bold uppercase tracking-wider text-[#8f6f33] flex items-center gap-1">
-                            <span>✉️ Message chic d&apos;accompagnement :</span>
-                          </p>
-                          <p className="text-[11px] text-gray-700 italic bg-[#fbf7f0] p-2.5 rounded-lg border border-[#b8924a]/20 leading-relaxed break-words">
-                            « {accompanimentMessage} »
-                          </p>
-                          <p className="text-[10px] text-gray-400">
-                            Ce texte élégant précédera votre lien lors du partage WhatsApp &amp; SMS.
-                          </p>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="space-y-2 text-xs">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block">
-                          Reprise automatique des données
-                        </span>
-
-                        <div className="bg-white p-3 rounded-xl border border-gray-200/80 space-y-1.5 min-w-0">
-                          <div className="flex items-center justify-between">
-                            <p className="text-gray-500 text-[11px] font-medium">Nom officiel de l&apos;événement :</p>
-                            <span className="text-[10px] text-[#b8924a] font-bold">Modifiable</span>
-                          </div>
-                          <input
-                            type="text"
-                            value={customEventName !== '' ? customEventName : eventMetadata.name}
-                            onChange={(e) => {
-                              const newName = e.target.value;
-                              setCustomEventName(newName);
-                              setAccompanimentMessage(generateAccompanimentMessage({
-                                serviceType: currentModel?.kind,
-                                eventType: selectedEventCategory || currentModel?.category,
-                                eventName: newName.trim() || currentModel?.name,
-                                isVoeu,
-                                isMotDoux,
-                                isCouple,
-                                dateFormatted: eventMetadata.rawDate,
-                                time: eventMetadata.rawTime,
-                                location: eventMetadata.rawLocation,
-                              }));
-                            }}
-                            placeholder="Ex: Mariage de Fatou & Ibrahima"
-                            className="w-full text-xs sm:text-sm font-serif font-bold text-gray-900 bg-amber-50/40 border border-[#b8924a]/30 focus:border-[#b8924a] focus:ring-1 focus:ring-[#b8924a] rounded-lg px-2.5 py-1.5 outline-none transition-all"
-                          />
-                        </div>
-
-                        <div className="bg-white p-2.5 rounded-xl border border-gray-200/80 min-w-0">
-                          <p className="text-gray-400 text-[10px]">Date &amp; Heure :</p>
-                          <p className="font-semibold text-gray-800 text-[11px] truncate">
-                            {eventMetadata.date} à {eventMetadata.time}
-                          </p>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Prix Total */}
-                    <div className="pt-3 border-t border-gray-200">
-                      <div className="flex items-center justify-between text-xs text-gray-500 mb-1">
-                        <span>{isMicroService ? "Tarif unique accès direct :" : "Formule Premium :"}</span>
-                        <span>{currentActualPrice.toLocaleString('fr-FR')} FCFA</span>
-                      </div>
-                      <div className="flex items-center justify-between text-base font-bold text-black">
-                        <span>Total à régler :</span>
-                        <span className="text-[#b8924a] font-serif text-lg">{currentActualPrice.toLocaleString('fr-FR')} FCFA</span>
-                      </div>
-                    </div>
-
-                    {/* Bouton de confirmation */}
-                    <button
-                      type="submit"
-                      disabled={isSubmitting}
-                      className="w-full py-3.5 sm:py-4 px-4 bg-gradient-to-r from-black via-gray-900 to-black hover:brightness-125 text-[#b8924a] rounded-2xl font-bold text-xs sm:text-sm shadow-xl shadow-black/10 transition-all flex items-center justify-center gap-2 border border-[#b8924a]/40 disabled:opacity-50 active:scale-98 text-center cursor-pointer"
-                    >
-                      {isSubmitting ? (
-                        <>
-                          <div className="w-4 h-4 border-2 border-[#b8924a] border-t-transparent rounded-full animate-spin shrink-0" />
-                          <span>Activation en cours...</span>
-                        </>
-                      ) : isMicroService ? (
-                        <>
-                          <Sparkles size={17} className="text-[#d4af37] shrink-0" />
-                          <span>Valider le paiement ({microFixedPrice.toLocaleString('fr-FR')} FCFA) &amp; Obtenir mon Lien</span>
-                        </>
-                      ) : (
-                        <>
-                          <ShieldCheck size={18} className="shrink-0" />
-                          <span className="sm:hidden">Confirmer &amp; Accéder au Dashboard</span>
-                          <span className="hidden sm:inline">Confirmer &amp; Accéder au Dashboard (Premium)</span>
-                        </>
                       )}
-                    </button>
-
-                    <p className="text-[10px] text-gray-400 text-center flex items-center justify-center gap-1">
-                      <Lock size={11} className="shrink-0" />
-                      <span>{isMicroService ? "Paiement sécurisé — Lien direct copiable & Partage WhatsApp immédiat" : "Paiement sécurisé — Lien officiel & Espace Organisateur"}</span>
-                    </p>
-
+                    </div>
                   </div>
 
+                  {/* Compte (si non connecté) */}
+                  {currentUser ? (
+                    <p className="text-xs text-gray-500 flex items-center gap-1.5">
+                      <CheckCircle2 size={14} className="text-emerald-600 shrink-0" />
+                      <span className="truncate">{currentUser.email}</span>
+                    </p>
+                  ) : (
+                    <div className="space-y-2.5">
+                      <input
+                        type="text"
+                        required
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
+                        placeholder="Votre nom"
+                        autoComplete="name"
+                        className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#b8924a] focus:bg-white outline-none"
+                      />
+                      <input
+                        type="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="Email"
+                        autoComplete="email"
+                        className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#b8924a] focus:bg-white outline-none"
+                      />
+                      <input
+                        type="password"
+                        required
+                        minLength={6}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="Mot de passe (6 caractères min.)"
+                        autoComplete="new-password"
+                        className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#b8924a] focus:bg-white outline-none"
+                      />
+                    </div>
+                  )}
+
+                  {/* Paiement */}
+                  <div className="space-y-2.5">
+                    <div className="grid grid-cols-3 gap-2">
+                      {([
+                        { id: 'wave', label: 'Wave', on: 'border-[#1DA1F2] bg-[#E8F5FD] text-[#0d7fc4]' },
+                        { id: 'om', label: 'Orange Money', on: 'border-[#FF6600] bg-[#FFF2E8] text-[#d45500]' },
+                        { id: 'card', label: 'Carte', on: 'border-black bg-gray-50 text-black' },
+                      ] as const).map((m) => (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => setPaymentMethod(m.id)}
+                          className={`py-2.5 px-1 rounded-xl border-2 text-[11px] sm:text-xs font-bold transition-all truncate cursor-pointer ${paymentMethod === m.id ? m.on : 'border-gray-200 text-gray-600 bg-white hover:border-gray-300'}`}
+                        >
+                          {m.label}
+                        </button>
+                      ))}
+                    </div>
+                    {(paymentMethod === 'wave' || paymentMethod === 'om') && (
+                      <input
+                        type="tel"
+                        value={phoneNumber}
+                        onChange={(e) => setPhoneNumber(e.target.value)}
+                        placeholder="Numéro de téléphone"
+                        autoComplete="tel"
+                        className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#b8924a] focus:bg-white outline-none"
+                      />
+                    )}
+                    {paymentMethod === 'card' && (
+                      <CreditCardFields
+                        cardData={cardData}
+                        onChange={(data) => {
+                          setCardData(data);
+                          if (cardError) setCardError(null);
+                        }}
+                        error={cardError}
+                        compact
+                      />
+                    )}
+                  </div>
+
+                  {errorMessage && (
+                    <p className="p-3 bg-red-50 text-red-700 border border-red-200 rounded-xl text-xs font-medium">{errorMessage}</p>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="w-full py-4 rounded-2xl bg-black hover:bg-neutral-800 text-[#f0d999] font-bold text-sm flex items-center justify-center gap-2 transition-all disabled:opacity-60 active:scale-[0.98] cursor-pointer"
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <div className="w-4 h-4 border-2 border-[#f0d999] border-t-transparent rounded-full animate-spin shrink-0" />
+                        <span>Validation…</span>
+                      </>
+                    ) : (
+                      <span>Payer {currentActualPrice.toLocaleString('fr-FR')} FCFA</span>
+                    )}
+                  </button>
+                  <p className="text-[11px] text-gray-400 text-center flex items-center justify-center gap-1">
+                    <Lock size={11} className="shrink-0" /> Paiement sécurisé
+                  </p>
                 </div>
               </form>
             )}
-
           </div>
         </div>
       )}
+
 
     </div>
   );

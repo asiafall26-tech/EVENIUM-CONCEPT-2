@@ -630,114 +630,10 @@ export default function InvitationsDashboardPage({
 
   return (
     <div className="max-w-5xl mx-auto w-full relative space-y-5 sm:space-y-6">
-      {/* Menu d'échappement & Fil d'Ariane */}
-      <EventBreadcrumb eventId={event.id} eventName={event.name} currentPage="Invitations & Liens" />
-
-      {/* En-tête */}
       <div>
-        <p className="text-[11px] uppercase tracking-[0.25em] text-[#8f6f33]">Invitation</p>
-        <h1 className="font-serif text-3xl sm:text-4xl text-gray-900 leading-tight">{event.name}</h1>
-        <p className="text-gray-500 text-sm mt-1">Votre invitation est prête : personnalisez-la et partagez le lien avec vos invités.</p>
+        <p className="text-[11px] uppercase tracking-[0.25em] text-[#8f6f33] truncate">{event.name}</p>
+        <h1 className="font-serif text-3xl sm:text-4xl text-gray-900 mt-1">Réponses</h1>
       </div>
-
-      {/* 1. MON INVITATION + ACTIONS */}
-      <section className="bg-white rounded-3xl border border-gray-100 shadow-sm p-4 sm:p-6">
-        <div className="flex gap-4 sm:gap-6 items-start">
-          <div className="card-lux w-24 sm:w-36 shrink-0 p-1.5 !rounded-2xl">
-            <div className="aspect-[3/4] rounded-xl overflow-hidden relative bg-[#1d120a]">
-              <div className="absolute inset-0 flex items-center justify-center text-[#c9a45e] opacity-30">
-                <Sparkles size={40} />
-              </div>
-              {cover && <Image src={cover} alt={getModelName()} fill sizes="144px" className="object-cover" />}
-              <div aria-hidden className="absolute inset-1.5 rounded-lg border border-[#e7c97f]/55 pointer-events-none" />
-            </div>
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="bg-[#E8F5E9] text-[#2E7D32] px-2 py-0.5 rounded-full text-[11px] font-semibold">✓ En ligne</span>
-              <span className="bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full text-[11px] font-semibold">{event.plan}</span>
-              <span className="bg-[#f5eee1] text-[#7a5e2b] px-2 py-0.5 rounded-full text-[11px] font-semibold">
-                {event.format === "Animée" ? "Animée · avec musique" : "Carte · sans musique"}
-              </span>
-            </div>
-            <h2 className="font-serif text-2xl sm:text-3xl text-gray-900 mt-2 leading-tight">{getModelName()}</h2>
-            <p className="text-sm text-gray-500 mt-1.5 leading-relaxed hidden sm:block">
-              {isStatic
-                ? "Votre carte d'invitation digitale est active. Vos invités la consultent et confirment leur présence depuis leur téléphone."
-                : "Votre invitation animée est active. Vos invités la découvrent en musique et confirment leur présence depuis leur téléphone."}
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-5 grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-          {(isVelours || isSceau || isIvoire || isRoseOr || isAnniversaire || isCustom) && (
-            <button
-              onClick={() => setIsStudioOpen(true)}
-              className="flex flex-col items-center justify-center gap-1.5 rounded-2xl bg-[#6b1f2a] text-white px-3 py-4 text-sm font-semibold"
-            >
-              <Edit3 size={20} /> Personnaliser
-            </button>
-          )}
-          <button
-            onClick={() => window.open(shareUrl, '_blank')}
-            className="flex flex-col items-center justify-center gap-1.5 rounded-2xl bg-black text-white px-3 py-4 text-sm font-semibold"
-          >
-            <Eye size={20} /> Voir en direct
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsShareModalOpen(true)}
-            className="flex flex-col items-center justify-center gap-1.5 rounded-2xl bg-[#25D366] text-white px-3 py-4 text-sm font-semibold"
-          >
-            <MessageCircle size={20} /> WhatsApp
-          </button>
-          <button
-            type="button"
-            onClick={handleCopyLink}
-            className={`flex flex-col items-center justify-center gap-1.5 rounded-2xl px-3 py-4 text-sm font-semibold border ${copied ? "bg-emerald-600 text-white border-emerald-600" : "bg-white text-gray-800 border-gray-200"}`}
-          >
-            {copied ? <CheckCircle size={20} /> : <Copy size={20} />} {copied ? "Lien copié" : "Copier le lien"}
-          </button>
-        </div>
-
-        {(isVelours || isSceau || isIvoire || isRoseOr || isAnniversaire || isCustom) && (
-          <button
-            type="button"
-            onClick={() => setShowResetPageModal(true)}
-            className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-800 hover:underline"
-            title="Rétablir la version originale non modifiée sans aucun rachat"
-          >
-            <RotateCcw size={13} /> Revenir à la version originale du modèle
-          </button>
-        )}
-
-        {resetSuccessMessage && (
-          <div className="mt-4 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm flex items-start gap-2.5 animate-in fade-in">
-            <CheckCircle size={18} className="text-emerald-600 shrink-0 mt-0.5" />
-            <p className="font-medium leading-relaxed">{resetSuccessMessage}</p>
-          </div>
-        )}
-      </section>
-
-      {/* 2. PARTAGE DIRECT & MESSAGE D'ACCOMPAGNEMENT WHATSAPP */}
-      <WhatsAppShareWidget
-        eventId={event.id}
-        eventName={event.name}
-        eventType={event.type}
-        date={event.date}
-        time={event.time}
-        location={event.location}
-        modelId={event.invitationModelId}
-        coverImage={
-          (event.invitationContent as any)?.values?.photo ||
-          (event.invitationContent as any)?.values?.couple_photo ||
-          (event.invitationContent as any)?.photo ||
-          (event.invitationContent as any)?.couple_photo ||
-          (event as any).cover_url ||
-          (event as any).image
-        }
-        shareUrl={shareUrl}
-      />
 
       {/* 2. SUIVI DES RÉPONSES (RSVP) & GESTION DES INVITÉS */}
       <section id="rsvps" className="bg-white rounded-3xl border border-gray-100 shadow-sm p-4 sm:p-6 space-y-5">
@@ -750,19 +646,7 @@ export default function InvitationsDashboardPage({
         />
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-gray-100 pb-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] uppercase tracking-[0.25em] text-[#8f6f33] font-bold flex items-center gap-1.5">
-                <Users size={13} className="text-[#b8924a]" /> Suivi &amp; Gestion des Invités
-              </span>
-            </div>
-            <h3 className="font-serif text-xl sm:text-2xl text-gray-900 mt-1">
-              Réponses des Invités (RSVP)
-            </h3>
-            <p className="text-xs text-gray-500 mt-0.5">
-              Importez vos invités par Excel, transmettez-leur leur lien personnel par WhatsApp ou email et suivez leurs confirmations.
-            </p>
-          </div>
+          <h2 className="font-serif text-xl sm:text-2xl text-gray-900">Invités</h2>
 
           {/* Boutons d'action principaux (Excel, Import, Export, Ajout) */}
           <div className="flex items-center gap-2 flex-wrap">
@@ -803,38 +687,6 @@ export default function InvitationsDashboardPage({
             >
               <UserPlus size={14} className="text-[#c9a45e]" />
               <span>Ajouter</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Tunnels de partage direct : WhatsApp / SMS / Email */}
-        <div className="p-3.5 bg-[#fcfaf7] border border-[#b8924a]/20 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-2 text-gray-700">
-            <Sparkles size={15} className="text-[#b8924a] shrink-0" />
-            <span>
-              <strong>Tunnels de partage direct :</strong> transmettez vos invitations par <strong>WhatsApp</strong>, <strong>SMS</strong> ou <strong>Email</strong>. Chaque invité dispose de son lien personnel et peut être contacté en 1 clic.
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2 w-full sm:w-auto flex-wrap">
-            <button
-              type="button"
-              onClick={() => setIsShareModalOpen(true)}
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white text-xs font-bold shadow-xs hover:brightness-105 transition-all cursor-pointer"
-              title="Ouvrir le tunnel de partage WhatsApp, SMS ou Email"
-            >
-              <Send size={13} />
-              <span>Partager l&apos;invitation</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setIsBulkEmailModalOpen(true)}
-              disabled={eligibleForEmail.length === 0}
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-black hover:bg-gray-800 text-white text-xs font-bold shadow-xs transition-all disabled:opacity-40 cursor-pointer"
-            >
-              <Mail size={13} />
-              <span>Envoyer à tous par email ({eligibleForEmail.length})</span>
             </button>
           </div>
         </div>
@@ -1139,15 +991,9 @@ export default function InvitationsDashboardPage({
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-4 relative z-10">
           <div>
-            <p className="text-[10px] uppercase tracking-[0.25em] text-[#d4af37] font-bold flex items-center gap-1.5">
-              <Sparkles size={12} className="text-[#d4af37]" /> Livre d&apos;or officiel
-            </p>
-            <h3 className="font-serif text-xl sm:text-2xl text-white mt-0.5">
-              Mots envoyés aux mariés {guestsWithMessages.length > 0 ? `(${guestsWithMessages.length})` : ""}
+            <h3 className="font-serif text-xl sm:text-2xl text-white">
+              Messages des invités {guestsWithMessages.length > 0 ? `(${guestsWithMessages.length})` : ""}
             </h3>
-            <p className="text-xs text-gray-300 mt-0.5">
-              Tous les vœux et félicitations laissés par vos invités. Répondez-leur directement sur WhatsApp en 1 clic.
-            </p>
           </div>
         </div>
 
