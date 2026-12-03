@@ -14,7 +14,11 @@ function purgeModelCaches() {
     revalidatePath("/", "layout");
     revalidatePath("/invitations");
     revalidatePath("/create");
+    revalidatePath("/apercu");
+    revalidatePath("/dashboard", "layout");
+    revalidatePath("/admin", "layout");
     revalidatePath("/admin/modeles");
+    revalidatePath("/prestataire", "layout");
   } catch {
     // ignore
   }

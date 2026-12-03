@@ -110,3 +110,8 @@ Si vous (l'IA) lisez ce fichier lors d'une future session pour reprendre le dév
      - Utiliser le composant unifié `InvitationEndCta` (qui intègre une désactivation automatique stricte sur toutes les routes commençant par `/invite` et `/dashboard`).
      - Dans le cas d'un modèle sous forme de page HTML/iframe (comme Rose Or), passer `showCta: false` et `hideCta=1` et supprimer l'élément DOM du CTA lorsque `hideCta` ou `handlesRsvp` est actif.
 
+6. **Synchronisation Globale Obligatoire (Sites & Dashboards)** :
+   - À chaque modification (modèles, filtres, classements, offres, textes, design ou logique métier), toujours répercuter et vérifier la cohérence sur **l'ensemble des surfaces** : site public (`/`, `/invitations`, `/create`, `/apercu`) **et** tous les dashboards (`/dashboard`, `/admin`, `/prestataire`).
+   - Revalider systématiquement tous les layouts (`/`, `/invitations`, `/create`, `/apercu`, `/dashboard`, `/admin`, `/prestataire`) lors des mutations de modèles/catégories, pousser sur `origin/main` et vérifier que les deux déploiements Vercel (`evenium-concept-2.vercel.app` et `evenium-izi-saas.vercel.app`) sont bien à jour.
+
+
