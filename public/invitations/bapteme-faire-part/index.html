@@ -743,7 +743,7 @@ main section > .eyebrow{margin-bottom:-6px}
   <form class="ed-scroll" id="edForm" novalidate></form>
 </div>
 
-<script type="application/json" id="inv-state">{"genre":"fille","pere":"Ousmane Diop","mere":"Fatou Bintou Sarr","annEyebrow":"Par la grâce d'Allah","annLead":"Un nom l'attend, des prières l'entourent. Rien ne nous rendrait plus heureux que de vous avoir à nos côtés, ce jour-là, pour lui souhaiter la bienvenue.","introEyebrow":"Une nouvelle étoile","introTitle":"Il y a des jours où le cœur déborde","introMsg":"Des mois d'attente, de prières et d'espoir… puis ce premier cri qui a tout changé. Ouvrez : nous avons quelque chose de précieux à vous confier.","heroEyebrow":"Notre plus belle prière exaucée","date":"2026-11-21","heure":"08:00","verseShow":true,"verseAr":"الْمَالُ وَالْبَنُونَ زِينَةُ الْحَيَاةِ الدُّنْيَا","verseFr":"« Les biens et les enfants sont la parure de la vie d'ici-bas. »","verseRef":"Sourate Al-Kahf · 18:46","photos":[{"src":"assets/photo-1.jpg","cap":"Ses premières heures, notre plus grand bonheur"},{"src":"assets/photo-2.jpg","cap":"Deux cœurs devenus trois"},{"src":"assets/photo-3.jpg","cap":"Une famille, mille bénédictions"}],"programme":[{"h":"08h00","t":"Le moment du nom","d":"Entre prières et bénédictions, son nom sera murmuré pour la première fois, en présence de l'imam et de nos deux familles."},{"h":"10h00","t":"Le petit-déjeuner du partage","d":"Lakh, café Touba et douceurs, comme on aime les offrir quand le cœur est en fête."},{"h":"13h30","t":"Le déjeuner en famille","d":"Autour du bol, les rires, les souvenirs et la joie d'être enfin réunis."},{"h":"16h00","t":"L'après-midi de fête","d":"Musique, photos avec bébé et cadeaux : la fête continue, le cœur léger."}],"venueLabel":"Maison familiale","venueName":"Chez la famille Diop","venueAddr":"Cité Keur Gorgui, Dakar","dressColors":["#f3c9cf","#fff8f2","#d4ae68"],"dressText":"Habillez-vous de douceur : rose poudré, blanc et touches dorées, pour accueillir bébé tout en lumière.","rsvpDate":"2026-11-18","rsvpWa":"","footMsg":"Merci de faire partie de son histoire","heroTitle":"Bienvenue, petit cœur"}</script>
+<script type="application/json" id="inv-state">{"genre":"fille","pere":"Ousmane Diop","mere":"Fatou Bintou Sarr","annEyebrow":"Par la grâce d'Allah","annLead":"Un nom l'attend, des prières l'entourent. Rien ne nous rendrait plus heureux que de vous avoir à nos côtés, ce jour-là, pour lui souhaiter la bienvenue.","introEyebrow":"Une nouvelle étoile","introTitle":"Il y a des jours où le cœur déborde","introMsg":"Des mois d'attente, de prières et d'espoir… puis ce premier cri qui a tout changé. Ouvrez : nous avons quelque chose de précieux à vous confier.","heroEyebrow":"Notre plus belle prière exaucée","date":"2026-11-21","heure":"08:00","verseShow":true,"verseAr":"الْمَالُ وَالْبَنُونَ زِينَةُ الْحَيَاةِ الدُّنْيَا","verseFr":"« Les biens et les enfants sont la parure de la vie d'ici-bas. »","verseRef":"Sourate Al-Kahf · 18:46","photos":[{"src":"assets/photo-1.jpg","cap":"Ses premières heures, notre plus grand bonheur"},{"src":"assets/photo-2.jpg","cap":"Deux cœurs devenus trois"},{"src":"assets/photo-3.jpg","cap":"Une famille, mille bénédictions"}],"programme":[{"h":"08h00","t":"Le moment du nom","d":"Entre prières et bénédictions, son nom sera murmuré pour la première fois, en présence de l'imam et de nos deux familles."},{"h":"10h00","t":"Le petit-déjeuner du partage","d":"Lakh, café Touba et douceurs, comme on aime les offrir quand le cœur est en fête."},{"h":"13h30","t":"Le déjeuner en famille","d":"Autour du bol, les rires, les souvenirs et la joie d'être enfin réunis."},{"h":"16h00","t":"L'après-midi de fête","d":"Musique, photos avec bébé et cadeaux : la fête continue, le cœur léger."}],"venueLabel":"Maison familiale","venueName":"Chez la famille Diop","venueAddr":"Cité Keur Gorgui, Dakar","dressColors":["#f3c9cf","#fff8f2","#d4ae68"],"dressText":"Habillez-vous de douceur : rose poudré, blanc et touches dorées, pour accueillir bébé tout en lumière.","rsvpDate":"2026-11-18","rsvpWa":"","footMsg":"Merci de faire partie de son histoire","heroTitle":"Bienvenue, petit cœur","music":{"url":"","name":"","start":0,"end":0}}</script>
 <script src="/ev-studio.js"></script>
 <script>
 /* ===== Contenu du faire-part : lu depuis #inv-state, modifiable avec « Modifier » ===== */
@@ -1219,7 +1219,7 @@ if (window.EVS && EVS.EDIT) {
   (function () {
     var opened = null;
     function wrap() {
-      if (!edForm.querySelector(':scope > fieldset')) return;
+      if (!edForm.querySelector(':scope > fieldset')) { addMusic(); return; }
       if (!edForm.querySelector('.evs-hint')) { var hint = document.createElement('p'); hint.className = 'evs-hint'; hint.textContent = "Chaque champ modifie l'invitation en direct. Passez sur « Aperçu » pour la voir comme vos invités, puis « Sauvegarder » pour la valider."; edForm.prepend(hint); }
       var fs = edForm.querySelectorAll(':scope > fieldset');
       if (opened === null) opened = [];
@@ -1235,9 +1235,21 @@ if (window.EVS && EVS.EDIT) {
         d.append(s, f);
       });
     }
+    function addMusic() {
+      if (edForm.querySelector('.evs-music-g') || !edForm.querySelector('details.evs-g')) return;
+      var d = document.createElement('details'); d.className = 'evs-g evs-music-g';
+      var s = document.createElement('summary'); s.textContent = 'Musique';
+      var box = document.createElement('div'); box.style.padding = '2px 16px 16px';
+      d.append(s, box);
+      var last = edForm.querySelector('details.evs-g:last-of-type');
+      edForm.insertBefore(d, last ? last.nextSibling : null);
+      EVS.musicEditor(box, function () { return S.music || {}; }, function (m) { S.music = m; if (draft) draft.music = m; EVS.save(S); if (typeof applyMusic === 'function') applyMusic(); });
+    }
     new MutationObserver(wrap).observe(edForm, { childList: true });
     wrap();
+    addMusic();
   })();
 }
 </script>
+<script>if (window.EVS && !EVS.EDIT) EVS.musicPlayer(function () { return S.music || {}; });</script>
 </body></html>

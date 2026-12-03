@@ -177,7 +177,10 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
             .eq("slug", slug)
             .maybeSingle();
 
-          modelData = row?.content;
+          // Studio des modèles (admin) : le brouillon non publié ; partout ailleurs, la version publiée
+          const adminStudio = req.nextUrl.searchParams.get("admin") === "1" && req.nextUrl.searchParams.get("studio") === "1";
+          const draft = row?.draft_content as Record<string, unknown> | null | undefined;
+          modelData = adminStudio && draft && Object.keys(draft).length > 0 ? draft : row?.content;
         }
 
         if (modelData && typeof modelData === "object" && Object.keys(modelData).length > 0) {

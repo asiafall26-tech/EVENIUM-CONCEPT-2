@@ -8,7 +8,7 @@ import { removeModelSoundAction, saveCustomModelAction } from "@/app/actions/adm
 import { broadcastChange, subscribeToSync } from "@/lib/syncService";
 import type { InvitationKind } from "@/lib/modelDefaults";
 import ImportModelModal from "./ImportModelModal";
-import CustomModelStudio from "./CustomModelStudio";
+import AdminModelStudio from "./AdminModelStudio";
 import ClassifyModal from "./ClassifyModal";
 import CoverModal from "./CoverModal";
 import ModelCard from "./ModelCard";
@@ -163,7 +163,7 @@ export default function ImportedModelsSection({ kindFilter, eventFilter, searchQ
               presence={m.status === "published" ? "online" : m.status === "hidden" ? "hidden" : "draft"}
               kind={m.invitation_type}
               events={m.event_types}
-              info={`${m.fields.length || "Tous"} élément(s) modifiable(s)`}
+              info="Éditeur complet · publié partout sur le site"
               busy={busy === m.slug}
               viewUrl={customModelUrl(m)}
               onOpen={async () => {
@@ -226,7 +226,7 @@ export default function ImportedModelsSection({ kindFilter, eventFilter, searchQ
       )}
 
       {editingModel && (
-        <CustomModelStudio
+        <AdminModelStudio
           model={editingModel}
           onClose={() => setEditingModel(null)}
           onSave={async (patch) => {

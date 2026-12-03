@@ -1058,6 +1058,7 @@ function toast(t){ const el = $("#toast"); el.textContent = fr(t); el.classList.
 
 /* ===================== MUSIQUE ===================== */
 const music = $("#music"), musicBtn = $("#musicBtn");
+EVS.segment(music, () => ({ start: CONFIG.musicStart, end: CONFIG.musicEnd }));
 let musicUrl = "";
 function setMusicUI(){ const on = !music.paused; musicBtn.classList.toggle("playing", on); musicBtn.setAttribute("aria-label", on ? "Mettre la musique en pause" : "Lire la musique"); musicBtn.hidden = !musicUrl; renderMusicEd(); }
 function fade(to, ms){ const from = music.volume, t0 = performance.now(); (function st(t){ const k = Math.min(1,(t-t0)/ms); music.volume = Math.max(0, Math.min(1, from + (to-from)*k)); if (k < 1) requestAnimationFrame(st); })(t0); }
@@ -1079,14 +1080,10 @@ const field = (p, label, type="text", extra="") => type === "area"
 const group = (key, title, inner, open) => `<details data-g="${key}" ${open ? "open" : ""}><summary>${esc(title)}</summary><div class="eb">${inner}</div></details>`;
 const iconSelect = (attr, cur) => `<select ${attr}>${Object.entries(ICONS).map(([k,v]) => `<option value="${k}"${k === cur ? " selected" : ""}>${v}</option>`).join("")}</select>`;
 function renderMusicEd(){
-  const box = $("#edMusic"); if (!box) return;
-  box.innerHTML = musicUrl
-    ? `<div class="media-row"><span class="media-name"><svg><use href="#i-music"/></svg><span>${esc(CONFIG.musicName || "Ma musique")}</span></span>
-        <button type="button" class="ebtn primary" data-act="mplay">${music.paused ? "Écouter" : "Pause"}</button>
-        <label class="ebtn">Changer<input type="file" accept="audio/*" data-file="music"></label>
-        <button type="button" class="ebtn danger" data-act="mdel">Supprimer</button>
-        <label class="vol"><span>Volume</span><input type="range" min="0" max="1" step="0.05" value="${+CONFIG.musicVol || .6}" data-act="mvol" aria-label="Volume"></label></div>`
-    : `<div class="media-row"><label class="ebtn primary">+ Ajouter une musique<input type="file" accept="audio/*" data-file="music"></label></div>`;
+  /* Bloc musique commun (public/ev-studio.js) : banque Evenium ou son importé, partie du morceau choisie */
+  const box = $("#edMusic"); if (!box || box.dataset.m) return; box.dataset.m = "1";
+  EVS.musicEditor(box, () => ({ url: CONFIG.musicUrl, name: CONFIG.musicName, start: CONFIG.musicStart, end: CONFIG.musicEnd }),
+    m => { CONFIG.musicUrl = m.url || ""; CONFIG.musicName = m.name || ""; CONFIG.musicStart = +m.start || 0; CONFIG.musicEnd = +m.end || 0; save(); setMusic(CONFIG.musicUrl); });
 }
 function buildEditor(){
   const open = new Set($$("details[open]", ed).map(d => d.dataset.g));

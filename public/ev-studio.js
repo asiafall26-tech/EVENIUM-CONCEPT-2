@@ -21,6 +21,9 @@
   var STUDIO = QS.get("studio") === "1";
   var PREVIEW = STUDIO && QS.get("view") === "preview";
   var EDIT = STUDIO && !PREVIEW;
+  // Studio des modèles (admin) : on retouche le modèle lui-même ; la version publiée sert de base à tout le site
+  var ADMIN = STUDIO && QS.get("admin") === "1";
+  var ownTabs = false;
   var EMBED = window.parent !== window;
   var slug =
     (location.pathname.match(/^\/m\/([a-z0-9-]+)\//) || [])[1] ||
@@ -42,7 +45,7 @@
     });
     return out;
   }
-  var draftKey = function () { return "evenium-" + slug + "-draft-v1"; };
+  var draftKey = function () { return (ADMIN ? "evenium-admin-" : "evenium-") + slug + "-draft-v1"; };
   function toParent(msg) {
     if (!EMBED) return;
     try { window.parent.postMessage(msg, location.origin); } catch (e) { }
@@ -170,7 +173,7 @@
     if (u.toString() !== location.href) location.replace(u.toString());
   }
   window.addEventListener("message", function (ev) {
-    if (ev.origin !== location.origin || !ev.data || !STUDIO) return;
+    if (ev.origin !== location.origin || !ev.data || !STUDIO || ownTabs) return;
     var m = ev.data;
     if (m.type === "loy:tab") {
       persist();
@@ -509,6 +512,7 @@
       h += "<details" + (gi === 0 ? " open" : "") + "><summary>" + esc(g.title) + '</summary><div class="eb">';
       var row = [];
       function field(f) {
+        if (f.music) return '<div class="evs-music-mount"></div>';
         if (f.media) {
           var m = document.querySelector('[data-e-src="' + f.media + '"]');
           if (!m) return "";
@@ -539,6 +543,9 @@
     h += '<button type="button" class="reset">Revenir au modèle d\'origine</button>';
     p.innerHTML = h;
     document.body.appendChild(p);
+    Array.prototype.forEach.call(p.querySelectorAll(".evs-music-mount"), function (box) {
+      musicEditor(box, function () { return state.music; }, function (m) { state.music = m; persist(); });
+    });
 
     var timer = null;
     p.addEventListener("input", function (e) {
@@ -683,6 +690,7 @@
     inline();
     applyDates();
     applyMaps();
+    musicPlayer(function () { return state.music; });
     if (EDIT) {
       if (opts.editCss) window.EVS.editCss(opts.editCss);
       // Même présentation que l'éditeur Loy : date et lieu d'abord, puis chaque rubrique de la page
@@ -692,6 +700,7 @@
           { key: "time", label: "Heure", type: "time", half: true },
           { key: "maps", label: "Adresse pour l'itinéraire Google Maps", placeholder: "Ex. Cité Keur Gorgui, Dakar", help: "Ou collez un lien Google Maps." },
         ] },
+        { title: "Musique", fields: [{ music: true }] },
       ]).concat(autoGroups()), { onChange: settingsChanged, hint: opts.hint });
     }
     if (opts.rsvp) {
@@ -710,8 +719,173 @@
   }
   var EVS_merge = merge;
 
+  /* ---------- musique : banque Evenium ou son importé, partie du morceau choisie ---------- */
+  var fmtT = function (sec) { sec = Math.max(0, Math.round(Number(sec) || 0)); return Math.floor(sec / 60) + ":" + pad(sec % 60); };
+  /** Lit seulement l'extrait [start, end] (en secondes, end 0 = jusqu'à la fin), en boucle */
+  function segment(audio, get) {
+    audio.loop = true;
+    var range = function () { var m = get() || {}; var st = Math.max(0, Number(m.start) || 0), en = Number(m.end) || 0; return { st: st, en: en > st ? en : 0 }; };
+    var outside = function () { var r = range(); return audio.currentTime < r.st - 0.3 || (r.en && audio.currentTime >= r.en); };
+    var back = function () { try { audio.currentTime = range().st; } catch (e) { } };
+    audio.addEventListener("play", function () { if (outside()) back(); });
+    audio.addEventListener("timeupdate", function () { if (!audio.paused && outside()) back(); });
+    audio.addEventListener("loadedmetadata", function () { if (outside()) back(); });
+  }
+  var library = null;
+  function loadLibrary() {
+    if (library) return Promise.resolve(library);
+    return fetch("/api/music-library").then(function (r) { return r.json(); }).then(function (j) { library = j.tracks || []; return library; }).catch(function () { library = []; return library; });
+  }
+  var MUSIC_CSS =
+    ".evs-music{display:grid;gap:10px}.evs-music .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}" +
+    ".evs-music .nm{flex:1 1 100%;font-weight:600;font-size:14px;color:#33261F;overflow-wrap:anywhere}" +
+    ".evs-music .eb2{border:1px solid #DCCFC3;background:#fff;border-radius:10px;min-height:40px;padding:0 12px;font-weight:600;font-size:14px;line-height:1;color:#33261F;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}" +
+    ".evs-music .eb2.primary{background:#7d5f27;color:#fff;border-color:#7d5f27}.evs-music .eb2.danger{color:#9a2b2b}" +
+    ".evs-music .seg{display:grid;gap:6px;background:#FDFBF9;border:1px solid #EDE3DA;border-radius:12px;padding:10px 12px}" +
+    ".evs-music .seg label{display:grid;grid-template-columns:42px 1fr 44px;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#5A4A40;margin:0}" +
+    ".evs-music .seg input[type=range]{width:100%;accent-color:#7d5f27;min-height:0;padding:0;border:0;background:none}" +
+    ".evs-music .seg output{font-variant-numeric:tabular-nums;text-align:right;color:#33261F}" +
+    ".evs-music .hint{font-size:12.5px;color:#6B5A50;margin:0}" +
+    ".evs-music .lib{display:grid;gap:6px;max-height:300px;overflow-y:auto;border:1px solid #EDE3DA;border-radius:12px;padding:8px;background:#fff}" +
+    ".evs-music .lib input{width:100%;border:1px solid #DCCFC3;border-radius:10px;padding:9px 11px;font-size:15px}" +
+    ".evs-music .tr{display:flex;align-items:center;gap:8px;padding:6px;border-radius:10px}.evs-music .tr:hover{background:#FAF7F3}" +
+    ".evs-music .tr span{flex:1;min-width:0;font-size:13.5px;color:#221812;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
+    ".evs-music .tr button{flex:none}" +
+    ".evs-mbtn{position:fixed;z-index:2147482900;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(34,24,18,.72);color:#fff;display:none;align-items:center;justify-content:center;font-size:18px;cursor:pointer;backdrop-filter:blur(6px)}" +
+    ".evs-mbtn.show{display:flex}.evs-mbtn.off{opacity:.55}";
+  function musicCss() {
+    if (document.getElementById("evs-music-css")) return;
+    var st = document.createElement("style"); st.id = "evs-music-css"; st.textContent = MUSIC_CSS;
+    (document.head || document.documentElement).appendChild(st);
+  }
+  /**
+   * Bloc « Musique » monté dans container.
+   * get() → { url, name, start, end } ; set(music) enregistre (url vide = pas de musique).
+   */
+  function musicEditor(container, get, set) {
+    musicCss();
+    var preview = new Audio();
+    preview.preload = "metadata";
+    segment(preview, get);
+    var duration = 0, showLib = false, query = "", previewing = null;
+    preview.addEventListener("loadedmetadata", function () { duration = isFinite(preview.duration) ? preview.duration : 0; render(); });
+    preview.addEventListener("pause", function () { if (!previewing) return; render(); });
+    var cur = function () { return get() || {}; };
+    function setSrc() { var m = cur(); if (m.url && preview.getAttribute("src") !== m.url) { duration = 0; preview.src = m.url; preview.load(); } if (!m.url) { preview.pause(); preview.removeAttribute("src"); } }
+    function render() {
+      var m = cur(), h = '<div class="evs-music">';
+      if (m.url) {
+        var max = Math.max(duration || 0, Number(m.end) || 0, (Number(m.start) || 0) + 1, 30);
+        var st = Number(m.start) || 0, en = Number(m.end) || 0;
+        h += '<div class="row"><span class="nm">♪ ' + esc(m.name || "Ma musique") + "</span>" +
+          '<button type="button" class="eb2 primary" data-a="play">' + (!preview.paused ? "Pause" : "Écouter l'extrait") + "</button>" +
+          '<button type="button" class="eb2" data-a="lib">Changer</button>' +
+          '<button type="button" class="eb2" data-a="up">Importer</button>' +
+          '<button type="button" class="eb2 danger" data-a="del">Retirer</button></div>';
+        h += '<div class="seg"><p class="hint">Partie du morceau jouée en boucle :</p>' +
+          '<label>Début<input type="range" min="0" max="' + Math.floor(max) + '" step="1" value="' + Math.floor(st) + '" data-r="start"><output>' + fmtT(st) + "</output></label>" +
+          '<label>Fin<input type="range" min="0" max="' + Math.floor(max) + '" step="1" value="' + Math.floor(en || max) + '" data-r="end"><output>' + (en ? fmtT(en) : "fin") + "</output></label></div>";
+      } else {
+        h += '<p class="hint">Ajoutez une musique : elle démarre au premier geste de l\'invité.</p><div class="row">' +
+          '<button type="button" class="eb2 primary" data-a="lib">Banque de sons Evenium</button>' +
+          '<button type="button" class="eb2" data-a="up">Importer un son</button></div>';
+      }
+      if (showLib) {
+        h += '<div class="lib"><input type="search" placeholder="Rechercher un morceau" data-q value="' + esc(query) + '">';
+        if (!library) h += '<p class="hint">Chargement…</p>';
+        else {
+          var q = query.trim().toLowerCase();
+          var list = library.filter(function (t) { return !q || t.title.toLowerCase().indexOf(q) >= 0; });
+          if (!list.length) h += '<p class="hint">Aucun morceau.</p>';
+          list.slice(0, 60).forEach(function (t) {
+            h += '<div class="tr"><button type="button" class="eb2" data-t="' + esc(t.id) + '" data-a="try">' + (previewing === t.id ? "■" : "▶") + "</button><span>" + esc(t.title) + '</span><button type="button" class="eb2 primary" data-t="' + esc(t.id) + '" data-a="pick">Choisir</button></div>';
+          });
+        }
+        h += "</div>";
+      }
+      h += "</div>";
+      container.innerHTML = h;
+    }
+    var trackOf = function (id) { return (library || []).filter(function (t) { return t.id === id; })[0]; };
+    container.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("[data-a]");
+      if (!b) return;
+      e.preventDefault();
+      var a = b.getAttribute("data-a"), m = cur();
+      if (a === "play") { previewing = null; setSrc(); if (preview.paused) { try { preview.currentTime = Number(m.start) || 0; } catch (x) { } preview.play().catch(function () { }); } else preview.pause(); setTimeout(render, 50); return; }
+      if (a === "del") { preview.pause(); set({ url: "", name: "", start: 0, end: 0 }); setSrc(); render(); return; }
+      if (a === "lib") { showLib = !showLib; render(); loadLibrary().then(render); return; }
+      if (a === "up") {
+        pickFile("audio/*", "audio").then(function (url) { set({ url: url, name: "Ma musique", start: 0, end: 0 }); showLib = false; setSrc(); render(); toast("Musique ajoutée"); }, function () { });
+        return;
+      }
+      var t = trackOf(b.getAttribute("data-t"));
+      if (!t) return;
+      if (a === "try") {
+        if (previewing === t.id) { preview.pause(); previewing = null; render(); return; }
+        previewing = t.id; preview.src = t.url; preview.load();
+        preview.addEventListener("loadedmetadata", function once() { preview.removeEventListener("loadedmetadata", once); try { preview.currentTime = t.start || 0; } catch (x) { } }, { once: true });
+        preview.play().catch(function () { });
+        render();
+        return;
+      }
+      if (a === "pick") { preview.pause(); previewing = null; set({ url: t.url, name: t.title, start: t.start || 0, end: t.end || 0 }); showLib = false; setSrc(); render(); toast("Musique choisie"); }
+    });
+    container.addEventListener("input", function (e) {
+      var t = e.target;
+      if (t.hasAttribute("data-q")) { query = t.value; var pos = t.selectionStart; render(); var q = container.querySelector("[data-q]"); if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch (x) { } } return; }
+      var k = t.getAttribute && t.getAttribute("data-r");
+      if (!k) return;
+      var m = cur(), v = Number(t.value) || 0, max = Number(t.max) || 0;
+      var next = { url: m.url, name: m.name, start: Number(m.start) || 0, end: Number(m.end) || 0 };
+      if (k === "start") { next.start = v; if (next.end && next.end <= v) next.end = Math.min(max, v + 5); }
+      else next.end = v >= max ? 0 : Math.max(v, next.start + 1);
+      set(next);
+      var out = t.parentNode.querySelector("output");
+      if (out) out.textContent = k === "end" && !next.end ? "fin" : fmtT(k === "start" ? next.start : next.end);
+    });
+    container.addEventListener("change", function (e) {
+      if (e.target.getAttribute && e.target.getAttribute("data-r")) { if (!preview.paused) { try { preview.currentTime = Number(cur().start) || 0; } catch (x) { } } render(); }
+    });
+    setSrc();
+    render();
+  }
+  /**
+   * Musique côté invité : démarre au premier geste, joue l'extrait choisi en boucle ; petit bouton pour couper.
+   * audio : élément existant du modèle (sinon créé). Ne joue rien pendant l'édition.
+   */
+  function musicPlayer(get, audio) {
+    var m = get() || {};
+    if (!m.url || EDIT) return null;
+    musicCss();
+    audio = audio || document.body.appendChild(document.createElement("audio"));
+    audio.preload = "auto";
+    audio.src = m.url;
+    segment(audio, get);
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "evs-mbtn"; btn.setAttribute("aria-label", "Couper la musique"); btn.textContent = "♪";
+    document.body.appendChild(btn);
+    var started = false, muted = false;
+    var start = function () {
+      if (started || muted) return;
+      started = true;
+      audio.volume = 0.8;
+      audio.play().then(function () { btn.classList.add("show"); }).catch(function () { started = false; });
+    };
+    ["pointerdown", "touchstart", "keydown", "click"].forEach(function (t) { window.addEventListener(t, start, { passive: true }); });
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      muted = !muted;
+      btn.classList.toggle("off", muted);
+      if (muted) audio.pause(); else audio.play().catch(function () { });
+    });
+    document.addEventListener("visibilitychange", function () { if (document.hidden) audio.pause(); else if (started && !muted) audio.play().catch(function () { }); });
+    return audio;
+  }
+
   window.EVS = {
     STUDIO: STUDIO,
+    ADMIN: ADMIN,
     PREVIEW: PREVIEW,
     EDIT: EDIT,
     EMBED: EMBED,
@@ -724,8 +898,11 @@
       if (opts.slug) slug = opts.slug;
       if (opts.validate) validate = opts.validate;
       if (opts.meta) metaFn = opts.meta;
+      if (opts.ownTabs) ownTabs = true;
+      // Invité : contenu de l'événement. Studio : brouillon en cours, sinon la version publiée du modèle (#inv-data).
       var ev = readEventConfig();
-      var s = ev && validate(ev) ? ev : STUDIO ? readDraft() : null;
+      var draft = STUDIO ? readDraft() : null;
+      var s = draft && validate(draft) ? draft : ev && validate(ev) ? ev : null;
       state = merge(defaults, s && validate(s) ? s : null);
       if (STUDIO) {
         persist();
@@ -754,6 +931,9 @@
     sanitize: sanitize,
     toParent: toParent,
     setupStatic: setupStatic,
+    segment: segment,
+    musicEditor: musicEditor,
+    musicPlayer: musicPlayer,
     date: eventDate,
     /** Horodatage de l'événement pour les comptes à rebours */
     target: function (fallback) { var d = eventDate(); return d ? d.getTime() : new Date(fallback).getTime(); },

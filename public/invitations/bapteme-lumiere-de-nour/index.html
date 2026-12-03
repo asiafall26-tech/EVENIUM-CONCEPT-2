@@ -620,7 +620,7 @@ footer .dream{font-family:var(--f-display);font-style:italic;font-size:21px;lett
   <form class="ed-scroll" id="edForm" novalidate></form>
 </div>
 
-<script type="application/json" id="inv-state">{"bebe":"Nour","naissDate":"2026-11-14","naissHeure":"06h42","poids":"3,2 kg","taille":"50 cm","turando":"","pere":"Ousmane Diop","mere":"Fatou Bintou Sarr","annEyebrow":"Par la grâce d'Allah","announce":"ont la joie de vous annoncer la naissance de leur bébé, venu illuminer leur foyer","annLead":"et vous prient de leur faire l'honneur de partager avec eux la joie de son baptême.","introPsst":"Alhamdoulillah","introTitle":"Un petit bébé est venu illuminer notre famille","introMsg":"Venez célébrer son baptême avec nous.","btnText":"Gardez le doigt ici pour faire un câlin à bébé","introHint":"Faire-part de naissance & baptême","heroEyebrow":"Bienvenue au monde","date":"2026-11-21","heure":"08:00","verseShow":true,"verseAr":"الْمَالُ وَالْبَنُونَ زِينَةُ الْحَيَاةِ الدُّنْيَا","verseFr":"« Les biens et les enfants sont la parure de la vie d'ici-bas. »","verseRef":"Sourate Al-Kahf · 18:46","photos":[{"src":"assets/photo-1.jpg","cap":"Un berceau pour notre trésor"},{"src":"assets/photo-2.jpg","cap":"Un jour béni"},{"src":"assets/photo-3.jpg","cap":"Une nouvelle scellée d'amour"}],"programme":[{"h":"08h00","t":"Imposition du nom","d":"Cérémonie du ngénte à la maison, en présence de l'imam et des deux familles."},{"h":"10h00","t":"Petit-déjeuner","d":"Lakh, café Touba et douceurs pour accueillir les invités."},{"h":"13h30","t":"Déjeuner","d":"Repas familial servi dans la cour."},{"h":"16h00","t":"Après-midi festive","d":"Animation, photos avec bébé et partage des cadeaux."}],"venueLabel":"Maison familiale","venueName":"Chez la famille Diop","venueAddr":"Cité Keur Gorgui, Dakar","dressColors":["#f6d3c6","#fffaf4","#c9a15a"],"dressText":"Pêche, ivoire et doré, comme un coucher de soleil.","rsvpDate":"2026-11-18","rsvpWa":"","dreamText":"Fais de beaux rêves,","footMsg":"Avec tout notre amour"}</script>
+<script type="application/json" id="inv-state">{"bebe":"Nour","naissDate":"2026-11-14","naissHeure":"06h42","poids":"3,2 kg","taille":"50 cm","turando":"","pere":"Ousmane Diop","mere":"Fatou Bintou Sarr","annEyebrow":"Par la grâce d'Allah","announce":"ont la joie de vous annoncer la naissance de leur bébé, venu illuminer leur foyer","annLead":"et vous prient de leur faire l'honneur de partager avec eux la joie de son baptême.","introPsst":"Alhamdoulillah","introTitle":"Un petit bébé est venu illuminer notre famille","introMsg":"Venez célébrer son baptême avec nous.","btnText":"Gardez le doigt ici pour faire un câlin à bébé","introHint":"Faire-part de naissance & baptême","heroEyebrow":"Bienvenue au monde","date":"2026-11-21","heure":"08:00","verseShow":true,"verseAr":"الْمَالُ وَالْبَنُونَ زِينَةُ الْحَيَاةِ الدُّنْيَا","verseFr":"« Les biens et les enfants sont la parure de la vie d'ici-bas. »","verseRef":"Sourate Al-Kahf · 18:46","photos":[{"src":"assets/photo-1.jpg","cap":"Un berceau pour notre trésor"},{"src":"assets/photo-2.jpg","cap":"Un jour béni"},{"src":"assets/photo-3.jpg","cap":"Une nouvelle scellée d'amour"}],"programme":[{"h":"08h00","t":"Imposition du nom","d":"Cérémonie du ngénte à la maison, en présence de l'imam et des deux familles."},{"h":"10h00","t":"Petit-déjeuner","d":"Lakh, café Touba et douceurs pour accueillir les invités."},{"h":"13h30","t":"Déjeuner","d":"Repas familial servi dans la cour."},{"h":"16h00","t":"Après-midi festive","d":"Animation, photos avec bébé et partage des cadeaux."}],"venueLabel":"Maison familiale","venueName":"Chez la famille Diop","venueAddr":"Cité Keur Gorgui, Dakar","dressColors":["#f6d3c6","#fffaf4","#c9a15a"],"dressText":"Pêche, ivoire et doré, comme un coucher de soleil.","rsvpDate":"2026-11-18","rsvpWa":"","dreamText":"Fais de beaux rêves,","footMsg":"Avec tout notre amour","music":{"url":"assets/nguente-1m15.mp3","name":"Ngénte (morceau du modèle)","start":0,"end":0}}</script>
 <script src="/ev-studio.js"></script>
 <script>
 /* ===== Contenu du faire-part : lu depuis #inv-state, modifiable avec « Modifier » ===== */
@@ -796,6 +796,9 @@ function holdLoop(){
 }
 /* Musique : lancée en silence au moment où le doigt se pose (geste de l'invité), puis le son monte à l'ouverture */
 const music = $('#music'), musicBtn = $('#musicBtn');
+/* Musique choisie (banque Evenium ou son importé) et partie du morceau jouée en boucle */
+function applyMusic(){ const m = S.music || {}; if (m.url){ if (music.getAttribute('src') !== m.url) music.src = m.url; } else music.removeAttribute('src'); }
+applyMusic(); EVS.segment(music, () => S.music || {});
 let soundOn = true;
 function armMusic(){
   if (!music.paused) return;
@@ -845,7 +848,7 @@ if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)
 function openNow(){
   if (opened) return; opened = true;
   cancelAnimationFrame(holdRaf); setRing(1); buzz([40,60,80]);
-  musicBtn.hidden = false; setMusicUI(true);
+  musicBtn.hidden = !(S.music && S.music.url); setMusicUI(true);
   try { music.currentTime = 0; } catch(_) {}   // le morceau commence bien à 1 min 15
   if (music.paused){ music.muted = false; music.volume = .8; music.play().catch(() => setMusicUI(false)); } else fadeIn();
   burstMode = true; warp = 1;
@@ -1178,7 +1181,7 @@ if (window.EVS && EVS.EDIT) {
   (function () {
     var opened = null;
     function wrap() {
-      if (!edForm.querySelector(':scope > fieldset')) return;
+      if (!edForm.querySelector(':scope > fieldset')) { addMusic(); return; }
       if (!edForm.querySelector('.evs-hint')) { var hint = document.createElement('p'); hint.className = 'evs-hint'; hint.textContent = "Chaque champ modifie l'invitation en direct. Passez sur « Aperçu » pour la voir comme vos invités, puis « Sauvegarder » pour la valider."; edForm.prepend(hint); }
       var fs = edForm.querySelectorAll(':scope > fieldset');
       if (opened === null) opened = [];
@@ -1194,8 +1197,19 @@ if (window.EVS && EVS.EDIT) {
         d.append(s, f);
       });
     }
+    function addMusic() {
+      if (edForm.querySelector('.evs-music-g') || !edForm.querySelector('details.evs-g')) return;
+      var d = document.createElement('details'); d.className = 'evs-g evs-music-g';
+      var s = document.createElement('summary'); s.textContent = 'Musique';
+      var box = document.createElement('div'); box.style.padding = '2px 16px 16px';
+      d.append(s, box);
+      var last = edForm.querySelector('details.evs-g:last-of-type');
+      edForm.insertBefore(d, last ? last.nextSibling : null);
+      EVS.musicEditor(box, function () { return S.music || {}; }, function (m) { S.music = m; if (draft) draft.music = m; EVS.save(S); if (typeof applyMusic === 'function') applyMusic(); });
+    }
     new MutationObserver(wrap).observe(edForm, { childList: true });
     wrap();
+    addMusic();
   })();
 }
 </script>
