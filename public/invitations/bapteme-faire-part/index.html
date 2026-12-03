@@ -1,4 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style id="evs-model">
+html.evs-studio-edit #editor{display:none!important}
 /* Studio Evenium : même présentation que l'éditeur Loy (rubriques repliables, panneau de 420 px) */
 html.evs-studio-edit #editFab,html.evs-studio-edit #parentLink,html.evs-studio-edit #setupNote,html.evs-studio-edit .ed-bar{display:none!important}
 html.evs-studio-edit .editor{background:#FAF7F3!important;color:#221812;left:0!important;transform:none!important;width:100%!important}
@@ -1206,49 +1207,45 @@ $('#edSave').addEventListener('click', async () => {
 </script>
 
 <script>
+/* Éditeur guidé commun (public/ev-studio.js) : mêmes étapes pour tous les modèles */
 if (window.EVS && EVS.EDIT) {
-  document.documentElement.classList.add('evs-studio-edit');
   try { skyOn = false; } catch (e) {}
   try { intro.remove(); } catch (e) {}
   body.classList.remove('locked'); body.classList.add('armed');
   document.querySelectorAll('.reveal').forEach(e => e.classList.add('in'));
   try { showNames(); } catch (e) {}
-  openEditor();
-  if (innerWidth >= 900) body.style.overflow = '';
-  // Rubriques repliables (comme l'éditeur Loy), refaites à chaque reconstruction du formulaire
-  (function () {
-    var opened = null;
-    function wrap() {
-      if (!edForm.querySelector(':scope > fieldset')) { addMusic(); return; }
-      if (!edForm.querySelector('.evs-hint')) { var hint = document.createElement('p'); hint.className = 'evs-hint'; hint.textContent = "Chaque champ modifie l'invitation en direct. Passez sur « Aperçu » pour la voir comme vos invités, puis « Sauvegarder » pour la valider."; edForm.prepend(hint); }
-      var fs = edForm.querySelectorAll(':scope > fieldset');
-      if (opened === null) opened = [];
-      fs.forEach(function (f, i) {
-        var title = (f.querySelector('legend') || {}).textContent || 'Rubrique';
-        var d = document.createElement('details');
-        d.className = 'evs-g';
-        if (opened.length ? opened.indexOf(title) >= 0 : i === 0) d.open = true;
-        d.addEventListener('toggle', function () { opened = Array.prototype.filter.call(edForm.querySelectorAll('details.evs-g'), function (x) { return x.open; }).map(function (x) { return x.querySelector('summary').textContent; }); });
-        var s = document.createElement('summary');
-        s.textContent = title;
-        f.replaceWith(d);
-        d.append(s, f);
-      });
-    }
-    function addMusic() {
-      if (edForm.querySelector('.evs-music-g') || !edForm.querySelector('details.evs-g')) return;
-      var d = document.createElement('details'); d.className = 'evs-g evs-music-g';
-      var s = document.createElement('summary'); s.textContent = 'Musique';
-      var box = document.createElement('div'); box.style.padding = '2px 16px 16px';
-      d.append(s, box);
-      var last = edForm.querySelector('details.evs-g:last-of-type');
-      edForm.insertBefore(d, last ? last.nextSibling : null);
-      EVS.musicEditor(box, function () { return S.music || {}; }, function (m) { S.music = m; if (draft) draft.music = m; EVS.save(S); if (typeof applyMusic === 'function') applyMusic(); });
-    }
-    new MutationObserver(wrap).observe(edForm, { childList: true });
-    wrap();
-    addMusic();
-  })();
+  document.documentElement.classList.add('evs-studio-edit');
+  const F = (key, label, type, extra) => Object.assign({ type: type || 'text', label, get: () => S[key], set: v => { S[key] = v; } }, extra || {});
+  let rt = 0;
+  const refresh = () => { clearTimeout(rt); rt = setTimeout(() => { render(S); document.querySelectorAll('.reveal').forEach(e => e.classList.add('in')); }, 120); EVS.save(S); };
+  EVS.editor([
+    { title: "L'essentiel", lead: "Les informations principales de votre invitation.", scroll: '#top', groups: [
+      { title: 'Bébé', fields: [F('heroTitle', 'Titre sous la vidéo'), F('genre', "C'est…", 'select', { options: [['fille', 'une fille'], ['garcon', 'un garçon']] })] },
+      { title: 'Les parents', fields: [F('pere', 'Le papa', 'text', { half: true }), F('mere', 'La maman', 'text', { half: true })] },
+      { title: 'Date du baptême', fields: [F('date', 'Jour', 'date', { half: true }), F('heure', 'Heure de début', 'time', { half: true })] },
+      { title: 'Lieu', fields: [F('venueLabel', 'Type de lieu'), F('venueName', 'Nom du lieu'), F('venueAddr', "Adresse (pour l'itinéraire)")] },
+    ] },
+    { title: 'Textes', lead: 'Touchez une rubrique pour modifier ses textes.', groups: [
+      { title: "Écran d'accueil", fold: true, fields: [F('introEyebrow', 'Petit titre'), F('introTitle', 'Titre'), F('introMsg', 'Message', 'area'), F('heroEyebrow', 'Au-dessus du titre (après la vidéo)')] },
+      { title: 'Annonce', fold: true, fields: [F('annEyebrow', 'Petit titre'), F('annLead', "Phrase d'invitation", 'area')] },
+      { title: 'Verset', fold: true, fields: [F('verseShow', 'Afficher le verset', 'toggle'), F('verseAr', 'Texte arabe', 'area'), F('verseFr', 'Traduction', 'area'), F('verseRef', 'Référence')] },
+      { title: 'Tenue', fold: true, fields: [F('dressText', 'Tenue conseillée', 'area'), { type: 'list', label: 'Couleurs', itemLabel: 'couleur', addLabel: 'une couleur',
+        get: () => (S.dressColors || []).map(c => ({ c })), set: a => { S.dressColors = a.map(x => x.c); },
+        summary: it => it.c, newItem: () => ({ c: '#c9a15a' }), fields: [{ key: 'c', type: 'color', label: 'Couleur' }] }] },
+      { title: 'Mot de la fin', fold: true, fields: [F('footMsg', 'Mot de la fin')] },
+    ] },
+    { title: 'Programme', lead: 'Ajoutez, retirez ou réordonnez les moments de la journée.', scroll: '#timeline', groups: [{ title: '', fields: [{
+      type: 'list', itemLabel: 'moment', addLabel: 'un moment', get: () => S.programme, set: a => { S.programme = a; },
+      summary: it => [it.h, it.t].filter(Boolean).join(' · '), newItem: () => ({ h: '', t: 'Nouveau moment', d: '' }),
+      fields: [{ key: 'h', label: 'Heure (ex. 10h00)', half: true }, { key: 't', label: 'Titre', half: true }, { key: 'd', label: 'Description', type: 'area' }] }] }] },
+    { title: 'Photos & vidéos', lead: 'Vos photos, avec une courte légende.', scroll: '#carousel', groups: [{ title: '', fields: [{
+      type: 'list', itemLabel: 'photo', addLabel: 'une photo', get: () => S.photos, set: a => { S.photos = a; },
+      summary: (it, i) => it.cap || 'Photo ' + (i + 1), newItem: () => ({ src: '', cap: '' }),
+      fields: [{ key: 'src', type: 'media', kind: 'image', label: 'Photo' }, { key: 'cap', label: 'Légende' }] }] }] },
+    { title: 'Musique', lead: 'Choisissez un morceau et la partie jouée en boucle.', groups: [{ title: '', fields: [{ type: 'music', get: () => S.music || {}, set: m => { S.music = m; if (typeof applyMusic === 'function') applyMusic(); } }] }] },
+    { title: 'Réponses', lead: 'Les réponses arrivent dans votre espace ; elles peuvent aussi être envoyées sur WhatsApp.', groups: [{ title: '', fields: [
+      F('rsvpWa', 'Numéro WhatsApp qui reçoit les réponses', 'tel', { placeholder: '+221 77 123 45 67' }), F('rsvpDate', 'Répondre avant le', 'date') ] }] },
+  ], { onChange: refresh });
 }
 </script>
 <script>if (window.EVS && !EVS.EDIT) EVS.musicPlayer(function () { return S.music || {}; });</script>

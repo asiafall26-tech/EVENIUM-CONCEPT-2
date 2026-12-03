@@ -687,21 +687,93 @@
         };
       },
     });
+    // Listes répétées (programme…) : lues dans la page puis pilotées par l'état
+    var lists = (opts.lists || []).map(function (L) { var d = domList(L); return d ? { cfg: L, dom: d } : null; }).filter(Boolean);
+    // Noms (ex. les parents) : repérés dans la page d'origine, partout où ils apparaissent, même au milieu d'une phrase
+    state.names = state.names || {};
+    var nameTargets = (opts.names || []).map(function (n) {
+      return { n: n, ids: Array.prototype.filter.call(document.querySelectorAll("[data-e]"), function (el) { return plainOf(el).indexOf(n.text) >= 0; }).map(function (el) { return el.getAttribute("data-e"); }) };
+    }).filter(function (t) { return t.ids.length; });
     inline();
     applyDates();
     applyMaps();
     musicPlayer(function () { return state.music; });
     if (EDIT) {
       if (opts.editCss) window.EVS.editCss(opts.editCss);
-      // Même présentation que l'éditeur Loy : date et lieu d'abord, puis chaque rubrique de la page
-      panel((opts.panel || [
-        { title: "Date et lieu", fields: [
-          { key: "date", label: "Date", type: "date", half: true },
-          { key: "time", label: "Heure", type: "time", half: true },
-          { key: "maps", label: "Adresse pour l'itinéraire Google Maps", placeholder: "Ex. Cité Keur Gorgui, Dakar", help: "Ou collez un lien Google Maps." },
+      var saveT = null;
+      var onChange = function (kind) {
+        if (kind === "settings") settingsChanged();
+        if (kind === "list" || kind === "structure") lists.forEach(function (l) { l.dom.draw(); });
+        clearTimeout(saveT); saveT = setTimeout(persist, 200);
+      };
+      // Champ lié à un ou plusieurs textes de la page (ex. les noms des parents, présents à plusieurs endroits)
+      var textField = function (ids, label, area) {
+        ids = [].concat(ids);
+        var first = document.querySelector('[data-e="' + ids[0] + '"]');
+        var txt = first ? plainOf(first) : "";
+        return {
+          type: area || txt.length > 60 || txt.indexOf("\n") >= 0 ? "area" : "text", label: label,
+          get: function () { var el = document.querySelector('[data-e="' + ids[0] + '"]'); return el ? plainOf(el) : ""; },
+          set: function (v) { ids.forEach(function (id) { var el = document.querySelector('[data-e="' + id + '"]'); if (!el) return; setPlain(el, v); state.texts[id] = sanitize(el.innerHTML); }); },
+        };
+      };
+      // L'essentiel : les noms (tous les endroits où ils apparaissent) et le titre principal
+      var used = {};
+      var essentials = [];
+      nameTargets.forEach(function (t) {
+        var key = t.n.label;
+        t.ids.forEach(function (id) { var el = document.querySelector('[data-e="' + id + '"]'); if (el && plainOf(el) === (state.names[key] || t.n.text)) used[id] = 1; });
+        essentials.push({
+          type: "text", label: t.n.label,
+          get: function () { return state.names[key] || t.n.text; },
+          set: function (v) {
+            var old = state.names[key] || t.n.text;
+            if (!v.trim()) return;
+            t.ids.forEach(function (id) {
+              var el = document.querySelector('[data-e="' + id + '"]');
+              if (!el) return;
+              setPlain(el, plainOf(el).split(old).join(v));
+              state.texts[id] = sanitize(el.innerHTML);
+            });
+            state.names[key] = v;
+          },
+        });
+      });
+      Array.prototype.forEach.call(document.querySelectorAll("h1[data-e]"), function (el) { var id = el.getAttribute("data-e"); if (used[id]) return; used[id] = 1; essentials.push(textField(id, "Titre principal")); });
+      // Textes : une carte repliable par rubrique de la page
+      var textGroups = autoGroups().filter(function (g) { return g.fields.some(function (x) { return x.el; }); }).map(function (g, gi) {
+        return { title: g.title, fold: true, fields: g.fields.filter(function (x) { return x.el && !used[x.el]; }).map(function (x) { return textField(x.el, x.label, x.area); }) };
+      }).filter(function (g) { return g.fields.length; });
+      var mediaFields = Array.prototype.map.call(document.querySelectorAll("[data-e-src]"), function (m, i) {
+        var id = m.getAttribute("data-e-src"), vid = m.tagName === "VIDEO" || m.tagName === "SOURCE";
+        var v = m.tagName === "SOURCE" ? m.closest("video") : m;
+        return { type: "media", kind: vid ? "video" : "image", label: vid ? "Vidéo de l'invitation" : "Photo " + (i + 1),
+          poster: function () { return state.media[id] ? "" : v && v.getAttribute("poster"); },
+          get: function () { return state.media[id] || m.getAttribute("src") || ""; },
+          set: function (url) { if (!url) return; state.media[id] = url; setMedia(m, url); } };
+      });
+      editor([
+        { title: "L'essentiel", lead: "Les informations principales de votre invitation.", groups: [
+          { title: "Date et lieu", fields: [
+            { type: "date", label: "Date", half: true, get: function () { return state.settings.date; }, set: function (v) { state.settings.date = v; }, kind: "settings" },
+            { type: "time", label: "Heure", half: true, get: function () { return state.settings.time; }, set: function (v) { state.settings.time = v; }, kind: "settings" },
+            { type: "text", label: "Adresse pour l'itinéraire", placeholder: "Ex. Cité Keur Gorgui, Dakar", help: "Ou collez un lien Google Maps.", get: function () { return state.settings.maps; }, set: function (v) { state.settings.maps = v; }, kind: "settings" },
+          ] },
+          { title: "Noms et titre", fields: essentials },
         ] },
-        { title: "Musique", fields: [{ music: true }] },
-      ]).concat(autoGroups()), { onChange: settingsChanged, hint: opts.hint });
+        { title: "Textes", lead: "Touchez une rubrique pour modifier ses textes.", groups: textGroups },
+        { title: "Programme", lead: "Ajoutez, retirez ou réordonnez les moments de la journée.", scroll: lists[0] && lists[0].cfg.container, groups: lists.map(function (l) {
+          var L = l.cfg;
+          return { title: "", fields: [{ type: "list", label: "", itemLabel: L.itemLabel || "moment", addLabel: L.addLabel || "un moment",
+            get: function () { return state.lists[L.name]; }, set: function (arr) { state.lists[L.name] = arr; },
+            summary: function (it) { return [it.time, it.title].filter(Boolean).join(" · "); },
+            newItem: function () { var o = {}; L.fields.forEach(function (x) { o[x.key] = x.type === "time" ? "12:00" : ""; }); o.title = "Nouveau moment"; if (L.flag) o[L.flag.key] = false; return o; },
+            fields: L.fields.map(function (x) { return { key: x.key, type: x.type === "time" ? "time" : x.area ? "area" : "text", label: x.label, half: x.type === "time" }; })
+              .concat(L.flag ? [{ key: L.flag.key, type: "toggle", label: L.flag.label }] : []) }] };
+        }) },
+        { title: "Photos & vidéos", lead: "Remplacez les photos et la vidéo par les vôtres.", groups: [{ title: "", fields: mediaFields }] },
+        { title: "Musique", lead: "Choisissez un morceau et la partie jouée en boucle.", groups: [{ title: "", fields: [{ type: "music", get: function () { return state.music; }, set: function (m) { state.music = m; } }] }] },
+      ], { onChange: onChange });
     }
     if (opts.rsvp) {
       // Réponse d'un invité : envoyée au site (suivi RSVP de l'organisateur)
@@ -883,6 +955,300 @@
     return audio;
   }
 
+  /* =====================================================================
+     ÉDITEUR GUIDÉ COMMUN — même présentation pour tous les modèles,
+     dans le studio des modèles (admin) comme dans le tunnel d'achat.
+     Étapes : L'essentiel · Textes · Programme · Photos & vidéos · Musique · Réponses
+     ===================================================================== */
+  var ED_CSS =
+    ".evs-ed{position:fixed;z-index:2147482980;top:0;left:0;bottom:0;width:100%;display:flex;flex-direction:column;background:#FAF7F3;color:#221812;font:15px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;text-align:left}" +
+    ".evs-ed *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif!important;text-transform:none!important;letter-spacing:normal!important;text-shadow:none!important}" +
+    ".evs-ed .st{flex:none;display:flex;gap:6px;overflow-x:auto;padding:12px 14px;border-bottom:1px solid #E8DED5;background:#fff;scrollbar-width:none}.evs-ed .st::-webkit-scrollbar{display:none}" +
+    ".evs-ed .st button{flex:none;display:inline-flex;align-items:center;gap:7px;border:1px solid #E3D7CC;background:#FDFBF9;border-radius:999px;padding:7px 12px 7px 7px;font-size:13.5px;font-weight:600;color:#5A4A40;cursor:pointer}" +
+    ".evs-ed .st button i{font-style:normal;width:22px;height:22px;border-radius:50%;background:#EFE6DC;color:#7d5f27;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}" +
+    ".evs-ed .st button.on{background:#221812;border-color:#221812;color:#fff}.evs-ed .st button.on i{background:#c9a560;color:#221812}" +
+    ".evs-ed .bd{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 16px 24px}" +
+    ".evs-ed h3{margin:0 0 4px;font-size:20px;font-weight:700;color:#221812}.evs-ed .lead{margin:0 0 16px;font-size:13.5px;color:#6B5A50}" +
+    ".evs-ed .card{background:#fff;border:1px solid #E8DED5;border-radius:14px;padding:14px 16px 16px;margin:0 0 12px;display:grid;gap:12px}" +
+    ".evs-ed details.card{padding:0;display:block}.evs-ed details.card>summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:700;font-size:15.5px;display:flex;justify-content:space-between;align-items:center;gap:10px}" +
+    ".evs-ed details.card>summary::-webkit-details-marker{display:none}.evs-ed details.card>summary::after{content:'+';font-size:22px;font-weight:400;color:#7d5f27}.evs-ed details.card[open]>summary::after{content:'–'}" +
+    ".evs-ed details.card>.in{padding:0 16px 16px;display:grid;gap:12px}" +
+    ".evs-ed .ct{font-size:13px;font-weight:700;color:#7d5f27;margin:0}" +
+    ".evs-ed .ef{display:grid;gap:5px;margin:0}.evs-ed .ef>span{font-size:13px;font-weight:600;color:#5A4A40}.evs-ed .ef small{font-size:12.5px;color:#6B5A50}" +
+    ".evs-ed input,.evs-ed textarea,.evs-ed select{width:100%!important;font-size:16px!important;line-height:1.4!important;color:#221812!important;background:#FDFBF9!important;border:1px solid #DCCFC3!important;border-radius:10px!important;padding:10px 12px!important;min-height:44px;margin:0!important;box-shadow:none!important}" +
+    ".evs-ed textarea{min-height:80px;resize:vertical}.evs-ed input[type=color]{padding:3px!important;width:48px!important;height:44px}" +
+    ".evs-ed input:focus,.evs-ed textarea:focus,.evs-ed select:focus{outline:2px solid #b8893e!important;border-color:transparent!important}" +
+    ".evs-ed .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}" +
+    ".evs-ed .row2>*,.evs-ed .ef,.evs-ed input,.evs-ed select{min-width:0!important;max-width:100%}.evs-ed input[type=datetime-local],.evs-ed input[type=date],.evs-ed input[type=time]{-webkit-appearance:none;appearance:none;font-size:15px!important}" +
+    ".evs-ed .tg{display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer;margin:0}.evs-ed .tg input{width:22px!important;height:22px;min-height:0;accent-color:#7d5f27}" +
+    ".evs-ed .mr{display:flex;align-items:center;gap:10px}.evs-ed .mr .th{width:64px;height:64px;border-radius:12px;background:#EFE6DC;flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:22px}" +
+    ".evs-ed .mr .th img{width:100%;height:100%;object-fit:cover}.evs-ed .mr .nm{flex:1;min-width:0;font-weight:600;font-size:14px}" +
+    ".evs-ed .b{border:1px solid #DCCFC3;background:#fff;border-radius:10px;min-height:40px;padding:0 12px;font-weight:600;font-size:14px;line-height:1;color:#33261F;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}" +
+    ".evs-ed .b.pr{background:#7d5f27;border-color:#7d5f27;color:#fff}.evs-ed .b.dn{color:#9a2b2b}.evs-ed .b.sm{min-height:34px;padding:0 10px;font-size:13px}" +
+    ".evs-ed .add{width:100%;border:1.5px dashed #CDBBA8;background:transparent;border-radius:12px;min-height:48px;font-weight:700;color:#7d5f27;cursor:pointer;font-size:14.5px}" +
+    ".evs-ed .it{border:1px solid #EDE3DA;border-radius:12px;background:#FDFBF9}.evs-ed .it>summary{list-style:none;cursor:pointer;padding:11px 12px;display:flex;align-items:center;gap:10px;font-size:14px}" +
+    ".evs-ed .it>summary::-webkit-details-marker{display:none}.evs-ed .it>summary .n{width:24px;height:24px;border-radius:50%;background:#221812;color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}" +
+    ".evs-ed .it>summary .s{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.evs-ed .it>summary::after{content:'›';font-size:20px;color:#9b8b7d;transition:transform .2s}.evs-ed .it[open]>summary::after{transform:rotate(90deg)}" +
+    ".evs-ed .it>.in{padding:2px 12px 12px;display:grid;gap:10px}.evs-ed .it .ops{display:flex;gap:6px;flex-wrap:wrap;padding-top:4px;border-top:1px dashed #E3D7CC;margin-top:2px}" +
+    ".evs-ed .ft{flex:none;display:flex;justify-content:space-between;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid #E8DED5;background:#fff}" +
+    ".evs-ed .ft .b{min-height:44px;padding:0 16px}.evs-ed .done{font-size:13px;color:#2e7d32;font-weight:600;align-self:center}" +
+    ".evs-ed .reset{background:none;border:0;color:#9a2b2b;font-weight:600;font-size:13.5px;text-decoration:underline;cursor:pointer;padding:6px 0}" +
+    "@media (min-width:900px){.evs-ed{width:420px;border-right:1px solid #E6DAD0}}";
+  var ED_PAGE_CSS = ".evs-ed-host{all:initial}" +
+    "@media (min-width:900px){html.evs-has-ed body{padding-left:420px!important}}" +
+    "@media (max-width:899px){html.evs-has-ed body,html.evs-has-ed-np body{overflow:hidden!important}}";
+
+  /**
+   * steps : [{ title, lead, groups: [{ title, fold, fields: [...] }] }]
+   * Champ : { type: text|area|date|time|datetime|number|tel|url|select|toggle|color|media|music|list, label, help, placeholder, half,
+   *           options: [[valeur, libellé]], get(), set(v) } — dans une liste, { key } remplace get/set.
+   * Liste : { type: "list", label, itemLabel, get() → tableau, set(tableau), fields, newItem(), summary(item, i) }
+   * opts : { onChange(kind), slug }
+   */
+  function editor(steps, opts) {
+    opts = opts || {};
+    if (!EDIT) return null;
+    steps = steps.filter(function (s) { return s && s.groups && s.groups.some(function (g) { return g.fields && g.fields.length; }); });
+    injectCss();
+    if (!document.getElementById("evs-ed-css")) { var c = document.createElement("style"); c.id = "evs-ed-css"; c.textContent = ED_PAGE_CSS; (document.head || document.documentElement).appendChild(c); }
+    document.documentElement.classList.add(opts.noPad ? "evs-has-ed-np" : "evs-has-ed");
+    // Éditeur isolé (Shadow DOM) : le style de chaque modèle ne peut pas le modifier, il est identique partout
+    var host = document.createElement("aside");
+    host.className = "evs-ed-host";
+    host.setAttribute("aria-label", "Personnaliser l'invitation");
+    document.body.appendChild(host);
+    var shadow = host.attachShadow ? host.attachShadow({ mode: "open" }) : host;
+    var sst = document.createElement("style");
+    sst.textContent = ED_CSS + MUSIC_CSS;
+    shadow.appendChild(sst);
+    var root = document.createElement("div");
+    root.className = "evs-ed";
+    shadow.appendChild(root);
+    var stepKey = "evs-step-" + slug;
+    var cur = 0;
+    try { cur = Math.min(steps.length - 1, Math.max(0, Number(sessionStorage.getItem(stepKey)) || 0)); } catch (e) { }
+    var reg = [], openItems = {}, scrollTop = 0;
+    var changed = function (kind) { if (opts.onChange) opts.onChange(kind || "text"); };
+
+    // clés avec chemin dans les listes (ex. « dress.colors »)
+    function getP(o, p) { return String(p).split(".").reduce(function (a, k) { return a == null ? a : a[k]; }, o); }
+    function setP(o, p, v) { var ks = String(p).split("."), last = ks.pop(); var t = ks.reduce(function (a, k) { if (a[k] == null) a[k] = {}; return a[k]; }, o); t[last] = v; }
+    function val(f, item) { return item ? getP(item, f.key) : f.get ? f.get() : ""; }
+    function put(f, item, v) { if (item) setP(item, f.key, v); else if (f.set) f.set(v); }
+    function input(f, item, sumFn) {
+      var id = reg.length;
+      reg.push({ f: f, item: item, sum: sumFn });
+      var v = val(f, item), t = f.type || "text";
+      var html;
+      if (t === "area") html = '<textarea data-f="' + id + '" placeholder="' + esc(f.placeholder || "") + '">' + esc(v) + "</textarea>";
+      else if (t === "select") html = '<select data-f="' + id + '">' + ((typeof f.options === "function" ? f.options() : f.options) || []).map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(v) ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") + "</select>";
+      else if (t === "toggle") return '<label class="tg"><input type="checkbox" data-f="' + id + '"' + (v ? " checked" : "") + ">" + esc(f.label) + "</label>";
+      else html = '<input data-f="' + id + '" type="' + ({ datetime: "datetime-local" }[t] || t) + '" value="' + esc(v == null ? "" : v) + '" placeholder="' + esc(f.placeholder || "") + '"' + (t === "tel" ? ' inputmode="tel"' : "") + (f.min != null ? ' min="' + f.min + '"' : "") + (f.max != null ? ' max="' + f.max + '"' : "") + ">";
+      return '<label class="ef"><span>' + esc(f.label) + "</span>" + html + (f.help ? "<small>" + esc(f.help) + "</small>" : "") + "</label>";
+    }
+    function media(f, item) {
+      var id = reg.length;
+      reg.push({ f: f, item: item, media: true });
+      var url = val(f, item) || "", vid = f.kind === "video";
+      var th = !url ? (vid ? "🎬" : "🖼") : vid ? (f.poster ? '<img alt="" src="' + esc(f.poster(item)) + '">' : "🎬") : '<img alt="" src="' + esc(url) + '">';
+      if (vid && url && !(f.poster && f.poster(item))) th = "🎬";
+      return '<div class="mr"><span class="th">' + th + '</span><span class="nm">' + esc(f.label) + (url ? "" : '<br><small style="font-weight:400;color:#6B5A50">Aucune</small>') + "</span>" +
+        '<button type="button" class="b pr sm" data-pick="' + id + '">' + (url ? "Remplacer" : "Ajouter") + "</button>" +
+        (url && f.removable ? '<button type="button" class="b dn sm" data-unpick="' + id + '">Retirer</button>' : "") + "</div>";
+    }
+    function fields(list, item, path, sumFn) {
+      var h = "", row = [];
+      list.forEach(function (f, fi) {
+        var out;
+        if (f.type === "list") out = listHtml(f, item, path + "." + fi);
+        else if (f.type === "media") out = media(f, item);
+        else if (f.type === "music") out = '<div class="evs-mus" data-mus="' + (reg.push({ f: f }) - 1) + '"></div>';
+        else out = input(f, item, sumFn);
+        if (f.half) { row.push(out); if (row.length === 2) { h += '<div class="row2">' + row.join("") + "</div>"; row = []; } }
+        else { if (row.length) { h += row.join(""); row = []; } h += out; }
+      });
+      if (row.length) h += row.join("");
+      return h;
+    }
+    function listHtml(f, parent, path) {
+      var arr = (parent ? getP(parent, f.key) : f.get()) || [];
+      var lid = reg.length;
+      reg.push({ f: f, parent: parent, list: true });
+      var entryObj = reg[lid];
+      var h = f.label ? '<p class="ct">' + esc(f.label) + "</p>" : "";
+      arr.forEach(function (it, i) {
+        var k = path + ":" + i;
+        var sum = function () { var s = f.summary ? f.summary(it, i) : ""; return s || (f.itemLabel || "Élément") + " " + (i + 1); };
+        var sid = "s" + lid + "-" + i;
+        h += '<details class="it"' + (openItems[k] ? " open" : "") + ' data-k="' + esc(k) + '"><summary><span class="n">' + (i + 1) + '</span><span class="s" id="' + sid + '">' + esc(sum()) + "</span></summary><div class=\"in\">" +
+          fields(f.fields, it, k, function () { var e = root.querySelector("#" + sid); if (e) e.textContent = sum(); commitList(entryObj, arr); }) +
+          '<div class="ops">' + (i > 0 ? '<button type="button" class="b sm" data-mv="' + lid + ":" + i + ':-1">↑ Monter</button>' : "") +
+          (i < arr.length - 1 ? '<button type="button" class="b sm" data-mv="' + lid + ":" + i + ':1">↓ Descendre</button>' : "") +
+          (arr.length > (f.min || 0) ? '<button type="button" class="b dn sm" data-rm="' + lid + ":" + i + '">Supprimer</button>' : "") + "</div></div></details>";
+      });
+      if (!f.max || arr.length < f.max) h += '<button type="button" class="add" data-ad="' + lid + '">+ Ajouter ' + esc((f.addLabel || ("un " + (f.itemLabel || "élément")).toLowerCase())) + "</button>";
+      return h;
+    }
+    function arrOf(entry) { if (entry.parent) { var a = getP(entry.parent, entry.f.key); if (!a) { a = []; setP(entry.parent, entry.f.key, a); } return a; } return entry.f.get() || []; }
+    function commitList(entry, arr) { if (entry.parent) setP(entry.parent, entry.f.key, arr); else entry.f.set(arr); }
+
+    function render() {
+      var bd = root.querySelector(".bd");
+      if (bd) scrollTop = bd.scrollTop;
+      reg = [];
+      var s = steps[cur];
+      var h = '<nav class="st">' + steps.map(function (x, i) { return '<button type="button" data-step="' + i + '"' + (i === cur ? ' class="on"' : "") + "><i>" + (i + 1) + "</i>" + esc(x.title) + "</button>"; }).join("") + "</nav>";
+      h += '<div class="bd"><h3>' + esc(s.title) + "</h3>" + (s.lead ? '<p class="lead">' + esc(s.lead) + "</p>" : "");
+      s.groups.forEach(function (g, gi) {
+        if (!g.fields || !g.fields.length) return;
+        var inner = fields(g.fields, null, cur + "." + gi);
+        if (g.fold) h += '<details class="card"' + (openItems["g" + cur + "." + gi] ? " open" : "") + ' data-k="g' + cur + "." + gi + '"><summary>' + esc(g.title) + '</summary><div class="in">' + inner + "</div></details>";
+        else h += '<div class="card">' + (g.title ? '<p class="ct">' + esc(g.title) + "</p>" : "") + inner + "</div>";
+      });
+      if (cur === steps.length - 1) h += '<button type="button" class="reset">Revenir au modèle d\'origine</button>';
+      h += "</div>";
+      h += '<div class="ft">' + (cur > 0 ? '<button type="button" class="b" data-go="-1">← Précédent</button>' : "<span></span>") +
+        (cur < steps.length - 1 ? '<button type="button" class="b pr" data-go="1">' + esc(steps[cur + 1].title) + " →</button>" : '<span class="done">✓ Tout est prêt : Aperçu, puis Sauvegarder</span>') + "</div>";
+      root.innerHTML = h;
+      Array.prototype.forEach.call(root.querySelectorAll("[data-mus]"), function (box) {
+        var e = reg[Number(box.getAttribute("data-mus"))];
+        musicEditor(box, e.f.get, function (m) { e.f.set(m); changed("music"); });
+      });
+      var nb = root.querySelector(".bd");
+      if (nb) nb.scrollTop = scrollTop;
+      var on = root.querySelector(".st .on");
+      if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "center" });
+    }
+    function go(i) {
+      cur = Math.max(0, Math.min(steps.length - 1, i));
+      // L'invitation défile jusqu'à la partie concernée (ordinateur)
+      var sc = steps[cur].scroll;
+      if (sc && window.innerWidth >= 900) { var el = typeof sc === "string" ? document.querySelector(sc) : sc; if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+      try { sessionStorage.setItem(stepKey, String(cur)); } catch (e) { }
+      scrollTop = 0;
+      render();
+      var bd = root.querySelector(".bd"); if (bd) bd.scrollTop = 0;
+    }
+
+    root.addEventListener("toggle", function (e) { var k = e.target.getAttribute && e.target.getAttribute("data-k"); if (k) openItems[k] = e.target.open; }, true);
+    function onField(e) {
+      var t = e.target, id = t.getAttribute && t.getAttribute("data-f");
+      if (id == null) return;
+      var r = reg[Number(id)];
+      if (!r) return;
+      var v = t.type === "checkbox" ? t.checked : t.type === "number" ? (t.value === "" ? "" : Number(t.value)) : t.value;
+      put(r.f, r.item, v);
+      if (r.f.onSet) r.f.onSet(r.item, v);
+      if (r.sum) r.sum();
+      changed(r.f.kind || (r.item ? "list" : "text"));
+      if (r.f.rerender) render();
+    }
+    root.addEventListener("input", function (e) { if (e.target.type !== "checkbox" && e.target.tagName !== "SELECT") onField(e); });
+    root.addEventListener("change", function (e) { if (e.target.type === "checkbox" || e.target.tagName === "SELECT") onField(e); });
+    root.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("button");
+      if (!b || !root.contains(b)) return;
+      var a;
+      if ((a = b.getAttribute("data-step")) != null) return go(Number(a));
+      if ((a = b.getAttribute("data-go")) != null) return go(cur + Number(a));
+      if (b.classList.contains("reset")) {
+        if (!confirm("Effacer toutes vos modifications et revenir au modèle d'origine ?")) return;
+        try { localStorage.removeItem(draftKey()); sessionStorage.removeItem(stepKey); } catch (x) { }
+        state = null; location.reload(); return;
+      }
+      if ((a = b.getAttribute("data-ad")) != null) {
+        var en = reg[Number(a)], arr = arrOf(en).slice();
+        var item = en.f.newItem ? en.f.newItem(arr) : {};
+        arr.push(item); commitList(en, arr);
+        var host = b.parentNode, d = host && host.closest && host.closest("[data-k]");
+        var base = d ? d.getAttribute("data-k") : null;
+        // le nouvel élément s'ouvre directement
+        var path = null;
+        Array.prototype.forEach.call(root.querySelectorAll("[data-ad='" + a + "']"), function () { });
+        openItems["__new"] = true;
+        changed("structure"); render();
+        var its = b.ownerDocument && root.querySelectorAll("[data-ad='" + a + "']");
+        var addBtn = its && its[0];
+        if (addBtn) { var prev = addBtn.previousElementSibling; if (prev && prev.tagName === "DETAILS") { prev.open = true; openItems[prev.getAttribute("data-k")] = true; prev.scrollIntoView({ block: "center", behavior: "smooth" }); } }
+        return;
+      }
+      if ((a = b.getAttribute("data-rm")) != null) {
+        var p = a.split(":"), e2 = reg[Number(p[0])], arr2 = arrOf(e2).slice();
+        if (!confirm("Supprimer cet élément ?")) return;
+        arr2.splice(Number(p[1]), 1); commitList(e2, arr2); openItems = {}; changed("structure"); render(); return;
+      }
+      if ((a = b.getAttribute("data-mv")) != null) {
+        var q = a.split(":"), e3 = reg[Number(q[0])], arr3 = arrOf(e3).slice(), i3 = Number(q[1]), j3 = i3 + Number(q[2]);
+        var tmp = arr3[i3]; arr3[i3] = arr3[j3]; arr3[j3] = tmp; commitList(e3, arr3); changed("structure"); render(); return;
+      }
+      if ((a = b.getAttribute("data-pick")) != null) {
+        var m = reg[Number(a)], vid = m.f.kind === "video";
+        pickFile(vid ? "video/*" : "image/*", vid ? "video" : "image").then(function (url) {
+          put(m.f, m.item, url); if (m.f.onSet) m.f.onSet(m.item, url);
+          changed("media"); render(); toast(vid ? "Vidéo remplacée" : "Photo remplacée");
+        }, function () { });
+        return;
+      }
+      if ((a = b.getAttribute("data-unpick")) != null) {
+        var u = reg[Number(a)]; put(u.f, u.item, ""); if (u.f.onSet) u.f.onSet(u.item, ""); changed("media"); render();
+      }
+    });
+    render();
+    return { render: render, go: go };
+  }
+
+  /**
+   * Liste répétée d'un modèle fixe (ex. programme) : lue dans la page, puis reconstruite depuis l'état.
+   * cfg : { name, container, fields: [{ key, sel, label, type, render(v) → html }], flag: { key, cls, label } }
+   */
+  function domList(cfg) {
+    var box = document.querySelector(cfg.container);
+    if (!box) return null;
+    var tpls = Array.prototype.slice.call(box.children).map(function (li) { var c = li.cloneNode(true); Array.prototype.forEach.call(c.querySelectorAll("[data-e]"), function (x) { x.removeAttribute("data-e"); }); return c; });
+    Array.prototype.forEach.call(box.querySelectorAll("[data-e]"), function (x) { x.removeAttribute("data-e"); });
+    var read = function (li) {
+      var it = {};
+      cfg.fields.forEach(function (f) { var el = li.querySelector(f.sel); var t = el ? plainOf(el) : ""; it[f.key] = f.type === "time" ? normTime(t) : t; });
+      if (cfg.flag) it[cfg.flag.key] = li.classList.contains(cfg.flag.cls);
+      return it;
+    };
+    state.lists = state.lists || {};
+    if (!Array.isArray(state.lists[cfg.name])) state.lists[cfg.name] = tpls.map(read);
+    function draw() {
+      var items = state.lists[cfg.name] || [];
+      box.innerHTML = "";
+      items.forEach(function (it, i) {
+        var base = tpls[Math.min(i, tpls.length - 1)] || tpls[0];
+        if (cfg.flag && !it[cfg.flag.key]) { var plain = tpls.filter(function (t) { return !t.classList.contains(cfg.flag.cls); })[0]; if (plain) base = plain; }
+        if (cfg.flag && it[cfg.flag.key]) { var key = tpls.filter(function (t) { return t.classList.contains(cfg.flag.cls); })[0]; if (key) base = key; }
+        var li = base.cloneNode(true);
+        cfg.fields.forEach(function (f) {
+          var el = li.querySelector(f.sel);
+          if (!el) return;
+          var v = it[f.key] || "";
+          if (f.render) el.innerHTML = f.render(v); else setPlain(el, v);
+          if (f.optional) el.style.display = v ? "" : "none";
+        });
+        if (cfg.flag) li.classList.toggle(cfg.flag.cls, !!it[cfg.flag.key]);
+        li.classList.add("in");
+        box.appendChild(li);
+      });
+      if (cfg.after) cfg.after(box);
+    }
+    draw();
+    return { draw: draw };
+  }
+  function normTime(t) {
+    var m = String(t || "").replace(/\s/g, "").match(/^(\d{1,2})\s*[h:H.]?\s*(\d{2})?/);
+    return m ? pad(Number(m[1])) + ":" + (m[2] || "00") : "";
+  }
+  /** Rendus d'heure des modèles : « 09h00 », « 9h00 », « 09:00 »… */
+  var TIME_FMT = {
+    "h-small": function (v) { var p = normTime(v).split(":"); return p[0] ? esc(p[0]) + "<small>h</small>" + esc(p[1]) : ""; },
+    "h-smallmin": function (v) { var p = normTime(v).split(":"); return p[0] ? esc(String(Number(p[0]))) + "<small>h" + esc(p[1]) + "</small>" : ""; },
+    "colon": function (v) { return esc(normTime(v)); },
+  };
+
   window.EVS = {
     STUDIO: STUDIO,
     ADMIN: ADMIN,
@@ -931,6 +1297,9 @@
     sanitize: sanitize,
     toParent: toParent,
     setupStatic: setupStatic,
+    editor: editor,
+    domList: domList,
+    TIME_FMT: TIME_FMT,
     segment: segment,
     musicEditor: musicEditor,
     musicPlayer: musicPlayer,

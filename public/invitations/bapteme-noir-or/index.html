@@ -579,7 +579,7 @@ footer p{margin:0;color:var(--ivory-soft);font-size:.9rem;letter-spacing:.06em}
 </div>
 
 <script src="/ev-studio.js"></script>
-<script>EVS.setupStatic({"slug":"bapteme-noir-or","defaults":{"settings":{"date":"2026-11-14","time":"09:00","maps":"Cité Keur Gorgui, Dakar"}},"editCss":"#intro{display:none!important}","rsvp":{"form":"#rsvp","name":"#r-name","yes":"#r-yes","count":"#r-count"},title:function(t){var p=t("t72");return p?'Baptême · '+p:'Baptême';}});</script>
+<script>EVS.setupStatic({names:[{text:"Fatou & Ibrahima",label:"Les parents"}],lists:[{name:"programme",container:"ol.plates",fields:[{key:"time",sel:"time",type:"time",label:"Heure",render:EVS.TIME_FMT["h-smallmin"]},{key:"title",sel:"b",label:"Titre"},{key:"text",sel:"p",label:"Description",area:true}],flag:{key:"key",cls:"key",label:"Moment fort (mis en avant)"}}],"slug":"bapteme-noir-or","defaults":{"settings":{"date":"2026-11-14","time":"09:00","maps":"Cité Keur Gorgui, Dakar"}},"editCss":"#intro{display:none!important}","rsvp":{"form":"#rsvp","name":"#r-name","yes":"#r-yes","count":"#r-count"},title:function(t){var p=t("t72");return p?'Baptême · '+p:'Baptême';}});</script>
 <script>
 (function(){
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches, $=id=>document.getElementById(id);

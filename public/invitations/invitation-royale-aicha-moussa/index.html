@@ -454,6 +454,7 @@ body.edit .petal{display:none}
 
 /* Studio Evenium : la barre (Modifier en ligne · Aperçu · Sauvegarder) est celle du site */
 body.studio #customBtn,body.studio .ed-bar{display:none!important}
+body.studio .editor{display:none!important}
 body.studio.edit .editor{top:0}
 body.studio.edit .deck{margin-top:0}
 body.studio.edit #musicBtn{top:12px}
@@ -1212,7 +1213,54 @@ buildPanels(); apply(); observe(); tick(); playAll();
 $(".r-bottom").addEventListener("load", layout); $(".r-top").addEventListener("load", layout);
 setTimeout(() => stage.classList.add("parted"), matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 650);
 setMusic(/^(https?:|media\/)/.test(CONFIG.musicUrl || "") ? CONFIG.musicUrl : "");
-if (EVS.EDIT) { body.classList.add("studio"); openEditor(); }
+if (EVS.EDIT) {
+  body.classList.add("studio"); openEditor();
+  /* Éditeur guidé commun (public/ev-studio.js) */
+  const P = (path, label, type, extra) => Object.assign({ type: type || "text", label, get: () => getPath(CONFIG, path), set: v => setPath(CONFIG, path, v) }, extra || {});
+  let rt = 0;
+  const onChange = kind => { save(); if (kind === "music") return; clearTimeout(rt); rt = setTimeout(() => { if (kind === "text") apply(); else rebuild(); }, kind === "text" ? 120 : 300); };
+  const iconOpts = Object.entries(ICONS);
+  EVS.editor([
+    { title: "L'essentiel", lead: "Les informations principales de votre invitation.", groups: [
+      { title: "Le couple", fields: [P("couple.bride", "Prénom de la mariée", "text", { half: true }), P("couple.groom", "Prénom du marié", "text", { half: true }),
+        P("families.bride", "Famille de la mariée", "text", { half: true }), P("families.groom", "Famille du marié", "text", { half: true })] },
+    ] },
+    { title: "Textes", lead: "Touchez une rubrique pour modifier ses textes.", groups: [
+      { title: "Ouverture & parchemin", fold: true, fields: [P("intro.kicker", "Petit titre"), P("intro.title", "Phrase d'ouverture"), P("bismillah", "Formule en arabe (vide = masquée)"),
+        P("scroll.blessing", "Bénédiction", "area"), P("scroll.familiesLabel", "« Les familles »"), P("scroll.announce", "Annonce", "area"), P("scroll.tagline", "Sous-titre"), P("scroll.datesLabel", "Dates affichées (vide = automatique)")] },
+      { title: "Mot d'accueil", fold: true, fields: [P("welcome.kickerAll", "Petit titre"), P("welcome.toAll", "Formule d'appel"), P("welcome.text", "Texte (une ligne = un paragraphe)", "area")] },
+      { title: "Page programme", fold: true, fields: [P("overviewKicker", "Petit titre"), P("overviewTitle", "Titre")] },
+      { title: "Page finale", fold: true, fields: [P("countdownLabel", "Texte du compte à rebours"), P("closing.quote", "Phrase finale", "area")] },
+    ] },
+    { title: "Programme", lead: "Chaque cérémonie : date, lieu, vidéo, étapes et tenue. Ajoutez-en, retirez-en, changez l'ordre.", groups: [{ title: "", fields: [{
+      type: "list", itemLabel: "cérémonie", addLabel: "une cérémonie", min: 1, get: () => CONFIG.events, set: a => { CONFIG.events = a; },
+      summary: e => [e.title, e.datetime ? fmt(e.datetime, { day: "numeric", month: "short" }) + " · " + fmtTime(e.datetime) : ""].filter(Boolean).join(" · "),
+      newItem: () => Object.assign(clone(DEFAULT_CONFIG.events[0]), { uid: "ev" + Date.now(), dressOn: false, short: "Nouveau", title: "Nouvelle cérémonie", note: "", video: "", poster: "", custom: false }),
+      fields: [
+        { key: "title", label: "Titre", half: true }, { key: "short", label: "Nom court (menu)", half: true },
+        { key: "datetime", type: "datetime", label: "Date et heure", half: true }, { key: "duration", type: "number", label: "Durée (heures)", half: true, min: 1, max: 24 },
+        { key: "icon", type: "select", label: "Icône", options: iconOpts },
+        { key: "place", label: "Nom du lieu" }, { key: "address", label: "Adresse" },
+        { key: "mapUrl", type: "url", label: "Lien Google Maps (facultatif)", placeholder: "https://maps.app.goo.gl/…" },
+        { key: "note", label: "Remarque (vide = masquée)" }, { key: "story", type: "area", label: "Texte de présentation" },
+        { key: "progTitle", label: "Titre du programme" },
+        { key: "program", type: "list", label: "Étapes", itemLabel: "étape", addLabel: "une étape", summary: p => [p.time, p.label].filter(Boolean).join(" · "), newItem: () => ({ time: "12:00", label: "Nouvelle étape", icon: "star" }),
+          fields: [{ key: "time", type: "time", label: "Heure", half: true }, { key: "label", label: "Étape", half: true }, { key: "icon", type: "select", label: "Icône", options: iconOpts }] },
+        { key: "dressOn", type: "toggle", label: "Afficher un dress code pour cette cérémonie" },
+        { key: "dress.text", type: "area", label: "Dress code : consigne" },
+        { key: "dress.colors", type: "list", label: "Dress code : couleurs", itemLabel: "couleur", addLabel: "une couleur", summary: c => c.name, newItem: () => ({ name: "Nouvelle couleur", c: "#c9a14a" }),
+          fields: [{ key: "name", label: "Nom", half: true }, { key: "c", type: "color", label: "Couleur", half: true }] },
+        { key: "video", type: "media", kind: "video", label: "Vidéo de la cérémonie", poster: e => e.poster, onSet: (e, url) => { e.custom = false; e.poster = ""; } },
+      ] }] }] },
+    { title: "Musique", lead: "Choisissez un morceau et la partie jouée en boucle.", groups: [{ title: "", fields: [{ type: "music",
+      get: () => ({ url: CONFIG.musicUrl, name: CONFIG.musicName, start: CONFIG.musicStart, end: CONFIG.musicEnd }),
+      set: m => { CONFIG.musicUrl = m.url || ""; CONFIG.musicName = m.name || ""; CONFIG.musicStart = +m.start || 0; CONFIG.musicEnd = +m.end || 0; setMusic(CONFIG.musicUrl); } }] }] },
+    { title: "Réponses", lead: "Les réponses arrivent dans votre espace ; elles peuvent aussi être envoyées sur WhatsApp.", groups: [{ title: "", fields: [
+      P("rsvp.deadline", "Date limite", "date"), P("rsvp.country", "Pays de l'indicatif WhatsApp", "select", { options: DIAL.map(d => [d[0], d[0] + " (+" + d[1] + ")"]) }),
+      P("rsvp.phone", "Numéro WhatsApp qui reçoit les réponses", "tel"), P("rsvp.maxGuests", "Personnes max par réponse", "number", { min: 1, max: 20, set: v => { CONFIG.rsvp.maxGuests = +v || 1; } }),
+    ] }] },
+  ], { onChange, noPad: true });
+}
 else if (!EVS.STUDIO && location.hash === "#edition" && !/[?&](guest|hideEdit|demo)=1/.test(location.search)) setTimeout(openEditor, 400);
 }
 </script>

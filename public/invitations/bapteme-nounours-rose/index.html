@@ -445,7 +445,7 @@ footer p{margin:0}
 </div>
 
 <script src="/ev-studio.js"></script>
-<script>EVS.setupStatic({"slug":"bapteme-nounours-rose","defaults":{"settings":{"date":"2026-11-14","time":"09:00","maps":"Cité Keur Gorgui, Dakar"}},"editCss":"","rsvp":{"form":"#rsvp","name":"#r-name","yes":"#r-yes","count":"#r-count"},title:function(t){var p=t("t54");return p?'Baptême · '+p:'Baptême';}});</script>
+<script>EVS.setupStatic({names:[{text:"Fatou & Ibrahima",label:"Les parents"}],lists:[{name:"programme",container:"ol.programme",fields:[{key:"time",sel:"time",type:"time",label:"Heure",render:EVS.TIME_FMT["colon"]},{key:"title",sel:"b",label:"Titre"},{key:"text",sel:"small",label:"Détail"}]}],"slug":"bapteme-nounours-rose","defaults":{"settings":{"date":"2026-11-14","time":"09:00","maps":"Cité Keur Gorgui, Dakar"}},"editCss":"","rsvp":{"form":"#rsvp","name":"#r-name","yes":"#r-yes","count":"#r-count"},title:function(t){var p=t("t54");return p?'Baptême · '+p:'Baptême';}});</script>
 <script>
 (function(){
   const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
