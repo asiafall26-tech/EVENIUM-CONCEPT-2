@@ -76,39 +76,34 @@
     ".evs-chip{position:absolute;z-index:2147482990;display:none;align-items:center;gap:7px;border:0;border-radius:999px;background:#221812;color:#fff;padding:9px 14px;" +
     "font:700 13px/1 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer}" +
     ".evs-chip.show{display:inline-flex}.evs-chip svg{width:16px;height:16px}" +
-    /* panneau de réglages */
-    ".evs-panel{position:fixed;z-index:2147482980;background:#FAF7F3;color:#221812;font:15px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;overflow-y:auto;-webkit-overflow-scrolling:touch}" +
-    ".evs-panel *{box-sizing:border-box;font-family:inherit}" +
-    /* le panneau garde son propre style, quel que soit celui des formulaires du modèle */
-    ".evs-panel label,.evs-panel label>span,.evs-panel summary,.evs-panel h4,.evs-panel p,.evs-panel small,.evs-panel button{text-transform:none!important;letter-spacing:normal!important;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif!important}" +
-    ".evs-panel input,.evs-panel textarea,.evs-panel select{border:1px solid #DCCFC3!important;border-radius:10px!important;background:#FDFBF9!important;color:#221812!important;font:16px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif!important;padding:10px 12px!important;text-transform:none!important;letter-spacing:normal!important}" +
-    ".evs-panel h4{margin:0 0 4px;font-size:16px;font-weight:700}" +
-    ".evs-panel .evs-hint{margin:0 0 14px;font-size:13px;color:#6B5A50}" +
-    ".evs-panel details{background:#fff;border:1px solid #E8DED5;border-radius:14px;margin-bottom:10px}" +
-    ".evs-panel summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:700;display:flex;justify-content:space-between;align-items:center;min-height:48px}" +
+    /* Panneau d'édition : même présentation que l'éditeur du modèle Loy (Mariage chrétien) */
+    ".evs-panel{position:fixed;z-index:2147482980;background:#FAF7F3;color:#221812;font:15px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;overflow-y:auto;-webkit-overflow-scrolling:touch;top:0;left:0;bottom:0;width:100%;padding:16px 16px 60px;text-align:left}" +
+    ".evs-panel *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif!important;text-transform:none!important;letter-spacing:normal!important;text-shadow:none!important}" +
+    ".evs-panel .ehint{font-size:13px;color:#6B5A50;margin:0 0 12px}" +
+    ".evs-panel details{background:#fff;border:1px solid #E8DED5;border-radius:14px;margin:0 0 10px}" +
+    ".evs-panel summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:700;font-size:16px;color:#221812;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px}" +
     ".evs-panel summary::-webkit-details-marker{display:none}.evs-panel summary::after{content:'+';font-size:22px;font-weight:400;color:#7d5f27}" +
     ".evs-panel details[open] summary::after{content:'–'}" +
-    ".evs-panel .evs-body{padding:2px 16px 16px;display:grid;gap:12px}" +
-    ".evs-panel label{display:grid;gap:5px}.evs-panel label>span{font-size:13px;font-weight:600;color:#5A4A40}" +
-    ".evs-panel input,.evs-panel textarea,.evs-panel select{width:100%;font-size:16px;color:#221812;background:#FDFBF9;border:1px solid #DCCFC3;border-radius:10px;padding:10px 12px;min-height:44px}" +
+    ".evs-panel .eb{padding:2px 16px 16px;display:grid;gap:12px}" +
+    ".evs-panel .ef{display:grid;gap:5px;margin:0}.evs-panel .ef>span{font-size:13px;font-weight:600;color:#5A4A40}" +
+    ".evs-panel input,.evs-panel textarea,.evs-panel select{width:100%!important;font-size:16px!important;line-height:1.4!important;color:#221812!important;background:#FDFBF9!important;border:1px solid #DCCFC3!important;border-radius:10px!important;padding:10px 12px!important;min-height:44px;margin:0!important;box-shadow:none!important}" +
     ".evs-panel textarea{min-height:76px;resize:vertical}" +
-    ".evs-panel input:focus,.evs-panel textarea:focus,.evs-panel select:focus{outline:2px solid #b08a4a;border-color:transparent}" +
-    ".evs-panel .evs-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}" +
-    ".evs-panel .evs-reset{background:none;border:0;color:#9a2b2b;font-weight:600;font-size:14px;text-decoration:underline;min-height:44px;cursor:pointer;padding:0}" +
-    ".evs-fab{position:fixed;z-index:2147482985;right:14px;bottom:18px;display:none;align-items:center;gap:8px;border:0;border-radius:999px;background:#221812;color:#fff;" +
-    "padding:12px 18px;font:700 14px/1 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.3);cursor:pointer}" +
-    ".evs-banner{position:sticky;top:0;z-index:2147482970;background:#221812;color:#f3e6cf;text-align:center;padding:9px 14px;font:600 13px/1.35 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}" +
+    ".evs-panel input:focus,.evs-panel textarea:focus,.evs-panel select:focus{outline:2px solid #b8893e!important;outline-offset:0;border-color:transparent!important}" +
+    ".evs-panel .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}" +
+    ".evs-panel .media-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}" +
+    ".evs-panel .media-row img,.evs-panel .media-row .evs-vid{width:56px;height:56px;border-radius:10px;object-fit:cover;background:#E8DED5;flex:none;display:flex;align-items:center;justify-content:center;font-size:20px}" +
+    ".evs-panel .media-name{flex:1;min-width:0;font-weight:600;font-size:14px;color:#33261F}" +
+    ".evs-panel .ebtn{border:1px solid #DCCFC3;background:#fff;border-radius:10px;min-height:40px;padding:0 12px;font-weight:600;font-size:14px;line-height:1;color:#33261F;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}" +
+    ".evs-panel .ebtn.primary{background:#7d5f27;color:#fff;border-color:#7d5f27}" +
+    ".evs-panel .reset{background:none;border:0;color:#9a2b2b;font-weight:600;font-size:14px;text-decoration:underline;min-height:44px;cursor:pointer;padding:0}" +
+    "@keyframes evsflash{0%,100%{box-shadow:0 0 0 0 rgba(184,137,62,0)}30%{box-shadow:0 0 0 6px rgba(184,137,62,.45)}}" +
+    ".evs-flash{animation:evsflash 1.2s ease 2}" +
     "@media (min-width:900px){" +
-    " html.evs-edit.evs-has-panel body{padding-left:360px!important}" +
-    " .evs-panel{top:0;left:0;bottom:0;width:360px;border-right:1px solid #E6DAD0;padding:18px 16px 40px;box-shadow:4px 0 20px rgba(0,0,0,.04)}" +
-    " .evs-panel .evs-close{display:none}" +
+    " .evs-panel{width:420px;border-right:1px solid #E6DAD0}" +
+    " html.evs-edit.evs-has-panel body{padding-left:420px!important}" +
     "}" +
-    "@media (max-width:899px){" +
-    " .evs-panel{left:0;right:0;bottom:0;max-height:78vh;border-radius:20px 20px 0 0;padding:14px 16px 28px;box-shadow:0 -12px 40px rgba(0,0,0,.25);transform:translateY(105%);transition:transform .3s ease}" +
-    " .evs-panel.open{transform:none}" +
-    " html.evs-has-panel .evs-fab{display:inline-flex}" +
-    " .evs-panel .evs-close{position:sticky;top:0;float:right;border:0;background:#EFE6DC;border-radius:999px;width:36px;height:36px;font-size:18px;cursor:pointer}" +
-    "}";
+    /* mobile : le formulaire en plein écran ; l'invitation se voit avec l'onglet « Aperçu » */
+    "@media (max-width:899px){ html.evs-has-panel body{overflow:hidden!important} }";
 
   function injectCss() {
     if (document.getElementById("evs-css")) return;
@@ -341,6 +336,7 @@
       el.setAttribute("spellcheck", "true");
       el.addEventListener("input", function () {
         state.texts[el.getAttribute("data-e")] = sanitize(el.innerHTML);
+        syncField(el.getAttribute("data-e"), el);
         clearTimeout(timer);
         timer = setTimeout(persist, 250);
       });
@@ -413,72 +409,194 @@
     });
   }
 
-  /* ---------- panneau de réglages ---------- */
+  /* ---------- panneau d'édition (présentation Loy) ---------- */
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
+  /** Texte d'un élément de la page, retours à la ligne compris */
+  function plainOf(el) {
+    var c = el.cloneNode(true);
+    Array.prototype.forEach.call(c.querySelectorAll("br"), function (br) { br.replaceWith("\n"); });
+    return (c.textContent || "").replace(/[ \t]+/g, " ").replace(/ *\n */g, "\n").trim();
+  }
+  function setPlain(el, v) {
+    el.innerHTML = esc(v).replace(/\n/g, "<br>");
+  }
+  /** Rubrique de la page qui contient un élément */
+  function sectionOf(el) {
+    var cur = el;
+    while (cur.parentElement && cur.parentElement !== document.body) {
+      if (/^(SECTION|HEADER|FOOTER|ARTICLE)$/.test(cur.tagName)) return cur;
+      var p = cur.parentElement;
+      if (p.matches && p.matches("main,.wrap,.page,.container,.content,.deck")) return cur;
+      cur = p;
+    }
+    return cur;
+  }
+  function labelOf(el) {
+    var t = el.tagName, txt = plainOf(el);
+    if (t === "TIME") return "Heure";
+    if (t === "H1") return "Titre principal";
+    if (/^H[2-6]$/.test(t)) return "Titre";
+    if (t === "A") return "Texte du lien";
+    if (t === "B" || t === "STRONG") return "Intitulé";
+    if (t === "SMALL") return "Petit texte";
+    if (t === "P" || t === "BLOCKQUOTE") return txt.length > 70 ? "Texte" : "Phrase";
+    return "Texte";
+  }
+  var snip = function (t, n) { t = String(t || "").replace(/\s+/g, " ").trim(); return t.length > n ? t.slice(0, n - 1).trim() + "…" : t; };
+  /** Rubriques du formulaire déduites de la page : un champ par texte, une ligne par photo ou vidéo */
+  function autoGroups() {
+    var groups = [], bySec = [];
+    Array.prototype.forEach.call(document.querySelectorAll("[data-e]"), function (el) {
+      var txt = plainOf(el);
+      // Unités du compte à rebours : rien à modifier
+      if (/^(jours?|heures?|min|sec|minutes?|secondes?)$/i.test(txt)) return;
+      var sec = sectionOf(el), g = null;
+      for (var i = 0; i < bySec.length; i++) if (bySec[i].sec === sec) g = bySec[i];
+      if (!g) {
+        var head = sec.querySelector("h1,h2,h3");
+        var title = head ? snip(plainOf(head), 34) : "";
+        g = { sec: sec, title: title, fields: [] };
+        bySec.push(g);
+      }
+      g.fields.push({ el: el.getAttribute("data-e"), label: labelOf(el), area: txt.length > 60 || txt.indexOf("\n") >= 0 });
+    });
+    // Rubriques sans titre : ouverture, annonce, mot de la fin
+    bySec.forEach(function (g, i) {
+      if (g.title) return;
+      g.title = i === 0 ? "Ouverture" : i === bySec.length - 1 || g.sec.tagName === "FOOTER" ? "Mot de la fin" : i <= 2 ? "Annonce" : "Rubrique " + (i + 1);
+    });
+    bySec.forEach(function (g) { groups.push({ title: g.title, fields: g.fields }); });
+    var media = document.querySelectorAll("[data-e-src]");
+    if (media.length) {
+      groups.push({
+        title: "Photos et vidéos",
+        fields: Array.prototype.map.call(media, function (m, i) {
+          var isVid = m.tagName === "VIDEO" || m.tagName === "SOURCE";
+          return { media: m.getAttribute("data-e-src"), label: isVid ? "Vidéo" : "Photo " + (i + 1) };
+        }),
+      });
+    }
+    return groups;
+  }
+  function mediaThumb(el) {
+    if (el.tagName === "IMG") return '<img alt="" src="' + esc(el.getAttribute("src")) + '">';
+    var v = el.tagName === "SOURCE" ? el.closest("video") : el;
+    var poster = v && v.getAttribute("poster");
+    return poster ? '<img alt="" src="' + esc(poster) + '">' : '<span class="evs-vid">🎬</span>';
+  }
   /**
-   * groups : [{ title, fields: [{ key, label, type: text|area|date|time|tel|number|color, placeholder, half }] }]
-   * Valeurs rangées dans state.settings ; onChange(key) met la page à jour.
+   * Panneau d'édition, même présentation que l'éditeur Loy :
+   * rubriques repliables, un champ par information, photos et vidéos à remplacer.
+   * groups : [{ title, fields: [ réglage { key, label, type, half, placeholder, help } | texte { el, label, area } | média { media, label } ] }]
    */
   function panel(groups, opts) {
     opts = opts || {};
     if (!EDIT || !state) return;
     state.settings = state.settings || {};
+    state.texts = state.texts || {};
+    state.media = state.media || {};
     injectCss();
     document.documentElement.classList.add("evs-has-panel");
     var p = document.createElement("aside");
     p.className = "evs-panel";
-    p.setAttribute("aria-label", "Réglages de l'invitation");
-    var h = '<button type="button" class="evs-close" aria-label="Fermer">✕</button>';
-    h += "<h4>Modifier en ligne</h4><p class=\"evs-hint\">" + esc(opts.hint ||
-      "Touchez un texte de l'invitation pour l'écrire directement. Touchez une photo ou une vidéo pour la remplacer. Les réglages ci-dessous mettent à jour la date, le compte à rebours et l'itinéraire.") + "</p>";
+    p.setAttribute("aria-label", "Modifier l'invitation");
+    var h = '<p class="ehint">' + esc(opts.hint || "Chaque champ modifie l'invitation en direct. Passez sur « Aperçu » pour la voir comme vos invités, puis « Sauvegarder » pour la valider.") + "</p>";
     groups.forEach(function (g, gi) {
-      h += "<details " + (gi === 0 ? "open" : "") + "><summary>" + esc(g.title) + "</summary><div class=\"evs-body\">";
+      h += "<details" + (gi === 0 ? " open" : "") + "><summary>" + esc(g.title) + '</summary><div class="eb">';
       var row = [];
       function field(f) {
-        var v = state.settings[f.key];
-        var input = f.type === "area"
-          ? '<textarea data-k="' + f.key + '" placeholder="' + esc(f.placeholder || "") + '">' + esc(v) + "</textarea>"
-          : '<input data-k="' + f.key + '" type="' + (f.type || "text") + '" value="' + esc(v) + '" placeholder="' + esc(f.placeholder || "") + '"' + (f.type === "tel" ? ' inputmode="tel"' : "") + ">";
-        return "<label><span>" + esc(f.label) + "</span>" + input + (f.help ? '<small style="color:#6B5A50;font-size:12px">' + esc(f.help) + "</small>" : "") + "</label>";
+        if (f.media) {
+          var m = document.querySelector('[data-e-src="' + f.media + '"]');
+          if (!m) return "";
+          var isVid = m.tagName === "VIDEO" || m.tagName === "SOURCE";
+          return '<div class="media-row" data-m="' + f.media + '"><span class="evs-th">' + mediaThumb(m) + '</span><span class="media-name">' + esc(f.label) +
+            '</span><button type="button" class="ebtn primary" data-pick="' + f.media + '">' + (isVid ? "Remplacer la vidéo" : "Remplacer") + "</button></div>";
+        }
+        if (f.el) {
+          var el = document.querySelector('[data-e="' + f.el + '"]');
+          if (!el) return "";
+          var v = plainOf(el);
+          var input = f.area ? '<textarea data-t="' + f.el + '">' + esc(v) + "</textarea>" : '<input type="text" data-t="' + f.el + '" value="' + esc(v) + '">';
+          return '<label class="ef"><span>' + esc(f.label) + "</span>" + input + "</label>";
+        }
+        var sv = state.settings[f.key];
+        var inp = f.type === "area"
+          ? '<textarea data-k="' + f.key + '" placeholder="' + esc(f.placeholder || "") + '">' + esc(sv) + "</textarea>"
+          : '<input data-k="' + f.key + '" type="' + (f.type || "text") + '" value="' + esc(sv) + '" placeholder="' + esc(f.placeholder || "") + '"' + (f.type === "tel" ? ' inputmode="tel"' : "") + ">";
+        return '<label class="ef"><span>' + esc(f.label) + "</span>" + inp + (f.help ? '<small class="ehint" style="margin:0">' + esc(f.help) + "</small>" : "") + "</label>";
       }
       g.fields.forEach(function (f) {
-        if (f.half) { row.push(field(f)); if (row.length === 2) { h += '<div class="evs-two">' + row.join("") + "</div>"; row = []; } }
+        if (f.half) { row.push(field(f)); if (row.length === 2) { h += '<div class="row2">' + row.join("") + "</div>"; row = []; } }
         else { if (row.length) { h += row.join(""); row = []; } h += field(f); }
       });
       if (row.length) h += row.join("");
       h += "</div></details>";
     });
-    h += '<button type="button" class="evs-reset">Revenir au modèle d\'origine</button>';
+    h += '<button type="button" class="reset">Revenir au modèle d\'origine</button>';
     p.innerHTML = h;
     document.body.appendChild(p);
 
-    var fab = document.createElement("button");
-    fab.type = "button";
-    fab.className = "evs-fab";
-    fab.innerHTML = "⚙ Réglages";
-    document.body.appendChild(fab);
-    fab.addEventListener("click", function () { p.classList.add("open"); });
-    if (window.innerWidth < 900) setTimeout(function () { toast("Touchez un texte pour l'écrire, une photo pour la changer"); }, 700);
-    p.querySelector(".evs-close").addEventListener("click", function () { p.classList.remove("open"); });
-
     var timer = null;
     p.addEventListener("input", function (e) {
-      var k = e.target.getAttribute && e.target.getAttribute("data-k");
-      if (!k) return;
-      state.settings[k] = e.target.value;
-      clearTimeout(timer);
-      timer = setTimeout(function () { persist(); if (opts.onChange) opts.onChange(k); }, 200);
+      var t = e.target;
+      var k = t.getAttribute && t.getAttribute("data-k");
+      var id = t.getAttribute && t.getAttribute("data-t");
+      if (k) {
+        state.settings[k] = t.value;
+        clearTimeout(timer);
+        timer = setTimeout(function () { persist(); if (opts.onChange) opts.onChange(k); }, 200);
+      } else if (id) {
+        var el = document.querySelector('[data-e="' + id + '"]');
+        if (!el) return;
+        setPlain(el, t.value);
+        state.texts[id] = sanitize(el.innerHTML);
+        clearTimeout(timer);
+        timer = setTimeout(persist, 250);
+      }
     });
-    p.querySelector(".evs-reset").addEventListener("click", function () {
+    // Le champ choisi est montré sur l'invitation (ordinateur)
+    p.addEventListener("focusin", function (e) {
+      var id = e.target.getAttribute && e.target.getAttribute("data-t");
+      if (!id || window.innerWidth < 900) return;
+      var el = document.querySelector('[data-e="' + id + '"]');
+      if (!el || !el.getClientRects().length) return;
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      el.classList.remove("evs-flash"); void el.offsetWidth; el.classList.add("evs-flash");
+    });
+    p.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("[data-pick]");
+      if (!b) return;
+      var id = b.getAttribute("data-pick");
+      var m = document.querySelector('[data-e-src="' + id + '"]');
+      if (!m) return;
+      var isVid = m.tagName === "VIDEO" || m.tagName === "SOURCE";
+      pickFile(isVid ? "video/*" : "image/*", isVid ? "video" : "image").then(function (url) {
+        state.media[id] = url;
+        setMedia(m, url);
+        persist();
+        var th = p.querySelector('[data-m="' + id + '"] .evs-th');
+        if (th) th.innerHTML = isVid ? '<span class="evs-vid">🎬</span>' : '<img alt="" src="' + esc(url) + '">';
+        toast(isVid ? "Vidéo remplacée" : "Photo remplacée");
+      }, function () { });
+    });
+    p.querySelector(".reset").addEventListener("click", function () {
       if (!confirm("Effacer toutes vos modifications et revenir au modèle d'origine ?")) return;
       try { localStorage.removeItem(draftKey()); } catch (e) { }
       state = null;
       location.reload();
     });
+    panelEl = p;
+  }
+  var panelEl = null;
+  /** Texte modifié directement sur la page : le champ du panneau suit */
+  function syncField(id, el) {
+    if (!panelEl) return;
+    var f = panelEl.querySelector('[data-t="' + id + '"]');
+    if (f && document.activeElement !== f) f.value = plainOf(el);
   }
 
   /* ---------- date, heure et itinéraire (réglages) ---------- */
@@ -567,15 +685,14 @@
     applyMaps();
     if (EDIT) {
       if (opts.editCss) window.EVS.editCss(opts.editCss);
-      panel(opts.panel || [
-        { title: "Date et heure", fields: [
+      // Même présentation que l'éditeur Loy : date et lieu d'abord, puis chaque rubrique de la page
+      panel((opts.panel || [
+        { title: "Date et lieu", fields: [
           { key: "date", label: "Date", type: "date", half: true },
-          { key: "time", label: "Heure de début", type: "time", half: true },
+          { key: "time", label: "Heure", type: "time", half: true },
+          { key: "maps", label: "Adresse pour l'itinéraire Google Maps", placeholder: "Ex. Cité Keur Gorgui, Dakar", help: "Ou collez un lien Google Maps." },
         ] },
-        { title: "Itinéraire", fields: [
-          { key: "maps", label: "Adresse pour Google Maps", placeholder: "Ex. Cité Keur Gorgui, Dakar", help: "Ou collez directement un lien Google Maps." },
-        ] },
-      ], { onChange: settingsChanged, hint: opts.hint });
+      ]).concat(autoGroups()), { onChange: settingsChanged, hint: opts.hint });
     }
     if (opts.rsvp) {
       // Réponse d'un invité : envoyée au site (suivi RSVP de l'organisateur)

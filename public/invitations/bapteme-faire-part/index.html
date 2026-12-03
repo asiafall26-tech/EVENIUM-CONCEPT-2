@@ -1,9 +1,30 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style id="evs-model">
-html.evs-studio-edit #editFab,html.evs-studio-edit #parentLink,html.evs-studio-edit #setupNote,html.evs-studio-edit .ed-bar .actions{display:none!important}
-html.evs-studio-edit .ed-bar h2::after{content:" · chaque champ s'affiche en direct";text-transform:none;letter-spacing:0;font-size:12px;opacity:.7}
+/* Studio Evenium : même présentation que l'éditeur Loy (rubriques repliables, panneau de 420 px) */
+html.evs-studio-edit #editFab,html.evs-studio-edit #parentLink,html.evs-studio-edit #setupNote,html.evs-studio-edit .ed-bar{display:none!important}
+html.evs-studio-edit .editor{background:#FAF7F3!important;color:#221812;left:0!important;transform:none!important;width:100%!important}
+html.evs-studio-edit .editor,html.evs-studio-edit .editor *{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;letter-spacing:normal!important;text-transform:none!important}
+html.evs-studio-edit .ed-scroll{padding:16px 16px 60px!important;font-size:15px;line-height:1.45}
+html.evs-studio-edit .evs-hint{font-size:13px;color:#6B5A50;margin:0 0 12px}
+html.evs-studio-edit details.evs-g{background:#fff;border:1px solid #E8DED5;border-radius:14px;margin:0 0 10px}
+html.evs-studio-edit details.evs-g>summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:700;font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;color:#221812}
+html.evs-studio-edit details.evs-g>summary::-webkit-details-marker{display:none}
+html.evs-studio-edit details.evs-g>summary::after{content:"+";font-size:22px;font-weight:400;color:#7d5f27}
+html.evs-studio-edit details.evs-g[open]>summary::after{content:"–"}
+html.evs-studio-edit details.evs-g>fieldset{border:0!important;margin:0!important;padding:2px 16px 16px!important;display:grid;gap:12px}
+html.evs-studio-edit details.evs-g>fieldset>legend{display:none}
+html.evs-studio-edit .editor label{font-size:13px!important;font-weight:600!important;color:#5A4A40!important;margin:0 0 5px;display:block}
+html.evs-studio-edit .editor label.check{display:flex;font-size:15px!important;color:#221812!important}
+html.evs-studio-edit .editor input[type=text],html.evs-studio-edit .editor input[type=date],html.evs-studio-edit .editor input[type=time],html.evs-studio-edit .editor input[type=tel],html.evs-studio-edit .editor textarea,html.evs-studio-edit .editor select{width:100%;font-size:16px!important;line-height:1.4;color:#221812;background:#FDFBF9!important;border:1px solid #DCCFC3!important;border-radius:10px!important;padding:10px 12px!important;min-height:44px}
+html.evs-studio-edit .editor textarea{min-height:76px}
+html.evs-studio-edit .editor input:focus,html.evs-studio-edit .editor textarea:focus{outline:2px solid #b8893e;border-color:transparent!important}
+html.evs-studio-edit .editor .help{font-size:13px!important;color:#6B5A50!important;margin:0}
+html.evs-studio-edit .editor .item{border:1px solid #EDE3DA;border-radius:12px;padding:12px;background:#FDFBF9;display:grid;gap:10px}
+html.evs-studio-edit .editor .add,html.evs-studio-edit .editor .mini,html.evs-studio-edit .editor .pick{border:1px solid #DCCFC3;background:#fff;border-radius:10px;min-height:40px;padding:0 12px;font-weight:600;font-size:14px;color:#33261F;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+html.evs-studio-edit .editor .add{width:100%;border-style:dashed;min-height:46px}
+html.evs-studio-edit .editor .pick{background:#7d5f27;border-color:#7d5f27;color:#fff}
 @media (min-width:900px){
-  html.evs-studio-edit .editor{left:0!important;transform:none!important;width:400px!important;border-right:1px solid var(--line);box-shadow:4px 0 20px rgba(0,0,0,.06)}
-  html.evs-studio-edit body{padding-left:400px}
+  html.evs-studio-edit .editor{width:420px!important;border-right:1px solid #E6DAD0}
+  html.evs-studio-edit body{padding-left:420px}
 }
 </style>
 </head><body>
@@ -1194,6 +1215,29 @@ if (window.EVS && EVS.EDIT) {
   try { showNames(); } catch (e) {}
   openEditor();
   if (innerWidth >= 900) body.style.overflow = '';
+  // Rubriques repliables (comme l'éditeur Loy), refaites à chaque reconstruction du formulaire
+  (function () {
+    var opened = null;
+    function wrap() {
+      if (!edForm.querySelector(':scope > fieldset')) return;
+      if (!edForm.querySelector('.evs-hint')) { var hint = document.createElement('p'); hint.className = 'evs-hint'; hint.textContent = "Chaque champ modifie l'invitation en direct. Passez sur « Aperçu » pour la voir comme vos invités, puis « Sauvegarder » pour la valider."; edForm.prepend(hint); }
+      var fs = edForm.querySelectorAll(':scope > fieldset');
+      if (opened === null) opened = [];
+      fs.forEach(function (f, i) {
+        var title = (f.querySelector('legend') || {}).textContent || 'Rubrique';
+        var d = document.createElement('details');
+        d.className = 'evs-g';
+        if (opened.length ? opened.indexOf(title) >= 0 : i === 0) d.open = true;
+        d.addEventListener('toggle', function () { opened = Array.prototype.filter.call(edForm.querySelectorAll('details.evs-g'), function (x) { return x.open; }).map(function (x) { return x.querySelector('summary').textContent; }); });
+        var s = document.createElement('summary');
+        s.textContent = title;
+        f.replaceWith(d);
+        d.append(s, f);
+      });
+    }
+    new MutationObserver(wrap).observe(edForm, { childList: true });
+    wrap();
+  })();
 }
 </script>
 </body></html>
