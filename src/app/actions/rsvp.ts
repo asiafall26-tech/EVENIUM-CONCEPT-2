@@ -2,6 +2,7 @@
 
 import { getSupabaseAdmin } from "@/utils/supabase/admin";
 import { notifyRsvpReceived } from "@/lib/notifications/notifyTargetUser";
+import { toE164 } from "@/lib/phone";
 
 export interface GuestRsvpInput {
   eventId: string;
@@ -24,10 +25,22 @@ export async function submitGuestRsvpAction(input: GuestRsvpInput) {
     };
 
     if (input.email && input.email.trim()) row.email = input.email.trim();
-    if (input.telephone && input.telephone.trim()) row.telephone = input.telephone.trim();
+    // Numéro au format international (+221…) : c'est lui qui rattache une réponse à un invité de la liste
+    const phone = toE164(input.telephone);
+    if (phone) row.telephone = phone;
+    else if (input.telephone && input.telephone.trim()) row.telephone = input.telephone.trim();
 
-    // 1. Si un guestId est spécifié (lien personnel d'un invité importé)
-    if (input.guestId) {
+    // Réponse depuis le lien général : on retrouve l'invité de la liste qui a ce numéro
+    let targetId = input.guestId || null;
+    if (!targetId && phone) {
+      const { data: list } = await admin.from("guests").select("id, telephone").eq("event_id", input.eventId);
+      const match = (list || []).find((g: { id: string; telephone: string | null }) => toE164(g.telephone) === phone);
+      if (match) targetId = match.id;
+    }
+
+    // 1. Invité déjà dans la liste (lien personnel ou numéro reconnu)
+    if (targetId) {
+      input = { ...input, guestId: targetId };
       // Récupérer le message existant pour préserver le tag de groupe si présent
       let finalMessage = input.message && input.message.trim() ? input.message.trim() : null;
       try {

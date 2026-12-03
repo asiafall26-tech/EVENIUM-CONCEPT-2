@@ -22,6 +22,7 @@ import { isCustomModelId } from "@/lib/customModels";
 import { sendRsvpPushAction } from "@/app/actions/notify";
 import { submitGuestRsvpAction } from "@/app/actions/rsvp";
 import { markGuestOpenedAction } from "@/app/actions/guestsImport";
+import { askRsvp } from "@/components/invitations/RsvpDialog";
 import { CheckCircle, XCircle, Users, Phone, Mail, User, Loader2, Music, MapPin, Clock, Camera, Navigation, Gift, Car, Hotel, Info } from "lucide-react";
 
 const FadeInScroll = ({ children, delay = 0 }: { children: React.ReactNode, delay?: number }) => (
@@ -96,21 +97,31 @@ export default function InvitePage({ params }: { params: Promise<{ id: string }>
 
   const isStatic = event.format === "Carte" || event.format === "Statique";
 
-  const saveRsvp = async (rsvp: RsvpPayload & { email?: string }) => {
-    const res = await submitGuestRsvpAction({
-      eventId: event.id,
-      guestId: guestId || null,
-      nom: rsvp.name,
-      email: rsvp.email,
-      telephone: rsvp.phone,
-      nombre_accompagnants: rsvp.attending ? Math.max(0, rsvp.guests - 1) : 0,
-      statut_rsvp: rsvp.attending ? "Confirmé" : "Refusé",
-      message: rsvp.message || null,
+  // Messages de remerciement choisis par l'organisateur (tableau de bord › Réponses)
+  const thanks = (event.invitation_content as any)?.thanks ?? null;
+
+  // Toute réponse passe par la boîte de dialogue : numéro avec indicatif obligatoire, puis remerciement
+  const saveRsvp = (rsvp: RsvpPayload & { email?: string }) =>
+    askRsvp({
+      attending: rsvp.attending,
+      name: rsvp.name,
+      knownPhone: rsvp.phone || formData.telephone,
+      thanks,
+      eventName: event.name,
+      submit: async (phone) => {
+        const res = await submitGuestRsvpAction({
+          eventId: event.id,
+          guestId: guestId || null,
+          nom: rsvp.name,
+          email: rsvp.email,
+          telephone: phone,
+          nombre_accompagnants: rsvp.attending ? Math.max(0, rsvp.guests - 1) : 0,
+          statut_rsvp: rsvp.attending ? "Confirmé" : "Refusé",
+          message: rsvp.message || null,
+        });
+        if (!res.success) throw new Error(res.error || "RSVP");
+      },
     });
-    if (!res.success) {
-      console.error("submitGuestRsvpAction error:", res.error);
-    }
-  };
 
   if (event.invitation_model_id === VELOURS_MODEL_ID) {
     const customContent = event.invitation_content?.values ?? event.invitation_content;
@@ -191,20 +202,17 @@ export default function InvitePage({ params }: { params: Promise<{ id: string }>
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      const res = await submitGuestRsvpAction({
-        eventId: event.id,
-        guestId: guestId || null,
-        nom: formData.nom,
+      await saveRsvp({
+        name: formData.nom,
         email: formData.email,
-        telephone: formData.telephone,
-        nombre_accompagnants: Number(formData.nombre_accompagnants),
-        statut_rsvp: formData.statut_rsvp as "Confirmé" | "Refusé",
-        message: formData.message || null,
+        phone: formData.telephone,
+        attending: formData.statut_rsvp === "Confirmé",
+        guests: Number(formData.nombre_accompagnants) + 1,
+        message: formData.message || "",
       });
-      if (!res.success) throw new Error(res.error);
       setRsvpSuccess(true);
-    } catch (err) {
-      alert("Une erreur est survenue lors de la confirmation.");
+    } catch {
+      // réponse annulée ou non enregistrée : la boîte de dialogue l'a indiqué
     } finally {
       setIsSubmitting(false);
     }

@@ -30,6 +30,8 @@ import WhatsAppShareWidget from "@/components/invitations/WhatsAppShareWidget";
 import { downloadGuestTemplateExcel, parseGuestFile, exportGuestsToExcel, extractGroupAndWish, formatMsgWithGroup, normalizePhoneNumber, ParsedGuestRow } from "@/lib/guestImportUtils";
 import { updateGuestStatusAction, deleteGuestAction, sendBulkEmailInvitationsAction } from "@/app/actions/guestsImport";
 import { GuestImportModal } from "@/components/dashboard/GuestImportModal";
+import ContactsImportModal from "@/components/dashboard/ContactsImportModal";
+import RsvpThanksCard from "@/components/dashboard/RsvpThanksCard";
 
 export default function InvitationsDashboardPage({
   params,
@@ -149,6 +151,7 @@ export default function InvitationsDashboardPage({
   // Excel Import & Modals
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  const [isContactsOpen, setIsContactsOpen] = useState(false);
   const [parsedImportGuests, setParsedImportGuests] = useState<ParsedGuestRow[]>([]);
   const [importFileName, setImportFileName] = useState("");
   const [isBulkEmailModalOpen, setIsBulkEmailModalOpen] = useState(false);
@@ -648,8 +651,16 @@ export default function InvitationsDashboardPage({
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-gray-100 pb-4">
           <h2 className="font-serif text-xl sm:text-2xl text-gray-900">Invités</h2>
 
-          {/* Boutons d'action principaux (Excel, Import, Export, Ajout) */}
+          {/* Boutons d'action principaux (Contacts, Excel, Import, Export, Ajout) */}
           <div className="flex items-center gap-2 flex-wrap">
+            <button
+              type="button"
+              onClick={() => setIsContactsOpen(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-black hover:bg-neutral-800 text-[#f0d999] text-xs font-bold transition-all shadow-sm cursor-pointer"
+            >
+              <UserPlus size={14} />
+              <span>Ajouter mes contacts</span>
+            </button>
             <button
               type="button"
               onClick={downloadGuestTemplateExcel}
@@ -984,6 +995,9 @@ export default function InvitationsDashboardPage({
           )}
         </div>
       </section>
+
+      {/* Messages affichés à l'invité dès qu'il répond */}
+      <RsvpThanksCard eventId={id} />
 
       {/* 3. LIVRE D'OR · VŒUX & MOTS DOUX REÇUS DES CONVIVES */}
       <section id="livredor" className="bg-gradient-to-br from-[#1c1209] via-[#24170d] to-[#140b06] text-[#f7eedc] rounded-3xl border border-[#c9a45e]/40 shadow-xl p-5 sm:p-7 relative overflow-hidden space-y-5">
@@ -1582,6 +1596,15 @@ export default function InvitationsDashboardPage({
           </div>
         </div>
       )}
+
+      {/* Import des contacts du téléphone (répertoire, .vcf, .csv, liste collée) */}
+      <ContactsImportModal
+        isOpen={isContactsOpen}
+        onClose={() => setIsContactsOpen(false)}
+        eventId={id}
+        existingPhones={guestsList.map((g) => g.telephone)}
+        onImported={() => fetchGuestsData()}
+      />
 
       {/* Modal d'import Excel / CSV */}
       <GuestImportModal

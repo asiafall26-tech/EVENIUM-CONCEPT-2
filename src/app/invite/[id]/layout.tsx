@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { getSupabaseAdmin } from "@/utils/supabase/admin";
+import { RsvpDialogHost } from "@/components/invitations/RsvpDialog";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -116,5 +117,11 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 export default function InviteLayout({ children }: Props) {
-  return <>{children}</>;
+  return (
+    <>
+      {children}
+      {/* Réponse d'un invité : numéro avec indicatif, puis message de remerciement de l'hôte (tous les modèles) */}
+      <RsvpDialogHost />
+    </>
+  );
 }

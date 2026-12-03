@@ -3,6 +3,8 @@
 import { getSupabaseAdmin } from "@/utils/supabase/admin";
 import { revalidatePath } from "next/cache";
 import { formatMsgWithGroup } from "@/lib/guestImportUtils";
+import { toE164 } from "@/lib/phone";
+import { createClient as createServerClient } from "@/utils/supabase/server";
 
 export interface ImportGuestItem {
   fullName: string;
@@ -20,12 +22,25 @@ export async function importGuestsAction(eventId: string, guests: ImportGuestIte
       return { success: false, error: "Aucun invité à importer" };
     }
 
+    // Seul l'organisateur de l'événement (ou un admin) peut y ajouter des invités
+    const supabase = await createServerClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return { success: false, error: "Connectez-vous pour importer des invités." };
+    const [{ data: ev }, { data: profile }] = await Promise.all([
+      admin.from("events").select("client_id").eq("id", eventId).maybeSingle(),
+      admin.from("profiles").select("role").eq("id", user.id).maybeSingle(),
+    ]);
+    if (!ev || (ev.client_id !== user.id && profile?.role !== "admin")) {
+      return { success: false, error: "Cet événement ne vous appartient pas." };
+    }
+
     const rowsToInsert = guests.map((g) => {
       const messageField = formatMsgWithGroup(g.groupe, null);
       return {
         event_id: eventId,
         nom: g.fullName.trim() || "Invité",
-        telephone: g.telephone?.trim() || null,
+        // Format international (+221…) : la réponse de l'invité sera rattachée par ce numéro
+        telephone: toE164(g.telephone) || g.telephone?.trim() || null,
         email: g.email?.trim() ? g.email.trim().toLowerCase() : null,
         statut_rsvp: "Non envoyé",
         nombre_accompagnants: Math.max(0, Number(g.nombre_accompagnants) || 0),

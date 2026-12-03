@@ -48,7 +48,7 @@ export default function CustomGuestInvitation({ modelId, eventId, values, isStat
         onRsvp={async (r) => {
           await onRsvp({
             name: r.name,
-            phone: "",
+            phone: r.phone || "",
             attending: r.attending,
             guests: r.attending ? Math.max(1, r.guests) : 0,
             message: r.message,

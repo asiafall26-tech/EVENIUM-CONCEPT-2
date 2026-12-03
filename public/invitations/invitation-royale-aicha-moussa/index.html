@@ -1036,7 +1036,7 @@ form.addEventListener("submit", ev => {
   if ($("#fPhone").value.trim() && !validIntl(phone)){ toast("Vérifiez votre numéro et l'indicatif"); $("#fPhone").focus(); return; }
   const msg = form.msg.value.trim();
   window.dispatchEvent(new CustomEvent("invitation:rsvp", { detail: { name, phone: phone ? "+" + phone : "", attending: yes, events: yes ? picks : [], message: msg, at: new Date().toISOString() } }));
-  EVS.rsvp({ name, attending: yes, guests: yes ? Math.max(1, ...picks.map(p => p.count)) : 0, message: [msg, picks.map(p => p.title + " (" + p.when + ") : " + p.count).join(" · "), phone ? "Tél. " + pretty(phone) : ""].filter(Boolean).join("\n") });
+  EVS.rsvp({ name, attending: yes, guests: yes ? Math.max(1, ...picks.map(p => p.count)) : 0, message: [msg, picks.map(p => p.title + " (" + p.when + ") : " + p.count).join(" · "), phone ? "Tél. " + pretty(phone) : ""].filter(Boolean).join("\n"), phone: phone ? "+" + phone : "" });
   const couple = `${CONFIG.couple.bride} & ${CONFIG.couple.groom}`;
   const lines = yes ? [`Bonjour, je confirme ma présence au mariage de ${couple}.`, `Nom : ${name}`, ...picks.map(p => `• ${p.title} (${p.when}) : ${p.count} ${p.count > 1 ? "personnes" : "personne"}`)]
                     : [`Bonjour, je ne pourrai malheureusement pas assister au mariage de ${couple}.`, `Nom : ${name}`];

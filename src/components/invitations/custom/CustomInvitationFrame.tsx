@@ -40,6 +40,8 @@ export interface ModelRsvp {
   attending: boolean;
   guests: number;
   message: string;
+  /** Numéro saisi dans le formulaire du modèle (facultatif) */
+  phone?: string;
 }
 
 /** Modèle importé affiché dans un cadre, alimenté par messages (public/ev-runtime.js). */
@@ -112,6 +114,7 @@ export default function CustomInvitationFrame({ model, values, eventId, pick, on
           attending: !!r.attending,
           guests: Math.max(0, Math.min(50, Number(r.guests) || 0)),
           message: String(r.message ?? "").slice(0, 2000),
+          phone: String(r.phone ?? "").slice(0, 40),
         };
         (save && rsvp.name ? save(rsvp) : Promise.resolve()).then(
           () => post({ type: "ev:rsvp-result", id: m.id, ok: true }),

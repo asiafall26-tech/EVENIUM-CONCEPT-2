@@ -885,7 +885,7 @@ deck.addEventListener("submit", ev => {
   /* Réponse enregistrée par Evenium (suivi RSVP de l'organisateur) */
   const guests = yes ? Math.max(1, ...picks.map(p => p.count)) : 0;
   const detail = yes ? picks.map(p => `${p.title} (${p.when}) : ${p.count}`).join(" · ") : "";
-  toParent({ type: "ev:rsvp", id: "loy-" + Date.now(), rsvp: { name, attending: yes, guests, message: [msg, detail, phone ? "Tél. " + pretty(phone) : ""].filter(Boolean).join("\n") } });
+  toParent({ type: "ev:rsvp", id: "loy-" + Date.now(), rsvp: { name, attending: yes, guests, message: [msg, detail, phone ? "Tél. " + pretty(phone) : ""].filter(Boolean).join("\n"), phone: phone ? "+" + phone : "" } });
   const couple = `${CONFIG.couple.bride} & ${CONFIG.couple.groom}`;
   const lines = yes ? [`Bonjour, je confirme ma présence au mariage de ${couple}.`, `Nom : ${name}`, ...picks.map(p => `• ${p.title} (${p.when}) : ${p.count} ${p.count > 1 ? "personnes" : "personne"}`)]
                     : [`Bonjour, je ne pourrai malheureusement pas assister au mariage de ${couple}.`, `Nom : ${name}`];

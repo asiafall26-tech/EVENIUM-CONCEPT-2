@@ -312,6 +312,7 @@
         attending: !!r.attending,
         guests: r.attending ? Math.max(1, Number(r.guests) || 1) : 0,
         message: String(r.message || "").slice(0, 2000),
+        phone: String(r.phone || "").slice(0, 40),
       },
     });
   }
