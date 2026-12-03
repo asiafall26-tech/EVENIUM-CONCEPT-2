@@ -861,6 +861,8 @@
 
   // Capture des soumissions de formulaire RSVP pour les transmettre à Evenium
   document.addEventListener("submit", function (e) {
+    // Modèle relié par le kit studio (public/ev-studio.js) : il envoie lui-même la réponse, sans doublon
+    if (window.__evOwnRsvp) return;
     var form = e.target;
     if (!form || !form.id || (form.id.toLowerCase().indexOf("rsvp") === -1 && form.id.toLowerCase().indexOf("presence") === -1)) return;
     try {

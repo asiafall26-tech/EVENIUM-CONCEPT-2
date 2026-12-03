@@ -72,11 +72,38 @@ export const BUILTIN_CUSTOM_MODELS: CustomModelRow[] = [
   },
 ];
 
+/** Lot du 03/12/26 : baptêmes + invitation royale (public/invitations/<slug>, reliés par public/ev-studio.js) */
+const LOT_031226: { slug: string; name: string; cover: string; events: string[] }[] = [
+  { slug: "bapteme-lumiere-de-nour", name: "Baptême · Lumière de Nour", cover: "/invitations/bapteme-lumiere-de-nour/assets/debut.jpg", events: ["Baptême"] },
+  { slug: "bapteme-ngente-dore", name: "Baptême · Ngénte Doré", cover: "/invitations/bapteme-ngente-dore/ngente-debut.jpg", events: ["Baptême"] },
+  { slug: "bapteme-noir-or", name: "Baptême · Noir & Or", cover: "/invitations/bapteme-noir-or/ecrin-debut.jpg", events: ["Baptême"] },
+  { slug: "bapteme-nounours-bleu", name: "Baptême · Nounours Bleu", cover: "/invitations/bapteme-nounours-bleu/debut-garcon.jpg", events: ["Baptême"] },
+  { slug: "bapteme-nounours-rose", name: "Baptême · Nounours Rose", cover: "/invitations/bapteme-nounours-rose/debut.jpg", events: ["Baptême"] },
+  { slug: "bapteme-faire-part", name: "Baptême · Faire-part", cover: "/invitations/bapteme-faire-part/assets/debut.jpg", events: ["Baptême"] },
+  { slug: "invitation-royale-aicha-moussa", name: "Invitation royale · Aïcha & Moussa", cover: "/invitations/invitation-royale-aicha-moussa/media/religieux.jpg", events: ["Mariage"] },
+];
+BUILTIN_CUSTOM_MODELS.push(
+  ...LOT_031226.map((m) => ({
+    slug: m.slug,
+    name: m.name,
+    entry: "index.html",
+    fields: [],
+    content: {},
+    draft_content: null,
+    cover_url: m.cover,
+    invitation_type: "animée" as InvitationKind,
+    event_types: m.events,
+    status: "published" as CustomStatus,
+    updated_at: "2026-12-03T12:00:00.000Z",
+    published_at: "2026-12-03T12:00:00.000Z",
+  }))
+);
+
 /**
  * Modèles qui embarquent leur propre éditeur complet (mode ?studio=1) :
  * le studio du site n'affiche alors qu'une barre « Modifier en ligne · Aperçu · Sauvegarder ».
  */
-export const NATIVE_STUDIO_SLUGS = [LOY_SLUG];
+export const NATIVE_STUDIO_SLUGS = [LOY_SLUG, ...LOT_031226.map((m) => m.slug)];
 export const hasNativeStudio = (slug?: string | null) => !!slug && NATIVE_STUDIO_SLUGS.includes(slug);
 /** Brouillon local du studio natif (à effacer une fois l'invitation achetée) */
 export const nativeStudioDraftKey = (slug: string) => `evenium-${slug}-draft-v1`;

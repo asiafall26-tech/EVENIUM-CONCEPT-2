@@ -886,13 +886,20 @@ function CreateExpressStudioContent({
         const txt = { ...(val.texts || {}) };
         // Modèle à éditeur intégré : noms, date et lieu lus dans sa configuration
         const cfg = val.config;
+        // Modèles reliés par public/ev-studio.js : titre, date, heure et lieu calculés par le modèle
+        const meta = cfg && typeof cfg === "object" ? cfg.meta : null;
+        if (meta && typeof meta === "object") {
+          if (!txt.title && typeof meta.title === "string" && meta.title.trim()) txt.title = meta.title.trim();
+          if (!val.date && typeof meta.date === "string" && meta.date) val.date = meta.time ? `${meta.date}T${meta.time}` : meta.date;
+          if (!txt.venue && typeof meta.location === "string" && meta.location) txt.venue = meta.location;
+        }
         if (cfg && typeof cfg === "object" && cfg.couple && Array.isArray(cfg.events) && cfg.events.length) {
           const first = [...cfg.events].sort((a: any, b: any) => String(a.datetime).localeCompare(String(b.datetime)))[0];
           if (!txt.n1 && cfg.couple.bride) txt.n1 = cfg.couple.bride;
           if (!txt.n2 && cfg.couple.groom) txt.n2 = cfg.couple.groom;
           if (!val.date && first?.datetime) val.date = String(first.datetime);
           if (!txt.venue && first?.place) txt.venue = first.place;
-          if (!txt.city && (first?.address || cfg.opening?.city)) txt.city = first.address || cfg.opening.city;
+          if (!meta && !txt.city && (first?.address || cfg.opening?.city)) txt.city = first.address || cfg.opening.city;
         }
         // Prénoms du couple : chercher n1/n2 (Redesign Fatou & Ibrahima), pA/pB, partnerA/partnerB, prenom1/prenom2, mariee/marie
         const pA = txt.n1 || txt.pA || txt.partnerA || txt.prenom1 || txt.mariee || val.n1 || val.partnerA || val.celebrant || '';
