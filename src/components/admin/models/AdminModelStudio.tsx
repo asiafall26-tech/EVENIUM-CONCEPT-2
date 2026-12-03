@@ -88,7 +88,14 @@ export default function AdminModelStudio({ model, onClose, onSave, onPublish }: 
 
   return (
     <div className="fixed inset-0 z-[120] bg-[#0e0a08] flex flex-col">
-      <header className="shrink-0 bg-[#13090C] border-b border-black/50 px-2.5 sm:px-5 py-2.5 flex items-center gap-2 sm:gap-3">
+      <header
+        className="shrink-0 bg-[#13090C] border-b border-black/50 px-2.5 sm:px-5 flex items-center gap-2 sm:gap-3"
+        style={{
+          paddingTop: "max(env(safe-area-inset-top, 0px), 10px)",
+          paddingBottom: "10px",
+          minHeight: "calc(3.5rem + env(safe-area-inset-top, 0px))",
+        }}
+      >
         <button
           type="button"
           onClick={close}

@@ -7,63 +7,62 @@ import {
   Home,
   Calendar,
   FileText,
-  Store,
   Users,
   Wallet,
   MessageSquare,
-  PieChart,
   Settings,
   Bell,
   Music,
   Brush,
-  Megaphone,
-  Tag
 } from "lucide-react";
 import { SidebarHeading, sidebarIconClass, sidebarLinkClass } from "./layout/DashboardFrame";
 import { getAdminAlertsAndAutoTerminate } from "@/app/admin/admin-actions";
 import { badgeLabel, useBadgeStore } from "@/store/BadgeStore";
 
+type NavItem = {
+  name: string;
+  href: string;
+  icon: typeof Home;
+  badge?: string;
+  urgent?: boolean;
+};
+
 export function AdminSidebarNav({ dark = true }: { dark?: boolean }) {
   const pathname = usePathname();
   const unreadCount = useBadgeStore((s) => s.unreadMessages);
   const pendingSupport = useBadgeStore((s) => s.pendingSupport);
-  const newPrestataires = useBadgeStore((s) => s.newPrestataires);
   const [alertsCount, setAlertsCount] = useState(0);
 
   useEffect(() => {
     async function loadData() {
       try {
-        // Fetch active alerts count (reminders + auto-closures)
         const res = await getAdminAlertsAndAutoTerminate();
-        if (res.stats) {
-          setAlertsCount(res.stats.urgentReminders);
-        }
-      } catch (_) { }
+        if (res.stats) setAlertsCount(res.stats.urgentReminders);
+      } catch { }
     }
     loadData();
   }, []);
 
-  const links: { name: string; href: string; icon: typeof Home; badge?: string; urgent?: boolean }[] = [
+  const primaryLinks: NavItem[] = [
     { name: "Tableau de bord", href: "/admin", icon: Home },
-    { name: "Alertes & Rappels", href: "/admin/alertes", icon: Bell, badge: badgeLabel(alertsCount) },
     { name: "Événements", href: "/admin/evenements", icon: Calendar },
-    { name: "Support & Tickets", href: "/admin/support", icon: FileText, badge: badgeLabel(pendingSupport), urgent: true },
-    { name: "Prestataires", href: "/admin/prestataires", icon: Store, badge: badgeLabel(newPrestataires), urgent: true },
-    { name: "Publicité & Boosts", href: "/admin/promotions", icon: Megaphone },
-    { name: "Utilisateurs", href: "/admin/utilisateurs", icon: Users },
-    { name: "Finances & Revenus", href: "/admin/budget", icon: Wallet },
-    { name: "Messages", href: "/admin/messages", icon: MessageSquare, badge: badgeLabel(unreadCount), urgent: true },
-    { name: "Messages d'envoi", href: "/admin/messages-templates", icon: MessageSquare },
     { name: "Studio des modèles", href: "/admin/modeles", icon: Brush },
     { name: "Banque de sons", href: "/admin/sons", icon: Music },
-    { name: "Rapports", href: "/admin/rapports", icon: PieChart },
+  ];
+
+  const managementLinks: NavItem[] = [
+    { name: "Utilisateurs", href: "/admin/utilisateurs", icon: Users },
+    { name: "Revenus", href: "/admin/budget", icon: Wallet },
+    { name: "Support", href: "/admin/support", icon: FileText, badge: badgeLabel(pendingSupport), urgent: true },
+    { name: "Messages", href: "/admin/messages", icon: MessageSquare, badge: badgeLabel(unreadCount), urgent: true },
+    { name: "Alertes", href: "/admin/alertes", icon: Bell, badge: badgeLabel(alertsCount) },
     { name: "Paramètres", href: "/admin/settings", icon: Settings },
   ];
 
-  return (
-    <nav className="space-y-1.5">
-      <SidebarHeading dark={dark}>Administration</SidebarHeading>
-      {links.map((link) => {
+  const renderGroup = (title: string, items: NavItem[]) => (
+    <div className="space-y-1">
+      <SidebarHeading dark={dark}>{title}</SidebarHeading>
+      {items.map((link) => {
         const isActive = pathname === link.href;
         return (
           <Link
@@ -77,37 +76,46 @@ export function AdminSidebarNav({ dark = true }: { dark?: boolean }) {
                 : sidebarLinkClass(isActive, false)
             }
           >
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 min-w-0">
               <link.icon
-                size={19}
+                size={18}
                 strokeWidth={1.7}
                 className={
                   dark
                     ? isActive
                       ? "text-[#241b13] shrink-0"
-                      : "text-[#b8924a] shrink-0 group-hover:text-white transition-colors"
+                      : "text-[#b8924a] shrink-0"
                     : sidebarIconClass(isActive, false)
                 }
               />
-              <span>{link.name}</span>
+              <span className="truncate">{link.name}</span>
             </div>
             {link.badge && (
               <span
                 aria-label={`${link.badge} en attente`}
-                className={`min-w-[20px] text-center text-[10px] font-bold px-2 py-0.5 rounded-full ${isActive
-                    ? 'bg-[#241b13] text-[#b8924a]'
+                className={`min-w-[20px] text-center text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                  isActive
+                    ? "bg-[#241b13] text-[#b8924a]"
                     : link.urgent
-                      ? 'bg-[#E53935] text-white shadow-sm shadow-red-900/40 animate-in zoom-in'
+                      ? "bg-[#E53935] text-white shadow-sm"
                       : dark
-                        ? 'bg-[#b8924a]/25 text-[#d9c08c]'
-                        : 'bg-[#b8924a]/20 text-[#8f6f33]'
-                  }`}>
+                        ? "bg-[#b8924a]/25 text-[#d9c08c]"
+                        : "bg-[#b8924a]/20 text-[#8f6f33]"
+                }`}
+              >
                 {link.badge}
               </span>
             )}
           </Link>
         );
       })}
+    </div>
+  );
+
+  return (
+    <nav className="space-y-5">
+      {renderGroup("Principal", primaryLinks)}
+      {renderGroup("Gestion", managementLinks)}
     </nav>
   );
 }

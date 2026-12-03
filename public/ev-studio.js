@@ -64,8 +64,8 @@
 
   /* ---------- styles du kit (studio uniquement) ---------- */
   var CSS =
-    ".evs-toast{position:fixed;z-index:2147483000;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;max-width:92vw;" +
-    "background:#221812;color:#fff;border-radius:999px;padding:10px 18px;font:600 14px/1.3 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:.25s}" +
+    ".evs-toast{position:fixed;z-index:2147483000;left:50%;bottom:calc(74px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;max-width:92vw;" +
+    "background:#221812;color:#fff;border-radius:999px;padding:10px 18px;font:600 13.5px/1.3 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.28);transition:.25s;text-align:center}" +
     ".evs-toast.show{opacity:1;transform:translateX(-50%)}" +
     ".evs-busy{position:fixed;z-index:2147483001;left:50%;top:14px;transform:translateX(-50%);display:none;align-items:center;gap:10px;background:#221812;color:#fff;border-radius:999px;" +
     "padding:9px 16px;font:600 13px/1.2 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.25)}" +
@@ -76,9 +76,10 @@
     "html.evs-edit [data-e]:hover{outline-color:#b08a4a;background-color:rgba(232,207,143,.14)}" +
     "html.evs-edit [data-e]:focus{outline:2px solid #b08a4a;background-color:rgba(232,207,143,.18)}" +
     "html.evs-edit [data-e-src]{cursor:pointer}" +
-    ".evs-chip{position:absolute;z-index:2147482990;display:none;align-items:center;gap:7px;border:0;border-radius:999px;background:#221812;color:#fff;padding:9px 14px;" +
+    ".evs-chip{position:absolute;z-index:2147482970;display:none;align-items:center;gap:7px;border:0;border-radius:999px;background:#221812;color:#fff;padding:9px 14px;" +
     "font:700 13px/1 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer}" +
     ".evs-chip.show{display:inline-flex}.evs-chip svg{width:16px;height:16px}" +
+    "@media (max-width:899px){html.evs-has-ed .evs-chip,html.evs-has-ed-np .evs-chip,html.evs-has-panel .evs-chip{display:none!important}}" +
     /* Panneau d'édition : même présentation que l'éditeur du modèle Loy (Mariage chrétien) */
     ".evs-panel{position:fixed;z-index:2147482980;background:#FAF7F3;color:#221812;font:15px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;overflow-y:auto;-webkit-overflow-scrolling:touch;top:0;left:0;bottom:0;width:100%;padding:16px 16px 60px;text-align:left}" +
     ".evs-panel *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif!important;text-transform:none!important;letter-spacing:normal!important;text-shadow:none!important}" +
@@ -208,29 +209,77 @@
       img.src = url;
     });
   }
+  var lastUploadedName = "";
+  function safeJson(r) {
+    return r.text().then(function (txt) {
+      try { return JSON.parse(txt || "{}"); } catch (e) { return { error: r.status === 413 ? "Fichier trop volumineux" : "" }; }
+    });
+  }
+  function directSignedUpload(f, kind, folder) {
+    var ct = f.type || (kind === "audio" ? "audio/mpeg" : kind === "video" ? "video/mp4" : "image/jpeg");
+    return fetch("/api/upload/sign", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        filename: f.name || ("media." + (kind === "audio" ? "mp3" : kind === "video" ? "mp4" : "jpg")),
+        contentType: ct,
+        folder: folder,
+        size: f.size,
+        kind: kind,
+      }),
+    })
+      .then(function (r) {
+        return safeJson(r).then(function (j) {
+          if (!r.ok || !j.signedUrl || !j.publicUrl) throw new Error(j.error || "Préparation de l'envoi impossible");
+          return j;
+        });
+      })
+      .then(function (signed) {
+        return fetch(signed.signedUrl, {
+          method: "PUT",
+          headers: {
+            "Content-Type": signed.contentType || ct,
+            "x-upsert": "true",
+          },
+          body: f,
+        }).then(function (putRes) {
+          if (!putRes.ok) throw new Error("Échec de l'envoi du fichier (" + putRes.status + ")");
+          return signed.publicUrl;
+        });
+      });
+  }
   function upload(file, kind) {
-    kind = kind || (/^video\//.test(file.type) ? "video" : /^audio\//.test(file.type) ? "audio" : "image");
+    kind = kind || (/^video\//.test(file.type) ? "video" : /^audio\//.test(file.type) || /\.(mp3|m4a|wav|aac|ogg|flac|webm|weba)$/i.test(file.name || "") ? "audio" : "image");
     var max = LIMITS[kind] || 25;
     if (file.size > max * 1024 * 1024) {
       toast("Fichier trop lourd (" + max + " Mo maximum)");
       return Promise.reject(new Error("size"));
     }
+    lastUploadedName = String(file.name || "").replace(/\.[^.]+$/, "").trim();
     setBusy(1);
+    var folder = slug.replace(/[^a-z0-9-]/g, "").slice(0, 40) || "modeles";
     return (kind === "image" ? shrinkImage(file) : Promise.resolve(file))
       .then(function (f) {
+        // Audio, vidéo ou fichiers > 3,5 Mo : envoi direct par URL signée Supabase (évite la limite 4,5 Mo de Vercel et l'erreur Safari)
+        if (kind === "audio" || kind === "video" || f.size > 3.5 * 1024 * 1024) {
+          return directSignedUpload(f, kind, folder);
+        }
         var fd = new FormData();
         fd.append("file", f);
-        fd.append("folder", slug.replace(/[^a-z0-9-]/g, "").slice(0, 40) || "modeles");
-        return fetch("/api/upload", { method: "POST", body: fd });
-      })
-      .then(function (r) {
-        return r.json().then(function (j) {
-          if (!r.ok || !j.url) throw new Error(j.error || "upload");
-          return j.url;
-        });
+        fd.append("folder", folder);
+        return fetch("/api/upload", { method: "POST", body: fd })
+          .then(function (r) {
+            return safeJson(r).then(function (j) {
+              if (!r.ok || !j.url) throw new Error(j.error || "Envoi impossible, réessayez");
+              return j.url;
+            });
+          });
       })
       .catch(function (err) {
-        if (!err || err.message !== "size") toast(err && err.message && err.message !== "upload" ? err.message : "Envoi impossible, réessayez");
+        if (!err || err.message !== "size") {
+          var msg = (err && err.message && !/expected pattern/i.test(err.message)) ? err.message : "Envoi impossible, vérifiez le format du fichier";
+          toast(msg);
+        }
         throw err;
       })
       .finally(function () { setBusy(-1); });
@@ -392,7 +441,11 @@
     }
     document.addEventListener("pointerdown", function (e) {
       if (e.target === chip || chip.contains(e.target)) return;
-      if (e.target.closest && e.target.closest(".evs-panel,.evs-fab,[data-e]")) { chip.classList.remove("show"); return; }
+      if (window.innerWidth < 900 && (document.documentElement.classList.contains("evs-has-ed") || document.documentElement.classList.contains("evs-has-ed-np") || document.documentElement.classList.contains("evs-has-panel"))) {
+        chip.classList.remove("show");
+        return;
+      }
+      if (e.target.closest && e.target.closest(".evs-panel,.evs-ed-host,.evs-fab,[data-e]")) { chip.classList.remove("show"); return; }
       var m = mediaAt(e.clientX, e.clientY);
       if (m) place(m); else chip.classList.remove("show");
     }, true);
@@ -809,20 +862,41 @@
     return fetch("/api/music-library").then(function (r) { return r.json(); }).then(function (j) { library = j.tracks || []; return library; }).catch(function () { library = []; return library; });
   }
   var MUSIC_CSS =
-    ".evs-music{display:grid;gap:10px}.evs-music .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}" +
-    ".evs-music .nm{flex:1 1 100%;font-weight:600;font-size:14px;color:#33261F;overflow-wrap:anywhere}" +
-    ".evs-music .eb2{border:1px solid #DCCFC3;background:#fff;border-radius:10px;min-height:40px;padding:0 12px;font-weight:600;font-size:14px;line-height:1;color:#33261F;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}" +
-    ".evs-music .eb2.primary{background:#7d5f27;color:#fff;border-color:#7d5f27}.evs-music .eb2.danger{color:#9a2b2b}" +
-    ".evs-music .seg{display:grid;gap:6px;background:#FDFBF9;border:1px solid #EDE3DA;border-radius:12px;padding:10px 12px}" +
-    ".evs-music .seg label{display:grid;grid-template-columns:42px 1fr 44px;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#5A4A40;margin:0}" +
-    ".evs-music .seg input[type=range]{width:100%;accent-color:#7d5f27;min-height:0;padding:0;border:0;background:none}" +
-    ".evs-music .seg output{font-variant-numeric:tabular-nums;text-align:right;color:#33261F}" +
-    ".evs-music .hint{font-size:12.5px;color:#6B5A50;margin:0}" +
-    ".evs-music .lib{display:grid;gap:6px;max-height:300px;overflow-y:auto;border:1px solid #EDE3DA;border-radius:12px;padding:8px;background:#fff}" +
-    ".evs-music .lib input{width:100%;border:1px solid #DCCFC3;border-radius:10px;padding:9px 11px;font-size:15px}" +
-    ".evs-music .tr{display:flex;align-items:center;gap:8px;padding:6px;border-radius:10px}.evs-music .tr:hover{background:#FAF7F3}" +
-    ".evs-music .tr span{flex:1;min-width:0;font-size:13.5px;color:#221812;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
-    ".evs-music .tr button{flex:none}" +
+    ".evs-music{display:grid;gap:12px;min-width:0;max-width:100%}" +
+    ".evs-music>*{min-width:0;max-width:100%}" +
+    ".evs-music .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}" +
+    ".evs-music .eb2{border:1px solid #DCCFC3;background:#fff;border-radius:999px;min-height:38px;padding:0 14px;font-weight:600;font-size:13.5px;line-height:1;color:#33261F;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;white-space:nowrap}" +
+    ".evs-music .eb2.primary{background:#7d5f27;color:#fff;border-color:#7d5f27}.evs-music .eb2.danger{color:#9a2b2b;border-color:#ead0d0}" +
+    ".evs-music .hint{font-size:12.5px;color:#6B5A50;margin:0;line-height:1.45}" +
+    /* Lecteur audio ajustable façon onde sonore */
+    ".evs-player{background:linear-gradient(160deg,#24170e 0%,#140d07 100%);color:#fbf3e4;border-radius:16px;padding:14px;display:grid;gap:12px;border:1px solid rgba(212,175,55,.35);box-shadow:0 12px 28px -14px rgba(0,0,0,.6);min-width:0;max-width:100%}" +
+    ".evs-phead{display:flex;align-items:center;gap:10px;min-width:0}" +
+    ".evs-pplay{width:42px;height:42px;border-radius:50%;border:0;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;color:#170f09;background:linear-gradient(135deg,#f3dfaa,#c9a04e);box-shadow:0 6px 16px -6px rgba(212,175,55,.6)}" +
+    ".evs-pmeta{flex:1;min-width:0;display:grid;gap:2px}" +
+    ".evs-ptitle{font-weight:700;font-size:14px;color:#fbf3e4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
+    ".evs-pbadge{font-size:12px;color:#e7c97f;font-variant-numeric:tabular-nums}" +
+    ".evs-wave{position:relative;height:68px;border-radius:12px;background:rgba(255,248,235,.06);border:1px solid rgba(255,248,235,.1);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}" +
+    ".evs-bars{position:absolute;inset:10px 8px;display:flex;align-items:center;justify-content:space-between;gap:2px;pointer-events:none}" +
+    ".evs-bars i{display:block;flex:1;border-radius:999px;background:rgba(255,248,235,.22);transition:background .12s}" +
+    ".evs-bars i.in{background:linear-gradient(180deg,#f5dfaa,#c9a04e)}" +
+    ".evs-sel{position:absolute;top:0;bottom:0;background:rgba(212,175,55,.16);border-top:2px solid #e7c97f;border-bottom:2px solid #e7c97f;cursor:grab;touch-action:none}" +
+    ".evs-sel:active{cursor:grabbing}" +
+    ".evs-h{position:absolute;top:0;bottom:0;width:28px;display:flex;align-items:center;justify-content:center;cursor:ew-resize;touch-action:none;z-index:3}" +
+    ".evs-h.l{left:-14px}.evs-h.r{right:-14px}" +
+    ".evs-h span{width:12px;height:38px;border-radius:6px;background:linear-gradient(180deg,#fff6dc,#d4af57);box-shadow:0 2px 8px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}" +
+    ".evs-h span::after{content:'';width:2px;height:14px;border-radius:2px;background:#3a2614}" +
+    ".evs-head{position:absolute;top:4px;bottom:4px;width:2px;background:#ffffff;box-shadow:0 0 8px rgba(255,255,255,.9);border-radius:2px;pointer-events:none;z-index:2;display:none}" +
+    ".evs-head.on{display:block}" +
+    ".evs-ptimes{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11.5px;color:rgba(251,243,228,.7);font-variant-numeric:tabular-nums}" +
+    ".evs-ptimes strong{color:#f5dfaa;font-weight:700}" +
+    /* Banque de sons lisible sur tous les écrans (bouton Choisir toujours visible) */
+    ".evs-music .lib{display:grid;gap:6px;max-height:310px;overflow-y:auto;overflow-x:hidden;border:1px solid #E5D9CC;border-radius:14px;padding:10px;background:#fff;min-width:0;max-width:100%}" +
+    ".evs-music .lib input{width:100%;min-width:0;border:1px solid #DCCFC3;border-radius:10px;padding:9px 12px;font-size:15px}" +
+    ".evs-music .tr{display:flex;align-items:center;gap:8px;padding:7px 6px;border-radius:12px;min-width:0;max-width:100%;border:1px solid transparent}.evs-music .tr:hover{background:#FAF7F3}" +
+    ".evs-music .tr.active{background:#FAF4EA;border-color:#DEC594}" +
+    ".evs-music .tr .tplay{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;flex:none;font-size:13px}" +
+    ".evs-music .tr .tname{flex:1 1 0;min-width:0;font-size:13.5px;font-weight:500;color:#221812;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}" +
+    ".evs-music .tr .tpick{flex:none;min-height:34px;padding:0 12px;font-size:12.5px;border-radius:999px}" +
     ".evs-mbtn{position:fixed;z-index:2147482900;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(34,24,18,.72);color:#fff;display:none;align-items:center;justify-content:center;font-size:18px;cursor:pointer;backdrop-filter:blur(6px)}" +
     ".evs-mbtn.show{display:flex}.evs-mbtn.off{opacity:.55}";
   function musicCss() {
@@ -830,47 +904,163 @@
     var st = document.createElement("style"); st.id = "evs-music-css"; st.textContent = MUSIC_CSS;
     (document.head || document.documentElement).appendChild(st);
   }
+  /** Profil d'onde sonore harmonieux (40 barres) généré depuis le nom du morceau */
+  var WAVE_COUNT = 40;
+  function waveHeights(seedStr) {
+    var seed = 17;
+    for (var i = 0; i < seedStr.length; i++) seed = (seed * 31 + seedStr.charCodeAt(i)) % 9973;
+    var out = [];
+    for (var j = 0; j < WAVE_COUNT; j++) {
+      seed = (seed * 16807) % 2147483647;
+      var env = 0.45 + 0.55 * Math.sin(((j + 1) / (WAVE_COUNT + 1)) * Math.PI);
+      var h = Math.round((24 + ((seed % 64) * env)));
+      out.push(Math.max(18, Math.min(96, h)));
+    }
+    return out;
+  }
   /**
-   * Bloc « Musique » monté dans container.
-   * get() → { url, name, start, end } ; set(music) enregistre (url vide = pas de musique).
+   * Bloc « Musique » monté dans container :
+   * Banque de sons + import direct + lecteur d'onde sonore ajustable (poignées Début/Fin + glissement de l'extrait).
    */
   function musicEditor(container, get, set) {
     musicCss();
     var preview = new Audio();
     preview.preload = "metadata";
     segment(preview, get);
-    var duration = 0, showLib = false, query = "", previewing = null;
-    preview.addEventListener("loadedmetadata", function () { duration = isFinite(preview.duration) ? preview.duration : 0; render(); });
-    preview.addEventListener("pause", function () { if (!previewing) return; render(); });
+    var duration = 0, showLib = false, query = "", previewing = null, dragging = null, rafHead = null;
     var cur = function () { return get() || {}; };
-    function setSrc() { var m = cur(); if (m.url && preview.getAttribute("src") !== m.url) { duration = 0; preview.src = m.url; preview.load(); } if (!m.url) { preview.pause(); preview.removeAttribute("src"); } }
+    function totalSec() {
+      var m = cur();
+      return Math.max(duration || 0, Number(m.end) || 0, (Number(m.start) || 0) + 5, 30);
+    }
+    function updateHead() {
+      var head = container.querySelector(".evs-head");
+      if (!head) return;
+      if (preview.paused || previewing) {
+        head.classList.remove("on");
+        return;
+      }
+      var tot = totalSec();
+      var pct = Math.max(0, Math.min(100, (preview.currentTime / tot) * 100));
+      head.style.left = pct.toFixed(2) + "%";
+      head.classList.add("on");
+      rafHead = requestAnimationFrame(updateHead);
+    }
+    preview.addEventListener("loadedmetadata", function () {
+      duration = isFinite(preview.duration) ? preview.duration : 0;
+      render();
+    });
+    preview.addEventListener("play", function () {
+      if (rafHead) cancelAnimationFrame(rafHead);
+      rafHead = requestAnimationFrame(updateHead);
+      if (!previewing) updatePlayBtn();
+    });
+    preview.addEventListener("pause", function () {
+      if (rafHead) { cancelAnimationFrame(rafHead); rafHead = null; }
+      updateHead();
+      if (previewing) render(); else updatePlayBtn();
+    });
+    function updatePlayBtn() {
+      var pb = container.querySelector(".evs-pplay");
+      if (pb) pb.textContent = !preview.paused && !previewing ? "❚❚" : "▶";
+    }
+    function setSrc() {
+      var m = cur();
+      if (m.url && preview.getAttribute("src") !== m.url) {
+        duration = 0;
+        preview.src = m.url;
+        preview.load();
+      }
+      if (!m.url) {
+        preview.pause();
+        preview.removeAttribute("src");
+      }
+    }
+    function paintWave(st, en, tot) {
+      var effEnd = en > st ? Math.min(en, tot) : tot;
+      var p1 = Math.max(0, Math.min(100, (st / tot) * 100));
+      var p2 = Math.max(p1 + 2, Math.min(100, (effEnd / tot) * 100));
+      var sel = container.querySelector(".evs-sel");
+      if (sel) {
+        sel.style.left = p1.toFixed(2) + "%";
+        sel.style.width = (p2 - p1).toFixed(2) + "%";
+      }
+      var bars = container.querySelectorAll(".evs-bars i");
+      for (var i = 0; i < bars.length; i++) {
+        var bp = ((i + 0.5) / bars.length) * 100;
+        bars[i].classList.toggle("in", bp >= p1 && bp <= p2);
+      }
+      var badge = container.querySelector(".evs-pbadge");
+      if (badge) {
+        var spanSec = Math.max(1, Math.round(effEnd - st));
+        badge.textContent = fmtT(st) + " – " + (en ? fmtT(effEnd) : "fin") + " · " + spanSec + " s";
+      }
+      var tm = container.querySelector(".evs-trange");
+      if (tm) tm.innerHTML = "Début <strong>" + fmtT(st) + "</strong> · Fin <strong>" + (en ? fmtT(effEnd) : "fin") + "</strong>";
+    }
     function render() {
       var m = cur(), h = '<div class="evs-music">';
       if (m.url) {
-        var max = Math.max(duration || 0, Number(m.end) || 0, (Number(m.start) || 0) + 1, 30);
-        var st = Number(m.start) || 0, en = Number(m.end) || 0;
-        h += '<div class="row"><span class="nm">♪ ' + esc(m.name || "Ma musique") + "</span>" +
-          '<button type="button" class="eb2 primary" data-a="play">' + (!preview.paused ? "Pause" : "Écouter l'extrait") + "</button>" +
-          '<button type="button" class="eb2" data-a="lib">Changer</button>' +
-          '<button type="button" class="eb2" data-a="up">Importer</button>' +
-          '<button type="button" class="eb2 danger" data-a="del">Retirer</button></div>';
-        h += '<div class="seg"><p class="hint">Partie du morceau jouée en boucle :</p>' +
-          '<label>Début<input type="range" min="0" max="' + Math.floor(max) + '" step="1" value="' + Math.floor(st) + '" data-r="start"><output>' + fmtT(st) + "</output></label>" +
-          '<label>Fin<input type="range" min="0" max="' + Math.floor(max) + '" step="1" value="' + Math.floor(en || max) + '" data-r="end"><output>' + (en ? fmtT(en) : "fin") + "</output></label></div>";
+        var tot = totalSec();
+        var st = Math.max(0, Number(m.start) || 0);
+        var en = Number(m.end) || 0;
+        var effEnd = en > st ? Math.min(en, tot) : tot;
+        var p1 = Math.max(0, Math.min(100, (st / tot) * 100));
+        var p2 = Math.max(p1 + 2, Math.min(100, (effEnd / tot) * 100));
+        var spanSec = Math.max(1, Math.round(effEnd - st));
+        var hs = waveHeights(m.name || m.url);
+        var barsHtml = hs.map(function (bh, idx) {
+          var bp = ((idx + 0.5) / hs.length) * 100;
+          return '<i class="' + (bp >= p1 && bp <= p2 ? "in" : "") + '" style="height:' + bh + '%"></i>';
+        }).join("");
+
+        h += '<div class="evs-player">' +
+          '<div class="evs-phead">' +
+            '<button type="button" class="evs-pplay" data-a="play" aria-label="Lire ou mettre en pause">' + (!preview.paused && !previewing ? "❚❚" : "▶") + '</button>' +
+            '<div class="evs-pmeta">' +
+              '<span class="evs-ptitle">♪ ' + esc(m.name || "Ma musique") + '</span>' +
+              '<span class="evs-pbadge">' + fmtT(st) + ' – ' + (en ? fmtT(effEnd) : "fin") + ' · ' + spanSec + ' s</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="evs-wave" data-wave="1">' +
+            '<div class="evs-bars">' + barsHtml + '</div>' +
+            '<div class="evs-head' + (!preview.paused && !previewing ? " on" : "") + '"></div>' +
+            '<div class="evs-sel" data-drag="move" style="left:' + p1.toFixed(2) + '%;width:' + (p2 - p1).toFixed(2) + '%">' +
+              '<div class="evs-h l" data-drag="start" title="Ajuster le début"><span></span></div>' +
+              '<div class="evs-h r" data-drag="end" title="Ajuster la fin"><span></span></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="evs-ptimes">' +
+            '<span>0:00</span>' +
+            '<span class="evs-trange">Début <strong>' + fmtT(st) + '</strong> · Fin <strong>' + (en ? fmtT(effEnd) : "fin") + '</strong></span>' +
+            '<span>' + (duration ? fmtT(duration) : fmtT(tot)) + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<p class="hint">Glissez les poignées dorées ou la zone centrale pour choisir l\'extrait joué en boucle.</p>' +
+        '<div class="row">' +
+          '<button type="button" class="eb2 primary" data-a="lib">' + (showLib ? "Fermer la banque" : "Changer de son") + '</button>' +
+          '<button type="button" class="eb2" data-a="up">Importer un son</button>' +
+          '<button type="button" class="eb2 danger" data-a="del">Retirer</button>' +
+        '</div>';
       } else {
-        h += '<p class="hint">Ajoutez une musique : elle démarre au premier geste de l\'invité.</p><div class="row">' +
+        h += '<p class="hint">Ajoutez une musique : choisissez un morceau dans la banque ou importez le vôtre, puis découpez l\'extrait voulu.</p><div class="row">' +
           '<button type="button" class="eb2 primary" data-a="lib">Banque de sons Evenium</button>' +
           '<button type="button" class="eb2" data-a="up">Importer un son</button></div>';
       }
       if (showLib) {
-        h += '<div class="lib"><input type="search" placeholder="Rechercher un morceau" data-q value="' + esc(query) + '">';
+        h += '<div class="lib"><input type="search" placeholder="Rechercher un morceau…" data-q value="' + esc(query) + '">';
         if (!library) h += '<p class="hint">Chargement…</p>';
         else {
           var q = query.trim().toLowerCase();
           var list = library.filter(function (t) { return !q || t.title.toLowerCase().indexOf(q) >= 0; });
-          if (!list.length) h += '<p class="hint">Aucun morceau.</p>';
+          if (!list.length) h += '<p class="hint">Aucun morceau trouvé.</p>';
           list.slice(0, 60).forEach(function (t) {
-            h += '<div class="tr"><button type="button" class="eb2" data-t="' + esc(t.id) + '" data-a="try">' + (previewing === t.id ? "■" : "▶") + "</button><span>" + esc(t.title) + '</span><button type="button" class="eb2 primary" data-t="' + esc(t.id) + '" data-a="pick">Choisir</button></div>';
+            var isCur = m.url && m.url === t.url;
+            h += '<div class="tr' + (isCur ? " active" : "") + '">' +
+              '<button type="button" class="eb2 tplay" data-t="' + esc(t.id) + '" data-a="try" aria-label="Écouter">' + (previewing === t.id ? "■" : "▶") + '</button>' +
+              '<span class="tname" data-t="' + esc(t.id) + '" data-a="pick" title="' + esc(t.title) + '">' + esc(t.title) + '</span>' +
+              '<button type="button" class="eb2 primary tpick" data-t="' + esc(t.id) + '" data-a="pick">' + (isCur ? "Actif" : "Choisir") + '</button>' +
+            '</div>';
           });
         }
         h += "</div>";
@@ -879,16 +1069,95 @@
       container.innerHTML = h;
     }
     var trackOf = function (id) { return (library || []).filter(function (t) { return t.id === id; })[0]; };
+
+    // Glisser les poignées Début / Fin ou déplacer toute la fenêtre sur la forme d'onde
+    container.addEventListener("pointerdown", function (e) {
+      var dragEl = e.target.closest && e.target.closest("[data-drag]");
+      var wave = container.querySelector("[data-wave]");
+      if (!dragEl || !wave) return;
+      e.preventDefault();
+      e.stopPropagation();
+      var mode = dragEl.getAttribute("data-drag");
+      var rect = wave.getBoundingClientRect();
+      if (!rect.width) return;
+      var m = cur();
+      var tot = totalSec();
+      var st0 = Math.max(0, Number(m.start) || 0);
+      var en0 = Number(m.end) > st0 ? Math.min(Number(m.end), tot) : tot;
+      dragging = {
+        mode: mode,
+        rect: rect,
+        tot: tot,
+        startX: e.clientX,
+        st0: st0,
+        en0: en0,
+        st: st0,
+        en: Number(m.end) || 0,
+      };
+      try { dragEl.setPointerCapture(e.pointerId); } catch (x) { }
+    });
+    container.addEventListener("pointermove", function (e) {
+      if (!dragging) return;
+      e.preventDefault();
+      var d = dragging;
+      var ratio = Math.max(0, Math.min(1, (e.clientX - d.rect.left) / d.rect.width));
+      var secAt = Math.round(ratio * d.tot);
+      var minSpan = Math.min(5, Math.max(2, Math.round(d.tot * 0.05)));
+      var st = d.st0, en = d.en0;
+      if (d.mode === "start") {
+        st = Math.max(0, Math.min(secAt, en - minSpan));
+      } else if (d.mode === "end") {
+        en = Math.max(st + minSpan, Math.min(d.tot, secAt));
+      } else {
+        var deltaSec = Math.round(((e.clientX - d.startX) / d.rect.width) * d.tot);
+        var span = d.en0 - d.st0;
+        st = Math.max(0, Math.min(d.tot - span, d.st0 + deltaSec));
+        en = st + span;
+      }
+      d.st = st;
+      d.en = en >= d.tot - 1 ? 0 : en;
+      paintWave(d.st, d.en, d.tot);
+    });
+    function endDrag() {
+      if (!dragging) return;
+      var d = dragging;
+      dragging = null;
+      var m = cur();
+      set({ url: m.url, name: m.name, start: d.st, end: d.en });
+      if (!preview.paused && !previewing) {
+        try { preview.currentTime = d.st; } catch (x) { }
+      }
+    }
+    container.addEventListener("pointerup", endDrag);
+    container.addEventListener("pointercancel", endDrag);
+
     container.addEventListener("click", function (e) {
       var b = e.target.closest && e.target.closest("[data-a]");
       if (!b) return;
       e.preventDefault();
       var a = b.getAttribute("data-a"), m = cur();
-      if (a === "play") { previewing = null; setSrc(); if (preview.paused) { try { preview.currentTime = Number(m.start) || 0; } catch (x) { } preview.play().catch(function () { }); } else preview.pause(); setTimeout(render, 50); return; }
+      if (a === "play") {
+        previewing = null;
+        setSrc();
+        if (preview.paused) {
+          try { preview.currentTime = Number(m.start) || 0; } catch (x) { }
+          preview.play().catch(function () { });
+        } else {
+          preview.pause();
+        }
+        setTimeout(updatePlayBtn, 50);
+        return;
+      }
       if (a === "del") { preview.pause(); set({ url: "", name: "", start: 0, end: 0 }); setSrc(); render(); return; }
       if (a === "lib") { showLib = !showLib; render(); loadLibrary().then(render); return; }
       if (a === "up") {
-        pickFile("audio/*", "audio").then(function (url) { set({ url: url, name: "Ma musique", start: 0, end: 0 }); showLib = false; setSrc(); render(); toast("Musique ajoutée"); }, function () { });
+        pickFile("audio/*,.mp3,.m4a,.wav,.aac,.ogg,.flac", "audio").then(function (url) {
+          set({ url: url, name: lastUploadedName || "Ma musique", start: 0, end: 0 });
+          showLib = false;
+          setSrc();
+          render();
+          toast("Musique ajoutée");
+        }, function () { });
         return;
       }
       var t = trackOf(b.getAttribute("data-t"));
@@ -901,23 +1170,25 @@
         render();
         return;
       }
-      if (a === "pick") { preview.pause(); previewing = null; set({ url: t.url, name: t.title, start: t.start || 0, end: t.end || 0 }); showLib = false; setSrc(); render(); toast("Musique choisie"); }
+      if (a === "pick") {
+        preview.pause();
+        previewing = null;
+        set({ url: t.url, name: t.title, start: t.start || 0, end: t.end || 0 });
+        showLib = false;
+        setSrc();
+        render();
+        toast("Morceau sélectionné — ajustez l'extrait ci-dessus");
+      }
     });
     container.addEventListener("input", function (e) {
       var t = e.target;
-      if (t.hasAttribute("data-q")) { query = t.value; var pos = t.selectionStart; render(); var q = container.querySelector("[data-q]"); if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch (x) { } } return; }
-      var k = t.getAttribute && t.getAttribute("data-r");
-      if (!k) return;
-      var m = cur(), v = Number(t.value) || 0, max = Number(t.max) || 0;
-      var next = { url: m.url, name: m.name, start: Number(m.start) || 0, end: Number(m.end) || 0 };
-      if (k === "start") { next.start = v; if (next.end && next.end <= v) next.end = Math.min(max, v + 5); }
-      else next.end = v >= max ? 0 : Math.max(v, next.start + 1);
-      set(next);
-      var out = t.parentNode.querySelector("output");
-      if (out) out.textContent = k === "end" && !next.end ? "fin" : fmtT(k === "start" ? next.start : next.end);
-    });
-    container.addEventListener("change", function (e) {
-      if (e.target.getAttribute && e.target.getAttribute("data-r")) { if (!preview.paused) { try { preview.currentTime = Number(cur().start) || 0; } catch (x) { } } render(); }
+      if (t.hasAttribute("data-q")) {
+        query = t.value;
+        var pos = t.selectionStart;
+        render();
+        var q = container.querySelector("[data-q]");
+        if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch (x) { } }
+      }
     });
     setSrc();
     render();
@@ -969,7 +1240,8 @@
     ".evs-ed .st button.on{background:#221812;border-color:#221812;color:#fff}.evs-ed .st button.on i{background:#c9a560;color:#221812}" +
     ".evs-ed .bd{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 16px 24px}" +
     ".evs-ed h3{margin:0 0 4px;font-size:20px;font-weight:700;color:#221812}.evs-ed .lead{margin:0 0 16px;font-size:13.5px;color:#6B5A50}" +
-    ".evs-ed .card{background:#fff;border:1px solid #E8DED5;border-radius:14px;padding:14px 16px 16px;margin:0 0 12px;display:grid;gap:12px}" +
+    ".evs-ed .card{background:#fff;border:1px solid #E8DED5;border-radius:14px;padding:14px 16px 16px;margin:0 0 12px;display:grid;gap:12px;min-width:0;max-width:100%}" +
+    ".evs-ed .card>*{min-width:0;max-width:100%}" +
     ".evs-ed details.card{padding:0;display:block}.evs-ed details.card>summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:700;font-size:15.5px;display:flex;justify-content:space-between;align-items:center;gap:10px}" +
     ".evs-ed details.card>summary::-webkit-details-marker{display:none}.evs-ed details.card>summary::after{content:'+';font-size:22px;font-weight:400;color:#7d5f27}.evs-ed details.card[open]>summary::after{content:'–'}" +
     ".evs-ed details.card>.in{padding:0 16px 16px;display:grid;gap:12px}" +
@@ -990,8 +1262,8 @@
     ".evs-ed .it>summary::-webkit-details-marker{display:none}.evs-ed .it>summary .n{width:24px;height:24px;border-radius:50%;background:#221812;color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}" +
     ".evs-ed .it>summary .s{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.evs-ed .it>summary::after{content:'›';font-size:20px;color:#9b8b7d;transition:transform .2s}.evs-ed .it[open]>summary::after{transform:rotate(90deg)}" +
     ".evs-ed .it>.in{padding:2px 12px 12px;display:grid;gap:10px}.evs-ed .it .ops{display:flex;gap:6px;flex-wrap:wrap;padding-top:4px;border-top:1px dashed #E3D7CC;margin-top:2px}" +
-    ".evs-ed .ft{flex:none;display:flex;justify-content:space-between;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid #E8DED5;background:#fff}" +
-    ".evs-ed .ft .b{min-height:44px;padding:0 16px}.evs-ed .done{font-size:13px;color:#2e7d32;font-weight:600;align-self:center}" +
+    ".evs-ed .ft{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid #E8DED5;background:#fff}" +
+    ".evs-ed .ft .b{min-height:42px;padding:0 14px;white-space:nowrap;flex:none}.evs-ed .done{font-size:12.5px;color:#2e7d32;font-weight:600;text-align:right;line-height:1.25;min-width:0}" +
     ".evs-ed .reset{background:none;border:0;color:#9a2b2b;font-weight:600;font-size:13.5px;text-decoration:underline;cursor:pointer;padding:6px 0}" +
     "@media (min-width:900px){.evs-ed{width:420px;border-right:1px solid #E6DAD0}}";
   var ED_PAGE_CSS = ".evs-ed-host{all:initial}" +
@@ -1108,7 +1380,7 @@
       if (cur === steps.length - 1) h += '<button type="button" class="reset">Revenir au modèle d\'origine</button>';
       h += "</div>";
       h += '<div class="ft">' + (cur > 0 ? '<button type="button" class="b" data-go="-1">← Précédent</button>' : "<span></span>") +
-        (cur < steps.length - 1 ? '<button type="button" class="b pr" data-go="1">' + esc(steps[cur + 1].title) + " →</button>" : '<span class="done">✓ Tout est prêt : Aperçu, puis Sauvegarder</span>') + "</div>";
+        (cur < steps.length - 1 ? '<button type="button" class="b pr" data-go="1">' + esc(steps[cur + 1].title) + " →</button>" : '<span class="done">✓ Prêt · Aperçu puis Sauvegarder</span>') + "</div>";
       root.innerHTML = h;
       Array.prototype.forEach.call(root.querySelectorAll("[data-mus]"), function (box) {
         var e = reg[Number(box.getAttribute("data-mus"))];
