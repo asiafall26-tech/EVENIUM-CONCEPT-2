@@ -73,7 +73,7 @@ export const BUILTIN_CUSTOM_MODELS: CustomModelRow[] = [
 ];
 
 /** Lot du 03/12/26 : baptêmes + invitation royale (public/invitations/<slug>, reliés par public/ev-studio.js) */
-const LOT_031226: { slug: string; name: string; cover: string; events: string[] }[] = [
+const LOT_031226: { slug: string; name: string; cover: string; events: string[]; kind?: InvitationKind }[] = [
   { slug: "bapteme-lumiere-de-nour", name: "Baptême · Lumière de Nour", cover: "/invitations/bapteme-lumiere-de-nour/assets/debut.jpg", events: ["Baptême"] },
   { slug: "bapteme-ngente-dore", name: "Baptême · Ngénte Doré", cover: "/invitations/bapteme-ngente-dore/ngente-debut.jpg", events: ["Baptême"] },
   { slug: "bapteme-noir-or", name: "Baptême · Noir & Or", cover: "/invitations/bapteme-noir-or/ecrin-debut.jpg", events: ["Baptême"] },
@@ -81,6 +81,10 @@ const LOT_031226: { slug: string; name: string; cover: string; events: string[] 
   { slug: "bapteme-nounours-rose", name: "Baptême · Nounours Rose", cover: "/invitations/bapteme-nounours-rose/debut.jpg", events: ["Baptême"] },
   { slug: "bapteme-faire-part", name: "Baptême · Faire-part", cover: "/invitations/bapteme-faire-part/assets/debut.jpg", events: ["Baptême"] },
   { slug: "invitation-royale-aicha-moussa", name: "Invitation royale · Aïcha & Moussa", cover: "/invitations/invitation-royale-aicha-moussa/media/religieux.jpg", events: ["Mariage"] },
+  // Rendez-vous (formule Couple) et vœux
+  { slug: "rdv-brunch-signature", name: "Rendez-vous · Le Brunch Signature", cover: "/invitations/rdv-brunch-signature/media/terrasse.jpg", events: ["Couple", "Brunch"], kind: "couple" },
+  { slug: "rdv-rendez-vous-surprise", name: "Rendez-vous surprise", cover: "/invitations/rdv-rendez-vous-surprise/pique-nique.jpg", events: ["Couple"], kind: "couple" },
+  { slug: "voeux-anniversaire-princesse", name: "Vœux · Joyeux anniversaire ma princesse", cover: "/invitations/voeux-anniversaire-princesse/photo1.jpg", events: ["Anniversaire"], kind: "voeu" },
 ];
 BUILTIN_CUSTOM_MODELS.push(
   ...LOT_031226.map((m) => ({
@@ -91,7 +95,7 @@ BUILTIN_CUSTOM_MODELS.push(
     content: {},
     draft_content: null,
     cover_url: m.cover,
-    invitation_type: "animée" as InvitationKind,
+    invitation_type: (m.kind ?? "animée") as InvitationKind,
     event_types: m.events,
     status: "published" as CustomStatus,
     updated_at: "2026-12-03T12:00:00.000Z",

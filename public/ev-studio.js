@@ -1521,6 +1521,40 @@
     "colon": function (v) { return esc(normTime(v)); },
   };
 
+  /**
+   * Photos et vidéos d'un modèle piloté par sa propre configuration :
+   * defs : [{ key, sel, label, kind }] ; get() → objet { clé: adresse } rangé dans la configuration du modèle.
+   * Renvoie { apply(), fields() } : fields() alimente l'étape « Photos & vidéos » de l'éditeur.
+   */
+  function bindMedia(defs, get) {
+    defs.forEach(function (d) {
+      Array.prototype.forEach.call(document.querySelectorAll(d.sel), function (el) { el.setAttribute("data-mk", d.key); if (!el.hasAttribute("data-mk-src")) el.setAttribute("data-mk-src", el.getAttribute("src") || ""); });
+    });
+    function apply() {
+      var m = get() || {};
+      defs.forEach(function (d) {
+        var u = m[d.key];
+        if (!u) return;
+        Array.prototype.forEach.call(document.querySelectorAll('[data-mk="' + d.key + '"]'), function (el) { setMedia(el, u); });
+      });
+    }
+    apply();
+    return {
+      apply: apply,
+      fields: function () {
+        return defs.map(function (d) {
+          var first = function () { return document.querySelector('[data-mk="' + d.key + '"]'); };
+          return {
+            type: "media", kind: d.kind || "image", label: d.label,
+            poster: function () { var el = first(); return (get() || {})[d.key] ? "" : el && el.getAttribute("poster"); },
+            get: function () { var el = first(); return (get() || {})[d.key] || (el && el.getAttribute("data-mk-src")) || ""; },
+            set: function (url) { var m = get(); if (!m || !url) return; m[d.key] = url; apply(); },
+          };
+        });
+      },
+    };
+  }
+
   window.EVS = {
     STUDIO: STUDIO,
     ADMIN: ADMIN,
@@ -1570,6 +1604,7 @@
     toParent: toParent,
     setupStatic: setupStatic,
     editor: editor,
+    bindMedia: bindMedia,
     domList: domList,
     TIME_FMT: TIME_FMT,
     segment: segment,
