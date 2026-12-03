@@ -97,8 +97,9 @@ export default function WhatsAppShareWidget({
     };
   }, [modelId, coverImage]);
   const thumbnail = useMemo(
-    () => resolveModelThumbnail(modelId, coverImage || customCover || undefined),
-    [modelId, coverImage, customCover]
+    // Même vignette que celle reçue sur WhatsApp (/api/og/[id]) pour un événement enregistré
+    () => (/^[0-9a-f-]{36}$/i.test(eventId) ? `/api/og/${eventId}` : resolveModelThumbnail(modelId, coverImage || customCover || undefined)),
+    [eventId, modelId, coverImage, customCover]
   );
 
   // Clean event title for the preview card header

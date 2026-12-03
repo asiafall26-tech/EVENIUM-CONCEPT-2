@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { getSupabaseAdmin } from "@/utils/supabase/admin";
-import { isCustomModelId, slugOfModelId } from "@/lib/customModels";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -73,41 +72,9 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     descParts.push("Ouvrez votre invitation officielle et confirmez votre présence.");
     const description = descParts.join(" · ");
 
-    // Image de prévisualisation : photo personnalisée des hôtes, ou couverture du modèle
-    const content = (event.invitation_content as any)?.values ?? (event.invitation_content as any) ?? {};
-    const customPhoto = content.photo || content.couple_photo || content.cover_image || content.hero_image || content.image_principale;
-
-    let imageUrl = `${baseUrl}/invit-velours-cover.jpg`;
-
-    if (customPhoto && typeof customPhoto === "string" && customPhoto.trim().length > 0) {
-      imageUrl = customPhoto.trim();
-    } else if (isCustomModelId(event.invitation_model_id)) {
-      const slug = slugOfModelId(event.invitation_model_id);
-      const { data: customModel } = await admin
-        .from("custom_invitation_models")
-        .select("cover_url")
-        .eq("slug", slug)
-        .maybeSingle();
-
-      if (customModel?.cover_url) {
-        imageUrl = customModel.cover_url;
-      }
-    } else if (event.invitation_model_id?.includes("sceau")) {
-      imageUrl = `${baseUrl}/invit-sceau-dor-cover.jpg`;
-    } else if (event.invitation_model_id?.includes("ivoire")) {
-      imageUrl = `${baseUrl}/invit-ivoire-cover.jpg`;
-    } else if (event.invitation_model_id?.includes("rose-or")) {
-      imageUrl = `${baseUrl}/invit-rose-or-cover.jpg`;
-    } else if (event.invitation_model_id?.includes("anniversaire")) {
-      imageUrl = `${baseUrl}/invit-anniversaire-cover.jpg`;
-    } else {
-      imageUrl = `${baseUrl}/invit-velours-cover.jpg`;
-    }
-
-    // Si l'image est un chemin relatif, la préfixer avec le baseUrl
-    if (imageUrl && !imageUrl.startsWith("http://") && !imageUrl.startsWith("https://")) {
-      imageUrl = `${baseUrl}${imageUrl.startsWith("/") ? "" : "/"}${imageUrl}`;
-    }
+    // Image de prévisualisation : couverture du modèle acheté (ou photo des hôtes), recadrée et allégée
+    // par /api/og/[id] — WhatsApp ignore les images lourdes et afficherait sinon le logo du site.
+    const imageUrl = `${baseUrl}/api/og/${id}`;
 
     const shareUrl = `${baseUrl}/invite/${id}`;
     const cleanSiteName = eventName.replace(/^mariage\s*[·:\-]?\s*(de\s*)?/i, "").trim() || eventName;
@@ -123,6 +90,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
         images: [
           {
             url: imageUrl,
+            secureUrl: imageUrl,
+            type: "image/jpeg",
             width: 1200,
             height: 630,
             alt: title,
