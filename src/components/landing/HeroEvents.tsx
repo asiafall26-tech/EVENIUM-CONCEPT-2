@@ -6,7 +6,13 @@ import { ArrowRight, ChevronDown, Sparkles } from "lucide-react";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-export default function HeroEvents() {
+export interface HeroBubble {
+  label: string;
+  href: string;
+  image: string;
+}
+
+export default function HeroEvents({ bubbles = [] }: { bubbles?: HeroBubble[] }) {
   const fade = (delay: number, y = 12) => ({
     initial: { opacity: 0, y },
     animate: { opacity: 1, y: 0 },
@@ -39,15 +45,15 @@ export default function HeroEvents() {
         }}
       >
         <Sparkles size={14} style={{ color: "#b8924a" }} />
-        <span>L&apos;élite de l&apos;événementiel</span>
+        <span>Invitations digitales</span>
       </motion.span>
 
       {/* Centre : Composition grand format majestueuse */}
       <div
         className="relative z-10 w-full max-w-4xl mx-auto flex flex-col items-center text-center"
         style={{
-          marginTop: "clamp(3rem, 7vh, 5rem)",
-          marginBottom: "clamp(3rem, 7vh, 5rem)",
+          marginTop: "clamp(2.25rem, 5vh, 4rem)",
+          marginBottom: "clamp(2.25rem, 5vh, 4rem)",
         }}
       >
         <motion.h1
@@ -56,7 +62,7 @@ export default function HeroEvents() {
           transition={{ duration: 0.8, delay: 0.12, ease: EASE }}
           className="font-display not-italic font-normal tracking-[-0.02em] hero-shimmer"
           style={{
-            fontSize: "clamp(4.6rem, 15vw, 10rem)",
+            fontSize: "clamp(4rem, 12vw, 7.25rem)",
             lineHeight: 0.94,
           }}
         >
@@ -70,8 +76,8 @@ export default function HeroEvents() {
           style={{
             width: "76px",
             height: "1px",
-            marginTop: "clamp(2rem, 4.5vh, 3rem)",
-            marginBottom: "clamp(2rem, 4.5vh, 3rem)",
+            marginTop: "clamp(1.5rem, 3.5vh, 2.5rem)",
+            marginBottom: "clamp(1.5rem, 3.5vh, 2.5rem)",
             background: "linear-gradient(90deg, transparent, #c9a45e, transparent)",
           }}
         />
@@ -103,7 +109,7 @@ export default function HeroEvents() {
           {...fade(0.4, 10)}
           className="flex flex-col sm:flex-row items-center justify-center w-full sm:w-auto"
           style={{
-            marginTop: "clamp(3rem, 6.5vh, 4.25rem)",
+            marginTop: "clamp(2.5rem, 5.5vh, 3.75rem)",
             gap: "1.1rem",
           }}
         >
@@ -133,13 +139,57 @@ export default function HeroEvents() {
             Voir la collection
           </Link>
         </motion.div>
+
+        {/* Promesse : délai, prix et ce qui est inclus */}
+        <motion.p
+          {...fade(0.48, 6)}
+          className="text-center"
+          style={{ marginTop: "1.4rem", fontSize: "0.92rem", lineHeight: 1.6, color: "#6b5434" }}
+        >
+          Prête en <strong style={{ color: "#22160d", fontWeight: 600 }}>5 minutes</strong> · à partir de{" "}
+          <strong style={{ color: "#22160d", fontWeight: 600 }}>7 500 F CFA</strong>
+          <span className="block" style={{ fontSize: "0.82rem", color: "#8f6f33" }}>
+            Musique, photos et suivi des réponses inclus
+          </span>
+        </motion.p>
+
+        {/* Bulles d'événements : accès direct à la collection filtrée */}
+        {bubbles.length > 0 && (
+          <motion.nav
+            {...fade(0.56, 8)}
+            aria-label="Choisir un type d'événement"
+            className="w-full flex justify-start sm:justify-center overflow-x-auto no-scrollbar"
+            style={{ marginTop: "clamp(2rem, 4.5vh, 2.75rem)", gap: "clamp(0.9rem, 2.5vw, 1.6rem)", paddingBottom: "0.25rem" }}
+          >
+            {bubbles.map((b) => (
+              <Link key={b.label} href={b.href} className="group flex flex-col items-center shrink-0" style={{ gap: "0.5rem" }}>
+                <span
+                  className="block rounded-full overflow-hidden transition-transform duration-300 group-hover:-translate-y-1"
+                  style={{
+                    width: "clamp(4.1rem, 13vw, 5rem)",
+                    height: "clamp(4.1rem, 13vw, 5rem)",
+                    padding: "3px",
+                    background: "linear-gradient(135deg, #f3dfaa 0%, #b8924a 50%, #8f6f33 100%)",
+                    boxShadow: "0 10px 22px -12px rgba(143, 111, 51, 0.6)",
+                  }}
+                >
+                  <span className="block w-full h-full rounded-full overflow-hidden" style={{ border: "2px solid #fbf6ee" }}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={b.image} alt="" className="w-full h-full object-cover" loading="lazy" />
+                  </span>
+                </span>
+                <span style={{ fontSize: "0.78rem", fontWeight: 500, color: "#4a3d30" }}>{b.label}</span>
+              </Link>
+            ))}
+          </motion.nav>
+        )}
       </div>
 
       {/* Bas : Indicateur discret de défilement */}
       <motion.div
         {...fade(0.55, 6)}
         aria-hidden="true"
-        className="relative z-10 flex flex-col items-center"
+        className={`relative z-10 flex-col items-center ${bubbles.length ? "hidden" : "flex"}`}
         style={{ gap: "0.35rem", color: "#9c7e42" }}
       >
         <span

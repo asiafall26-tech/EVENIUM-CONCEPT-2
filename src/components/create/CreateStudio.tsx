@@ -314,7 +314,8 @@ function CreateExpressStudioContent({
           subtitle: mockMatch?.description || "Création exclusive Evenium",
           image: m.cover_url || mockMatch?.thumbnail || "/invit-velours-cover.jpg",
           color: "",
-          badge: "Nouveau",
+          // « Nouveau » seulement pendant 30 jours après la publication
+          badge: m.published_at && Date.now() - new Date(m.published_at).getTime() < 30 * 864e5 ? "Nouveau" : "",
           category: m.event_types[0] ?? mockMatch?.category ?? "Mariage",
           compatibleEvents: m.event_types && m.event_types.length > 0 ? m.event_types : (mockMatch?.events || ["Mariage"]),
           liveUrl: customModelUrl(m),

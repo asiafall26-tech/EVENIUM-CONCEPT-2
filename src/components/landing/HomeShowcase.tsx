@@ -10,7 +10,7 @@ import type { InvitationModel } from "@/data/mock/invitations";
 import { createClient } from "@/utils/supabase/client";
 import { fetchModelDefaults, invalidateModelDefaultsCache } from "@/lib/modelDefaults";
 import { fetchCustomModels, invalidateCustomModelsCache } from "@/lib/customModels";
-import { buildShowcase, SHOWCASE_SIZE } from "@/lib/showcase";
+import { buildShowcase, featureCoreEvents, SHOWCASE_SIZE } from "@/lib/showcase";
 import { previewHref } from "@/lib/modelPreview";
 import { subscribeToSync } from "@/lib/syncService";
 
@@ -65,7 +65,7 @@ export default function HomeShowcase({ initialModels }: HomeShowcaseProps) {
   }, []);
 
   // Vitrine d'accueil volontairement limitée à 4 modèles, sans filtres
-  const featuredModels = showcaseModels.slice(0, SHOWCASE_SIZE);
+  const featuredModels = featureCoreEvents(showcaseModels).slice(0, SHOWCASE_SIZE);
   const count = featuredModels.length;
 
   const gridClass =

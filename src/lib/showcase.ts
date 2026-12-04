@@ -42,3 +42,42 @@ export function buildShowcase(rows: Record<string, ModelDefaultRow>, customs: Cu
     ...builtIn,
   ];
 }
+
+const eventsOf = (m: InvitationModel): string[] =>
+  (Array.isArray(m.events) && m.events.length ? m.events : [m.category]).map((e) => String(e || "").toLowerCase());
+
+const isEvent = (m: InvitationModel, evt: string) => {
+  const e = evt.toLowerCase();
+  return eventsOf(m).some((x) => x === e || x.startsWith(e));
+};
+
+/** Cœur du marché en tête de la vitrine : mariage, puis baptême, puis le reste (ordre conservé). */
+export function featureCoreEvents(models: InvitationModel[]): InvitationModel[] {
+  const rank = (m: InvitationModel) =>
+    m.type === "voeu" || m.type === "couple" || m.type === "mot_doux" ? 3 : isEvent(m, "mariage") ? 0 : isEvent(m, "baptême") ? 1 : 2;
+  return models
+    .map((m, i) => ({ m, i }))
+    .sort((a, b) => rank(a.m) - rank(b.m) || a.i - b.i)
+    .map((x) => x.m);
+}
+
+/** Bulles de l'accueil : un type d'événement → la couverture d'un modèle en ligne. */
+export function heroBubbles(models: InvitationModel[]): { label: string; href: string; image: string }[] {
+  const defs: { label: string; href: string; match: (m: InvitationModel) => boolean }[] = [
+    { label: "Mariage", href: "/invitations?event=Mariage", match: (m) => m.type !== "voeu" && m.type !== "couple" && isEvent(m, "mariage") },
+    { label: "Baptême", href: "/invitations?event=Baptême", match: (m) => m.type !== "voeu" && isEvent(m, "baptême") },
+    { label: "Anniversaire", href: "/invitations?event=Anniversaire", match: (m) => m.type !== "voeu" && m.type !== "couple" && isEvent(m, "anniversaire") && !isEvent(m, "anniversaire de mariage") },
+    { label: "Couple", href: "/invitations?cat=couple", match: (m) => m.type === "couple" },
+    { label: "Vœux", href: "/invitations?cat=voeux", match: (m) => m.type === "voeu" },
+  ];
+  const used = new Set<string>();
+  const out: { label: string; href: string; image: string }[] = [];
+  for (const d of defs) {
+    const m = models.find((x) => d.match(x) && !used.has(x.id) && !used.has(x.thumbnail));
+    if (!m?.thumbnail) continue;
+    used.add(m.id);
+    used.add(m.thumbnail);
+    out.push({ label: d.label, href: d.href, image: m.thumbnail });
+  }
+  return out;
+}

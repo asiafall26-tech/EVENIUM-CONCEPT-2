@@ -57,7 +57,7 @@ export default function ModelCard({
 
       {/* Badges discrets et élégants */}
       <div className={`absolute flex items-center justify-between gap-1 z-10 pointer-events-none ${compact ? "top-1 sm:top-1.5 left-1 sm:left-1.5 right-1 sm:right-1.5" : "top-2.5 left-2.5 right-2.5"}`}>
-        <span className={`inline-flex items-center gap-1 rounded-full bg-white/95 backdrop-blur-md font-medium text-neutral-800 shadow-2xs border border-white/70 ${compact ? "px-1.5 py-0.5 text-[8px]" : "px-2.5 py-1 text-[10px]"}`}>
+        <span className={`min-w-0 overflow-hidden whitespace-nowrap [&>svg]:shrink-0 inline-flex items-center gap-1 rounded-full bg-white/95 backdrop-blur-md font-medium text-neutral-800 shadow-2xs border border-white/70 ${compact ? "px-1.5 py-0.5 text-[8px]" : "px-2.5 py-1 text-[10px]"}`}>
           {kind === "voeu" ? (
             <>
               <Sparkles size={compact ? 8 : 10} className="text-amber-500" />
@@ -76,7 +76,7 @@ export default function ModelCard({
           ) : kind === "animée" ? (
             <>
               <PlayCircle size={compact ? 8 : 10} className="text-[#b8924a]" />
-              <span>Animé</span>
+              <span>Vidéo</span>
             </>
           ) : (
             <>
@@ -87,7 +87,7 @@ export default function ModelCard({
         </span>
 
         {badge && (
-          <span className={`rounded-full bg-neutral-900/90 backdrop-blur-md font-bold uppercase tracking-wider text-[#f5dfaa] shadow-2xs ${compact ? "px-1.5 py-0.5 text-[7px]" : "px-2.5 py-1 text-[9px]"}`}>
+          <span className={`shrink-0 whitespace-nowrap rounded-full bg-neutral-900/90 backdrop-blur-md font-bold uppercase tracking-wide text-[#f5dfaa] shadow-2xs ${compact ? "px-1.5 py-0.5 text-[7px]" : "px-2 sm:px-2.5 py-1 text-[8px] sm:text-[9px]"}`}>
             {badge}
           </span>
         )}
@@ -111,7 +111,7 @@ export default function ModelCard({
             {eyebrow}
           </p>
         )}
-        <h3 className={`font-serif text-neutral-900 font-bold leading-snug transition-colors duration-200 group-hover:text-[#b8924a] truncate ${compact ? "text-xs sm:text-[13px]" : "text-sm sm:text-base"}`}>
+        <h3 className={`font-serif text-neutral-900 font-bold leading-snug transition-colors duration-200 group-hover:text-[#b8924a] line-clamp-2 min-h-[2.75em] ${compact ? "text-xs sm:text-[13px]" : "text-sm sm:text-base"}`}>
           {name}
         </h3>
       </div>
