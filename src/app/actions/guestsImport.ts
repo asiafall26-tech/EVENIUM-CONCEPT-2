@@ -36,11 +36,16 @@ export async function importGuestsAction(eventId: string, guests: ImportGuestIte
 
     const rowsToInsert = guests.map((g) => {
       const messageField = formatMsgWithGroup(g.groupe, null);
+      const rawPhone = g.telephone?.trim() || "";
+      const phone = rawPhone
+        ? rawPhone.startsWith("+") || rawPhone.startsWith("00")
+          ? toE164(rawPhone) || rawPhone
+          : rawPhone
+        : null;
       return {
         event_id: eventId,
         nom: g.fullName.trim() || "Invité",
-        // Format international (+221…) : la réponse de l'invité sera rattachée par ce numéro
-        telephone: toE164(g.telephone) || g.telephone?.trim() || null,
+        telephone: phone,
         email: g.email?.trim() ? g.email.trim().toLowerCase() : null,
         statut_rsvp: "Non envoyé",
         nombre_accompagnants: Math.max(0, Number(g.nombre_accompagnants) || 0),

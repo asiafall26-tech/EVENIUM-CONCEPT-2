@@ -528,24 +528,24 @@ function InvitationsDashboardInner({ id }: { id: string }) {
           {guestsList.length > 0 && (
             <div className="space-y-2">
               <div className="flex flex-col sm:flex-row gap-2">
-                <div className="relative flex-1">
-                  <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                <div className="flex-1 flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl border border-gray-200 bg-white focus-within:ring-2 focus-within:ring-[#b8924a]/30">
+                  <Search size={15} className="text-gray-400 shrink-0" />
                   <input
                     type="text"
                     placeholder="Rechercher un invité..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-9 pr-3.5 py-2.5 rounded-2xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#b8924a]/30"
+                    className="w-full bg-transparent text-xs sm:text-sm text-gray-800 placeholder-gray-400 outline-none"
                   />
                 </div>
 
-                <div className="relative sm:w-60 shrink-0">
-                  <Filter size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8f6f33] pointer-events-none" />
+                <div className="sm:w-64 shrink-0 flex items-center gap-2 px-3.5 py-2.5 rounded-2xl border border-gray-200 bg-white focus-within:ring-2 focus-within:ring-[#b8924a]/30">
+                  <Filter size={14} className="text-[#8f6f33] shrink-0" />
                   <select
                     aria-label="Filtrer par réponse"
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value as GuestFilter)}
-                    className="w-full pl-9 pr-4 py-2.5 rounded-2xl border border-gray-200 bg-white text-xs sm:text-sm font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#b8924a]/30 cursor-pointer"
+                    className="w-full bg-transparent text-xs sm:text-sm font-semibold text-gray-800 outline-none cursor-pointer"
                   >
                     <option value="Tous">Tous les invités ({stats.total})</option>
                     <option value="Présents">✓ Seront présents ({stats.confirmed})</option>

@@ -116,13 +116,6 @@ export function splitFullName(fullName: string): { prenom: string; nom: string }
 export function downloadGuestTemplateExcel() {
   const wsData = [
     ["Prénom", "Nom", "Téléphone", "Email"],
-    ["Amadou", "Diallo", "+221 77 123 45 67", "amadou.diallo@example.com"],
-    ["Aïssatou", "Ndiaye", "78 304 66 76", "aissatou.ndiaye@example.com"],
-    ["Moussa", "Sow", "76 987 65 43", ""],
-    ["Fatou", "Ba", "", "fatou.ba@example.com"],
-    ["", "", "", ""],
-    ["NOTE IMPORTANTE : Pour votre propre fichier Excel, il doit contenir respectivement les 4 colonnes ci-dessus (Prénom | Nom | Téléphone | Email)."],
-    ["Le Téléphone OU l'Email est obligatoire pour chaque invité afin de lui transmettre son invitation."],
   ];
 
   const ws = XLSX.utils.aoa_to_sheet(wsData);

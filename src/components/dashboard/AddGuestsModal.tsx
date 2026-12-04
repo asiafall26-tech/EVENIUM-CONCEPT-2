@@ -19,8 +19,7 @@ import {
   UserPlus,
   X,
 } from "lucide-react";
-import type { CountryCode } from "libphonenumber-js";
-import { checkPhone, countryOptions, DEFAULT_COUNTRY, toE164 } from "@/lib/phone";
+import { checkPhone, toE164 } from "@/lib/phone";
 import {
   downloadGuestTemplateExcel,
   isValidEmail,
@@ -174,7 +173,6 @@ export default function AddGuestsModal({
   const [contactStep, setContactStep] = useState<"source" | "pick">("source");
   const [contactRows, setContactRows] = useState<(RawContact & { id: number })[]>([]);
   const [checkedIds, setCheckedIds] = useState<Set<number>>(new Set());
-  const [country, setCountry] = useState<CountryCode>(DEFAULT_COUNTRY);
   const [contactQuery, setContactQuery] = useState("");
   const [pasteText, setPasteText] = useState("");
   const [canPickPhoneBook, setCanPickPhoneBook] = useState(false);
@@ -203,26 +201,44 @@ export default function AddGuestsModal({
     setIsIos(typeof navigator !== "undefined" && /iPhone|iPad|iPod/i.test(navigator.userAgent));
   }, [isOpen, initialMode]);
 
-  const existingPhonesSet = useMemo(
-    () => new Set(existingGuests.map((g) => toE164(g.telephone)).filter(Boolean)),
-    [existingGuests]
-  );
+  const existingPhonesSet = useMemo(() => {
+    const set = new Set<string>();
+    existingGuests.forEach((g) => {
+      const raw = (g.telephone || "").trim();
+      if (!raw) return;
+      const e164 = toE164(raw);
+      set.add(e164 || raw.replace(/\D/g, ""));
+    });
+    return set;
+  }, [existingGuests]);
 
-  // Enrichissement des contacts pour l'onglet 2
+  // Enrichissement des contacts réellement fournis (sans rien inventer)
   const enrichedContacts = useMemo(() => {
     const seen = new Map<string, number>();
     return contactRows.map((r) => {
-      const c = checkPhone(r.phone, country);
-      const dupList = !!c.e164 && seen.has(c.e164);
-      if (c.e164 && !seen.has(c.e164)) seen.set(c.e164, r.id);
-      return { ...r, check: c, already: !!c.e164 && existingPhonesSet.has(c.e164), dupList };
+      const rawPhone = (r.phone || "").trim();
+      const digits = rawPhone.replace(/\D/g, "");
+      const parsed = rawPhone.startsWith("+") || rawPhone.startsWith("00") ? checkPhone(rawPhone) : null;
+      const canonical = parsed?.valid ? parsed.e164 : digits;
+      const valid = Boolean(parsed?.valid || digits.length >= 6);
+      const displayPhone = parsed?.valid ? parsed.pretty : rawPhone;
+      const dupList = !!canonical && seen.has(canonical);
+      if (canonical && !seen.has(canonical)) seen.set(canonical, r.id);
+      return {
+        ...r,
+        canonical,
+        displayPhone,
+        valid,
+        already: !!canonical && existingPhonesSet.has(canonical),
+        dupList,
+      };
     });
-  }, [contactRows, country, existingPhonesSet]);
+  }, [contactRows, existingPhonesSet]);
 
   const shownContacts = enrichedContacts.filter(
     (r) => !contactQuery.trim() || `${r.name} ${r.phone}`.toLowerCase().includes(contactQuery.trim().toLowerCase())
   );
-  const isContactSelectable = (r: (typeof enrichedContacts)[number]) => r.check.valid && !r.already;
+  const isContactSelectable = (r: (typeof enrichedContacts)[number]) => r.valid && !r.already;
   const selectedContacts = enrichedContacts.filter((r) => checkedIds.has(r.id) && isContactSelectable(r));
 
   const validExcelRows = excelRows.filter((g) => g.isValid);
@@ -274,10 +290,14 @@ export default function AddGuestsModal({
     const ok = new Set<number>();
     const seen = new Set<string>();
     withId.forEach((r) => {
-      const c = checkPhone(r.phone, country);
-      if (c.valid && !existingPhonesSet.has(c.e164) && !seen.has(c.e164)) {
+      const rawPhone = (r.phone || "").trim();
+      const digits = rawPhone.replace(/\D/g, "");
+      const parsed = rawPhone.startsWith("+") || rawPhone.startsWith("00") ? checkPhone(rawPhone) : null;
+      const canonical = parsed?.valid ? parsed.e164 : digits;
+      const valid = Boolean(parsed?.valid || digits.length >= 6);
+      if (valid && canonical && !existingPhonesSet.has(canonical) && !seen.has(canonical)) {
         ok.add(r.id);
-        seen.add(c.e164);
+        seen.add(canonical);
       }
     });
     setCheckedIds(ok);
@@ -318,8 +338,8 @@ export default function AddGuestsModal({
     const res = await importGuestsAction(
       eventId,
       selectedContacts.map((r) => ({
-        fullName: r.name || r.check.pretty,
-        telephone: r.check.e164,
+        fullName: r.name || r.displayPhone,
+        telephone: r.phone.trim(),
         groupe: null,
       }))
     );
@@ -482,7 +502,7 @@ export default function AddGuestsModal({
               <input
                 type="text"
                 required
-                placeholder="Ex : Fatou Sow"
+                placeholder="Nom et prénom"
                 value={manual.nom}
                 onChange={(e) => setManual({ ...manual, nom: e.target.value })}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#b8924a]/30"
@@ -494,7 +514,7 @@ export default function AddGuestsModal({
                 <label className="block font-bold text-gray-700 mb-1">Téléphone / WhatsApp</label>
                 <input
                   type="text"
-                  placeholder="Ex : +221 77 000 00 00"
+                  placeholder="Numéro de téléphone"
                   value={manual.telephone}
                   onChange={(e) => setManual({ ...manual, telephone: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#b8924a]/30"
@@ -504,7 +524,7 @@ export default function AddGuestsModal({
                 <label className="block font-bold text-gray-700 mb-1">Adresse email</label>
                 <input
                   type="email"
-                  placeholder="Ex : fatou@example.com"
+                  placeholder="Adresse email"
                   value={manual.email}
                   onChange={(e) => setManual({ ...manual, email: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#b8924a]/30"
@@ -629,7 +649,7 @@ export default function AddGuestsModal({
                 value={pasteText}
                 onChange={(e) => setPasteText(e.target.value)}
                 rows={4}
-                placeholder={"Awa Diop - 77 123 45 67\nMoussa Ndiaye, +33 6 12 34 56 78"}
+                placeholder={"Collez ici vos contacts (un par ligne : Nom - Numéro)"}
                 className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-xs outline-none focus:ring-2 focus:ring-[#b8924a]/40"
               />
               <button
@@ -646,42 +666,28 @@ export default function AddGuestsModal({
 
         {mode === "contacts" && contactStep === "pick" && (
           <>
-            <div className="px-5 py-3 space-y-2.5 border-b border-gray-100">
-              <label className="block text-xs font-semibold text-gray-600">
-                Pays par défaut (numéros sans indicatif)
-                <select
-                  value={country}
-                  onChange={(e) => setCountry(e.target.value as CountryCode)}
-                  className="mt-1 w-full bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-2 text-xs"
-                >
-                  {countryOptions().map((c) => (
-                    <option key={c.code} value={c.code}>
-                      {c.name} (+{c.dial})
-                    </option>
-                  ))}
-                </select>
-              </label>
+            <div className="px-5 py-3 border-b border-gray-100">
               <div className="flex items-center gap-2">
-                <div className="relative flex-1">
-                  <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                <div className="flex-1 flex items-center gap-2 px-3 py-2 rounded-xl bg-gray-50 border border-gray-200 focus-within:bg-white focus-within:ring-2 focus-within:ring-[#b8924a]/30">
+                  <Search size={15} className="text-gray-400 shrink-0" />
                   <input
                     value={contactQuery}
                     onChange={(e) => setContactQuery(e.target.value)}
                     placeholder="Rechercher un contact"
-                    className="w-full pl-8 pr-3 py-2 rounded-lg bg-gray-50 border border-gray-200 text-xs outline-none"
+                    className="w-full bg-transparent text-xs text-gray-800 placeholder-gray-400 outline-none"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={() => setCheckedIds(new Set(shownContacts.filter(isContactSelectable).map((r) => r.id).concat([...checkedIds])))}
-                  className="px-3 py-2 rounded-lg border border-gray-200 text-xs font-semibold cursor-pointer"
+                  className="px-3 py-2 rounded-xl border border-gray-200 text-xs font-semibold shrink-0 cursor-pointer"
                 >
                   Tout
                 </button>
                 <button
                   type="button"
                   onClick={() => setCheckedIds(new Set())}
-                  className="px-3 py-2 rounded-lg border border-gray-200 text-xs font-semibold cursor-pointer"
+                  className="px-3 py-2 rounded-xl border border-gray-200 text-xs font-semibold shrink-0 cursor-pointer"
                 >
                   Aucun
                 </button>
@@ -703,8 +709,8 @@ export default function AddGuestsModal({
                       />
                       <span className="min-w-0 flex-1">
                         <span className="block text-sm font-semibold text-gray-900 truncate">{r.name || "Sans nom"}</span>
-                        <span className={`block text-xs ${r.check.valid ? "text-gray-500" : "text-rose-600"}`}>
-                          {r.check.valid ? r.check.pretty : `${r.phone || "Pas de numéro"} · numéro invalide`}
+                        <span className={`block text-xs ${r.valid ? "text-gray-500" : "text-rose-600"}`}>
+                          {r.valid ? r.displayPhone : `${r.phone || "Pas de numéro"} · numéro invalide`}
                         </span>
                       </span>
                       {r.already && (

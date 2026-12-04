@@ -487,14 +487,14 @@ export default function BudgetPlannerPage({ params }: { params: Promise<{ id: st
           </div>
 
           {expenses.length > 0 && (
-            <div className="relative flex-1 sm:max-w-xs">
-              <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+            <div className="flex-1 sm:max-w-xs flex items-center gap-2 px-3.5 py-2 rounded-2xl border border-gray-200 bg-white focus-within:ring-2 focus-within:ring-[#b8924a]/30">
+              <Search size={14} className="text-gray-400 shrink-0" />
               <input
                 type="text"
                 placeholder="Rechercher une charge..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-3.5 py-2 rounded-2xl border border-gray-200 bg-white text-xs text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#b8924a]/30"
+                className="w-full bg-transparent text-xs text-gray-800 placeholder-gray-400 outline-none"
               />
             </div>
           )}
