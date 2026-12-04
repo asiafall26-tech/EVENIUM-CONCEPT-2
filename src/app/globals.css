@@ -262,9 +262,9 @@
 
 /* Arche dorée en filigrane derrière le titre */
 .hero-arch {
-  top: clamp(1.5rem, 5vh, 3rem);
-  width: min(88vw, 620px);
-  height: min(118vw, 720px);
+  top: clamp(1.25rem, 4vh, 2.75rem);
+  bottom: 0;
+  width: min(90vw, 980px);
   border: 1px solid rgba(184, 146, 74, 0.38);
   border-bottom: none;
   border-radius: 999px 999px 0 0;

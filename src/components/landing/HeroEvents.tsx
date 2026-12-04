@@ -19,10 +19,11 @@ export default function HeroEvents() {
 
   return (
     <section
-      className="hero-paper relative w-full flex flex-col items-center overflow-hidden"
+      className="hero-paper relative w-full flex flex-col items-center justify-center overflow-hidden"
       style={{
-        paddingTop: "clamp(3rem, 8vh, 5.5rem)",
-        paddingBottom: "clamp(3rem, 7vh, 4.5rem)",
+        minHeight: "max(640px, calc(100svh - 4.5rem))",
+        paddingTop: "clamp(3.5rem, 9vh, 6rem)",
+        paddingBottom: "clamp(3.5rem, 9vh, 6rem)",
         paddingLeft: "clamp(1.25rem, 4vw, 2.5rem)",
         paddingRight: "clamp(1.25rem, 4vw, 2.5rem)",
       }}
@@ -36,11 +37,11 @@ export default function HeroEvents() {
         className="hero-arch pointer-events-none absolute left-1/2 -translate-x-1/2"
       />
 
-      <div className="relative z-10 w-full max-w-3xl mx-auto flex flex-col items-center text-center">
+      <div className="relative z-10 w-full max-w-5xl mx-auto flex flex-col items-center text-center">
         <motion.p
           {...fade(0.05, 6)}
           className="uppercase"
-          style={{ color: "#8f6f33", fontSize: "0.72rem", fontWeight: 500, letterSpacing: "0.38em" }}
+          style={{ color: "#8f6f33", fontSize: "clamp(0.74rem, 1.6vw, 0.86rem)", fontWeight: 500, letterSpacing: "0.38em" }}
         >
           Invitations digitales
         </motion.p>
@@ -50,13 +51,13 @@ export default function HeroEvents() {
 
         <motion.h1
           {...fade(0.16, 14)}
-          className="font-serif italic font-normal"
-          style={{ marginTop: "clamp(1.5rem, 4vh, 2.5rem)", fontSize: "clamp(2.3rem, 7vw, 4.4rem)", lineHeight: 1.08, color: "#22160d" }}
+          className="font-serif italic font-normal text-balance"
+          style={{ marginTop: "clamp(1.75rem, 5vh, 3rem)", fontSize: "clamp(2.7rem, 8.5vw, 5.6rem)", lineHeight: 1.05, color: "#22160d" }}
         >
           Il y a des jours qu&apos;on attend
           <span
             className="block font-script not-italic text-gold-foil"
-            style={{ fontSize: "1.45em", lineHeight: 1.25, marginTop: "0.1em", paddingBottom: "0.08em" }}
+            style={{ fontSize: "1.4em", lineHeight: 1.05, marginTop: "0.05em" }}
           >
             toute une vie
           </span>
@@ -65,7 +66,7 @@ export default function HeroEvents() {
         <motion.p
           {...fade(0.26, 8)}
           className="font-serif italic"
-          style={{ marginTop: "0.6rem", fontSize: "clamp(1.15rem, 3vw, 1.45rem)", color: "#6b5434" }}
+          style={{ marginTop: "0.9rem", fontSize: "clamp(1.3rem, 3.4vw, 1.85rem)", color: "#6b5434" }}
         >
           Annoncez-les comme il se doit.
         </motion.p>
@@ -73,18 +74,18 @@ export default function HeroEvents() {
         <motion.div
           {...fade(0.36, 10)}
           className="flex flex-col sm:flex-row items-center justify-center w-full sm:w-auto"
-          style={{ marginTop: "clamp(2rem, 4.5vh, 2.75rem)", gap: "0.9rem" }}
+          style={{ marginTop: "clamp(2.5rem, 6vh, 3.5rem)", gap: "1rem" }}
         >
-          <Link href="/create" className="btn-lux w-full sm:w-auto group" style={{ padding: "1.15rem 2.5rem", fontSize: "0.82rem" }}>
+          <Link href="/create" className="btn-lux w-full sm:w-auto group" style={{ padding: "1.25rem 2.8rem", fontSize: "0.86rem" }}>
             <span>Créer mon invitation</span>
             <ArrowRight size={18} strokeWidth={1.75} className="text-[#f0d999] transition-transform group-hover:translate-x-1" />
           </Link>
-          <Link href="/invitations" className="btn-lux-light w-full sm:w-auto" style={{ padding: "1.15rem 2.3rem", fontSize: "0.82rem" }}>
+          <Link href="/invitations" className="btn-lux-light w-full sm:w-auto" style={{ padding: "1.25rem 2.6rem", fontSize: "0.86rem" }}>
             Voir les modèles
           </Link>
         </motion.div>
 
-        <motion.p {...fade(0.44, 6)} style={{ marginTop: "1.2rem", fontSize: "0.88rem", color: "#6b5434" }}>
+        <motion.p {...fade(0.44, 6)} style={{ marginTop: "1.4rem", fontSize: "clamp(0.9rem, 1.8vw, 1rem)", color: "#6b5434" }}>
           5 minutes · dès <strong style={{ color: "#22160d", fontWeight: 600 }}>7 500 F</strong> · sans abonnement
         </motion.p>
 
