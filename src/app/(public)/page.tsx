@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Sparkles, Users, Gift, Palette, Send } from "lucide-react";
+import { ArrowRight, Sparkles, Gift, Heart, Mail } from "lucide-react";
 import PricingSection from "@/components/ui/PricingSection";
 import HeroEvents from "@/components/landing/HeroEvents";
 import MobileModelShowcase from "@/components/landing/MobileModelShowcase";
@@ -32,51 +32,16 @@ async function getShowcaseModels() {
 }
 
 const STEPS = [
-  {
-    num: "01",
-    icon: Sparkles,
-    title: "Choisissez",
-    text: "Sélectionnez votre modèle.",
-  },
-  {
-    num: "02",
-    icon: Palette,
-    title: "Personnalisez",
-    text: "Textes, photos & musique.",
-  },
-  {
-    num: "03",
-    icon: Send,
-    title: "Partagez",
-    text: "Lien WhatsApp & suivi RSVP.",
-  },
+  { num: "01", title: "Choisissez", text: "votre modèle" },
+  { num: "02", title: "Personnalisez", text: "textes, photos, musique" },
+  { num: "03", title: "Partagez", text: "sur WhatsApp" },
 ];
 
 const SERVICES = [
-  {
-    num: "01",
-    icon: Sparkles,
-    title: "Invitations",
-    text: "Animées avec musique ou cartes épurées.",
-    href: "/invitations",
-    cta: "Découvrir",
-  },
-  {
-    num: "02",
-    icon: Users,
-    title: "Suivi RSVP",
-    text: "Confirmations & livre d'or en direct.",
-    href: "/create",
-    cta: "Créer",
-  },
-  {
-    num: "03",
-    icon: Gift,
-    title: "Vœux & Mots doux",
-    text: "Cartes & attentions prêtes à envoyer.",
-    href: "/voeux",
-    cta: "Explorer",
-  },
+  { icon: Sparkles, title: "Invitations", text: "Mariage, baptême, anniversaire", href: "/invitations" },
+  { icon: Gift, title: "Vœux", text: "Une carte qui fait plaisir", href: "/voeux" },
+  { icon: Mail, title: "Mots doux", text: "Un message pour une personne", href: "/mots-doux" },
+  { icon: Heart, title: "Couple", text: "Un rendez-vous à deux", href: "/couple" },
 ];
 
 export default async function Home() {
@@ -92,232 +57,112 @@ export default async function Home() {
       {/* 3. LA COLLECTION */}
       <HomeShowcase initialModels={showcaseModels} />
 
-      {/* 3 bis. APRÈS L'ENVOI — contacts, réponses, remerciements */}
+      {/* 4. APRÈS L'ENVOI */}
       <AfterSendSection />
 
-      {/* 4. COMMENT ÇA MARCHE — Grand format velours & or */}
+      {/* 5. COMMENT ÇA MARCHE — bandeau velours, 3 étapes en une ligne */}
       <section
-        className="bg-velvet-dark relative overflow-hidden text-white"
+        className="relative overflow-hidden"
         style={{
           backgroundColor: "#160e08",
           backgroundImage:
-            "radial-gradient(ellipse 65% 45% at 50% 0%, rgba(212, 175, 55, 0.16), transparent 70%), linear-gradient(180deg, #21150c 0%, #170f09 55%, #110b06 100%)",
+            "radial-gradient(ellipse 65% 60% at 50% 0%, rgba(212, 175, 55, 0.16), transparent 70%), linear-gradient(180deg, #21150c 0%, #110b06 100%)",
           color: "#fbf3e4",
-          padding: "clamp(4.5rem, 8vw, 7rem) clamp(1.25rem, 4vw, 2.5rem)",
+          padding: "clamp(3.75rem, 7vw, 5.5rem) clamp(1.25rem, 4vw, 2.5rem)",
         }}
       >
-        <div className="relative max-w-7xl mx-auto">
+        <div className="max-w-5xl mx-auto">
           <SectionHeading
             dark
             eyebrow="Comment ça marche"
             title={
               <>
-                En <span className="italic text-gold-foil font-normal">3 étapes</span>
+                En <span className="font-script text-gold-foil font-normal" style={{ fontSize: "1.3em" }}>3 étapes</span>
               </>
             }
           />
-
-          <Reveal
-            className="grid grid-cols-1 md:grid-cols-3"
-            style={{ gap: "clamp(1.25rem, 2.5vw, 2rem)" }}
-          >
-            {STEPS.map((s) => (
-              <article
-                key={s.num}
-                className="card-velvet flex flex-col justify-between"
-                style={{
-                  padding: "clamp(1.85rem, 3.5vw, 2.75rem)",
-                  minHeight: "240px",
-                  borderRadius: "1.75rem",
-                  border: "1px solid rgba(212, 175, 55, 0.28)",
-                  background:
-                    "linear-gradient(180deg, rgba(255, 248, 235, 0.08) 0%, rgba(255, 248, 235, 0.03) 100%)",
-                  boxShadow: "0 22px 50px -24px rgba(0, 0, 0, 0.75)",
-                }}
-              >
-                <div className="flex items-center justify-between">
+          <Reveal className="grid grid-cols-1 sm:grid-cols-3" style={{ gap: "clamp(1.75rem, 4vw, 3rem)" }}>
+            {STEPS.map((s, i) => (
+              <div key={s.num} className="relative flex flex-col items-center text-center">
+                <span className="font-serif text-gold-foil" style={{ fontSize: "clamp(2.6rem, 5vw, 3.4rem)", lineHeight: 1 }}>
+                  {s.num}
+                </span>
+                <h3 className="font-serif" style={{ marginTop: "0.7rem", fontSize: "1.55rem", color: "#fbf3e4" }}>
+                  {s.title}
+                </h3>
+                <p style={{ marginTop: "0.15rem", fontSize: "0.9rem", color: "rgba(243, 232, 214, 0.75)" }}>{s.text}</p>
+                {i < STEPS.length - 1 && (
                   <span
-                    className="font-serif text-gold-foil font-normal"
-                    style={{ fontSize: "clamp(2.6rem, 5vw, 3.6rem)", lineHeight: 1 }}
-                  >
-                    {s.num}
-                  </span>
-                  <span
-                    className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0"
-                    style={{
-                      width: "3rem",
-                      height: "3rem",
-                      borderRadius: "1rem",
-                      backgroundColor: "rgba(212, 175, 55, 0.14)",
-                      border: "1px solid rgba(212, 175, 55, 0.35)",
-                      color: "#f0d999",
-                    }}
-                  >
-                    <s.icon size={21} strokeWidth={1.6} />
-                  </span>
-                </div>
-
-                <div style={{ marginTop: "2.25rem" }}>
-                  <h3
-                    className="font-serif leading-snug"
-                    style={{
-                      color: "#fbf3e4",
-                      fontSize: "clamp(1.5rem, 3vw, 1.85rem)",
-                    }}
-                  >
-                    {s.title}
-                  </h3>
-                  <p
-                    className="leading-relaxed"
-                    style={{
-                      marginTop: "0.65rem",
-                      fontSize: "1rem",
-                      color: "rgba(243, 232, 214, 0.85)",
-                    }}
-                  >
-                    {s.text}
-                  </p>
-                </div>
-              </article>
+                    aria-hidden="true"
+                    className="hidden sm:block absolute"
+                    style={{ top: "1.6rem", right: "calc(-1 * clamp(1.75rem, 4vw, 3rem) / 2 - 1.5rem)", width: "3rem", height: "1px", background: "linear-gradient(90deg, transparent, #c9a45e, transparent)" }}
+                  />
+                )}
+              </div>
             ))}
           </Reveal>
         </div>
       </section>
 
-      {/* 5. NOS SERVICES — Grand format soie & or */}
+      {/* 6. NOS SERVICES — quatre portes d'entrée */}
       <section
         id="services"
-        className="bg-silk relative overflow-hidden"
-        style={{
-          backgroundColor: "#f8efe2",
-          padding: "clamp(4.5rem, 8vw, 7rem) clamp(1.25rem, 4vw, 2.5rem)",
-        }}
+        style={{ backgroundColor: "#fbf6ee", padding: "clamp(4rem, 7vw, 6rem) clamp(1.25rem, 4vw, 2.5rem)" }}
       >
-        <div className="relative max-w-7xl mx-auto">
+        <div className="max-w-6xl mx-auto">
           <SectionHeading
             eyebrow="Evenium"
             title={
               <>
-                Nos <span className="italic text-gold-foil font-normal">Services</span>
+                Nos <span className="font-script text-gold-foil font-normal" style={{ fontSize: "1.3em" }}>services</span>
               </>
             }
           />
-
-          <Reveal
-            className="grid grid-cols-1 md:grid-cols-3"
-            style={{ gap: "clamp(1.25rem, 2.5vw, 2rem)" }}
-          >
+          <Reveal className="grid grid-cols-2 lg:grid-cols-4" style={{ gap: "clamp(0.85rem, 2vw, 1.4rem)" }}>
             {SERVICES.map((s) => (
               <Link
                 key={s.title}
                 href={s.href}
-                className="card-lux group flex flex-col justify-between hover:-translate-y-1.5 hover:shadow-[0_26px_55px_-22px_rgba(143,111,51,0.38)] transition-all duration-500"
-                style={{
-                  padding: "clamp(1.85rem, 3.5vw, 2.75rem)",
-                  minHeight: "265px",
-                  borderRadius: "1.75rem",
-                }}
+                className="group flex flex-col items-center text-center bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_45px_-24px_rgba(143,111,51,0.45)]"
+                style={{ padding: "clamp(1.4rem, 3vw, 2rem) 1rem", borderRadius: "1.5rem", border: "1px solid #eadfcb" }}
               >
-                <div className="flex items-center justify-between">
-                  <span
-                    className="rounded-2xl shadow-md flex items-center justify-center shrink-0"
-                    style={{
-                      width: "3.25rem",
-                      height: "3.25rem",
-                      borderRadius: "1rem",
-                      background: "linear-gradient(180deg, #3b2717 0%, #150d07 100%)",
-                      color: "#f0d999",
-                    }}
-                  >
-                    <s.icon size={22} strokeWidth={1.6} />
-                  </span>
-                  <span
-                    className="font-serif"
-                    style={{
-                      fontSize: "1.85rem",
-                      lineHeight: 1,
-                      color: "rgba(143, 111, 51, 0.45)",
-                    }}
-                  >
-                    {s.num}
-                  </span>
-                </div>
-
-                <div style={{ margin: "1.75rem 0" }}>
-                  <h3
-                    className="font-serif leading-snug"
-                    style={{
-                      color: "#1d120a",
-                      fontSize: "clamp(1.5rem, 3vw, 1.85rem)",
-                    }}
-                  >
-                    {s.title}
-                  </h3>
-                  <p
-                    className="leading-relaxed"
-                    style={{
-                      marginTop: "0.6rem",
-                      fontSize: "1rem",
-                      color: "#4a3d30",
-                    }}
-                  >
-                    {s.text}
-                  </p>
-                </div>
-
                 <span
-                  className="font-semibold uppercase inline-flex items-center justify-between"
-                  style={{
-                    paddingTop: "1rem",
-                    borderTop: "1px solid #e8dcc7",
-                    fontSize: "0.75rem",
-                    letterSpacing: "0.16em",
-                    color: "#8f6f33",
-                  }}
+                  className="flex items-center justify-center"
+                  style={{ width: "3rem", height: "3rem", borderRadius: "9999px", background: "linear-gradient(180deg, #3b2717 0%, #150d07 100%)", color: "#f0d999" }}
                 >
-                  <span>{s.cta}</span>
-                  <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
+                  <s.icon size={19} strokeWidth={1.6} />
                 </span>
+                <h3 className="font-serif" style={{ marginTop: "0.9rem", fontSize: "1.4rem", color: "#1d120a" }}>
+                  {s.title}
+                </h3>
+                <p style={{ marginTop: "0.2rem", fontSize: "0.82rem", color: "#6b5434" }}>{s.text}</p>
+                <ArrowRight size={15} className="mt-3 text-[#b8924a] transition-transform group-hover:translate-x-1" />
               </Link>
             ))}
           </Reveal>
         </div>
       </section>
 
-      {/* 6. TARIFS */}
+      {/* 7. TARIFS */}
       <PricingSection />
 
-      {/* 7. CTA FINAL — Grand format sombre velours & or */}
-      <section
-        style={{
-          backgroundColor: "#fbf6ee",
-          padding: "clamp(3.75rem, 7vw, 6rem) clamp(1.25rem, 4vw, 2.5rem)",
-        }}
-      >
-        <Reveal className="max-w-7xl mx-auto">
+      {/* 8. CTA FINAL */}
+      <section style={{ backgroundColor: "#f8efe2", padding: "clamp(3.5rem, 6vw, 5rem) clamp(1.25rem, 4vw, 2.5rem)" }}>
+        <Reveal className="max-w-5xl mx-auto">
           <div
-            className="bg-velvet-dark relative overflow-hidden text-center shadow-2xl"
+            className="relative overflow-hidden text-center shadow-2xl"
             style={{
               backgroundColor: "#150d07",
               backgroundImage:
                 "radial-gradient(ellipse 70% 60% at 50% 0%, rgba(212, 175, 55, 0.2), transparent 70%), linear-gradient(160deg, #24170d 0%, #150d07 60%, #1d120a 100%)",
               border: "1px solid rgba(201, 164, 94, 0.35)",
               borderRadius: "2rem",
-              padding: "clamp(3.5rem, 7vw, 5.75rem) clamp(1.5rem, 5vw, 3.5rem)",
+              padding: "clamp(3rem, 6vw, 4.5rem) clamp(1.5rem, 5vw, 3rem)",
             }}
           >
-            <h2
-              className="relative font-serif max-w-3xl mx-auto leading-[1.12]"
-              style={{
-                color: "#fbf3e4",
-                fontSize: "clamp(2.2rem, 5.2vw, 3.6rem)",
-                marginBottom: "2.25rem",
-              }}
-            >
-              Invitez avec{" "}
-              <span className="italic text-gold-foil font-normal">élégance</span>.
+            <h2 className="font-serif italic font-normal" style={{ color: "#fbf3e4", fontSize: "clamp(2rem, 5vw, 3.2rem)", lineHeight: 1.15, marginBottom: "2rem" }}>
+              Invitez avec <span className="font-script not-italic text-gold-foil" style={{ fontSize: "1.3em" }}>élégance</span>
             </h2>
-
             <Link
               href="/create"
               className="btn-gold-foil group"
@@ -334,8 +179,7 @@ export default async function Home() {
                 fontWeight: 700,
                 letterSpacing: "0.16em",
                 textTransform: "uppercase",
-                boxShadow:
-                  "0 14px 32px -10px rgba(212, 175, 55, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.55)",
+                boxShadow: "0 14px 32px -10px rgba(212, 175, 55, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.55)",
               }}
             >
               <span>Commencer</span>

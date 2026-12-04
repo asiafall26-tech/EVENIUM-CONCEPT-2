@@ -92,8 +92,8 @@
   --font-sans: var(--font-jost), ui-sans-serif, system-ui, sans-serif;
   /* --font-serif-face est résolu sur chaque élément : .theme-luxe le bascule en Playfair */
   --font-serif: var(--font-serif-face), "Times New Roman", serif;
-  --font-script: var(--font-parisienne), cursive;
-  --font-display: var(--font-playfair), "Times New Roman", serif;
+  --font-script: var(--font-pinyon), var(--font-parisienne), cursive;
+  --font-display: var(--font-cormorant), Georgia, serif;
 
   /* Ombres très légères, teintées brun */
   --shadow-2xs: 0 1px 0 rgb(43 33 24 / 0.03);
@@ -119,9 +119,9 @@
   --font-serif-face: var(--font-cormorant);
 }
 
-/* Pages publiques : typographie Playfair du faire-part « soie & or » */
+/* Pages publiques : Cormorant Garamond (titres) + Pinyon Script (calligraphie) */
 .theme-luxe {
-  --font-serif-face: var(--font-playfair);
+  --font-serif-face: var(--font-cormorant);
 }
 
 @layer base {
@@ -231,6 +231,90 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-shimmer { animation: none; }
+}
+
+/* Calligraphie dorée : marge interne pour que les boucles et jambages ne soient pas rognés
+   (le dégradé « background-clip: text » ne peint que dans la boîte de l'élément) */
+.font-script.text-gold-foil {
+  display: inline-block;
+  padding: 0.1em 0.22em 0.26em 0.06em;
+  margin: -0.1em -0.22em -0.26em 0;
+}
+.font-script.text-gold-foil.block {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Chiffres modernes (Cormorant affiche des chiffres « elzéviriens » par défaut) */
+.theme-luxe :is(.font-serif, h1, h2, h3) {
+  font-variant-numeric: lining-nums;
+}
+
+/* Accueil : papier ivoire finement strié */
+.hero-paper {
+  background-color: #f8efe2;
+  background-image:
+    radial-gradient(ellipse 70% 55% at 50% 30%, rgba(255, 247, 230, 0.95), transparent 72%),
+    repeating-linear-gradient(135deg, rgba(143, 111, 51, 0.035) 0 1px, transparent 1px 9px),
+    linear-gradient(180deg, #faf3e8 0%, #f4e8d5 100%);
+}
+
+/* Arche dorée en filigrane derrière le titre */
+.hero-arch {
+  top: clamp(1.5rem, 5vh, 3rem);
+  width: min(88vw, 620px);
+  height: min(118vw, 720px);
+  border: 1px solid rgba(184, 146, 74, 0.38);
+  border-bottom: none;
+  border-radius: 999px 999px 0 0;
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+}
+.hero-arch::before {
+  content: "";
+  position: absolute;
+  inset: 12px 12px 0;
+  border: 1px solid rgba(184, 146, 74, 0.18);
+  border-bottom: none;
+  border-radius: 999px 999px 0 0;
+}
+
+/* Bulle « story » : anneau doré qui tourne doucement */
+.story-ring {
+  position: relative;
+  display: block;
+  width: clamp(4.2rem, 14vw, 5.1rem);
+  height: clamp(4.2rem, 14vw, 5.1rem);
+  border-radius: 9999px;
+  padding: 3px;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: 0 10px 22px -12px rgba(143, 111, 51, 0.6);
+}
+.story-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: conic-gradient(from 0deg, #8f6f33, #f3dfaa, #b8924a, #fff3d1, #8f6f33);
+  animation: storySpin 6s linear infinite;
+  animation-delay: inherit;
+}
+.story-ring img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  border: 2.5px solid #fbf6ee;
+}
+@keyframes storySpin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-ring::before { animation: none; }
 }
 
 /* ==========================================================================

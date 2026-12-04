@@ -1,470 +1,132 @@
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, ArrowRight } from "lucide-react";
-import { motion } from "framer-motion";
+import { ArrowRight, Check } from "lucide-react";
+import Reveal from "@/components/landing/Reveal";
+import SectionHeading from "@/components/landing/SectionHeading";
 
-const PREMIUM_FEATURES = {
-  animee: [
-    "Invitation animée avec musique",
-    "Suivi des réponses (RSVP) en direct",
-    "Livre d'or & vœux des invités",
-    "Espace organisateur inclus",
-    "Partage WhatsApp illimité",
-  ],
-  carte: [
-    "Carte digitale haute définition",
-    "Suivi des réponses (RSVP) en direct",
-    "Livre d'or & vœux des invités",
-    "Espace organisateur inclus",
-    "Partage WhatsApp illimité",
-  ],
-};
+/* Les montants doivent rester alignés sur le tunnel d'achat (CreateStudio). */
+const PLANS = [
+  {
+    name: "Carte",
+    price: "7 500",
+    tagline: "L'essentiel, avec élégance",
+    features: ["Carte digitale HD", "Réponses des invités", "Partage WhatsApp"],
+    featured: false,
+  },
+  {
+    name: "Vidéo",
+    price: "10 000",
+    tagline: "L'émotion dès l'ouverture",
+    features: ["Vidéo d'ouverture", "Musique au choix", "Photos & programme", "Réponses des invités"],
+    featured: true,
+  },
+];
+
+const EXTRAS = [
+  { name: "Mot doux", price: "1 000", href: "/create?category=Couple" },
+  { name: "Vœux", price: "2 000", href: "/create?category=Vœux" },
+  { name: "Couple", price: "4 000", href: "/create?category=Couple" },
+];
 
 export default function PricingSection() {
-  const [activeTab, setActiveTab] = useState<"events" | "express">("events");
-  const [invitationType, setInvitationType] = useState<"carte" | "animee">("animee");
-
-  const price = invitationType === "animee" ? "10 000" : "7 500";
-
   return (
-    <section
-      id="tarifs"
-      className="relative overflow-hidden"
-      style={{
-        backgroundColor: "#fbf6ee",
-        padding: "clamp(4.5rem, 8vw, 7rem) clamp(1.25rem, 4vw, 2.5rem)",
-      }}
-    >
-      <div className="relative max-w-7xl mx-auto">
-        {/* En-tête court et grand format */}
-        <div
-          className="text-center max-w-3xl mx-auto"
-          style={{ marginBottom: "clamp(2.25rem, 4.5vw, 3.5rem)" }}
-        >
-          <p
-            className="font-semibold uppercase"
-            style={{
-              color: "#8f6f33",
-              fontSize: "0.72rem",
-              letterSpacing: "0.28em",
-              marginBottom: "0.85rem",
-            }}
-          >
-            Tarifs
-          </p>
-          <h2
-            className="font-serif not-italic"
-            style={{
-              color: "#1d120a",
-              fontSize: "clamp(2.15rem, 5vw, 3.6rem)",
-              lineHeight: 1.1,
-              marginBottom: "1.75rem",
-            }}
-          >
-            Paiement <span className="italic text-gold-foil font-normal">unique</span>
-          </h2>
+    <section id="tarifs" style={{ backgroundColor: "#fbf6ee", padding: "clamp(4rem, 7vw, 6rem) clamp(1.25rem, 4vw, 2.5rem)" }}>
+      <div className="max-w-4xl mx-auto">
+        <SectionHeading
+          eyebrow="Tarifs"
+          title={
+            <>
+              Un seul <span className="font-script text-gold-foil font-normal" style={{ fontSize: "1.3em" }}>paiement</span>
+            </>
+          }
+          lead="Sans abonnement. Votre invitation vous appartient."
+        />
 
-          {/* Sélecteur de service */}
-          <div
-            className="bg-white border border-[#e4d8c4] rounded-2xl sm:rounded-full inline-flex flex-col sm:flex-row gap-1 shadow-sm"
-            style={{ padding: "0.35rem" }}
-          >
-            <button
-              type="button"
-              onClick={() => setActiveTab("events")}
-              className="rounded-xl sm:rounded-full font-bold transition-all flex items-center justify-center gap-2 cursor-pointer"
-              style={{
-                padding: "0.75rem 1.4rem",
-                fontSize: "0.82rem",
-                ...(activeTab === "events"
-                  ? { background: "linear-gradient(180deg, #3b2717, #150d07)", color: "#f0d999" }
-                  : { color: "#3d3126" }),
-              }}
-            >
-              <span>🎉</span>
-              <span>Invitations</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("express")}
-              className="rounded-xl sm:rounded-full font-bold transition-all flex items-center justify-center gap-2 cursor-pointer"
-              style={{
-                padding: "0.75rem 1.4rem",
-                fontSize: "0.82rem",
-                ...(activeTab === "express"
-                  ? { background: "linear-gradient(180deg, #3b2717, #150d07)", color: "#f0d999" }
-                  : { color: "#3d3126" }),
-              }}
-            >
-              <span>🎁 Vœux, 💌 Mots doux &amp; ❤️ Couple</span>
-            </button>
-          </div>
-        </div>
-
-        {/* ─────────────── ONGLET 1 : FORMULE PREMIUM UNIQUE ─────────────── */}
-        {activeTab === "events" && (
-          <div className="animate-in fade-in duration-300">
-            <div className="text-center" style={{ marginBottom: "2rem" }}>
+        <Reveal className="grid grid-cols-1 sm:grid-cols-2 items-stretch" style={{ gap: "clamp(1rem, 2.5vw, 1.6rem)" }}>
+          {PLANS.map((p) => {
+            const dark = p.featured;
+            return (
               <div
-                className="bg-white border border-[#e4d8c4] rounded-full inline-flex shadow-xs"
-                style={{ padding: "0.35rem" }}
-              >
-                <button
-                  type="button"
-                  onClick={() => setInvitationType("animee")}
-                  className="rounded-full font-bold transition-all cursor-pointer"
-                  style={{
-                    padding: "0.55rem 1.15rem",
-                    fontSize: "0.78rem",
-                    ...(invitationType === "animee"
-                      ? { background: "linear-gradient(180deg, #3b2717, #150d07)", color: "#f0d999" }
-                      : { color: "#4f4134" }),
-                  }}
-                >
-                  🎬 Animée · Musique
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setInvitationType("carte")}
-                  className="rounded-full font-bold transition-all cursor-pointer"
-                  style={{
-                    padding: "0.55rem 1.15rem",
-                    fontSize: "0.78rem",
-                    ...(invitationType === "carte"
-                      ? { background: "linear-gradient(180deg, #3b2717, #150d07)", color: "#f0d999" }
-                      : { color: "#4f4134" }),
-                  }}
-                >
-                  📜 Statique · Sans son
-                </button>
-              </div>
-            </div>
-
-            {/* Grande carte centrée : Formule Premium */}
-            <div className="max-w-2xl mx-auto">
-              <motion.div
-                whileHover={{ y: -3 }}
-                transition={{ duration: 0.3, ease: "easeOut" }}
-                className="card-lux flex flex-col justify-between"
+                key={p.name}
+                className={`relative flex flex-col ${dark ? "order-first sm:order-none" : ""}`}
                 style={{
-                  padding: "clamp(1.85rem, 4vw, 3.25rem)",
+                  padding: "clamp(1.75rem, 3.5vw, 2.4rem)",
                   borderRadius: "1.75rem",
+                  border: dark ? "1px solid rgba(201, 164, 94, 0.45)" : "1px solid #eadfcb",
+                  background: dark
+                    ? "radial-gradient(ellipse 80% 60% at 50% 0%, rgba(212, 175, 55, 0.2), transparent 70%), linear-gradient(160deg, #24170d 0%, #150d07 70%)"
+                    : "#ffffff",
+                  color: dark ? "#fbf3e4" : "#1d120a",
+                  boxShadow: dark ? "0 30px 60px -30px rgba(21, 13, 7, 0.65)" : "0 18px 40px -28px rgba(143, 111, 51, 0.35)",
                 }}
               >
-                <div>
-                  <div
-                    className="flex items-center justify-between flex-wrap"
-                    style={{ gap: "0.75rem", marginBottom: "1.4rem" }}
+                {dark && (
+                  <span
+                    className="absolute uppercase"
+                    style={{ top: "1.4rem", right: "1.4rem", fontSize: "0.62rem", fontWeight: 700, letterSpacing: "0.18em", padding: "0.35rem 0.75rem", borderRadius: "9999px", background: "linear-gradient(115deg, #c9a04e, #f3dfaa 50%, #d4af57)", color: "#170f09" }}
                   >
-                    <h3
-                      className="font-serif font-bold"
-                      style={{
-                        color: "#1d120a",
-                        fontSize: "clamp(1.75rem, 4vw, 2.3rem)",
-                        lineHeight: 1.15,
-                      }}
-                    >
-                      Formule Premium
-                    </h3>
-                    <span
-                      className="font-bold uppercase rounded-full"
-                      style={{
-                        backgroundColor: "#1f150e",
-                        color: "#f5dfaa",
-                        fontSize: "0.68rem",
-                        letterSpacing: "0.14em",
-                        padding: "0.45rem 0.95rem",
-                      }}
-                    >
-                      Invitation + RSVP
-                    </span>
-                  </div>
+                    Le plus choisi
+                  </span>
+                )}
+                <h3 className="font-serif italic" style={{ fontSize: "1.9rem", lineHeight: 1.1 }}>
+                  {p.name}
+                </h3>
+                <p style={{ marginTop: "0.25rem", fontSize: "0.85rem", color: dark ? "rgba(243, 232, 214, 0.7)" : "#6b5434" }}>{p.tagline}</p>
 
-                  <div
-                    className="flex items-baseline flex-wrap"
-                    style={{
-                      gap: "0.65rem",
-                      marginBottom: "1.75rem",
-                      paddingBottom: "1.5rem",
-                      borderBottom: "1px solid #e8dcc7",
-                    }}
-                  >
-                    <span
-                      className="font-serif font-bold tracking-tight"
-                      style={{
-                        color: "#1d120a",
-                        fontSize: "clamp(2.5rem, 6.5vw, 3.6rem)",
-                        lineHeight: 1.05,
-                      }}
-                    >
-                      {price}
-                    </span>
-                    <span style={{ color: "#6e6255", fontSize: "0.92rem", fontWeight: 500 }}>
-                      FCFA / événement
-                    </span>
-                  </div>
+                <p className="flex items-baseline" style={{ gap: "0.4rem", marginTop: "1.4rem" }}>
+                  <span className={`font-serif ${dark ? "text-gold-foil" : ""}`} style={{ fontSize: "clamp(2.8rem, 6vw, 3.4rem)", lineHeight: 1, fontWeight: 500 }}>
+                    {p.price}
+                  </span>
+                  <span style={{ fontSize: "0.85rem", color: dark ? "rgba(243, 232, 214, 0.7)" : "#6b5434" }}>F CFA</span>
+                </p>
 
-                  <ul
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "0.95rem",
-                      marginBottom: "2.25rem",
-                    }}
-                  >
-                    {PREMIUM_FEATURES[invitationType].map((label) => (
-                      <li key={label} className="flex items-center" style={{ gap: "0.85rem" }}>
-                        <CheckCircle2 size={19} style={{ color: "#b8924a" }} className="shrink-0" />
-                        <span style={{ color: "#2b2118", fontSize: "1rem", fontWeight: 500 }}>
-                          {label}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                <ul className="flex flex-col" style={{ gap: "0.7rem", margin: "1.5rem 0 1.9rem", paddingTop: "1.4rem", borderTop: dark ? "1px solid rgba(212, 175, 55, 0.2)" : "1px solid #efe4d2" }}>
+                  {p.features.map((f) => (
+                    <li key={f} className="flex items-center" style={{ gap: "0.65rem", fontSize: "0.95rem" }}>
+                      <Check size={16} strokeWidth={2} style={{ color: "#c9a45e" }} className="shrink-0" />
+                      <span>{f}</span>
+                    </li>
+                  ))}
+                </ul>
 
                 <Link
                   href="/create"
-                  className="btn-lux w-full group"
+                  className={`${dark ? "" : "btn-lux"} group mt-auto w-full inline-flex items-center justify-center gap-2 rounded-full uppercase`}
                   style={{
-                    padding: "1.05rem 1.75rem",
-                    fontSize: "0.78rem",
+                    padding: "1rem 1.5rem",
+                    fontSize: "0.76rem",
+                    fontWeight: 700,
+                    letterSpacing: "0.14em",
+                    ...(dark ? { background: "linear-gradient(115deg, #c9a04e 0%, #f3dfaa 48%, #d4af57 100%)", color: "#170f09" } : {}),
                   }}
                 >
-                  <span>Choisir Premium ({price} F)</span>
-                  <ArrowRight size={16} className="text-[#f0d999] transition-transform group-hover:translate-x-1" />
+                  <span>Choisir</span>
+                  <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
                 </Link>
-              </motion.div>
-            </div>
+              </div>
+            );
+          })}
+        </Reveal>
+
+        {/* Petites attentions */}
+        <Reveal className="text-center" style={{ marginTop: "clamp(2.5rem, 5vw, 3.25rem)" }}>
+          <p className="font-serif italic" style={{ fontSize: "1.35rem", color: "#1d120a" }}>
+            Les petites attentions
+          </p>
+          <div className="flex flex-wrap justify-center" style={{ gap: "0.7rem", marginTop: "1rem" }}>
+            {EXTRAS.map((x) => (
+              <Link
+                key={x.name}
+                href={x.href}
+                className="inline-flex items-center bg-white transition-colors hover:border-[#c9a45e]"
+                style={{ gap: "0.6rem", padding: "0.7rem 1.2rem", borderRadius: "9999px", border: "1px solid #eadfcb", fontSize: "0.88rem", color: "#2b2118" }}
+              >
+                <span>{x.name}</span>
+                <span style={{ width: "1px", height: "0.9rem", background: "#e2d4bb" }} />
+                <strong style={{ fontWeight: 600, color: "#8f6f33" }}>{x.price} F</strong>
+              </Link>
+            ))}
           </div>
-        )}
-
-        {/* ─────────────── ONGLET 2 : VŒUX, MOTS DOUX & COUPLE ─────────────── */}
-        {activeTab === "express" && (
-          <div className="animate-in fade-in duration-300">
-            <div
-              className="grid grid-cols-1 md:grid-cols-3 items-stretch"
-              style={{ gap: "clamp(1.25rem, 2.5vw, 2rem)" }}
-            >
-              {/* 1. MOTS DOUX */}
-              <motion.div
-                whileHover={{ y: -3 }}
-                transition={{ duration: 0.3, ease: "easeOut" }}
-                className="rounded-3xl bg-white shadow-md flex flex-col justify-between"
-                style={{
-                  padding: "clamp(1.75rem, 3.5vw, 2.5rem)",
-                  minHeight: "330px",
-                  border: "1px solid #f0e4d2",
-                }}
-              >
-                <div>
-                  <span style={{ fontSize: "1.85rem", marginBottom: "0.9rem", display: "block" }}>💌</span>
-                  <h3
-                    className="font-serif font-bold"
-                    style={{ color: "#1d120a", fontSize: "1.6rem", marginBottom: "0.9rem" }}
-                  >
-                    Mots doux
-                  </h3>
-                  <div
-                    className="flex items-baseline"
-                    style={{
-                      gap: "0.45rem",
-                      marginBottom: "1.4rem",
-                      paddingBottom: "1.1rem",
-                      borderBottom: "1px solid #f4ece2",
-                    }}
-                  >
-                    <span className="font-serif font-bold" style={{ fontSize: "2.25rem", color: "#9e1b23", lineHeight: 1.05 }}>
-                      1 000
-                    </span>
-                    <span style={{ fontSize: "0.78rem", fontWeight: 500, color: "#737373" }}>FCFA</span>
-                  </div>
-                  <ul
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "0.75rem",
-                      marginBottom: "1.75rem",
-                      fontSize: "0.92rem",
-                      color: "#4a3d30",
-                    }}
-                  >
-                    <li className="flex items-center" style={{ gap: "0.65rem" }}>
-                      <CheckCircle2 size={16} style={{ color: "#d62828" }} className="shrink-0" />
-                      <span>Lettre scellée &amp; musique</span>
-                    </li>
-                    <li className="flex items-center" style={{ gap: "0.65rem" }}>
-                      <CheckCircle2 size={16} style={{ color: "#d62828" }} className="shrink-0" />
-                      <span>Message WhatsApp inclus</span>
-                    </li>
-                    <li className="flex items-center" style={{ gap: "0.65rem" }}>
-                      <CheckCircle2 size={16} style={{ color: "#d62828" }} className="shrink-0" />
-                      <span>Lien direct en 1 clic</span>
-                    </li>
-                  </ul>
-                </div>
-                <Link
-                  href="/create?category=Couple"
-                  className="w-full rounded-full font-semibold tracking-wide flex items-center justify-center gap-2 transition-all cursor-pointer"
-                  style={{
-                    backgroundColor: "#9e1b23",
-                    color: "#ffffff",
-                    padding: "0.95rem 1.5rem",
-                    fontSize: "0.8rem",
-                  }}
-                >
-                  <span>Créer (1 000 F)</span>
-                  <ArrowRight size={15} />
-                </Link>
-              </motion.div>
-
-              {/* 2. VŒUX */}
-              <motion.div
-                whileHover={{ y: -3 }}
-                transition={{ duration: 0.3, ease: "easeOut" }}
-                className="card-lux flex flex-col justify-between"
-                style={{
-                  padding: "clamp(1.75rem, 3.5vw, 2.5rem)",
-                  minHeight: "330px",
-                  borderRadius: "1.5rem",
-                }}
-              >
-                <div>
-                  <span style={{ fontSize: "1.85rem", marginBottom: "0.9rem", display: "block" }}>🎁</span>
-                  <h3
-                    className="font-serif font-bold"
-                    style={{ color: "#1d120a", fontSize: "1.6rem", marginBottom: "0.9rem" }}
-                  >
-                    Vœux
-                  </h3>
-                  <div
-                    className="flex items-baseline"
-                    style={{
-                      gap: "0.45rem",
-                      marginBottom: "1.4rem",
-                      paddingBottom: "1.1rem",
-                      borderBottom: "1px solid #e8dcc7",
-                    }}
-                  >
-                    <span className="font-serif font-bold" style={{ fontSize: "2.25rem", color: "#1d120a", lineHeight: 1.05 }}>
-                      2 000
-                    </span>
-                    <span style={{ fontSize: "0.78rem", fontWeight: 500, color: "#737373" }}>FCFA</span>
-                  </div>
-                  <ul
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "0.75rem",
-                      marginBottom: "1.75rem",
-                      fontSize: "0.92rem",
-                      color: "#4a3d30",
-                    }}
-                  >
-                    <li className="flex items-center" style={{ gap: "0.65rem" }}>
-                      <CheckCircle2 size={16} style={{ color: "#b8924a" }} className="shrink-0" />
-                      <span>Carte animée &amp; musique</span>
-                    </li>
-                    <li className="flex items-center" style={{ gap: "0.65rem" }}>
-                      <CheckCircle2 size={16} style={{ color: "#b8924a" }} className="shrink-0" />
-                      <span>Message WhatsApp inclus</span>
-                    </li>
-                    <li className="flex items-center" style={{ gap: "0.65rem" }}>
-                      <CheckCircle2 size={16} style={{ color: "#b8924a" }} className="shrink-0" />
-                      <span>Partage instantané</span>
-                    </li>
-                  </ul>
-                </div>
-                <Link
-                  href="/create?category=Vœux"
-                  className="btn-lux w-full"
-                  style={{ padding: "0.95rem 1.5rem", fontSize: "0.8rem" }}
-                >
-                  <span>Créer (2 000 F)</span>
-                  <ArrowRight size={15} className="text-[#f0d999]" />
-                </Link>
-              </motion.div>
-
-              {/* 3. COUPLE */}
-              <motion.div
-                whileHover={{ y: -3 }}
-                transition={{ duration: 0.3, ease: "easeOut" }}
-                className="rounded-3xl text-white shadow-xl flex flex-col justify-between"
-                style={{
-                  padding: "clamp(1.75rem, 3.5vw, 2.5rem)",
-                  minHeight: "330px",
-                  background: "linear-gradient(180deg, #2a171b 0%, #140b0d 100%)",
-                  border: "1px solid rgba(214, 40, 40, 0.45)",
-                  color: "#ffffff",
-                }}
-              >
-                <div>
-                  <span style={{ fontSize: "1.85rem", marginBottom: "0.9rem", display: "block" }}>❤️</span>
-                  <h3
-                    className="font-serif font-bold"
-                    style={{ color: "#fed7aa", fontSize: "1.6rem", marginBottom: "0.9rem" }}
-                  >
-                    Espace Couple
-                  </h3>
-                  <div
-                    className="flex items-baseline"
-                    style={{
-                      gap: "0.45rem",
-                      marginBottom: "1.4rem",
-                      paddingBottom: "1.1rem",
-                      borderBottom: "1px solid rgba(255,255,255,0.12)",
-                    }}
-                  >
-                    <span className="font-serif font-bold" style={{ fontSize: "2.25rem", color: "#ffffff", lineHeight: 1.05 }}>
-                      4 000
-                    </span>
-                    <span style={{ fontSize: "0.78rem", fontWeight: 500, color: "rgba(255,255,255,0.65)" }}>
-                      FCFA
-                    </span>
-                  </div>
-                  <ul
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "0.75rem",
-                      marginBottom: "1.75rem",
-                      fontSize: "0.92rem",
-                      color: "rgba(255,255,255,0.88)",
-                    }}
-                  >
-                    <li className="flex items-center" style={{ gap: "0.65rem" }}>
-                      <CheckCircle2 size={16} style={{ color: "#f43f5e" }} className="shrink-0" />
-                      <span>Invitation secrète à deux</span>
-                    </li>
-                    <li className="flex items-center" style={{ gap: "0.65rem" }}>
-                      <CheckCircle2 size={16} style={{ color: "#f43f5e" }} className="shrink-0" />
-                      <span>Date, lieu &amp; dress-code</span>
-                    </li>
-                    <li className="flex items-center" style={{ gap: "0.65rem" }}>
-                      <CheckCircle2 size={16} style={{ color: "#f43f5e" }} className="shrink-0" />
-                      <span>Confirmation &amp; musique</span>
-                    </li>
-                  </ul>
-                </div>
-                <Link
-                  href="/create?category=Couple"
-                  className="w-full rounded-full font-semibold tracking-wide flex items-center justify-center gap-2 transition-all cursor-pointer shadow-lg"
-                  style={{
-                    background: "linear-gradient(90deg, #e63946, #b91c1c)",
-                    color: "#ffffff",
-                    padding: "0.95rem 1.5rem",
-                    fontSize: "0.8rem",
-                  }}
-                >
-                  <span>Créer (4 000 F)</span>
-                  <ArrowRight size={15} />
-                </Link>
-              </motion.div>
-            </div>
-          </div>
-        )}
+        </Reveal>
       </div>
     </section>
   );
