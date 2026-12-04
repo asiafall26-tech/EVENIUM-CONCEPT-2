@@ -2,21 +2,30 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { 
-  Gift, 
-  Heart, 
-  Sparkles, 
-  Copy, 
-  Check, 
-  Share2, 
-  ExternalLink, 
-  Calendar, 
-  Clock, 
-  MapPin, 
+import {
+  Gift,
+  Heart,
+  Mail,
+  Copy,
+  Check,
+  Share2,
+  ExternalLink,
+  Calendar,
+  Clock,
+  MapPin,
   ArrowRight,
-  ShieldCheck
 } from "lucide-react";
 import { getLocalVaultCards, type VirtualCard } from "@/lib/cartesService";
+
+const VELVET =
+  "radial-gradient(120% 90% at 100% 0%, rgba(201,164,94,0.22) 0%, transparent 55%), linear-gradient(150deg, #2a1c10 0%, #1a110a 55%, #120b06 100%)";
+
+/** Achat sans quitter le dashboard : le studio s'ouvre directement sur la bonne catégorie. */
+const OFFERS = [
+  { icon: Gift, title: "Vœux", text: "Une carte qui fait plaisir", price: "2 000 F", href: "/dashboard/new?cat=voeux", featured: false },
+  { icon: Heart, title: "Couple", text: "Un rendez-vous à deux", price: "4 000 F", href: "/dashboard/new?cat=couple", featured: true },
+  { icon: Mail, title: "Mot doux", text: "Un message pour une personne", price: "1 000 F", href: "/dashboard/new?cat=mots-doux", featured: false },
+];
 
 export default function DashboardCartesPage() {
   const [cards, setCards] = useState<VirtualCard[]>([]);
@@ -46,67 +55,74 @@ export default function DashboardCartesPage() {
   return (
     <div className="space-y-6 max-w-5xl mx-auto pb-12">
         
-        {/* BANDEAU D'EN-TÊTE */}
-        <div className="p-6 rounded-3xl bg-gradient-to-r from-[#1a0f07] via-[#2c1a0e] to-[#1a0f07] text-[#fbf7ee] border border-[#b8924a]/30 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="space-y-1 text-center sm:text-left">
-            <span className="text-[10px] uppercase font-bold tracking-[0.2em] text-[#d4af37] flex items-center gap-1.5 justify-center sm:justify-start">
-              <ShieldCheck size={13} />
-              <span>Coffre-fort Haute Papeterie</span>
-            </span>
-            <h1 className="font-serif text-2xl sm:text-3xl font-medium text-white">
-              Mes Cartes, Vœux & Attentions
-            </h1>
-            <p className="text-xs text-[#d9c08c]">
-              Tous vos liens créés restent scellés et accessibles à vie ici.
-            </p>
-          </div>
+        {/* EN-TÊTE */}
+        <header>
+          <p style={{ fontSize: 11, letterSpacing: "0.22em", textTransform: "uppercase", color: "#8f6f33" }}>Petites attentions</p>
+          <h1 className="font-serif mt-1" style={{ fontSize: "clamp(2rem, 5vw, 2.75rem)", lineHeight: 1.05, color: "#1d120a" }}>
+            Vœux & <span className="font-script" style={{ color: "#b8924a", fontSize: "1.15em" }}>mots doux</span>
+          </h1>
+        </header>
 
-          <div className="flex items-center gap-2">
+        {/* OFFRES : achat direct depuis le dashboard */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {OFFERS.map((o) => (
             <Link
-              href="/voeux"
-              className="px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-[#fbf7ee] text-xs font-semibold border border-white/20 transition-all flex items-center gap-1.5"
+              key={o.title}
+              href={o.href}
+              className="group relative flex sm:flex-col items-center sm:items-start gap-4 p-5 transition-all hover:-translate-y-0.5"
+              style={
+                o.featured
+                  ? { borderRadius: 24, background: VELVET, border: "1px solid rgba(201,164,94,0.4)", boxShadow: "0 24px 44px -30px rgba(18,11,6,0.9)" }
+                  : { borderRadius: 24, background: "#fff", border: "1px solid #ece2d0" }
+              }
             >
-              <span>+ Nouveau Vœu</span>
+              <span
+                className="flex items-center justify-center shrink-0"
+                style={{
+                  width: 48,
+                  height: 48,
+                  borderRadius: 99,
+                  border: "1px solid rgba(184,146,74,0.5)",
+                  background: o.featured ? "rgba(255,255,255,0.06)" : "#fbf7f0",
+                  color: o.featured ? "#f0d999" : "#8f6f33",
+                }}
+              >
+                <o.icon size={21} strokeWidth={1.5} />
+              </span>
+              <span className="flex-1 min-w-0">
+                <span className="block font-serif" style={{ fontSize: "1.4rem", lineHeight: 1.15, color: o.featured ? "#fbf6ec" : "#1d120a" }}>
+                  {o.title}
+                </span>
+                <span className="block mt-0.5" style={{ fontSize: 13.5, color: o.featured ? "rgba(251,246,236,0.7)" : "#8a7a66" }}>
+                  {o.text}
+                </span>
+              </span>
+              <span className="flex sm:w-full items-center justify-between gap-3 sm:mt-2">
+                <span className="font-serif" style={{ fontSize: "1.25rem", color: o.featured ? "#f0d999" : "#8f6f33", fontVariantNumeric: "lining-nums" }}>
+                  {o.price}
+                </span>
+                <span
+                  className="hidden sm:inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition-transform group-hover:translate-x-0.5"
+                  style={{
+                    fontSize: 13,
+                    fontWeight: 600,
+                    background: o.featured ? "linear-gradient(115deg, #c9a04e 0%, #f3dfaa 50%, #d4af57 100%)" : "#1d120a",
+                    color: o.featured ? "#1d120a" : "#f0d999",
+                  }}
+                >
+                  Créer <ArrowRight size={13} />
+                </span>
+                <ArrowRight size={18} className="sm:hidden" style={{ color: o.featured ? "#f0d999" : "#8f6f33" }} />
+              </span>
             </Link>
-            <Link
-              href="/mots-doux"
-              className="px-4 py-2.5 rounded-full bg-gradient-to-r from-[#d62828] to-[#9e1b23] hover:brightness-110 text-white text-xs font-semibold shadow-md transition-all flex items-center gap-1.5"
-            >
-              <Heart size={12} className="fill-white" />
-              <span>+ Mot Doux</span>
-            </Link>
-          </div>
+          ))}
         </div>
 
         {/* LISTE DES CARTES ACHETÉES */}
         {cards.length === 0 ? (
-          <div className="p-12 rounded-3xl bg-white border border-[#e6d7c3] text-center space-y-4 shadow-sm">
-            <div className="w-16 h-16 rounded-full bg-[#faf0dc] text-[#8f6f33] border border-[#d9c08c] flex items-center justify-center mx-auto text-2xl">
-              💌
-            </div>
-            <div className="space-y-1">
-              <h2 className="font-serif text-xl text-[#1a0f07]">Vous n'avez pas encore envoyé d'attention</h2>
-              <p className="text-xs text-gray-500 max-w-md mx-auto">
-                Célébrez l'anniversaire d'un proche avec un Vœu d'Exception ou surprenez votre moitié avec un Mot Doux scellé au cachet de cire.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-              <Link
-                href="/voeux"
-                className="btn-lux px-5 py-2.5 text-xs !tracking-wider flex items-center gap-1.5"
-              >
-                <span>Envoyer un Vœu</span>
-                <ArrowRight size={13} className="text-[#f0d999]" />
-              </Link>
-              <Link
-                href="/mots-doux"
-                className="px-5 py-2.5 rounded-full bg-[#d62828] text-white text-xs font-bold hover:brightness-110 transition-all flex items-center gap-1.5"
-              >
-                <Heart size={13} className="fill-white" />
-                <span>Créer un Mot Doux</span>
-              </Link>
-            </div>
-          </div>
+          <p className="text-center" style={{ fontSize: 13.5, color: "#8a7a66" }}>
+            Vos attentions envoyées s&apos;afficheront ici.
+          </p>
         ) : (
           <div className="space-y-3.5">
             <h2 className="text-xs font-bold uppercase tracking-wider text-[#8f6f33]">
