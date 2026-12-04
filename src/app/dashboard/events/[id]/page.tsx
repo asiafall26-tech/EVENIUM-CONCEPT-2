@@ -203,13 +203,8 @@ export default function EventDashboardPage({ params }: { params: Promise<{ id: s
             <span className="inline-flex items-center gap-2">
               <Heart size={14} className="text-[#b8924a]" />
               <span>
-                {stats.messages} message{stats.messages > 1 ? "s" : ""} reçu{stats.messages > 1 ? "s" : ""} des invités
+                {stats.messages} vœu{stats.messages > 1 ? "x" : ""} reçu{stats.messages > 1 ? "s" : ""} · Remercier en 1 envoi
               </span>
-              {stats.unreplied > 0 && (
-                <span className="px-2 py-0.5 rounded-full bg-[#E53935] text-white text-[10px] font-bold">
-                  {stats.unreplied} à répondre
-                </span>
-              )}
             </span>
             <ChevronRight size={15} className="text-gray-400" />
           </Link>

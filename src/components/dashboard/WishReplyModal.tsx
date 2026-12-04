@@ -102,109 +102,34 @@ export default function WishReplyModal({
   };
 
   const cleanPhone = (phoneInput || guest.phone || "").replace(/[^0-9+]/g, "").replace(/^00/, "+");
+  const targetDigits = cleanPhone.replace(/[^0-9]/g, "");
+  const encodedReply = encodeURIComponent(replyText.trim());
 
-  // Envoi direct via WhatsApp
-  const handleSendWhatsApp = async () => {
-    if (!replyText.trim()) return;
-    setIsSaving(true);
+  // Liens natifs (s'ouvrent immédiatement sur iOS Safari sans blocage pop-up)
+  const whatsappUrl = targetDigits
+    ? `https://wa.me/${targetDigits}?text=${encodedReply}`
+    : `https://wa.me/?text=${encodedReply}`;
+  const smsUrl = targetDigits ? `sms:${targetDigits}?&body=${encodedReply}` : `sms:?&body=${encodedReply}`;
+  const emailUrl = guest.email
+    ? `mailto:${guest.email}?subject=${encodeURIComponent(`Merci pour vos vœux — ${event.name || "Notre événement"}`)}&body=${encodedReply}`
+    : "";
 
-    try {
-      await saveWishReplyAction({
-        eventId: event.id,
-        guestId: guest.id,
-        replyText: replyText.trim(),
-        channel: "whatsapp",
-        guestPhone: phoneInput.trim() || undefined,
-      });
-
-      const now = new Date().toISOString();
-      if (onReplySaved) {
-        onReplySaved(guest.id, replyText.trim(), now, "whatsapp");
-      }
-      setSaveSuccess(true);
-
-      const targetDigits = cleanPhone.replace(/[^0-9]/g, "");
-      const encoded = encodeURIComponent(replyText.trim());
-      const url = targetDigits
-        ? `https://api.whatsapp.com/send?phone=${targetDigits}&text=${encoded}`
-        : `https://api.whatsapp.com/send?text=${encoded}`;
-
-      window.open(url, "_blank");
-      setTimeout(() => {
-        onClose();
-      }, 1500);
-    } catch (err) {
-      console.error("Erreur sauvegarde réponse:", err);
-    } finally {
-      setIsSaving(false);
+  // Enregistrement en arrière-plan au clic sur un lien natif (sans bloquer l'ouverture iOS)
+  const persistReplyInBackground = (channel: "whatsapp" | "sms" | "email") => {
+    const trimmed = replyText.trim();
+    if (!trimmed) return;
+    const now = new Date().toISOString();
+    if (onReplySaved) {
+      onReplySaved(guest.id, trimmed, now, channel);
     }
-  };
-
-  // Envoi direct par SMS
-  const handleSendSms = async () => {
-    if (!replyText.trim()) return;
-    setIsSaving(true);
-
-    try {
-      await saveWishReplyAction({
-        eventId: event.id,
-        guestId: guest.id,
-        replyText: replyText.trim(),
-        channel: "sms",
-        guestPhone: phoneInput.trim() || undefined,
-      });
-
-      const now = new Date().toISOString();
-      if (onReplySaved) {
-        onReplySaved(guest.id, replyText.trim(), now, "sms");
-      }
-      setSaveSuccess(true);
-
-      const targetDigits = cleanPhone.replace(/[^0-9]/g, "");
-      const encoded = encodeURIComponent(replyText.trim());
-      const url = targetDigits ? `sms:${targetDigits}?body=${encoded}` : `sms:?body=${encoded}`;
-
-      window.open(url, "_blank");
-      setTimeout(() => {
-        onClose();
-      }, 1500);
-    } catch (err) {
-      console.error("Erreur sauvegarde réponse:", err);
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  // Envoi par Email
-  const handleSendEmail = async () => {
-    if (!replyText.trim() || !guest.email) return;
-    setIsSaving(true);
-
-    try {
-      await saveWishReplyAction({
-        eventId: event.id,
-        guestId: guest.id,
-        replyText: replyText.trim(),
-        channel: "email",
-      });
-
-      const now = new Date().toISOString();
-      if (onReplySaved) {
-        onReplySaved(guest.id, replyText.trim(), now, "email");
-      }
-      setSaveSuccess(true);
-
-      const subject = encodeURIComponent(`Merci pour vos vœux touchants — ${event.name || "Notre Événement"}`);
-      const body = encodeURIComponent(replyText.trim());
-      window.open(`mailto:${guest.email}?subject=${subject}&body=${body}`, "_blank");
-      setTimeout(() => {
-        onClose();
-      }, 1500);
-    } catch (err) {
-      console.error("Erreur sauvegarde réponse:", err);
-    } finally {
-      setIsSaving(false);
-    }
+    setSaveSuccess(true);
+    void saveWishReplyAction({
+      eventId: event.id,
+      guestId: guest.id,
+      replyText: trimmed,
+      channel,
+      guestPhone: channel === "email" ? undefined : phoneInput.trim() || undefined,
+    }).catch((err) => console.error("Erreur sauvegarde réponse:", err));
   };
 
   // Copier le texte
@@ -407,39 +332,62 @@ export default function WishReplyModal({
 
         {/* Pied de page avec actions d'envoi direct */}
         <div className="p-4 sm:p-5 border-t border-gray-100 bg-[#FAF9F6] space-y-2.5">
-          {/* Bouton Principal : Envoi direct WhatsApp */}
-          <button
-            type="button"
-            onClick={handleSendWhatsApp}
-            disabled={isSaving || !replyText.trim()}
-            className="w-full py-3.5 px-4 rounded-2xl bg-[#25D366] hover:bg-[#20ba5a] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all active:scale-98 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          {/* Lien natif direct WhatsApp (fiable sur iPhone Safari & Android) */}
+          <a
+            href={replyText.trim() ? whatsappUrl : undefined}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => {
+              if (!replyText.trim()) {
+                e.preventDefault();
+                return;
+              }
+              persistReplyInBackground("whatsapp");
+            }}
+            className={`w-full py-3.5 px-4 rounded-2xl bg-[#25D366] hover:bg-[#20ba5a] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all active:scale-98 ${
+              !replyText.trim() ? "opacity-50 pointer-events-none" : "cursor-pointer"
+            }`}
           >
             <MessageCircle size={18} />
-            <span>Envoyer directement à {firstName} sur WhatsApp</span>
-          </button>
+            <span>Envoyer à {firstName} sur WhatsApp</span>
+          </a>
 
-          {/* Boutons secondaires : SMS, Email, Copier, Enregistrer */}
+          {/* Actions secondaires : SMS, Email/Copier, Marquer répondu */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            <button
-              type="button"
-              onClick={handleSendSms}
-              disabled={isSaving || !replyText.trim()}
-              className="py-2.5 px-3 rounded-xl bg-white hover:bg-gray-100 border border-gray-200 text-gray-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            <a
+              href={replyText.trim() ? smsUrl : undefined}
+              onClick={(e) => {
+                if (!replyText.trim()) {
+                  e.preventDefault();
+                  return;
+                }
+                persistReplyInBackground("sms");
+              }}
+              className={`py-2.5 px-3 rounded-xl bg-white hover:bg-gray-100 border border-gray-200 text-gray-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
+                !replyText.trim() ? "opacity-50 pointer-events-none" : "cursor-pointer"
+              }`}
             >
               <Send size={13} className="text-gray-500" />
               <span>SMS</span>
-            </button>
+            </a>
 
             {guest.email ? (
-              <button
-                type="button"
-                onClick={handleSendEmail}
-                disabled={isSaving || !replyText.trim()}
-                className="py-2.5 px-3 rounded-xl bg-white hover:bg-gray-100 border border-gray-200 text-gray-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              <a
+                href={replyText.trim() ? emailUrl : undefined}
+                onClick={(e) => {
+                  if (!replyText.trim()) {
+                    e.preventDefault();
+                    return;
+                  }
+                  persistReplyInBackground("email");
+                }}
+                className={`py-2.5 px-3 rounded-xl bg-white hover:bg-gray-100 border border-gray-200 text-gray-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
+                  !replyText.trim() ? "opacity-50 pointer-events-none" : "cursor-pointer"
+                }`}
               >
                 <Mail size={13} className="text-blue-500" />
                 <span>Email</span>
-              </button>
+              </a>
             ) : (
               <button
                 type="button"

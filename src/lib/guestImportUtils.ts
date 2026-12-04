@@ -307,7 +307,6 @@ export function exportGuestsToExcel(guests: any[], eventName: string, eventId: s
     "Nom",
     "Téléphone",
     "Email",
-    "Groupe",
     "Statut RSVP",
     "Nombre de places",
     "Nombre d'accompagnants",
@@ -319,7 +318,7 @@ export function exportGuestsToExcel(guests: any[], eventName: string, eventId: s
   const origin = typeof window !== "undefined" ? window.location.origin : "https://evenium.com";
 
   const rows = guests.map((g) => {
-    const { group, wish } = extractGroupAndWish(g.message);
+    const { wish } = extractGroupAndWish(g.message);
     const { prenom, nom } = splitFullName(g.nom);
     const places = 1 + (Number(g.nombre_accompagnants) || 0);
     const personalUrl = `${origin}/invite/${eventId}?guest=${g.id}`;
@@ -329,7 +328,6 @@ export function exportGuestsToExcel(guests: any[], eventName: string, eventId: s
       nom,
       g.telephone || "",
       g.email || "",
-      group || "Général",
       g.statut_rsvp || "Non envoyé",
       places,
       Number(g.nombre_accompagnants) || 0,
@@ -345,7 +343,6 @@ export function exportGuestsToExcel(guests: any[], eventName: string, eventId: s
     { wch: 18 }, // Nom
     { wch: 18 }, // Téléphone
     { wch: 28 }, // Email
-    { wch: 15 }, // Groupe
     { wch: 14 }, // Statut RSVP
     { wch: 16 }, // Places
     { wch: 22 }, // Accompagnants

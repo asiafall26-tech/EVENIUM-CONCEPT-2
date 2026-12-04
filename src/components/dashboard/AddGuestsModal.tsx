@@ -23,7 +23,6 @@ import type { CountryCode } from "libphonenumber-js";
 import { checkPhone, countryOptions, DEFAULT_COUNTRY, toE164 } from "@/lib/phone";
 import {
   downloadGuestTemplateExcel,
-  formatMsgWithGroup,
   isValidEmail,
   isValidPhone,
   normalizePhoneNumber,
@@ -48,8 +47,6 @@ export interface AddGuestsModalProps {
   onAdded: () => void;
   initialMode?: AddMode;
 }
-
-const GROUPS = ["Famille", "Amis", "Collègues", "VIP", "Général"];
 
 /* ---------- Parseurs contacts (.vcf, .csv, liste collée) ---------- */
 function parseVcf(text: string): RawContact[] {
@@ -169,7 +166,6 @@ export default function AddGuestsModal({
     nom: "",
     telephone: "",
     email: "",
-    groupe: "Famille",
     statut_rsvp: "Non envoyé",
     nombre_accompagnants: 0,
   });
@@ -179,7 +175,6 @@ export default function AddGuestsModal({
   const [contactRows, setContactRows] = useState<(RawContact & { id: number })[]>([]);
   const [checkedIds, setCheckedIds] = useState<Set<number>>(new Set());
   const [country, setCountry] = useState<CountryCode>(DEFAULT_COUNTRY);
-  const [contactGroup, setContactGroup] = useState("Famille");
   const [contactQuery, setContactQuery] = useState("");
   const [pasteText, setPasteText] = useState("");
   const [canPickPhoneBook, setCanPickPhoneBook] = useState(false);
@@ -196,7 +191,7 @@ export default function AddGuestsModal({
     setMode(initialMode);
     setBusy(false);
     setError("");
-    setManual({ nom: "", telephone: "", email: "", groupe: "Famille", statut_rsvp: "Non envoyé", nombre_accompagnants: 0 });
+    setManual({ nom: "", telephone: "", email: "", statut_rsvp: "Non envoyé", nombre_accompagnants: 0 });
     setContactStep("source");
     setContactRows([]);
     setCheckedIds(new Set());
@@ -243,7 +238,6 @@ export default function AddGuestsModal({
     setError("");
     try {
       const supabase = createClient();
-      const messageField = formatMsgWithGroup(manual.groupe, null);
       const normalizedPhone = manual.telephone.trim() ? toE164(manual.telephone) || normalizePhoneNumber(manual.telephone) : null;
       const { error: insertErr } = await supabase.from("guests").insert([
         {
@@ -253,7 +247,7 @@ export default function AddGuestsModal({
           email: manual.email.trim() ? manual.email.trim().toLowerCase() : null,
           statut_rsvp: manual.statut_rsvp || "Non envoyé",
           nombre_accompagnants: Number(manual.nombre_accompagnants) || 0,
-          message: messageField,
+          message: null,
         },
       ]);
       if (insertErr) {
@@ -326,7 +320,7 @@ export default function AddGuestsModal({
       selectedContacts.map((r) => ({
         fullName: r.name || r.check.pretty,
         telephone: r.check.e164,
-        groupe: contactGroup,
+        groupe: null,
       }))
     );
     setBusy(false);
@@ -394,7 +388,7 @@ export default function AddGuestsModal({
         telephone: g.telephone || null,
         email: g.email || null,
         nombre_accompagnants: g.accompagnants,
-        groupe: g.groupe || "Général",
+        groupe: null,
       }))
     );
     setBusy(false);
@@ -518,21 +512,7 @@ export default function AddGuestsModal({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label className="block font-bold text-gray-700 mb-1">Groupe</label>
-                <select
-                  value={manual.groupe}
-                  onChange={(e) => setManual({ ...manual, groupe: e.target.value })}
-                  className="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#b8924a]/30"
-                >
-                  {GROUPS.map((g) => (
-                    <option key={g} value={g}>
-                      {g}
-                    </option>
-                  ))}
-                </select>
-              </div>
+            <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block font-bold text-gray-700 mb-1">Statut</label>
                 <select
@@ -667,34 +647,20 @@ export default function AddGuestsModal({
         {mode === "contacts" && contactStep === "pick" && (
           <>
             <div className="px-5 py-3 space-y-2.5 border-b border-gray-100">
-              <div className="grid grid-cols-2 gap-2">
-                <label className="text-xs font-semibold text-gray-600">
-                  Pays par défaut
-                  <select
-                    value={country}
-                    onChange={(e) => setCountry(e.target.value as CountryCode)}
-                    className="mt-1 w-full bg-gray-50 border border-gray-200 rounded-lg px-2 py-2 text-xs"
-                  >
-                    {countryOptions().map((c) => (
-                      <option key={c.code} value={c.code}>
-                        {c.name} (+{c.dial})
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="text-xs font-semibold text-gray-600">
-                  Groupe
-                  <select
-                    value={contactGroup}
-                    onChange={(e) => setContactGroup(e.target.value)}
-                    className="mt-1 w-full bg-gray-50 border border-gray-200 rounded-lg px-2 py-2 text-xs"
-                  >
-                    {GROUPS.map((g) => (
-                      <option key={g}>{g}</option>
-                    ))}
-                  </select>
-                </label>
-              </div>
+              <label className="block text-xs font-semibold text-gray-600">
+                Pays par défaut (numéros sans indicatif)
+                <select
+                  value={country}
+                  onChange={(e) => setCountry(e.target.value as CountryCode)}
+                  className="mt-1 w-full bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-2 text-xs"
+                >
+                  {countryOptions().map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.name} (+{c.dial})
+                    </option>
+                  ))}
+                </select>
+              </label>
               <div className="flex items-center gap-2">
                 <div className="relative flex-1">
                   <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
