@@ -94,7 +94,7 @@ export function DashboardSidebar() {
                       />
                       <SubLink
                         href={`/dashboard/events/${event.id}/invitations`}
-                        label="Invitation & Réponses"
+                        label="Invités & Réponses"
                         currentPath={pathname}
                         badge={badgeLabel(newRsvps[event.id] ?? 0)}
                       />
