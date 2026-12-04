@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Copy,
   FileSpreadsheet,
+  Filter,
   Heart,
   Mail,
   MessageCircle,
@@ -403,10 +404,16 @@ function InvitationsDashboardInner({ id }: { id: string }) {
           </button>
           <button
             type="button"
-            onClick={() => exportGuestsToExcel(guestsList, event.name || "Evenium", id)}
-            disabled={guestsList.length === 0}
+            onClick={() =>
+              exportGuestsToExcel(
+                statusFilter === "Tous" && !searchQuery.trim() ? guestsList : filteredGuests,
+                statusFilter === "Tous" ? event.name || "Evenium" : `${event.name || "Evenium"}_${statusFilter}`,
+                id
+              )
+            }
+            disabled={filteredGuests.length === 0}
             className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-full bg-white hover:bg-gray-50 text-gray-700 text-xs font-semibold border border-gray-200 transition-colors disabled:opacity-40 cursor-pointer"
-            title="Exporter en Excel"
+            title={statusFilter === "Tous" ? "Exporter toute la liste en Excel" : `Exporter les ${statusFilter.toLowerCase()} en Excel`}
           >
             <FileSpreadsheet size={14} className="text-emerald-700" />
             <span className="hidden sm:inline">Exporter</span>
@@ -517,38 +524,53 @@ function InvitationsDashboardInner({ id }: { id: string }) {
             </button>
           </div>
 
-          {/* Barre de recherche + rappel de filtre actif uniquement si besoin */}
+          {/* Recherche + Filtre global par réponse (Présents / Absents / En attente / À envoyer) */}
           {guestsList.length > 0 && (
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
-              <div className="relative flex-1">
-                <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
-                <input
-                  type="text"
-                  placeholder="Rechercher un invité..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-3.5 py-2.5 rounded-2xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#b8924a]/30"
-                />
+            <div className="space-y-2">
+              <div className="flex flex-col sm:flex-row gap-2">
+                <div className="relative flex-1">
+                  <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                  <input
+                    type="text"
+                    placeholder="Rechercher un invité..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full pl-9 pr-3.5 py-2.5 rounded-2xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#b8924a]/30"
+                  />
+                </div>
+
+                <div className="relative sm:w-60 shrink-0">
+                  <Filter size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8f6f33] pointer-events-none" />
+                  <select
+                    aria-label="Filtrer par réponse"
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value as GuestFilter)}
+                    className="w-full pl-9 pr-4 py-2.5 rounded-2xl border border-gray-200 bg-white text-xs sm:text-sm font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#b8924a]/30 cursor-pointer"
+                  >
+                    <option value="Tous">Tous les invités ({stats.total})</option>
+                    <option value="Présents">✓ Seront présents ({stats.confirmed})</option>
+                    <option value="Absents">✕ Ne pourront pas venir ({stats.declined})</option>
+                    <option value="En attente">⏳ En attente de réponse ({stats.pendingAll})</option>
+                    <option value="À envoyer">⚪ Pas encore envoyé ({stats.notSent})</option>
+                  </select>
+                </div>
               </div>
 
-              {statusFilter !== "Tous" && (
-                <div className="flex items-center gap-2">
-                  {statusFilter === "En attente" && stats.notSent > 0 && stats.notSent < stats.pendingAll && (
-                    <button
-                      type="button"
-                      onClick={() => setStatusFilter("À envoyer")}
-                      className="px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold cursor-pointer"
-                    >
-                      Uniquement à envoyer ({stats.notSent})
-                    </button>
-                  )}
+              {(statusFilter !== "Tous" || searchQuery.trim()) && (
+                <div className="flex items-center justify-between gap-2 px-1 text-xs text-gray-600">
+                  <span>
+                    <strong className="text-gray-900">{filteredGuests.length}</strong> invité
+                    {filteredGuests.length > 1 ? "s" : ""} affiché{filteredGuests.length > 1 ? "s" : ""}
+                  </span>
                   <button
                     type="button"
-                    onClick={() => setStatusFilter("Tous")}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-neutral-900 text-[#f0d999] text-xs font-semibold cursor-pointer"
+                    onClick={() => {
+                      setStatusFilter("Tous");
+                      setSearchQuery("");
+                    }}
+                    className="inline-flex items-center gap-1 font-semibold text-[#8f6f33] hover:underline cursor-pointer"
                   >
-                    <span>Filtre : {statusFilter}</span>
-                    <X size={13} />
+                    <X size={12} /> Tout afficher
                   </button>
                 </div>
               )}
