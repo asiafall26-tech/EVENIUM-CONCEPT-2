@@ -98,6 +98,16 @@ export function DashboardSidebar() {
                         currentPath={pathname}
                         badge={badgeLabel(newRsvps[event.id] ?? 0)}
                       />
+                      <SubLink
+                        href={`/dashboard/events/${event.id}/budget`}
+                        label="Budget Planner"
+                        currentPath={pathname}
+                      />
+                      <SubLink
+                        href={`/dashboard/events/${event.id}/agenda`}
+                        label="Agenda"
+                        currentPath={pathname}
+                      />
                     </div>
                   )}
                 </div>

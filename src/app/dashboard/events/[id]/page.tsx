@@ -2,7 +2,7 @@
 
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Calendar, MapPin, Eye, ChevronRight, Heart } from "lucide-react";
+import { Calendar, MapPin, Eye, ChevronRight, Heart, Wallet, CalendarDays, Sparkles } from "lucide-react";
 import { use, useState, useEffect } from "react";
 import { useEvents } from "@/store/EventsContext";
 import { createClient } from "@/utils/supabase/client";
@@ -10,6 +10,8 @@ import WhatsAppShareWidget from "@/components/invitations/WhatsAppShareWidget";
 import { ContactSupportButton } from "@/components/ContactSupportButton";
 import { extractGroupAndWish } from "@/lib/guestImportUtils";
 import { getWishRepliesAction } from "@/app/actions/wishReplies";
+import { getEventBudgetAndExpensesAction } from "@/app/actions/budgetActions";
+import { getEventAgendaAction } from "@/app/actions/agendaActions";
 
 /** « 2026-11-14 » → « samedi 14 novembre 2026 » */
 const longDate = (d?: string) => {
@@ -39,6 +41,13 @@ export default function EventDashboardPage({ params }: { params: Promise<{ id: s
     messages: 0,
     unreplied: 0,
   });
+  const [toolsSummary, setToolsSummary] = useState<{
+    budgetTotal: number;
+    budgetSpent: number;
+    agendaCount: number;
+    agendaDone: number;
+    nextAgendaTitle: string;
+  }>({ budgetTotal: 0, budgetSpent: 0, agendaCount: 0, agendaDone: 0, nextAgendaTitle: "" });
 
   const event = eventFromContext || directEvent;
 
@@ -81,7 +90,7 @@ export default function EventDashboardPage({ params }: { params: Promise<{ id: s
     })();
   }, [id, eventFromContext, isLoaded, supabase, refreshEvents]);
 
-  // Réponses et messages des invités
+  // Réponses, Budget Planner & Agenda (aperçu synthétique)
   useEffect(() => {
     if (!event) return;
     Promise.all([
@@ -90,25 +99,46 @@ export default function EventDashboardPage({ params }: { params: Promise<{ id: s
         .select("id, statut_rsvp, nombre_accompagnants, message")
         .eq("event_id", id),
       getWishRepliesAction(id),
-    ]).then(([{ data }, repliesMap]) => {
-      if (!data) return;
-      const confirmedRows = data.filter((g: any) => g.statut_rsvp === "Confirmé");
-      const confirmed = confirmedRows.length;
-      const confirmedPersons = confirmedRows.reduce(
-        (sum: number, g: any) => sum + 1 + Number(g.nombre_accompagnants || 0),
-        0
-      );
-      const declined = data.filter((g: any) => g.statut_rsvp === "Refusé" || g.statut_rsvp === "Décliné").length;
-      const withWish = data.filter((g: any) => extractGroupAndWish(g.message).wish.length > 0);
-      const unreplied = withWish.filter((g: any) => !repliesMap[g.id]?.reply).length;
-      setStats({
-        total: data.length,
-        confirmed,
-        confirmedPersons,
-        declined,
-        pending: data.length - confirmed - declined,
-        messages: withWish.length,
-        unreplied,
+      getEventBudgetAndExpensesAction(id),
+      getEventAgendaAction(id),
+    ]).then(([{ data }, repliesMap, budgetRes, agendaRes]) => {
+      if (data) {
+        const confirmedRows = data.filter((g: any) => g.statut_rsvp === "Confirmé");
+        const confirmed = confirmedRows.length;
+        const confirmedPersons = confirmedRows.reduce(
+          (sum: number, g: any) => sum + 1 + Number(g.nombre_accompagnants || 0),
+          0
+        );
+        const declined = data.filter((g: any) => g.statut_rsvp === "Refusé" || g.statut_rsvp === "Décliné").length;
+        const withWish = data.filter((g: any) => extractGroupAndWish(g.message).wish.length > 0);
+        const unreplied = withWish.filter((g: any) => !repliesMap[g.id]?.reply).length;
+        setStats({
+          total: data.length,
+          confirmed,
+          confirmedPersons,
+          declined,
+          pending: data.length - confirmed - declined,
+          messages: withWish.length,
+          unreplied,
+        });
+      }
+
+      const budgetTotal = budgetRes?.event?.budgetTotal || 0;
+      const budgetSpent = (budgetRes?.expenses || [])
+        .filter((e) => e.status === "Payé")
+        .reduce((sum, e) => sum + Number(e.amount || 0), 0);
+
+      const agendaItems = agendaRes?.items || [];
+      const upcoming = [...agendaItems]
+        .filter((i) => !i.done)
+        .sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999"));
+
+      setToolsSummary({
+        budgetTotal,
+        budgetSpent,
+        agendaCount: agendaItems.length,
+        agendaDone: agendaItems.filter((i) => i.done).length,
+        nextAgendaTitle: upcoming[0]?.title || "",
       });
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -209,6 +239,92 @@ export default function EventDashboardPage({ params }: { params: Promise<{ id: s
             <ChevronRight size={15} className="text-gray-400" />
           </Link>
         )}
+      </section>
+
+      {/* Outils offerts : Budget Planner & Agenda */}
+      <section className="space-y-2.5">
+        <div className="flex items-center justify-between px-1">
+          <h2 className="text-[11px] uppercase tracking-[0.22em] font-bold text-[#8f6f33] flex items-center gap-1.5">
+            <Sparkles size={12} /> Outils d&apos;organisation offerts
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {/* Carte Budget Planner */}
+          <Link
+            href={`/dashboard/events/${event.id}/budget`}
+            className="group bg-white rounded-3xl border border-gray-200/80 shadow-sm p-5 hover:border-[#b8924a]/60 transition-all flex flex-col justify-between gap-3"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-[#f5eee1] text-[#8f6f33] flex items-center justify-center shrink-0">
+                <Wallet size={19} />
+              </div>
+              <span className="inline-flex items-center gap-0.5 text-xs font-bold text-[#8f6f33]">
+                Ouvrir <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
+              </span>
+            </div>
+
+            <div>
+              <h3 className="font-serif text-xl text-gray-900">Budget Planner</h3>
+              {toolsSummary.budgetTotal > 0 ? (
+                <div className="mt-1.5 space-y-1.5">
+                  <p className="text-xs text-gray-600">
+                    Restant :{" "}
+                    <strong className={toolsSummary.budgetTotal - toolsSummary.budgetSpent < 0 ? "text-rose-700" : "text-emerald-700"}>
+                      {Math.round(toolsSummary.budgetTotal - toolsSummary.budgetSpent)
+                        .toString()
+                        .replace(/\B(?=(\d{3})+(?!\d))/g, " ")}{" "}
+                      FCFA
+                    </strong>
+                  </p>
+                  <div className="w-full h-1.5 rounded-full bg-gray-100 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-[#b8924a]"
+                      style={{
+                        width: `${Math.min(100, Math.round((toolsSummary.budgetSpent / toolsSummary.budgetTotal) * 100))}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              ) : (
+                <p className="text-xs text-gray-500 mt-1">
+                  Définissez votre budget et déduisez vos dépenses en temps réel.
+                </p>
+              )}
+            </div>
+          </Link>
+
+          {/* Carte Agenda */}
+          <Link
+            href={`/dashboard/events/${event.id}/agenda`}
+            className="group bg-white rounded-3xl border border-gray-200/80 shadow-sm p-5 hover:border-[#b8924a]/60 transition-all flex flex-col justify-between gap-3"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-[#f5eee1] text-[#8f6f33] flex items-center justify-center shrink-0">
+                <CalendarDays size={19} />
+              </div>
+              <span className="inline-flex items-center gap-0.5 text-xs font-bold text-[#8f6f33]">
+                Ouvrir <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
+              </span>
+            </div>
+
+            <div>
+              <h3 className="font-serif text-xl text-gray-900">Mon Agenda</h3>
+              {toolsSummary.agendaCount > 0 ? (
+                <p className="text-xs text-gray-600 mt-1 truncate">
+                  <strong className="text-gray-900">
+                    {toolsSummary.agendaDone}/{toolsSummary.agendaCount}
+                  </strong>{" "}
+                  étapes · {toolsSummary.nextAgendaTitle || "Tout est prêt ✓"}
+                </p>
+              ) : (
+                <p className="text-xs text-gray-500 mt-1">
+                  Programmez vos rendez-vous et le déroulé du Jour J.
+                </p>
+              )}
+            </div>
+          </Link>
+        </div>
       </section>
 
       {/* Support */}
