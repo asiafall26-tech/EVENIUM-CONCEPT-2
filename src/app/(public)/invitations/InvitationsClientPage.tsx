@@ -34,6 +34,7 @@ import {
   FALLBACK_CATEGORIES,
 } from "@/lib/serviceCategories";
 import { EVENT_TYPES } from "@/lib/eventTypes";
+import { modelMatchesQuery } from "@/lib/modelSearch";
 
 interface InvitationsClientPageProps {
   initialRows?: Record<string, ModelDefaultRow>;
@@ -278,6 +279,10 @@ export default function InvitationsClientPage({
 
   // Liste finale filtrée
   const filteredModels = useMemo(() => {
+    // Une recherche porte sur toute la collection, quels que soient les filtres ouverts
+    if (searchQuery.trim()) {
+      return siteModels.filter((m) => modelMatchesQuery(searchQuery, m));
+    }
     let list = siteModels;
     if (selectedCategory !== "tous" && selectedCategory !== "all") {
       list = list.filter((m) => modelMatchesCategory(m, selectedCategory));
@@ -287,16 +292,6 @@ export default function InvitationsClientPage({
     }
     if (selectedEvent !== "all" && selectedEvent !== "Tous" && selectedEvent !== "tous") {
       list = list.filter((m) => modelMatchesEvent(m, selectedEvent));
-    }
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase().trim();
-      list = list.filter(
-        (m) =>
-          m.name.toLowerCase().includes(q) ||
-          (m.description || "").toLowerCase().includes(q) ||
-          (m.category || "").toLowerCase().includes(q) ||
-          (m.events || []).some((e) => e.toLowerCase().includes(q))
-      );
     }
     return list;
   }, [siteModels, selectedCategory, selectedFormat, selectedEvent, searchQuery, showFormatSwitch]);
@@ -372,10 +367,10 @@ export default function InvitationsClientPage({
                   onClick={() => handleSelectCategory(tab.slug)}
                   className="shrink-0 whitespace-nowrap transition-colors cursor-pointer"
                   style={{
-                    padding: "0.85rem 0.25rem",
-                    fontSize: "0.88rem",
+                    padding: "0.95rem 0.25rem",
+                    fontSize: "1rem",
                     fontWeight: isActive ? 600 : 500,
-                    color: isActive ? "#1d120a" : "#7c6f60",
+                    color: isActive ? "#1d120a" : "#4a3d30",
                     borderBottom: isActive ? "2px solid #b8924a" : "2px solid transparent",
                     marginBottom: "-1px",
                   }}
@@ -405,12 +400,12 @@ export default function InvitationsClientPage({
               onClick={() => setSelectedEvent("all")}
               className="shrink-0 whitespace-nowrap rounded-full transition-all cursor-pointer"
               style={{
-                padding: "0.5rem 1rem",
-                fontSize: "0.78rem",
+                padding: "0.65rem 1.25rem",
+                fontSize: "0.95rem",
                 fontWeight: 600,
                 backgroundColor: selectedEvent === "all" ? "#1d120a" : "#ffffff",
-                color: selectedEvent === "all" ? "#f5dfaa" : "#5a4d3f",
-                border: selectedEvent === "all" ? "1px solid #1d120a" : "1px solid #e4d8c4",
+                color: selectedEvent === "all" ? "#f5dfaa" : "#1d120a",
+                border: selectedEvent === "all" ? "1px solid #1d120a" : "1px solid #d9c9ad",
               }}
             >
               Tous
@@ -426,12 +421,12 @@ export default function InvitationsClientPage({
                   className="shrink-0 whitespace-nowrap rounded-full transition-all cursor-pointer inline-flex items-center"
                   style={{
                     gap: "0.4rem",
-                    padding: "0.5rem 1rem",
-                    fontSize: "0.78rem",
+                    padding: "0.65rem 1.25rem",
+                    fontSize: "0.95rem",
                     fontWeight: isSelected ? 600 : 500,
                     backgroundColor: isSelected ? "#1d120a" : "#ffffff",
-                    color: isSelected ? "#f5dfaa" : "#5a4d3f",
-                    border: isSelected ? "1px solid #1d120a" : "1px solid #e4d8c4",
+                    color: isSelected ? "#f5dfaa" : "#1d120a",
+                    border: isSelected ? "1px solid #1d120a" : "1px solid #d9c9ad",
                   }}
                 >
                   <span>{evt.name}</span>
@@ -467,11 +462,11 @@ export default function InvitationsClientPage({
                       onClick={() => setSelectedFormat(f.id)}
                       className="rounded-full transition-all cursor-pointer"
                       style={{
-                        padding: "0.35rem 0.8rem",
-                        fontSize: "0.74rem",
+                        padding: "0.5rem 1rem",
+                        fontSize: "0.88rem",
                         fontWeight: 600,
                         backgroundColor: active ? "#ffffff" : "transparent",
-                        color: active ? "#1d120a" : "#6f6253",
+                        color: active ? "#1d120a" : "#4a3d30",
                         boxShadow: active ? "0 1px 4px rgba(0,0,0,0.08)" : "none",
                       }}
                     >
@@ -482,9 +477,9 @@ export default function InvitationsClientPage({
               </div>
             )}
 
-            <div className="relative flex-1 sm:flex-none" style={{ minWidth: "210px" }}>
+            <div className="relative flex-1 sm:flex-none" style={{ minWidth: "240px" }}>
               <Search
-                size={14}
+                size={17}
                 style={{
                   position: "absolute",
                   left: "0.9rem",
@@ -497,13 +492,13 @@ export default function InvitationsClientPage({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Rechercher…"
+                placeholder="Rechercher un modèle (ex. baptême)"
                 className="w-full rounded-full focus:outline-none transition-all"
                 style={{
-                  padding: "0.52rem 2rem 0.52rem 2.3rem",
-                  fontSize: "0.8rem",
+                  padding: "0.75rem 2.2rem 0.75rem 2.6rem",
+                  fontSize: "16px",
                   backgroundColor: "#ffffff",
-                  border: "1px solid #e4d8c4",
+                  border: "1px solid #d9c9ad",
                   color: "#1d120a",
                 }}
               />
@@ -531,7 +526,7 @@ export default function InvitationsClientPage({
         {/* Barre de compteur discrète */}
         <div
           className="flex items-center justify-between"
-          style={{ marginBottom: "1.25rem", fontSize: "0.78rem", color: "#7a6c5d" }}
+          style={{ marginBottom: "1.25rem", fontSize: "0.9rem", color: "#4a3d30" }}
         >
           <span>
             <strong style={{ color: "#1d120a", fontWeight: 600 }}>{filteredModels.length}</strong>{" "}

@@ -6,17 +6,11 @@ import { ArrowRight } from "lucide-react";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-export interface HeroBubble {
-  label: string;
-  href: string;
-  image: string;
-}
-
 /**
- * Accueil : une arche dorée (clin d'œil aux portes des cérémonies), un titre calligraphié,
- * la promesse en une ligne et des bulles « stories » pour entrer par l'événement.
+ * Accueil : une arche dorée (clin d'œil aux portes des cérémonies), un titre calligraphié
+ * et la promesse en une ligne.
  */
-export default function HeroEvents({ bubbles = [] }: { bubbles?: HeroBubble[] }) {
+export default function HeroEvents() {
   const fade = (delay: number, y = 12) => ({
     initial: { opacity: 0, y },
     animate: { opacity: 1, y: 0 },
@@ -94,29 +88,6 @@ export default function HeroEvents({ bubbles = [] }: { bubbles?: HeroBubble[] })
           5 minutes · dès <strong style={{ color: "#22160d", fontWeight: 600 }}>7 500 F</strong> · sans abonnement
         </motion.p>
 
-        {/* Bulles « stories » : entrer par l'événement */}
-        {bubbles.length > 0 && (
-          <motion.div {...fade(0.52, 8)} className="w-full" style={{ marginTop: "clamp(2.5rem, 6vh, 3.5rem)" }}>
-            <p className="font-serif italic" style={{ fontSize: "clamp(1.2rem, 3vw, 1.45rem)", color: "#22160d" }}>
-              Pour quel événement ?
-            </p>
-            <nav
-              aria-label="Choisir un type d'événement"
-              className="flex justify-start sm:justify-center overflow-x-auto no-scrollbar"
-              style={{ marginTop: "1.1rem", gap: "clamp(0.9rem, 2.5vw, 1.5rem)", padding: "0.35rem 0.25rem 0.5rem" }}
-            >
-              {bubbles.map((b, i) => (
-                <Link key={b.label} href={b.href} className="group flex flex-col items-center shrink-0" style={{ gap: "0.5rem" }}>
-                  <span className="story-ring transition-transform duration-300 group-hover:-translate-y-1" style={{ animationDelay: `${-i * 1.3}s` }}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={b.image} alt="" loading="lazy" />
-                  </span>
-                  <span style={{ fontSize: "0.78rem", fontWeight: 500, color: "#4a3d30" }}>{b.label}</span>
-                </Link>
-              ))}
-            </nav>
-          </motion.div>
-        )}
       </div>
     </section>
   );

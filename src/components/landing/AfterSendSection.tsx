@@ -3,10 +3,10 @@ import Reveal from "@/components/landing/Reveal";
 import SectionHeading from "@/components/landing/SectionHeading";
 
 const FEATURES = [
-  { icon: BookUser, title: "Vos contacts", text: "Importés en un geste" },
-  { icon: Send, title: "Envoi WhatsApp", text: "Un lien par invité" },
-  { icon: CheckCircle2, title: "Réponses en direct", text: "Qui vient, qui ne vient pas" },
-  { icon: MessageCircleHeart, title: "Votre merci", text: "Affiché à chaque réponse" },
+  { icon: BookUser, title: "Invitez depuis votre répertoire", text: "Cochez vos proches, ils sont ajoutés." },
+  { icon: Send, title: "Une invitation à son nom", text: "Chacun reçoit la sienne sur WhatsApp." },
+  { icon: CheckCircle2, title: "Comptez vos invités", text: "Qui vient, qui ne vient pas, en direct." },
+  { icon: MessageCircleHeart, title: "Remerciez chaque réponse", text: "Vos mots s'affichent dès qu'ils répondent." },
 ];
 
 export default function AfterSendSection() {
@@ -17,7 +17,7 @@ export default function AfterSendSection() {
           eyebrow="Après l'envoi"
           title={
             <>
-              Vos invités, <span className="font-script text-gold-foil font-normal" style={{ fontSize: "1.3em" }}>simplement</span>
+              Chaque réponse, <span className="font-script text-gold-foil font-normal" style={{ fontSize: "1.3em" }}>sous vos yeux</span>
             </>
           }
         />
@@ -30,10 +30,10 @@ export default function AfterSendSection() {
               >
                 <f.icon size={20} strokeWidth={1.5} />
               </span>
-              <h3 className="font-serif" style={{ marginTop: "0.9rem", fontSize: "1.3rem", color: "#1d120a" }}>
+              <h3 className="font-serif" style={{ marginTop: "0.9rem", fontSize: "clamp(1.15rem, 2.4vw, 1.3rem)", lineHeight: 1.2, color: "#1d120a" }}>
                 {f.title}
               </h3>
-              <p style={{ marginTop: "0.2rem", fontSize: "0.85rem", color: "#6b5434" }}>{f.text}</p>
+              <p style={{ marginTop: "0.35rem", fontSize: "0.88rem", lineHeight: 1.45, color: "#5a4632", maxWidth: "15rem" }}>{f.text}</p>
             </div>
           ))}
         </Reveal>

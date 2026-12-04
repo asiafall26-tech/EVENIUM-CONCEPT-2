@@ -10,7 +10,7 @@ import { mockInvitationModels } from "@/data/mock/invitations";
 import { createClient } from "@/utils/supabase/server";
 import { fetchModelDefaults } from "@/lib/modelDefaults";
 import { fetchCustomModels } from "@/lib/customModels";
-import { buildShowcase, heroBubbles } from "@/lib/showcase";
+import { buildShowcase } from "@/lib/showcase";
 import AfterSendSection from "@/components/landing/AfterSendSection";
 
 // Vitrine toujours à jour en temps réel : un modèle désactivé disparaît immédiatement
@@ -49,7 +49,7 @@ export default async function Home() {
   return (
     <main className="flex-1 bg-[#fbf6ee] overflow-x-clip">
       {/* 1. HERO */}
-      <HeroEvents bubbles={heroBubbles(showcaseModels)} />
+      <HeroEvents />
 
       {/* 2. APERÇU MOBILE EN DIRECT — modèle Loy · Lin & Or */}
       <MobileModelShowcase />

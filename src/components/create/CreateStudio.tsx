@@ -37,6 +37,7 @@ import {
 } from 'lucide-react';
 import { createClient } from '@/utils/supabase/client';
 import ModelCard from '@/components/landing/ModelCard';
+import { modelMatchesQuery } from '@/lib/modelSearch';
 import { EVENT_TYPES, EVENT_TYPE_ICONS as EVENT_ICONS } from '@/lib/eventTypes';
 import { defaultClassification, mockInvitationModels } from '@/data/mock/invitations';
 import { subscribeToSync, broadcastChange } from '@/lib/syncService';
@@ -534,18 +535,10 @@ function CreateExpressStudioContent({
     }
 
     if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase().trim();
-      const filteredByQuery = result.filter((m) =>
-        m.name.toLowerCase().includes(q) ||
-        m.category.toLowerCase().includes(q) ||
-        (m.subtitle && m.subtitle.toLowerCase().includes(q)) ||
-        (m.compatibleEvents && m.compatibleEvents.some((e: string) => e.toLowerCase().includes(q)))
+      // La recherche porte sur toute la collection : on doit trouver un modèle quel que soit l'onglet ouvert
+      result = siteModels.filter((m) =>
+        modelMatchesQuery(searchQuery, { name: m.name, category: m.category, subtitle: m.subtitle, events: m.compatibleEvents, kind: m.kind })
       );
-      if (filteredByQuery.length > 0) {
-        result = filteredByQuery;
-      } else {
-        result = filteredByQuery; // keep empty if search query really has no match
-      }
     }
 
     return result;
@@ -1349,13 +1342,13 @@ function CreateExpressStudioContent({
               {/* Barre de recherche compacte */}
               <div className="w-full max-w-md mx-auto pt-1">
                 <div className="relative w-full">
-                  <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none" />
+                  <Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500 pointer-events-none" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Rechercher un modèle..."
-                    className="w-full pl-9 pr-9 py-2.5 rounded-full bg-white border border-neutral-200 focus:border-neutral-900 focus:ring-1 focus:ring-neutral-900 text-xs text-neutral-900 placeholder-neutral-400 outline-none transition-all shadow-2xs"
+                    placeholder="Rechercher un modèle (ex. baptême)"
+                    className="w-full pl-11 pr-10 py-3 rounded-full bg-white border border-[#d9c9ad] focus:border-neutral-900 focus:ring-1 focus:ring-neutral-900 text-base text-neutral-900 placeholder-neutral-500 outline-none transition-all shadow-2xs"
                   />
                   {searchQuery && (
                     <button
@@ -1384,17 +1377,17 @@ function CreateExpressStudioContent({
                         setSelectedEventCategory(cat.id);
                         try { sessionStorage.setItem('evenium:last_category', cat.id); } catch { }
                       }}
-                      className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${isSelected
+                      className={`px-4 py-2.5 rounded-full text-[15px] font-medium transition-all shrink-0 flex items-center gap-2 cursor-pointer ${isSelected
                         ? "bg-neutral-900 text-white font-semibold shadow-xs"
-                        : "bg-white text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 border border-neutral-200/80"
+                        : "bg-white text-neutral-900 hover:bg-neutral-100 border border-[#d9c9ad]"
                         }`}
                     >
                       <span>{cat.icon}</span>
                       <span>{cat.label}</span>
                       <span
-                        className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${isSelected
+                        className={`text-xs px-2 py-0.5 rounded-full font-bold ${isSelected
                           ? "bg-white/20 text-white"
-                          : "bg-neutral-100 text-neutral-500"
+                          : "bg-neutral-100 text-neutral-700"
                           }`}
                       >
                         {cat.count}
@@ -1407,7 +1400,7 @@ function CreateExpressStudioContent({
               {/* Puce d'information si un sous-filtre ou une recherche est actif */}
               {(selectedEventCategory !== "Tous" || searchQuery) && (
                 <div className="flex flex-wrap items-center justify-center gap-2 pt-1 animate-in fade-in duration-200">
-                  <span className="text-xs text-[#8f6f33]">
+                  <span className="text-sm text-[#8f6f33]">
                     Filtre actif : <strong className="text-neutral-900">{selectedEventCategory !== "Tous" ? selectedEventCategory : ""}{searchQuery ? ` « ${searchQuery} »` : ""}</strong> · {filteredModels.length} modèle{filteredModels.length > 1 ? "s" : ""}
                   </span>
                   <button

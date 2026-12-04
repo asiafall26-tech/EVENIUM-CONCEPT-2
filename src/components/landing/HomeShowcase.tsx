@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import ModelCard from "@/components/landing/ModelCard";
-import { ArrowRight } from "lucide-react";
-import Reveal from "@/components/landing/Reveal";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import SectionHeading from "@/components/landing/SectionHeading";
 import type { InvitationModel } from "@/data/mock/invitations";
 import { createClient } from "@/utils/supabase/client";
@@ -64,92 +63,103 @@ export default function HomeShowcase({ initialModels }: HomeShowcaseProps) {
     };
   }, []);
 
-  // Vitrine d'accueil volontairement limitée à 4 modèles, sans filtres
   const featuredModels = featureCoreEvents(showcaseModels).slice(0, SHOWCASE_SIZE);
-  const count = featuredModels.length;
-
-  const gridClass =
-    count === 1
-      ? "grid grid-cols-1 mx-auto"
-      : count === 2
-        ? "grid grid-cols-1 sm:grid-cols-2 mx-auto"
-        : count === 3
-          ? "grid grid-cols-1 sm:grid-cols-3 mx-auto"
-          : "grid grid-cols-2 lg:grid-cols-4";
-
-  const gridMaxWidth =
-    count === 1
-      ? "380px"
-      : count === 2
-        ? "780px"
-        : count === 3
-          ? "1080px"
-          : "100%";
+  const rowRef = useRef<HTMLDivElement>(null);
+  const scrollBy = (dir: 1 | -1) => {
+    const el = rowRef.current;
+    if (el) el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: "smooth" });
+  };
 
   return (
-    <section
-      className="flex flex-col justify-center"
-      style={{
-        backgroundColor: "#ffffff",
-        minHeight: "max(680px, 78vh)",
-        padding: "clamp(5rem, 9vw, 8rem) clamp(1.25rem, 4vw, 2.5rem)",
-      }}
-    >
+    <section style={{ backgroundColor: "#ffffff", padding: "clamp(4.5rem, 8vw, 7rem) 0" }}>
       <div className="max-w-7xl mx-auto w-full">
-        <SectionHeading
-          eyebrow="Collection"
-          title={
-            <>
-              Nos <span className="italic text-gold-foil font-normal">Modèles</span>
-            </>
-          }
-        />
+        <div style={{ padding: "0 clamp(1.25rem, 4vw, 2.5rem)" }}>
+          <SectionHeading
+            eyebrow="Collection"
+            title={
+              <>
+                Nos <span className="font-script text-gold-foil font-normal" style={{ fontSize: "1.3em" }}>modèles</span>
+              </>
+            }
+          />
+        </div>
 
-        {count > 0 && (
-          <Reveal
-            className={gridClass}
-            style={{
-              maxWidth: gridMaxWidth,
-              gap: "clamp(1.25rem, 2.5vw, 2rem)",
-              marginBottom: "clamp(3rem, 5.5vw, 4.25rem)",
-            }}
-          >
-            {featuredModels.map((model) => (
-              <ModelCard
-                key={model.id}
-                href={previewHref(model)}
-                name={model.name}
-                image={model.thumbnail}
-                kind={model.type}
-                eyebrow={model.category}
-                sizes={
-                  count === 1
-                    ? "(min-width: 640px) 380px, 90vw"
-                    : count === 2
-                      ? "(min-width: 640px) 380px, 90vw"
-                      : "(min-width: 1024px) 24vw, 48vw"
-                }
-                className="w-full"
-              />
-            ))}
-          </Reveal>
+        {featuredModels.length > 0 && (
+          <div className="relative">
+            {/* Défilement horizontal : portraits en arche */}
+            <div
+              ref={rowRef}
+              className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory"
+              style={{ gap: "clamp(1rem, 2.2vw, 1.75rem)", padding: "0.5rem clamp(1.25rem, 4vw, 2.5rem) 1rem", scrollPaddingLeft: "clamp(1.25rem, 4vw, 2.5rem)" }}
+            >
+              {featuredModels.map((model, i) => (
+                <Link
+                  key={model.id}
+                  href={previewHref(model)}
+                  className="group snap-start shrink-0 flex flex-col items-center text-center"
+                  style={{ width: "clamp(13.5rem, 62vw, 17.5rem)" }}
+                >
+                  <span
+                    className="relative block w-full overflow-hidden"
+                    style={{
+                      aspectRatio: "3 / 4.2",
+                      borderRadius: "999px 999px 1.25rem 1.25rem",
+                      boxShadow: "0 24px 45px -28px rgba(43, 33, 24, 0.55)",
+                      outline: "1px solid rgba(184, 146, 74, 0.35)",
+                      outlineOffset: "5px",
+                    }}
+                  >
+                    <Image
+                      src={model.thumbnail}
+                      alt={`Modèle ${model.name}`}
+                      fill
+                      sizes="(min-width: 1024px) 18rem, 62vw"
+                      priority={i < 2}
+                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                    />
+                    <span
+                      className="absolute inset-x-0 bottom-0 flex justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                      style={{ padding: "1.1rem", background: "linear-gradient(0deg, rgba(21,13,7,0.55), transparent)" }}
+                    >
+                      <span className="uppercase" style={{ fontSize: "0.7rem", fontWeight: 600, letterSpacing: "0.2em", color: "#fbf3e4" }}>
+                        Voir le modèle
+                      </span>
+                    </span>
+                  </span>
+                  <span className="uppercase" style={{ marginTop: "1.35rem", fontSize: "0.72rem", fontWeight: 600, letterSpacing: "0.22em", color: "#8f6f33" }}>
+                    {model.category}
+                  </span>
+                  <span className="font-serif italic" style={{ marginTop: "0.3rem", fontSize: "1.35rem", lineHeight: 1.25, color: "#1d120a" }}>
+                    {model.name}
+                  </span>
+                </Link>
+              ))}
+            </div>
+
+            {/* Flèches (ordinateur) */}
+            {featuredModels.length > 3 && (
+              <div className="hidden md:flex justify-center" style={{ gap: "0.75rem", marginTop: "1.25rem" }}>
+                {([-1, 1] as const).map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => scrollBy(d)}
+                    aria-label={d < 0 ? "Modèles précédents" : "Modèles suivants"}
+                    className="flex items-center justify-center rounded-full transition-colors hover:bg-[#1d120a] hover:text-[#f0d999] cursor-pointer"
+                    style={{ width: "2.9rem", height: "2.9rem", border: "1px solid #d9c9ad", color: "#1d120a" }}
+                  >
+                    {d < 0 ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         )}
 
-        <div className="text-center">
-          <Link
-            href="/invitations"
-            className="btn-lux group"
-            style={{
-              padding: "1.18rem 2.6rem",
-              fontSize: "0.82rem",
-            }}
-          >
+        <div className="text-center" style={{ marginTop: "clamp(2.25rem, 4vw, 3rem)" }}>
+          <Link href="/invitations" className="btn-lux group" style={{ padding: "1.18rem 2.6rem", fontSize: "0.82rem" }}>
             <span>Voir toute la collection</span>
-            <ArrowRight
-              size={17}
-              strokeWidth={1.75}
-              className="text-[#f0d999] transition-transform group-hover:translate-x-1"
-            />
+            <ArrowRight size={17} strokeWidth={1.75} className="text-[#f0d999] transition-transform group-hover:translate-x-1" />
           </Link>
         </div>
       </div>

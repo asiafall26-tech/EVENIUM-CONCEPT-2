@@ -111,7 +111,7 @@ export default function ModelCard({
             {eyebrow}
           </p>
         )}
-        <h3 className={`font-serif text-neutral-900 font-bold leading-snug transition-colors duration-200 group-hover:text-[#b8924a] line-clamp-2 min-h-[2.75em] ${compact ? "text-xs sm:text-[13px]" : "text-sm sm:text-base"}`}>
+        <h3 className={`font-serif text-neutral-900 font-bold leading-snug transition-colors duration-200 group-hover:text-[#b8924a] line-clamp-2 min-h-[2.5em] ${compact ? "text-sm sm:text-[15px]" : "text-[17px] sm:text-lg"}`}>
           {name}
         </h3>
       </div>
