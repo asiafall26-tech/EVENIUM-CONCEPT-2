@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Eye, PlayCircle, FileImage, Sparkles, Heart } from "lucide-react";
+import { Eye } from "lucide-react";
 
 type Kind = "animée" | "carte" | "voeu" | "mot_doux" | "couple";
 
@@ -11,12 +11,12 @@ interface ModelCardProps {
   /** Petit sur-titre (catégorie ou collection) */
   eyebrow?: string;
   description?: string;
-  /** Pastille en haut à droite (« Signature », « Nouveau »…) */
+  /** Pastille au-dessus du téléphone (« Nouveau »…) */
   badge?: string;
-  /** Lien de toute la carte ; sans lien, `onPreview` rend l'image cliquable */
+  /** Lien de toute la carte ; sans lien, `onPreview` rend le téléphone cliquable */
   href?: string;
   onPreview?: () => void;
-  /** Boutons placés sous la carte (tunnel de création) */
+  /** Boutons placés sous le modèle (tunnel de création) */
   actions?: React.ReactNode;
   /** Version resserrée pour les grilles compactes */
   compact?: boolean;
@@ -25,112 +25,135 @@ interface ModelCardProps {
   className?: string;
 }
 
+const KIND_LABEL: Record<Kind, string> = {
+  "animée": "Vidéo",
+  carte: "Carte",
+  voeu: "Vœux",
+  mot_doux: "Mot doux",
+  couple: "Couple",
+};
+
 /**
- * Présentation simple, moderne et esthétique d'un modèle d'invitation :
- * Image plein format épurée, badge flottant discret, typographie sobre et soignée.
+ * Un modèle présenté dans un téléphone : exactement ce que l'invité verra en ouvrant son lien.
+ * Sous l'écran, l'événement · le format, puis le nom.
  */
 export default function ModelCard({
   name,
   image,
   kind,
   eyebrow,
-  description,
   badge,
   href,
   onPreview,
   actions,
   compact = false,
-  sizes = "(min-width: 1280px) 16vw, (min-width: 1024px) 20vw, (min-width: 640px) 33vw, 50vw",
+  sizes = "(min-width: 1280px) 16vw, (min-width: 1024px) 20vw, (min-width: 640px) 30vw, 46vw",
   priority,
   className = "",
 }: ModelCardProps) {
-  const visual = (
-    <div className={`relative aspect-[4/5] w-full overflow-hidden bg-neutral-100 shadow-2xs ${compact ? "rounded-lg sm:rounded-xl" : "rounded-2xl"}`}>
-      <Image
-        src={image}
-        alt={`Modèle d'invitation ${name}`}
-        fill
-        sizes={sizes}
-        priority={priority}
-        className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-      />
+  const kindLabel = KIND_LABEL[kind] ?? "";
+  const meta = [eyebrow, kindLabel].filter((x, i, a) => x && a.indexOf(x) === i).join(" · ");
 
-      {/* Badges discrets et élégants */}
-      <div className={`absolute flex items-center justify-between gap-1 z-10 pointer-events-none ${compact ? "top-1 sm:top-1.5 left-1 sm:left-1.5 right-1 sm:right-1.5" : "top-2.5 left-2.5 right-2.5"}`}>
-        <span className={`min-w-0 overflow-hidden whitespace-nowrap [&>svg]:shrink-0 inline-flex items-center gap-1 rounded-full bg-white/95 backdrop-blur-md font-medium text-neutral-800 shadow-2xs border border-white/70 ${compact ? "px-1.5 py-0.5 text-[8px]" : "px-2.5 py-1 text-[10px]"}`}>
-          {kind === "voeu" ? (
-            <>
-              <Sparkles size={compact ? 8 : 10} className="text-amber-500" />
-              <span>Vœux</span>
-            </>
-          ) : kind === "mot_doux" ? (
-            <>
-              <Heart size={compact ? 8 : 10} className="text-rose-500 fill-rose-500" />
-              <span>Mot doux</span>
-            </>
-          ) : kind === "couple" ? (
-            <>
-              <Heart size={compact ? 8 : 10} className="text-purple-500" />
-              <span>Couple</span>
-            </>
-          ) : kind === "animée" ? (
-            <>
-              <PlayCircle size={compact ? 8 : 10} className="text-[#b8924a]" />
-              <span>Vidéo</span>
-            </>
-          ) : (
-            <>
-              <FileImage size={compact ? 8 : 10} className="text-gray-600" />
-              <span>Carte</span>
-            </>
-          )}
+  const phone = (
+    <div className="relative w-full">
+      {badge && (
+        <span
+          className="absolute z-20 whitespace-nowrap rounded-full uppercase font-bold"
+          style={{
+            top: compact ? "-0.45rem" : "-0.6rem",
+            right: compact ? "-0.3rem" : "-0.5rem",
+            fontSize: compact ? "0.55rem" : "0.62rem",
+            letterSpacing: "0.16em",
+            padding: compact ? "0.2rem 0.55rem" : "0.28rem 0.75rem",
+            background: "linear-gradient(115deg, #c9a04e 0%, #f3dfaa 50%, #d4af57 100%)",
+            color: "#170f09",
+            boxShadow: "0 6px 14px -8px rgba(143, 111, 51, 0.7)",
+          }}
+        >
+          {badge}
         </span>
+      )}
 
-        {badge && (
-          <span className={`shrink-0 whitespace-nowrap rounded-full bg-neutral-900/90 backdrop-blur-md font-bold uppercase tracking-wide text-[#f5dfaa] shadow-2xs ${compact ? "px-1.5 py-0.5 text-[7px]" : "px-2 sm:px-2.5 py-1 text-[8px] sm:text-[9px]"}`}>
-            {badge}
+      {/* Boîtier */}
+      <div
+        className="relative transition-transform duration-500 ease-out group-hover:-translate-y-1.5"
+        style={{
+          padding: compact ? "4px" : "6px",
+          borderRadius: compact ? "1.15rem" : "1.85rem",
+          background: "linear-gradient(160deg, #3a2716 0%, #150d07 55%, #2a1c10 100%)",
+          boxShadow: "0 0 0 1px rgba(201, 164, 94, 0.45), 0 26px 40px -26px rgba(21, 13, 7, 0.75)",
+        }}
+      >
+        {/* Écran */}
+        <div
+          className="relative w-full overflow-hidden bg-neutral-200"
+          style={{ aspectRatio: "9 / 16", borderRadius: compact ? "0.85rem" : "1.45rem" }}
+        >
+          <Image
+            src={image}
+            alt={`Modèle d'invitation ${name}`}
+            fill
+            sizes={sizes}
+            priority={priority}
+            className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+          />
+          {/* Encoche */}
+          <span
+            aria-hidden="true"
+            className="absolute left-1/2 -translate-x-1/2 rounded-full bg-black/90"
+            style={{ top: compact ? "5px" : "8px", width: "30%", height: compact ? "7px" : "11px" }}
+          />
+          {/* Survol : ouvrir */}
+          <span className="absolute inset-0 flex items-end justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+            style={{ background: "linear-gradient(0deg, rgba(21,13,7,0.55) 0%, transparent 45%)", paddingBottom: compact ? "0.6rem" : "1.1rem" }}
+          >
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 text-neutral-900 font-semibold shadow-md"
+              style={{ fontSize: compact ? "0.62rem" : "0.74rem", padding: compact ? "0.25rem 0.6rem" : "0.4rem 0.9rem" }}
+            >
+              <Eye size={compact ? 11 : 13} className="text-[#b8924a]" />
+              Ouvrir
+            </span>
           </span>
-        )}
-      </div>
-
-      {/* Survol élégant avec bouton Aperçu rapide */}
-      <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/25 backdrop-blur-[1px] opacity-0 transition-opacity duration-300 group-hover:opacity-100 pointer-events-none">
-        <span className="px-3.5 py-1.5 rounded-full bg-white text-neutral-900 text-xs font-semibold shadow-md flex items-center gap-1.5 transform scale-95 group-hover:scale-100 transition-transform duration-300">
-          <Eye size={12} className="text-[#b8924a]" />
-          <span>Aperçu</span>
-        </span>
+          {/* Barre d'accueil */}
+          <span
+            aria-hidden="true"
+            className="absolute left-1/2 -translate-x-1/2 rounded-full bg-white/70"
+            style={{ bottom: compact ? "4px" : "7px", width: "34%", height: "3px" }}
+          />
+        </div>
       </div>
     </div>
   );
 
   const caption = (
-    <div className={compact ? "px-0.5 pt-1.5 pb-0.5" : "px-1.5 pt-3 pb-1.5"}>
-      <div>
-        {eyebrow && (
-          <p className={`font-semibold uppercase tracking-wider text-[#9a7b38] mb-0.5 truncate ${compact ? "text-[8px] sm:text-[9px]" : "text-[10px]"}`}>
-            {eyebrow}
-          </p>
-        )}
-        <h3 className={`font-serif text-neutral-900 font-bold leading-snug transition-colors duration-200 group-hover:text-[#b8924a] line-clamp-2 min-h-[2.5em] ${compact ? "text-sm sm:text-[15px]" : "text-[17px] sm:text-lg"}`}>
-          {name}
-        </h3>
-      </div>
+    <div className="text-center" style={{ paddingTop: compact ? "0.6rem" : "1rem" }}>
+      {meta && (
+        <p className="uppercase truncate" style={{ fontSize: compact ? "0.6rem" : "0.68rem", fontWeight: 600, letterSpacing: "0.18em", color: "#8f6f33" }}>
+          {meta}
+        </p>
+      )}
+      <h3
+        className="font-serif line-clamp-2 transition-colors duration-200 group-hover:text-[#8f6f33]"
+        style={{ marginTop: "0.2rem", fontSize: compact ? "0.98rem" : "clamp(1.1rem, 2.2vw, 1.25rem)", lineHeight: 1.2, color: "#1d120a", fontWeight: 500 }}
+      >
+        {name}
+      </h3>
     </div>
   );
 
-  const cardStyle = `group relative flex flex-col bg-white border border-neutral-200/80 hover:border-[#b8924a]/60 shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-[0_12px_28px_rgba(143,111,51,0.14)] transition-all duration-300 hover:-translate-y-1 ${compact ? "p-1 sm:p-1.5 rounded-xl" : "p-2 sm:p-2.5 rounded-3xl"} ${className}`;
+  const wrap = `group relative flex flex-col ${className}`;
 
   if (href) {
     return (
-      <Link href={href} className={`${cardStyle} focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b8924a]`}>
-        {visual}
+      <Link href={href} className={`${wrap} rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b8924a]`} style={{ paddingTop: badge ? "0.7rem" : 0 }}>
+        {phone}
         {caption}
       </Link>
     );
   }
 
   return (
-    <article className={cardStyle}>
+    <article className={wrap} style={{ paddingTop: badge ? "0.7rem" : 0 }}>
       {onPreview ? (
         <button
           type="button"
@@ -138,16 +161,16 @@ export default function ModelCard({
           aria-label={`Voir le modèle ${name}`}
           className="block w-full text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b8924a] rounded-2xl"
         >
-          {visual}
+          {phone}
           {caption}
         </button>
       ) : (
         <>
-          {visual}
+          {phone}
           {caption}
         </>
       )}
-      {actions && <div className="pt-2">{actions}</div>}
+      {actions && <div style={{ paddingTop: compact ? "0.5rem" : "0.75rem" }}>{actions}</div>}
     </article>
   );
 }

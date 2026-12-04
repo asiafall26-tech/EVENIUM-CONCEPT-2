@@ -1441,7 +1441,7 @@ function CreateExpressStudioContent({
             )}
 
             {/* Grille des modèles disponibles grand format */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5 max-w-7xl mx-auto w-full">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-10 max-w-6xl mx-auto w-full pt-2">
               {filteredModels.map((model) => (
                 <ModelCard
                   key={model.id}
@@ -1452,24 +1452,24 @@ function CreateExpressStudioContent({
                   eyebrow={model.category}
                   description={model.subtitle}
                   onPreview={() => setDemoModelId(model.id)}
-                  sizes="(min-width: 1024px) 24vw, (min-width: 640px) 32vw, 48vw"
+                  sizes="(min-width: 1280px) 18vw, (min-width: 1024px) 22vw, (min-width: 640px) 30vw, 46vw"
                     actions={
-                      <div className="grid grid-cols-2 gap-1 pt-1 border-t border-neutral-100">
+                      <div className="grid grid-cols-2 gap-1.5">
                         <button
                           type="button"
                           onClick={() => setDemoModelId(model.id)}
-                          className="py-1 px-1 rounded-md bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-[10px] font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                          className="py-2 px-1 rounded-full bg-white border border-[#d9c9ad] hover:border-neutral-900 text-neutral-900 text-xs font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
                         >
-                          <Eye size={10} className="text-neutral-600 shrink-0" />
+                          <Eye size={13} className="text-[#8f6f33] shrink-0" />
                           <span>Aperçu</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => handleChooseModel(model.id)}
-                          className="py-1 px-1 rounded-md bg-neutral-900 hover:bg-black text-[#f5dfaa] text-[10px] font-semibold flex items-center justify-center gap-1 shadow-2xs transition-all active:scale-98 cursor-pointer"
+                          className="py-2 px-1 rounded-full bg-neutral-900 hover:bg-black text-[#f5dfaa] text-xs font-semibold flex items-center justify-center gap-1 shadow-2xs transition-all active:scale-98 cursor-pointer"
                         >
                           <span>Choisir</span>
-                          <ArrowRight size={10} className="text-[#f5dfaa] shrink-0" />
+                          <ArrowRight size={13} className="text-[#f5dfaa] shrink-0" />
                         </button>
                       </div>
                     }

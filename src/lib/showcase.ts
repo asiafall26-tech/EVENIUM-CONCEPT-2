@@ -6,7 +6,7 @@ import { defaultClassification, mockInvitationModels, showcaseModelIds, type Inv
 import { classificationOf, hiddenModelIds, modelCoverOf, modelNameOf, type ModelDefaultRow } from "@/lib/modelDefaults";
 import { customModelId, customModelUrl, type CustomModelRow } from "@/lib/customModels";
 
-export const SHOWCASE_SIZE = 8;
+export const SHOWCASE_SIZE = 4;
 
 export function buildShowcase(rows: Record<string, ModelDefaultRow>, customs: CustomModelRow[]): InvitationModel[] {
   const hidden = hiddenModelIds(rows);

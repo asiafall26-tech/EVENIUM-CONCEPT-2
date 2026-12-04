@@ -553,21 +553,21 @@ export default function InvitationsClientPage({
               filteredModels.length === 1
                 ? "grid grid-cols-1 mx-auto"
                 : filteredModels.length === 2
-                  ? "grid grid-cols-1 sm:grid-cols-2 mx-auto"
+                  ? "grid grid-cols-2 mx-auto"
                   : filteredModels.length === 3
-                    ? "grid grid-cols-1 sm:grid-cols-3 mx-auto"
-                    : "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
+                    ? "grid grid-cols-2 sm:grid-cols-3 mx-auto"
+                    : "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
             }
             style={{
               maxWidth:
                 filteredModels.length === 1
-                  ? "380px"
+                  ? "240px"
                   : filteredModels.length === 2
-                    ? "780px"
+                    ? "520px"
                     : filteredModels.length === 3
-                      ? "1080px"
+                      ? "800px"
                       : "100%",
-              gap: "clamp(1.15rem, 2.5vw, 1.85rem)",
+              gap: "clamp(1.75rem, 3vw, 2.5rem) clamp(1rem, 2.5vw, 2rem)",
             }}
           >
             {filteredModels.map((model) => (
@@ -580,8 +580,8 @@ export default function InvitationsClientPage({
                 eyebrow={model.category || "Evenium"}
                 sizes={
                   filteredModels.length <= 2
-                    ? "(min-width: 640px) 380px, 90vw"
-                    : "(min-width: 1024px) 24vw, (min-width: 768px) 32vw, 48vw"
+                    ? "(min-width: 640px) 240px, 60vw"
+                    : "(min-width: 1280px) 18vw, (min-width: 1024px) 22vw, (min-width: 768px) 30vw, 46vw"
                 }
               />
             ))}
