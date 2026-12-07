@@ -563,10 +563,15 @@ body.pre .fab{opacity:0;pointer-events:none}
     if (!master) { master = ac.createGain(); master.gain.value = $("#vol").value/100*.7; master.connect(ac.destination); var dl = ac.createDelay(); dl.delayTime.value = .3; var fb = ac.createGain(); fb.gain.value = .3; wet = ac.createGain(); wet.gain.value = .3; wet.connect(dl); dl.connect(fb).connect(dl); dl.connect(master); }
     ac.resume(); if (playing) return; playing = true; nextT = ac.currentTime + .08; timer = setInterval(sched, 100); sched(); ui(); }
   function stopMusic(){ playing = false; clearInterval(timer); timer = null; if (ac) ac.suspend(); ui(); }
-  function ui(){ $("#pl").classList.toggle("on", playing); $("#pTop").classList.toggle("playing", playing); $("#icPlay").hidden = playing; $("#icPause").hidden = !playing; $("#fabMute").hidden = playing;
-    var l = playing ? "Mettre en pause" : "Lancer la musique"; $("#pPlay").setAttribute("aria-label", l); $("#pTop").setAttribute("aria-label", l); $("#fabMusic").setAttribute("aria-label", playing ? "Couper la musique" : "Lancer la musique"); }
+  // Un élément absent (retiré par la page d'accueil) ne doit jamais bloquer l'invitation
+  function ui(){ try {
+    var set = function(s, f){ var el = $(s); if (el) f(el); };
+    set("#pl", function(e){ e.classList.toggle("on", playing); }); set("#pTop", function(e){ e.classList.toggle("playing", playing); });
+    set("#icPlay", function(e){ e.hidden = playing; }); set("#icPause", function(e){ e.hidden = !playing; }); set("#fabMute", function(e){ e.hidden = playing; });
+    var l = playing ? "Mettre en pause" : "Lancer la musique"; set("#pPlay", function(e){ e.setAttribute("aria-label", l); }); set("#pTop", function(e){ e.setAttribute("aria-label", l); });
+    set("#fabMusic", function(e){ e.setAttribute("aria-label", playing ? "Couper la musique" : "Lancer la musique"); }); } catch(_){} }
   function toggleMusic(){ playing ? stopMusic() : startMusic(); }
-  $("#pPlay").onclick = $("#pTop").onclick = $("#fabMusic").onclick = toggleMusic;
+  $("#pPlay").onclick = $("#pTop").onclick = toggleMusic; if ($("#fabMusic")) $("#fabMusic").onclick = toggleMusic;
   $("#pPrev").onclick = function(){ step = 0; if (!playing) startMusic(); };
   $("#pNext").onclick = function(){ mood = 1 - mood; step = 0; $("#pTitle").textContent = MOODS[mood].name; if (!playing) startMusic(); };
   $("#vol").oninput = function(){ if (master) master.gain.value = this.value/100*.7; };
@@ -606,7 +611,7 @@ body.pre .fab{opacity:0;pointer-events:none}
   setTimeout(function(){ $("#intro").classList.add("clear"); }, 400);
   var opened = false;
   function openIt(e){
-    if (opened) return; opened = true; startMusic();
+    if (opened) return; opened = true; try { startMusic(); } catch(_){}
     var x = e && e.clientX ? e.clientX : innerWidth/2, y = e && e.clientY ? e.clientY : innerHeight*.7; hearts(x, y, 30);
     try { navigator.vibrate && navigator.vibrate([20,40,30]); } catch(_){}
     $("#intro").classList.add("go");

@@ -34,7 +34,7 @@ const TYPES: Record<string, string> = {
 };
 
 /** Style préventif masquant immédiatement les boutons d'édition internes (crayons, fab, modals locaux) sur tous les modèles actuels et futurs */
-const HIDE_INTERNAL_EDITS = `<style id="ev-hide-pencils">#fab,#fabEdit,#editFab,#editBtn,#customBtn,#edit-toggle,#editRsvp,#floating-edit,.fab,button.fab,a.fab,.edit-fab,.fab-edit,.btn-edit,.edit-btn,.floating-edit-btn,#ebar,.ebar,div.ebar,.ed-bar,div.ed-bar,[aria-label*="Personnaliser"],[aria-label*="Modifier"],[aria-label*="Éditer"],[title*="Personnaliser"],[title*="Modifier"],#panel,#pf,#editor,.editor,.editor[role="dialog"],aside.editor,[id*="edit-modal"]{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;width:0!important;height:0!important;position:absolute!important;left:-9999px!important;}</style>`;
+const HIDE_INTERNAL_EDITS = `<style id="ev-hide-pencils">#fab,#fabEdit,#editFab,#editBtn,#customBtn,#edit-toggle,#editRsvp,#floating-edit,.edit-fab,.fab-edit,.btn-edit,.edit-btn,.floating-edit-btn,#ebar,.ebar,div.ebar,.ed-bar,div.ed-bar,[aria-label*="Personnaliser"],[aria-label*="Modifier"],[aria-label*="Éditer"],[title*="Personnaliser"],[title*="Modifier"],#panel,#pf,#editor,.editor,.editor[role="dialog"],aside.editor,[id*="edit-modal"]{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;width:0!important;height:0!important;position:absolute!important;left:-9999px!important;}</style>`;
 
 /** Script qui rend la page éditable et masque définitivement tous les crayons */
 const RUNTIME = `${HIDE_INTERNAL_EDITS}<script src="/ev-runtime.js" defer></script>`;

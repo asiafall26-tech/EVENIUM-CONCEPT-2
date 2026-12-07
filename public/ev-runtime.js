@@ -22,7 +22,7 @@
   if (isGuestOrDiscovery) {
     var HIDE_PENCIL_CSS =
       "#fab, #fabEdit, #editFab, #editBtn, #customBtn, #edit-toggle, #editRsvp, #floating-edit, " +
-      ".fab, button.fab, a.fab, .edit-fab, .fab-edit, .btn-edit, .edit-btn, .floating-edit-btn, " +
+      ".edit-fab, .fab-edit, .btn-edit, .edit-btn, .floating-edit-btn, " +
       "#ebar, .ebar, div.ebar, .ed-bar, div.ed-bar, " +
       "[aria-label*='Personnaliser'], [aria-label*='Modifier'], [aria-label*='Éditer'], " +
       "[title*='Personnaliser'], [title*='Modifier'], [title*='Éditer'], " +
@@ -40,7 +40,7 @@
     function purgeInternalEditButtons() {
       var selectors = [
         "#fab", "#fabEdit", "#editFab", "#editBtn", "#customBtn", "#edit-toggle", "#editRsvp", "#floating-edit",
-        ".fab", "button.fab", "a.fab", ".edit-fab", ".fab-edit", ".btn-edit", ".edit-btn", ".floating-edit-btn",
+        ".edit-fab", ".fab-edit", ".btn-edit", ".edit-btn", ".floating-edit-btn",
         "#ebar", ".ebar", "div.ebar", ".ed-bar", "div.ed-bar",
         "[aria-label*='Personnaliser']", "[aria-label*='Modifier']", "[aria-label*='Éditer']",
         "[title*='Personnaliser']", "[title*='Modifier']", "[title*='Éditer']",
