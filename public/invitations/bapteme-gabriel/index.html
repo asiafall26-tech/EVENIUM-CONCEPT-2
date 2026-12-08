@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baptême de Gabriel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Allura&amp;family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&amp;family=Jost:wght@400;500&amp;display=swap">
+<style>
+/* VOICE: tendre, intime, émouvant — des parents qui invitent leurs proches
+   IDEA: le baptême d'un enfant tant attendu : son cœur qui bat, ses premières photos, ses petits pas
+   PICTURE: un cœur qu'on sent battre sous le doigt, puis la vidéo du berceau, puis des polaroïds
+   COLOUR+TYPE: crème chaud, rose poudré, bleu layette, or doux · Allura pour la signature et les titres, Cormorant Garamond, Jost
+   LAYOUT: colonne de 560px, sections ouvertes, rien d'encadré */
+:root{color-scheme:light;--cream:#fcf7f1;--blush:#f6e4dc;--blush2:#efd2c6;--baby:#dfe9f3;--gold:#c4a36a;--goldd:#9c7b3f;--ink:#4b3f3a;--soft:#857671}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}html{scroll-behavior:smooth}
+body{background:#efe6df;color:var(--ink);font:500 19px/1.65 "Cormorant Garamond",Georgia,serif;overflow-x:clip}
+body.lock{overflow:hidden;height:100svh}
+.col{position:relative;max-width:560px;margin:0 auto;background:var(--cream);box-shadow:0 0 70px rgba(150,110,90,.15);overflow:hidden}
+.al{font-family:Allura,cursive;font-weight:400;line-height:1.05}
+.lab{font:500 12px/1.4 Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--goldd)}
+.num{font-variant-numeric:lining-nums}
+.sec{position:relative;padding:clamp(60px,13vw,90px) clamp(24px,7vw,54px);text-align:center}
+.t{font-size:clamp(52px,14vw,68px);color:var(--goldd);margin:0}
+.sub{font:italic 500 20px/1.5 "Cormorant Garamond",serif;color:var(--soft);margin:4px 0 0}
+.rv{opacity:0;transform:translateY(26px);transition:opacity 1.2s ease,transform 1.2s cubic-bezier(.2,.7,.2,1)}.rv.in{opacity:1;transform:none}
+.mote{position:fixed;bottom:-20px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 10px 3px rgba(255,226,180,.8);pointer-events:none;z-index:30;animation:rise linear forwards}
+@keyframes rise{0%{opacity:0}15%{opacity:.9}100%{transform:translate(var(--dx),-110vh);opacity:0}}
+.snd{position:fixed;left:max(14px,calc(50% - 266px));bottom:16px;z-index:40;width:48px;height:48px;border-radius:50%;border:1px solid var(--gold);background:rgba(252,247,241,.92);color:var(--goldd);display:none;place-items:center;cursor:pointer;box-shadow:0 8px 20px -10px rgba(120,90,60,.6)}
+.snd.on{display:grid}.snd svg{width:22px;height:22px}
+.snd .w{animation:wv 1.4s ease-in-out infinite}.snd.mute .w{display:none}.snd:not(.mute) .x{display:none}
+@keyframes wv{50%{opacity:.3}}
+.snd:focus-visible{outline:2px solid var(--goldd);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body class="lock">
+<button class="snd mute" id="snd" type="button" aria-label="Activer ou couper la berceuse"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 8h4l5-4v14l-5-4H3z" fill="currentColor"></path><g class="w" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M15 8a4 4 0 0 1 0 6"></path><path d="M17.5 5.5a7.5 7.5 0 0 1 0 11"></path></g><path class="x" d="M15 8l5 6M20 8l-5 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg></button>
+<div class="col">
+
+<style>
+.intro{position:relative;height:100svh;min-height:600px;max-height:1000px;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#fff8ef 0,#f8e7dd 45%,#f1d6ca 100%);text-align:center;transition:opacity .5s}
+.intro.gone{opacity:0;pointer-events:none}
+.whisper{position:absolute;left:0;right:0;top:clamp(70px,13vh,120px);padding:0 30px}
+.whisper p{margin:0;font:italic 500 clamp(24px,6.5vw,29px)/1.4 "Cormorant Garamond",serif;color:var(--ink);min-height:2.8em}
+.whisper p span{opacity:0;transition:opacity .5s}
+.whisper p span.on{opacity:1}
+.whisper small{display:block;margin-top:12px;opacity:0;transition:opacity 1s}
+.whisper small.on{opacity:1}
+.heart{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:22px;opacity:0;transition:opacity 1.2s}
+.heart.on{opacity:1}
+.hb{position:relative;width:150px;height:150px;border:0;padding:0;background:none;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.hb svg{position:absolute;inset:0;width:150px;height:150px;overflow:visible}
+.hb .hrt{transform-origin:75px 78px;animation:idle 2.2s ease-in-out infinite}
+@keyframes idle{0%,100%{transform:scale(1)}15%{transform:scale(1.06)}30%{transform:scale(1)}45%{transform:scale(1.04)}}
+.hb.on .hrt{animation:beat .75s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.14)}24%{transform:scale(1.02)}36%{transform:scale(1.1)}55%{transform:scale(1)}}
+.hb .halo{transform-origin:75px 78px;opacity:0}
+.hb.on .halo{animation:halo .75s ease-out infinite}
+@keyframes halo{0%{opacity:.7;transform:scale(.8)}100%{opacity:0;transform:scale(1.6)}}
+.hb .prg{transform:rotate(-90deg);transform-origin:75px 75px}
+.hb:focus-visible{outline:2px solid var(--goldd);outline-offset:14px;border-radius:50%}
+.heart p{margin:0;font:italic 500 20px/1.4 "Cormorant Garamond",serif;color:var(--ink);max-width:15em}
+.heart small{font:500 12px Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--goldd)}
+.veil{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:5}
+.veil.on{animation:wh 1s ease-out}
+@keyframes wh{35%{opacity:1}100%{opacity:0}}
+</style>
+<section class="intro" id="intro" aria-label="Ouverture">
+  <div class="whisper"><p id="wh" aria-live="polite"></p><span class="wh-src" hidden="" data-e="t1">Nous l'avons tant attendu, tant espéré… Aujourd'hui, nous voulons le présenter à Dieu, entouré de ceux que nous aimons.</span><small class="lab" id="whs" data-e="t2">Baptême de Gabriel</small></div>
+  <div class="heart" id="heart">
+    <button class="hb" id="hb" type="button" aria-label="Maintenir pour ouvrir l'invitation">
+      <svg viewBox="0 0 150 150" aria-hidden="true">
+        <defs><radialGradient id="hg" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#fff3e8"></stop><stop offset=".5" stop-color="#f0bfae"></stop><stop offset="1" stop-color="#d9907c"></stop></radialGradient></defs>
+        <circle cx="75" cy="75" r="72" fill="none" stroke="rgba(196,163,106,.3)" stroke-width="1.5"></circle>
+        <circle class="prg" id="prg" cx="75" cy="75" r="72" fill="none" stroke="#c4a36a" stroke-width="3" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"></circle>
+        <path class="halo" d="M75 116C42 96 30 80 36 62c5-14 23-17 39-3 16-14 34-11 39 3 6 18-6 34-39 54z" fill="none" stroke="#e7a995" stroke-width="2"></path>
+        <path class="hrt" d="M75 116C42 96 30 80 36 62c5-14 23-17 39-3 16-14 34-11 39 3 6 18-6 34-39 54z" fill="url(#hg)"></path>
+      </svg>
+    </button>
+    <p data-e="t3">Posez votre doigt sur son petit cœur pour découvrir l'invitation</p>
+    <small data-e="t4">Montez le son</small>
+  </div>
+  <div class="veil" id="veil"></div>
+</section>
+
+<style>
+.stage{position:absolute;inset:0;height:100svh;max-height:1000px;z-index:20;background:#f4f0ec;opacity:0;pointer-events:none;transition:opacity .35s}
+.stage.on{opacity:1;pointer-events:auto}
+.stage.done{position:relative;inset:auto}
+.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hello{position:absolute;left:0;right:0;bottom:0;padding:140px 24px 44px;text-align:center;background:linear-gradient(transparent,rgba(252,247,241,.95) 55%);opacity:0;transform:translateY(20px);transition:opacity 1.4s,transform 1.4s}
+.hello.on{opacity:1;transform:none}
+.hello p{margin:0;font:italic 500 22px "Cormorant Garamond",serif}
+.hello h1{font-size:clamp(88px,25vw,126px);color:var(--goldd);margin:-4px 0 0}
+.hello a{display:inline-flex;flex-direction:column;align-items:center;margin-top:4px;color:var(--goldd);font:500 13px Jost,sans-serif;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;padding:8px}
+.hello a svg{animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(5px)}}
+.again{position:absolute;top:14px;right:14px;border:1px solid var(--gold);background:rgba(255,255,255,.9);color:var(--goldd);font:500 14px Jost,sans-serif;padding:10px 16px;border-radius:999px;cursor:pointer;display:none}
+</style>
+<section class="stage" id="stage" aria-label="Vidéo">
+  <video id="vid" src="bapteme.mp4" poster="bapteme.jpg" muted="" playsinline="" preload="auto" data-e-src="m1"></video>
+  <div class="hello" id="hello">
+    <p data-e="t5">Notre plus beau cadeau du ciel</p>
+    <h1 class="al" data-e="t6">Gabriel</h1>
+    <a href="#lettre">Découvrir l'invitation<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 6l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></a>
+  </div>
+  <button class="again" id="again" type="button">Revoir</button>
+</section>
+
+<style>
+.letter{max-width:25em;margin:0 auto;text-align:left}
+.letter .dear{font-size:clamp(44px,12vw,56px);color:var(--goldd);margin:0 0 14px}
+.letter p{margin:0 0 18px;font-size:clamp(20px,5.2vw,22px);line-height:1.6}
+.letter p .ln{display:inline;opacity:.12;transition:opacity 1s}
+.letter p.in .ln{opacity:1}
+.sign{display:flex;align-items:center;justify-content:flex-end;gap:14px;margin-top:22px}
+.sign .al{font-size:54px;color:var(--goldd)}
+.hand{width:58px;height:62px}
+.hand path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2s .3s ease}
+.sign.in .hand path{stroke-dashoffset:0}
+</style>
+<section class="sec" id="lettre">
+  <div class="letter">
+    <p class="lab rv" style="text-align:center;margin-bottom:6px" data-e="t7">Par la grâce de Dieu</p>
+    <p class="rv" style="text-align:center;font:500 clamp(26px,7vw,31px)/1.3 'Cormorant Garamond',serif;margin-bottom:6px" data-e="t8">Paul <span class="al" style="color:var(--gold);font-size:1.3em">&amp;</span> Marie Sarr</p>
+    <p class="rv" style="text-align:center" data-e="t9">ont la joie de vous inviter au baptême de leur fils</p>
+    <p class="al dear rv" style="text-align:center;font-size:clamp(76px,21vw,104px);margin:0 0 24px" data-e="t10">Gabriel</p>
+    <p class="rv"><span class="ln" data-e="t11">Après de longs mois d'attente et de prières, Dieu nous a confié le plus précieux des trésors. Depuis son arrivée, chaque jour est une grâce et notre foyer déborde d'amour.</span></p>
+    <p class="rv"><span class="ln" data-e="t12">Le dimanche 14 mars, Gabriel recevra le sacrement du baptême. Vous qui comptez tant pour nous, nous serions profondément heureux de vous avoir à nos côtés pour vivre ce moment béni et l'entourer de votre affection.</span></p>
+    <div class="sign rv"><span class="al" style="font-size:46px" data-e="t13">Paul &amp; Marie</span></div>
+  </div>
+</section>
+
+<style>
+.verse{background:var(--baby)}
+.verse blockquote{margin:0 auto;max-width:22em;font:italic 500 clamp(22px,5.8vw,25px)/1.55 "Cormorant Garamond",serif}
+.verse cite{display:block;margin-top:14px;font-style:normal}
+.dove{display:block;width:70px;height:50px;margin:0 auto 14px;animation:flo 5s ease-in-out infinite}
+@keyframes flo{50%{transform:translateY(-6px)}}
+.par{margin-top:44px}
+.par .p{font:500 clamp(25px,6.6vw,30px)/1.3 "Cormorant Garamond",serif;margin:8px 0 6px}
+.par .p i{font-family:Allura,cursive;font-style:normal;font-size:1.3em;color:var(--gold);margin:0 6px}
+</style>
+<section class="sec verse">
+  <svg class="dove rv" viewBox="0 0 70 50" aria-hidden="true"><path d="M30 30c-6-2-12-8-14-18 8 2 13 6 16 12M38 30c6-2 13-10 18-22-9 2-15 8-20 16M26 34c5-6 14-8 20-4 4 2 7 2 10 0-1 5-6 8-11 8-5 6-14 8-19 4" fill="none" stroke="#9c7b3f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+  <blockquote class="rv">« Laissez venir à moi les petits enfants, et ne les en empêchez pas ; car le royaume de Dieu est pour ceux qui leur ressemblent. »<cite class="lab" data-e="t14">Marc 10:14</cite></blockquote>
+</section>
+
+<style>
+.stack{position:relative;width:min(300px,78%);aspect-ratio:.82;margin:40px auto 0;touch-action:pan-y}
+.pol{position:absolute;inset:0;margin:0;background:#fff;padding:12px 12px 58px;box-shadow:0 18px 40px -18px rgba(90,60,40,.55),0 2px 6px rgba(90,60,40,.12);transition:transform .7s cubic-bezier(.3,1.2,.4,1),opacity .5s;cursor:grab}
+.pol img{display:block;width:100%;height:100%;object-fit:cover}
+.pol figcaption{position:absolute;left:0;right:0;bottom:12px;font:italic 500 20px "Cormorant Garamond",serif;color:var(--ink)}
+.pol.fly{transform:translateX(130%) rotate(18deg)!important;opacity:0}
+.tape{position:absolute;top:-12px;left:50%;width:84px;height:26px;margin-left:-42px;background:rgba(246,228,220,.85);transform:rotate(-3deg)}
+.gctl{display:flex;justify-content:center;align-items:center;gap:16px;margin-top:30px}
+.gctl button{width:46px;height:46px;border-radius:50%;border:1px solid var(--gold);background:#fff;color:var(--goldd);font:400 18px Jost,sans-serif;cursor:pointer}
+.gctl button:focus-visible{outline:2px solid var(--goldd);outline-offset:3px}
+.gctl span{font:500 13px Jost,sans-serif;letter-spacing:.12em;color:var(--soft);min-width:3.6em}
+</style>
+<section class="sec" id="photos" style="background:linear-gradient(180deg,var(--cream),var(--blush))">
+  <span class="lab rv" data-e="t15">Ses premiers instants</span>
+  <h3 class="al t rv" data-e="t16">Notre petit album</h3>
+  <p class="sub rv" data-e="t17">Les photos défilent toutes seules, vous pouvez aussi les faire glisser</p>
+  <div class="stack rv" id="stack">
+    <figure class="pol"><span class="tape"></span><img src="g4.jpg" alt="Gabriel endormi dans sa serviette" loading="lazy" data-e-src="m2"><figcaption data-e="t18">Ses doux rêves</figcaption></figure>
+    <figure class="pol"><span class="tape"></span><img src="g3.jpg" alt="Gabriel dans sa serviette à capuche" loading="lazy" data-e-src="m3"><figcaption data-e="t19">Ses premiers bâillements</figcaption></figure>
+    <figure class="pol"><span class="tape"></span><img src="g2.jpg" alt="Le berceau entouré de ballons et de fleurs" loading="lazy" data-e-src="m4"><figcaption data-e="t20">Bienvenue à la maison</figcaption></figure>
+    <figure class="pol"><span class="tape"></span><img src="g1.jpg" alt="L'échographie, les mains des parents" data-e-src="m5"><figcaption data-e="t21">Le début de notre histoire</figcaption></figure>
+  </div>
+  <div class="gctl"><button type="button" id="gprev" aria-label="Photo précédente">←</button><span id="gnum" class="num">1 / 4</span><button type="button" id="gnext" aria-label="Photo suivante">→</button></div>
+</section>
+
+<style>
+.ecg{display:block;width:100%;max-width:420px;height:80px;margin:26px auto 6px}
+.ecg path{stroke-dasharray:1;stroke-dashoffset:1}
+.ecg.in path{animation:dr 2.6s ease-in-out forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.ecg .hh{opacity:0;transform-box:fill-box;transform-origin:center}
+.ecg.in .hh{animation:hp 1.2s 2.4s ease forwards}
+@keyframes hp{0%{opacity:0;transform:scale(.3)}60%{opacity:1;transform:scale(1.2)}100%{opacity:1;transform:none}}
+.day{font:500 clamp(26px,7vw,32px)/1.2 "Cormorant Garamond",serif;margin:4px 0 0}
+.bign{font:500 clamp(96px,27vw,140px)/.9 "Cormorant Garamond",serif;color:var(--goldd);margin:0}
+.left{margin:22px auto 0;font:italic 500 21px "Cormorant Garamond",serif}
+.left b{font-style:normal;color:var(--goldd);font-size:1.25em}
+.cd{display:flex;justify-content:center;gap:18px;margin:10px 0 0;font:500 13px Jost,sans-serif;letter-spacing:.1em;color:var(--soft)}
+.cd b{font:500 24px "Cormorant Garamond",serif;color:var(--ink);letter-spacing:0;margin-right:4px}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 26px;margin-top:26px;border-radius:999px;border:1px solid var(--gold);background:#fff;color:var(--goldd);text-decoration:none;font:500 13px Jost,sans-serif;letter-spacing:.12em;text-transform:uppercase;transition:background .3s,color .3s}
+.pill:hover{background:var(--goldd);color:#fff}
+.pill:focus-visible{outline:2px solid var(--goldd);outline-offset:4px}
+.where{display:grid;gap:30px;margin-top:50px}
+.where .h{font:600 24px/1.25 "Cormorant Garamond",serif;margin:6px 0 2px}
+.where .tm{font:500 44px/1 "Cormorant Garamond",serif;color:var(--goldd);margin:6px 0 0}
+.where p{margin:0;color:var(--soft)}
+.where a{display:inline-block;margin-top:6px;color:var(--goldd);font:500 14px Jost,sans-serif;padding:6px 0;text-underline-offset:4px}
+.where .sep{width:40px;height:1px;background:var(--gold);margin:0 auto;opacity:.6}
+</style>
+<section class="sec" id="jour">
+  <span class="lab rv" data-e="t22">Le grand jour</span>
+  <svg class="ecg rv" viewBox="0 0 420 80" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path pathLength="1" d="M0 46h120l10-16 10 32 12-48 12 44 8-12h50c6-10 18-12 24-2 6-10 18-8 24 2" fill="none" stroke="#c4a36a" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path><path pathLength="1" d="M270 46h150" fill="none" stroke="#c4a36a" stroke-width="1.6" stroke-linecap="round" style="animation-delay:2s"></path><path class="hh" d="M258 62c-12-7-16-13-13-19 2-4 9-4 13 0 4-4 11-4 13 0 3 6-1 12-13 19z" fill="#e7a995"></path></svg>
+  <div class="rv">
+    <p class="day" data-d="{Weekday}">Dimanche</p>
+    <p class="bign num" data-d="{day}">14</p>
+    <p class="day" data-d="{month} {year}">mars 2027</p>
+    <p class="left">Plus que <b class="num" id="cd-d">–</b> jours avant son baptême</p>
+    <div class="cd num"><span><b id="cd-h">–</b>h</span><span><b id="cd-m">–</b>min</span><span><b id="cd-s">–</b>s</span></div>
+    <a class="pill" id="cal" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Bapt%C3%AAme%20de%20Gabriel&amp;dates=20270314T100000Z/20270314T170000Z&amp;location=Paroisse%20Saint-Joseph%2C%20M%C3%A9dina%2C%20Dakar" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2" fill="none" stroke="currentColor"></rect><path d="M2 7h12M5 1v4M11 1v4" stroke="currentColor"></path></svg>Garder la date</a>
+  </div>
+  <div class="where">
+    <div class="rv"><span class="lab" data-e="t23">La célébration</span><p class="tm num" data-e="t24">10h00</p><p class="h" data-e="t25">Paroisse Saint-Joseph</p><p data-e="t26">Médina, Dakar</p><a data-lieu="eglise" href="https://www.google.com/maps/search/?api=1&amp;query=Paroisse%20Saint-Joseph%20M%C3%A9dina%20Dakar" target="_blank" rel="noopener" data-e="t27">Voir l'itinéraire</a></div>
+    <i class="sep"></i>
+    <div class="rv"><span class="lab" data-e="t28">La réception</span><p class="tm num" data-e="t29">13h00</p><p class="h" data-e="t30">Les Jardins de Ngor</p><p data-e="t31">Ngor, Dakar</p><a data-lieu="fete" href="https://www.google.com/maps/search/?api=1&amp;query=Ngor%20Dakar" target="_blank" rel="noopener" data-e="t32">Voir l'itinéraire</a></div>
+  </div>
+</section>
+
+<style>
+.tl{position:relative;list-style:none;margin:40px auto 0;padding:0;max-width:430px;text-align:left}
+.tl .rail{position:absolute;left:84px;top:10px;bottom:10px;width:2px;background:rgba(196,163,106,.18);border-radius:2px}
+.tl .rail i{position:absolute;left:0;top:0;width:2px;height:calc(var(--p,0)*100%);background:linear-gradient(var(--gold),#e7a995);border-radius:2px;transition:height .25s linear}
+.stp{position:relative;display:grid;grid-template-columns:66px 38px minmax(0,1fr);column-gap:0;align-items:start;padding:0 0 34px}
+.stp:last-child{padding-bottom:0}
+.stp .hr{text-align:right;padding-right:12px;line-height:1;opacity:0;transform:translateX(-22px);transition:opacity .8s .15s,transform .8s .15s cubic-bezier(.2,.7,.2,1)}
+.stp .hr b{display:block;font:500 40px/1 "Cormorant Garamond",serif;color:var(--goldd)}
+.stp .hr small{font:500 12px Jost,sans-serif;letter-spacing:.12em;color:var(--soft)}
+.stp .dot{position:relative;justify-self:center;width:38px;height:38px;border-radius:50%;background:#fff;border:1.5px solid var(--gold);display:grid;place-items:center;transform:scale(0);transition:transform .7s cubic-bezier(.3,1.7,.5,1);z-index:1}
+.stp .dot svg{width:20px;height:20px}
+.stp .dot::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1.5px solid #e7a995;opacity:0}
+.stp.in .dot{transform:none}
+.stp.in .dot::after{animation:rip 1.4s .5s ease-out 2}
+@keyframes rip{0%{opacity:.9;transform:scale(.8)}100%{opacity:0;transform:scale(1.7)}}
+.stp .bd{padding-left:16px}
+.stp h4{margin:2px 0 0;font:600 23px/1.25 "Cormorant Garamond",serif;opacity:0;transform:translateX(24px);transition:opacity .8s .3s,transform .8s .3s cubic-bezier(.2,.7,.2,1)}
+.stp p{margin:4px 0 0;color:var(--soft);font-size:18px;line-height:1.45;opacity:0;transition:opacity .9s .55s}
+.stp .mp{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:7px 14px 7px 10px;border-radius:999px;background:#fff;border:1px solid rgba(196,163,106,.55);color:var(--goldd);font:500 13px Jost,sans-serif;text-decoration:none;opacity:0;transform:translateY(8px);transition:opacity .7s .8s,transform .7s .8s,background .3s}
+.stp .mp:hover{background:#fbf1e4}
+.stp .mp:focus-visible{outline:2px solid var(--goldd);outline-offset:3px}
+.stp .mp svg{width:14px;height:14px}
+.stp.in .hr,.stp.in h4{opacity:1;transform:none}.stp.in p{opacity:1}.stp.in .mp{opacity:1;transform:none}
+@media(max-width:380px){.stp{grid-template-columns:56px 34px minmax(0,1fr)}.tl .rail{left:72px}.stp .hr b{font-size:34px}.stp .dot{width:34px;height:34px}}
+</style>
+<section class="sec" id="programme" style="background:var(--blush)">
+  <span class="lab rv" data-e="t33">Le déroulé de la journée</span>
+  <h3 class="al t rv" data-e="t34">Le programme</h3>
+  <ol class="tl" id="tl"><span class="rail" aria-hidden="true"><i></i></span></ol>
+</section>
+
+<style>
+.gods{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:30px}
+.gods b{display:block;font-size:clamp(40px,10.5vw,50px);color:var(--goldd);margin-top:4px}
+.gods p{margin:4px 0 0;color:var(--soft);font-size:17px;font-style:italic}
+.dress{margin:46px auto 0;max-width:22em}
+.chips{display:flex;justify-content:center;gap:12px;margin-top:16px}
+.chips i{width:38px;height:38px;border-radius:50%;box-shadow:0 0 0 3px #fff,0 0 0 4px rgba(196,163,106,.5)}
+@media(max-width:380px){.gods{grid-template-columns:1fr}}
+</style>
+<section class="sec" style="background:var(--baby)">
+  <span class="lab rv" data-e="t35">Ils veilleront sur lui</span>
+  <div class="gods rv"><div><span class="lab" data-e="t36">Son parrain</span><b class="al" data-e="t37">Paul Mendy</b><p data-e="t38">son protecteur</p></div><div><span class="lab" data-e="t39">Sa marraine</span><b class="al" data-e="t40">Marie Faye</b><p data-e="t41">sa bonne étoile</p></div></div>
+  <p class="dress rv" data-e="t42">Pour une journée tout en douceur, nous vous invitons à venir en tenue claire : blanc, bleu layette ou rose poudré, avec une touche dorée si le cœur vous en dit.</p>
+  <div class="chips rv"><i style="background:#fff"></i><i style="background:#dfe9f3"></i><i style="background:#f6e4dc"></i><i style="background:linear-gradient(135deg,#a98336,#efd9a8,#c4a36a)"></i></div>
+</section>
+
+<style>
+.rs{background:linear-gradient(180deg,var(--cream),var(--blush))}
+form{display:grid;gap:24px;text-align:left;margin-top:30px}
+.lb{display:block;font:500 12px Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--goldd);margin-bottom:8px}
+.fi{width:100%;font:500 21px "Cormorant Garamond",serif;color:var(--ink);background:#fff;border:1px solid #ecd9cc;border-radius:14px;padding:12px 16px;min-height:54px;resize:vertical}
+.fi:focus{outline:2px solid var(--gold);outline-offset:0}
+fieldset{border:0;margin:0;padding:0}
+.ch{display:grid;gap:10px}
+.ch label{position:relative;cursor:pointer}
+.ch input{position:absolute;opacity:0;width:1px;height:1px}
+.ch span{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:16px;border:1px solid #ecd9cc;background:#fff;font:500 20px/1.3 "Cormorant Garamond",serif;transition:all .3s}
+.ch span::before{content:"";flex:none;width:22px;height:22px;border-radius:50%;border:1px solid var(--gold);background:#fff;transition:all .3s}
+.ch input:checked+span{border-color:var(--gold);background:#fbf1e4;box-shadow:0 10px 20px -14px rgba(156,123,63,.8)}
+.ch input:checked+span::before{background:radial-gradient(circle,var(--goldd) 45%,#fff 50%)}
+.ch input:focus-visible+span{outline:2px solid var(--goldd);outline-offset:2px}
+.two{grid-template-columns:1fr 1fr}
+.more{display:grid;gap:24px;overflow:hidden;max-height:0;opacity:0;transition:max-height .6s,opacity .5s}
+.more.on{max-height:420px;opacity:1}
+.qty{display:flex;align-items:center;gap:16px}
+.qty button{width:46px;height:46px;border-radius:50%;border:1px solid var(--gold);background:#fff;color:var(--goldd);font:400 22px Jost,sans-serif;cursor:pointer}
+.qty button:focus-visible{outline:2px solid var(--goldd);outline-offset:3px}
+.qty output{font:500 38px "Cormorant Garamond",serif;min-width:1.2em;text-align:center}
+.err{color:#a3283b;font:500 14px Jost,sans-serif;margin:0;min-height:1.2em;text-align:center}
+.go{justify-self:center;appearance:none;border:0;cursor:pointer;min-height:58px;padding:0 38px;border-radius:999px;background:linear-gradient(180deg,#d9a796,#c3826e);color:#fff;font:500 13px Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;box-shadow:0 14px 26px -12px rgba(170,100,80,.8);display:inline-flex;align-items:center;gap:10px}
+.go:focus-visible{outline:2px solid var(--goldd);outline-offset:4px}.go[disabled]{opacity:.7}
+.balloon{position:fixed;width:60px;height:96px;z-index:50;pointer-events:none;animation:up 3.2s cubic-bezier(.3,.2,.4,1) forwards}
+@keyframes up{0%{transform:translate(0,0) rotate(0)}30%{transform:translate(-10px,-28vh) rotate(-6deg)}60%{transform:translate(10px,-60vh) rotate(5deg)}100%{transform:translate(-6px,-110vh) rotate(-4deg);opacity:.8}}
+.thanks{display:none;padding:10px 0}.thanks.on{display:block;animation:fi 1s ease}
+@keyframes fi{from{opacity:0;transform:translateY(20px)}}
+.thanks h4{font-size:clamp(50px,13vw,62px);color:var(--goldd);margin:0}
+.thanks p{max-width:22em;margin:6px auto 22px}
+.thanks .bt{display:grid;gap:10px;max-width:300px;margin:0 auto}
+.thanks .bt a{display:inline-flex;align-items:center;justify-content:center;min-height:54px;border-radius:999px;background:linear-gradient(180deg,#d9a796,#c3826e);color:#fff;text-decoration:none;font:500 13px Jost,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.thanks .bt button{min-height:48px;border-radius:999px;border:1px solid var(--gold);background:#fff;color:var(--goldd);font:500 13px Jost,sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+</style>
+<section class="sec rs" id="rsvp">
+  <span class="lab rv" data-e="t43">Avant le 28 février</span>
+  <h3 class="al t rv" data-e="t44">Serez-vous des nôtres&nbsp;?</h3>
+  <p class="sub rv" data-e="t45">Votre présence serait pour nous le plus beau des cadeaux.</p>
+  <div id="formwrap">
+  <form id="form" novalidate="" class="rv">
+    <label><span class="lb">Votre prénom et nom</span><input class="fi" id="f-name" autocomplete="name" maxlength="80"></label>
+    <fieldset><legend class="lb">Votre réponse</legend>
+      <div class="ch"><label><input type="radio" name="st" value="oui"><span>Oui, avec une immense joie</span></label><label><input type="radio" name="st" value="non"><span>Je ne pourrai pas venir, mais je serai de cœur avec vous</span></label></div>
+    </fieldset>
+    <div class="more" id="more">
+      <fieldset><legend class="lb">Je viendrai</legend>
+        <div class="ch two" style="display:grid"><label><input type="checkbox" id="c-mes" checked=""><span>À la messe</span></label><label><input type="checkbox" id="c-rec" checked=""><span>À la fête</span></label></div>
+      </fieldset>
+      <div><span class="lb">Nous serons</span><div class="qty"><button type="button" id="minus" aria-label="Une personne de moins">−</button><output class="num" id="qty" aria-live="polite">1</output><button type="button" id="plus" aria-label="Une personne de plus">+</button></div></div>
+    </div>
+    <label><span class="lb">Un mot pour Gabriel et ses parents</span><textarea class="fi" id="f-msg" rows="3" maxlength="500" placeholder="Un vœu, une prière, un mot doux…"></textarea></label>
+    <p class="err" id="err" role="alert"></p>
+    <button class="go" type="submit" id="send"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14C3 11 1 8.5 2 6c.8-2 3.5-2.2 6 0 2.5-2.2 5.2-2 6 0 1 2.5-1 5-6 8z" fill="#fff"></path></svg>Envoyer mon message</button>
+  </form>
+  </div>
+  <div class="thanks" id="thanks" aria-live="polite">
+    <h4 class="al" id="th-t">Merci !</h4>
+    <p id="th-p"></p>
+    <div class="bt"><a id="wa" href="https://wa.me/" target="_blank" rel="noopener" data-e="t46">Envoyer aussi sur WhatsApp</a><button type="button" id="edit">Modifier ma réponse</button></div>
+  </div>
+</section>
+
+<style>
+.end{position:relative;background:linear-gradient(180deg,var(--blush),#e8d9e4 55%,#cfd9ea);padding:80px 24px 96px;text-align:center;overflow:hidden}
+.end .mo{display:block;width:170px;height:110px;margin:0 auto}
+.end .cl{animation:flo 6s ease-in-out infinite}
+.end .z{animation:zz 3s ease-in-out infinite}.end .z2{animation-delay:1s}
+@keyframes zz{0%{opacity:0;transform:translate(0,0)}50%{opacity:1}100%{opacity:0;transform:translate(8px,-14px)}}
+.end p{margin:6px 0 0;font:italic 500 22px "Cormorant Garamond",serif}
+.end h3{font-size:clamp(72px,20vw,96px);color:var(--goldd);margin:0}
+.end small{display:block;margin-top:8px}
+</style>
+<footer class="end">
+  <svg class="mo" viewBox="0 0 170 110" aria-hidden="true"><path d="M110 18a26 26 0 1 0 22 36 21 21 0 0 1-22-36z" fill="#f3ddb0"></path><g class="cl"><path d="M40 92a17 17 0 0 1 9-32 22 22 0 0 1 42-4 16 16 0 0 1 26 13 13 13 0 0 1-2 23z" fill="#fff"></path></g><text class="z" x="128" y="26" font-family="Cormorant Garamond" font-style="italic" font-size="14" fill="#9c7b3f">z</text><text class="z z2" x="138" y="14" font-family="Cormorant Garamond" font-style="italic" font-size="10" fill="#9c7b3f">z</text></svg>
+  <p data-e="t47">Merci d'entourer notre fils de votre amour.</p>
+  <h3 class="al" data-e="t48">Gabriel</h3>
+  <small class="lab" data-e="t49">Paul &amp; Marie Sarr</small>
+</footer>
+</div>
+
+<script src="/ev-studio.js"></script>
+<script>window.__evSend=function(r){try{if(!window.EVS||EVS.STUDIO)return false;var yes=r.st==='oui';EVS.rsvp({name:r.name,attending:yes,guests:yes?(Number(r.qty)||1):0,message:[r.msg,r.diet?'Régime : '+r.diet:'',r.extra||''].filter(Boolean).join('\n'),phone:r.tel||''});return !!EVS.EMBED}catch(e){return false}};
+EVS.setupStatic({slug:"bapteme-gabriel",mapsField:false,
+ names:[{text:"Gabriel",label:"Prénom de l'enfant"},{text:"Paul & Marie",label:"Prénoms des parents"},{text:"Sarr",label:"Nom de famille"}],
+ defaults:{settings:{date:"2027-03-14",time:"10:00"}},
+ editCss:"#intro{display:none!important}",
+ title:function(){return "Baptême de "+EVS.name("Prénom de l'enfant","Gabriel")},
+ location:function(){var w=document.querySelector('.where .h');return w?w.textContent.trim():""},
+ programmeScroll:"#programme",
+ dataLists:[{name:"programme",itemLabel:"moment",addLabel:"un moment",items:[{"time":"10:00","t":"Le baptême","d":"Gabriel reçoit le sacrement du baptême, entouré de ses parents, de son parrain et de sa marraine.","i":"croix","l":"eglise"},{"time":"11:30","t":"Photos en famille","d":"Un moment de souvenirs sur le parvis de l'église.","i":"photo","l":"eglise"},{"time":"13:00","t":"Le déjeuner","d":"Tous réunis autour d'une grande table.","i":"repas","l":"fete"},{"time":"15:30","t":"Le gâteau et les dragées","d":"Une douceur pour chacun.","i":"gateau","l":"fete"},{"time":"16:00","t":"La fête continue","d":"Jeux pour les enfants et moments de partage jusqu'au soir.","i":"ballon","l":"fete"}],
+  summary:function(it){return [it.time,it.t].filter(Boolean).join(" · ")},
+  newItem:function(){return {time:"12:00",t:"Nouveau moment",d:"",i:"ballon",l:"fete"}},
+  fields:[{key:"time",type:"time",label:"Heure",half:true},{key:"t",label:"Titre",half:true},{key:"d",type:"area",label:"Description"},
+   {key:"i",type:"select",label:"Icône",half:true,options:[["croix","Croix"],["photo","Photo"],["repas","Repas"],["gateau","Gâteau"],["ballon","Ballon"]]},
+   {key:"l",type:"select",label:"Lieu",half:true,options:[["eglise","La célébration"],["fete","La réception"],["","Aucun"]]}]}]});</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let EVENT=EVS.target('2027-03-14T10:00:00Z');EVS.onSettings(()=>{EVENT=EVS.target('2027-03-14T10:00:00Z');calLink()});
+
+/* ---- son : battements de cœur + berceuse en boîte à musique ---- */
+let ac=null,master=null,musicOn=false,musicTimer=null;
+function audio(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.9;master.connect(ac.destination)}catch(x){ac=null}}if(ac&&ac.state==='suspended')ac.resume();return ac}
+function thump(t,v){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(70,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(master);o.start(t);o.stop(t+.2)}
+function heartbeat(){if(!ac)return;const t=ac.currentTime+.02;thump(t,.9);thump(t+.17,.6)}
+function note(f,t,d){const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain();o.type='sine';o2.type='triangle';o.frequency.value=f;o2.frequency.value=f*2;const g2=ac.createGain();g2.gain.value=.12;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+Math.max(1.2,d*1.6));o.connect(g);o2.connect(g2).connect(g);g.connect(master);o.start(t);o2.start(t);o.stop(t+2);o2.stop(t+2)}
+const N={C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,B4:493.88,C5:523.25};
+/* Berceuse de Brahms (1868, domaine public) */
+const MEL=[['E4',.5],['E4',.5],['G4',1.5],['E4',.5],['E4',.5],['G4',1.5],['E4',.5],['G4',.5],['C5',1],['B4',1],['A4',1],['A4',1],['G4',1.5],['D4',.5],['E4',.5],['F4',1],['D4',1],['D4',.5],['E4',.5],['F4',1.5],['D4',.5],['F4',.5],['B4',.5],['A4',.5],['G4',1],['B4',1],['C5',2],['C4',.5],['C4',.5],['C5',2],['A4',.5],['F4',.5],['G4',2],['E4',.5],['C4',.5],['F4',1],['G4',1],['A4',1],['G4',2],['C4',.5],['C4',.5],['C5',2],['A4',.5],['F4',.5],['G4',2],['E4',.5],['C4',.5],['F4',1],['E4',.5],['D4',.5],['C4',2.5]];
+const BEAT=.52;
+function playLullaby(){if(!ac||!musicOn||songSrc)return;let t=ac.currentTime+.1;for(const [n,d] of MEL){note(N[n],t,d*BEAT);t+=d*BEAT}const len=(t-ac.currentTime)*1000;musicTimer=setTimeout(playLullaby,len+2200)}
+/* musique de l'invitation : placez votre fichier « musique.mp3 » à côté de la page */
+let songBuf=null,songSrc=null,songBytes=null;
+fetch('musique.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>{songBytes=b;if(b&&ac)decodeSong()}).catch(()=>{});
+function decodeSong(){if(!songBytes||songBuf||!ac)return Promise.resolve(songBuf);return new Promise(res=>{try{ac.decodeAudioData(songBytes.slice(0),b=>{songBuf=b;res(b)},()=>res(null))}catch(x){res(null)}})}
+function playSong(){if(!ac)return false;if(songSrc)return true;if(!songBuf)return false;songSrc=ac.createBufferSource();songSrc.buffer=songBuf;songSrc.loop=true;const g=ac.createGain();g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(.85,ac.currentTime+2.5);songSrc.connect(g).connect(master);songSrc.start();return true}
+function setMusic(on){musicOn=on;$('snd').classList.toggle('mute',!on);clearTimeout(musicTimer);if(on){audio();if(ac){master.gain.cancelScheduledValues(ac.currentTime);master.gain.setValueAtTime(.9,ac.currentTime);if(songSrc){}else if(songBuf){playSong()}else if(songBytes){decodeSong().then(b=>{if(!musicOn)return;if(b)playSong();else playLullaby()})}else{playLullaby()}}}else if(ac){master.gain.setTargetAtTime(0,ac.currentTime,.15)}}
+$('snd').addEventListener('click',()=>setMusic(!musicOn));
+
+/* ---- poussières de lumière ---- */
+function mote(){if(still||document.hidden)return;const m=document.createElement('i');m.className='mote';const z=3+Math.random()*5;m.style.width=m.style.height=z+'px';m.style.left=Math.random()*100+'vw';m.style.setProperty('--dx',(Math.random()*60-30)+'px');m.style.animationDuration=(10+Math.random()*8)+'s';document.body.appendChild(m);setTimeout(()=>m.remove(),19000)}
+setInterval(mote,1300);
+
+/* ---- intro : le murmure s'écrit ---- */
+const line=((document.querySelector('.wh-src')||{}).textContent||'').replace(/\s+/g,' ').trim();
+const wh=$('wh');line.split(' ').forEach((w,i)=>{const s=document.createElement('span');s.textContent=w+' ';wh.appendChild(s);setTimeout(()=>s.classList.add('on'),still?0:300+i*110)});
+setTimeout(()=>{$('whs').classList.add('on');$('heart').classList.add('on')},still?0:300+line.split(' ').length*110+300);
+
+/* ---- vidéo préchargée ---- */
+const vid=$('vid'),stage=$('stage'),intro=$('intro'),hello=$('hello');
+let started=false,shown=false;
+const VSRC=vid.getAttribute('src')||'';if(/^[\w.-]+$/.test(VSRC))fetch(VSRC).then(r=>r.ok?r.blob():null).then(b=>{if(b&&!started){vid.src=URL.createObjectURL(b);vid.load()}}).catch(()=>{});
+vid.load();
+function showHello(){if(shown)return;shown=true;hello.classList.add('on');$('again').style.display='block';document.body.classList.remove('lock');stage.classList.add('done');intro.style.display='none'}
+function start(){
+  if(started)return;started=true;
+  $('veil').classList.add('on');stage.classList.add('on');
+  try{vid.currentTime=0}catch(x){}
+  const p=vid.play();if(p&&p.catch)p.catch(showHello);
+  setTimeout(()=>intro.classList.add('gone'),300);
+  if(!(EVS.state.music&&EVS.state.music.url)){$('snd').classList.add('on');setMusic(true);}
+}
+vid.addEventListener('timeupdate',()=>{if(started&&vid.duration&&vid.currentTime>vid.duration-1.8)showHello()});
+vid.addEventListener('ended',showHello);vid.addEventListener('error',()=>{if(started)showHello()});
+$('again').addEventListener('click',()=>{shown=false;hello.classList.remove('on');try{vid.currentTime=0}catch(x){}vid.play().catch(showHello)});
+
+/* ---- appui long : sentir son cœur ---- */
+const hb=$('hb'),prg=$('prg');let t0=0,raf=0,holding=false,pr=0,beatT=null;const DUR=2400;
+function step(t){if(!holding)return;pr=Math.min(1,(t-t0)/DUR);prg.setAttribute('stroke-dashoffset',String(1-pr));if(pr>=1){stopBeat();holding=false;hb.classList.remove('on');start();return}raf=requestAnimationFrame(step)}
+function beatLoop(){heartbeat();if(navigator.vibrate)try{navigator.vibrate([40,120,30])}catch(x){}beatT=setTimeout(beatLoop,750)}
+function stopBeat(){clearTimeout(beatT);beatT=null}
+function down(e){if(started)return;e.preventDefault();audio();decodeSong();holding=true;hb.classList.add('on');t0=performance.now()-pr*DUR;raf=requestAnimationFrame(step);beatLoop();try{hb.setPointerCapture(e.pointerId)}catch(x){}}
+function up(){if(!holding)return;holding=false;hb.classList.remove('on');stopBeat();cancelAnimationFrame(raf);const from=pr,ts=performance.now();(function back(t){pr=Math.max(0,from-(t-ts)/500);prg.setAttribute('stroke-dashoffset',String(1-pr));if(pr>0&&!holding)requestAnimationFrame(back)})(ts)}
+hb.addEventListener('pointerdown',down);['pointerup','pointercancel','pointerleave'].forEach(ev=>hb.addEventListener(ev,up));
+hb.addEventListener('contextmenu',e=>e.preventDefault());
+hb.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();audio();start()}});
+
+/* ---- compte à rebours ---- */
+function tick(){let ms=Math.max(0,EVENT-new Date());const d=Math.floor(ms/864e5);ms-=d*864e5;const h=Math.floor(ms/36e5);ms-=h*36e5;const m=Math.floor(ms/6e4);const s=Math.floor((ms-m*6e4)/1e3);$('cd-d').textContent=d;$('cd-h').textContent=String(h).padStart(2,'0');$('cd-m').textContent=String(m).padStart(2,'0');$('cd-s').textContent=String(s).padStart(2,'0')}
+tick();setInterval(tick,1000);
+
+/* ---- lieux : collez ici vos liens Google Maps ---- */
+const LIEUX={};function lieux(){const w=[...document.querySelectorAll('.where > div')];['eglise','fete'].forEach((k,i)=>{const d=w[i];if(!d)return;const nom=((d.querySelector('.h')||{}).textContent||'').trim();const ad=((d.querySelector('p:not(.tm):not(.h)')||{}).textContent||'').trim();LIEUX[k]={nom,maps:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([nom,ad].filter(Boolean).join(', '))}});document.querySelectorAll('[data-lieu]').forEach(a=>{const l=LIEUX[a.dataset.lieu];if(l)a.href=l.maps})}
+lieux();
+function calLink(){const d=EVS.date();const a=$('cal');if(!d||!a)return;const e=new Date(d.getTime()+7*36e5),f=x=>x.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';a.href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Baptême de '+EVS.name("Prénom de l'enfant","Gabriel"))+'&dates='+f(d)+'/'+f(e)+'&location='+encodeURIComponent((LIEUX.eglise||{}).nom||'')}
+calLink();
+/* ---- programme ---- */
+const ICO={croix:'<path d="M10 2v16M5 7h10" stroke="#9c7b3f" stroke-width="1.6" stroke-linecap="round"/>',photo:'<rect x="2" y="5" width="16" height="12" rx="2" fill="none" stroke="#9c7b3f" stroke-width="1.4"/><circle cx="10" cy="11" r="3.3" fill="none" stroke="#9c7b3f" stroke-width="1.4"/><path d="M7 5l1.5-2h3L13 5" fill="none" stroke="#9c7b3f" stroke-width="1.4"/>',repas:'<circle cx="10" cy="11" r="5.5" fill="none" stroke="#9c7b3f" stroke-width="1.4"/><path d="M2 3v14M18 3c-1.5 0-2 3-2 6h2v8" fill="none" stroke="#9c7b3f" stroke-width="1.4" stroke-linecap="round"/>',gateau:'<path d="M3 18h14M4 18v-6h12v6M6 12V8h8v4M10 8V5" fill="none" stroke="#9c7b3f" stroke-width="1.4" stroke-linecap="round"/><path d="M10 1.5c-1 1-1 2 0 2.6 1-.6 1-1.6 0-2.6z" fill="#e7a995"/>',ballon:'<path d="M10 13c-4-2-6-5-6-8a6 6 0 0 1 12 0c0 3-2 6-6 8z" fill="#f6dcd0" stroke="#9c7b3f" stroke-width="1.4"/><path d="M10 13c-1 2 1 3 0 6" fill="none" stroke="#9c7b3f" stroke-width="1.2"/>'};
+const tl=$('tl');
+const PIN='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 13s4.5-4.2 4.5-7.3A4.5 4.5 0 0 0 2.5 5.7C2.5 8.8 7 13 7 13z" fill="#e7a995"/><circle cx="7" cy="5.8" r="1.6" fill="#fff"/></svg>';
+function drawSteps(redo){tl.querySelectorAll('li.stp').forEach(x=>x.remove());EVS.items('programme').forEach(s=>{const tp=String(s.time||'').split(':');s=Object.assign({},s,{h:tp[0]||'',m:'h'+(tp[1]||'00')});const li=document.createElement('li');li.className='stp';
+  const hr=document.createElement('div');hr.className='hr num';const b=document.createElement('b');b.textContent=s.h;const sm=document.createElement('small');sm.textContent=s.m;hr.append(b,sm);
+  const dot=document.createElement('span');dot.className='dot';dot.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true">'+(ICO[s.i]||ICO.ballon)+'</svg>';
+  const bd=document.createElement('div');bd.className='bd';const h=document.createElement('h4');h.textContent=s.t;const p=document.createElement('p');p.textContent=s.d;bd.append(h,p);
+  const L=LIEUX[s.l];if(L&&/^https:\/\//.test(L.maps)){const a=document.createElement('a');a.className='mp';a.href=L.maps;a.target='_blank';a.rel='noopener';a.innerHTML=PIN;a.append(document.createTextNode(L.nom));bd.appendChild(a)}
+  li.append(hr,dot,bd);if(redo)li.classList.add('in');tl.appendChild(li)});}
+drawSteps();
+EVS.onChange(()=>{lieux();drawSteps(true);calLink();railP&&railP()});
+const rail=tl.querySelector('.rail');
+function railP(){const r=tl.getBoundingClientRect();tl.style.setProperty('--p',Math.min(1,Math.max(0,(innerHeight*.72-r.top)/r.height)).toFixed(3))}
+addEventListener('scroll',railP,{passive:true});addEventListener('resize',railP);railP();
+
+/* ---- apparitions ---- */
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}},{threshold:.25});
+document.querySelectorAll('.rv,.stp,.ecg').forEach(el=>io.observe(el));
+
+/* ---- album polaroïd ---- */
+const stack=$('stack');let cards=[...stack.querySelectorAll('.pol')];const ROT=[-4,3,-2,5];let idx=0;
+function lay(){cards.forEach((c,i)=>{const depth=cards.length-1-i;c.style.zIndex=i+1;c.style.transform=`rotate(${ROT[(i+idx)%4]}deg) translateY(${depth*6}px) scale(${1-depth*.03})`});$('gnum').textContent=(idx+1)+' / '+cards.length}
+function next(){const top=cards[cards.length-1];top.classList.add('fly');setTimeout(()=>{top.classList.remove('fly');cards.pop();cards.unshift(top);stack.prepend(top);idx=(idx+1)%cards.length;lay()},still?0:450)}
+function prev(){const b=cards.shift();cards.push(b);stack.append(b);idx=(idx-1+cards.length)%cards.length;lay()}
+lay();
+$('gnext').addEventListener('click',next);$('gprev').addEventListener('click',prev);
+let autoT=null,pausedUntil=0,galVisible=false;
+function autoNext(){if(!still&&galVisible&&!document.hidden&&Date.now()>pausedUntil)next()}
+function hold(){pausedUntil=Date.now()+8000}
+new IntersectionObserver(es=>{galVisible=es[0].isIntersecting},{threshold:.4}).observe(stack);
+autoT=setInterval(autoNext,3600);
+['gnext','gprev'].forEach(id=>$(id).addEventListener('click',hold));
+let sx=null;stack.addEventListener('pointerdown',e=>{sx=e.clientX;hold()});stack.addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)<10){next();return}if(dx>40)next();else if(dx<-40)prev()});
+
+/* ---- réponse ---- */
+let db=null,uid=null,canWrite=null,qty=1;
+const form=$('form'),thanks=$('thanks'),more=$('more');
+const val=()=>(form.querySelector('input[name=st]:checked')||{}).value;
+form.addEventListener('change',e=>{if(e.target.name==='st')more.classList.toggle('on',e.target.value==='oui')});
+function setQty(n){qty=Math.max(1,Math.min(10,n));$('qty').textContent=qty}
+$('minus').addEventListener('click',()=>setQty(qty-1));$('plus').addEventListener('click',()=>setQty(qty+1));
+function waText(r){let t='Bonjour ! Ma réponse pour le baptême de '+EVS.name("Prénom de l'enfant","Gabriel")+', '+EVS.fmt('{weekday} {day} {month}')+' : ';
+  if(r.st==='oui'){const w=[r.mes&&'la messe',r.rec&&'la fête'].filter(Boolean).join(' et ');t+=`je serai là pour ${w}, ${r.qty} personne${r.qty>1?'s':''}.`}else t+='je ne pourrai pas venir, mais je serai de cœur avec vous.';
+  return t+`\nNom : ${r.name}`+(r.msg?`\nPour ${EVS.name("Prénom de l'enfant","Gabriel")} : ${r.msg}`:'')}
+function balloon(from){if(still)return;const b=document.createElement('div');b.className='balloon';const r=from.getBoundingClientRect();b.style.left=(r.left+r.width/2-30)+'px';b.style.top=(r.top-80)+'px';b.innerHTML='<svg viewBox="0 0 60 96" width="60" height="96"><path d="M30 62C10 50 2 38 6 26c4-11 17-13 24-4 7-9 20-7 24 4 4 12-4 24-24 36z" fill="#e7a995"/><path d="M18 24c2-4 6-6 9-5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/><path d="M30 62l-3 4h6z" fill="#d88f7a"/><path d="M30 66c-4 8 4 14 0 22" stroke="#c4a36a" fill="none"/></svg>';document.body.appendChild(b);setTimeout(()=>b.remove(),3400)}
+function showThanks(r,saved){form.style.display='none';thanks.classList.add('on');
+  $('th-t').textContent=r.st==='oui'?'Merci du fond du cœur':'Merci pour votre message';
+  $('th-p').textContent=(r.st==='oui'?'Nous avons tellement hâte de partager ce jour avec vous. ':'Vous serez dans nos pensées ce jour-là. ')+(saved?'Votre réponse est bien enregistrée.':'Pour que nous la recevions, envoyez-la aussi sur WhatsApp.');
+  $('wa').href='https://wa.me/?text='+encodeURIComponent(waText(r))}
+function fill(r){$('f-name').value=r.name||'';$('f-msg').value=r.msg||'';const el=form.querySelector(`input[name=st][value="${r.st==='oui'?'oui':'non'}"]`);if(el)el.checked=true;more.classList.toggle('on',r.st==='oui');$('c-mes').checked=r.mes!==false;$('c-rec').checked=r.rec!==false;setQty(Number(r.qty)||1)}
+$('edit').addEventListener('click',()=>{thanks.classList.remove('on');form.style.display='grid'});
+form.addEventListener('submit',async e=>{e.preventDefault();const st=val();
+  const r={name:$('f-name').value.trim(),st,mes:$('c-mes').checked,rec:$('c-rec').checked,qty:st==='oui'?qty:0,msg:$('f-msg').value.trim()};
+  if(!r.name){$('err').textContent='Merci d\'indiquer votre nom.';$('f-name').focus();return}
+  if(!st){$('err').textContent='Merci de choisir votre réponse.';return}
+  if(st==='oui'&&!r.mes&&!r.rec){$('err').textContent='Choisissez la messe, la fête, ou les deux.';return}
+  $('err').textContent='';let saved=__evSend(r);
+  if(db&&uid&&canWrite!==false){$('send').disabled=true;try{await db.doc('rsvp/'+uid).set({...r,at:Date.now()});saved=true}catch(x){canWrite=false}$('send').disabled=false}
+  balloon($('send'));setTimeout(()=>showThanks(r,saved),still?0:700)});
+(async()=>{let user=null,owner=false;
+  try{user=await claude.use('user')}catch(x){}
+  try{db=await claude.use('db')}catch(x){}
+  if(user){try{uid=await user.id()}catch(x){}try{canWrite=await user.can('data.write')}catch(x){}try{owner=!!(await user.isOwner())}catch(x){}}
+  if(db&&uid&&!owner){try{const s=await db.doc('rsvp/'+uid).get();if(s.exists){const r=s.data();fill(r);showThanks(r,true)}}catch(x){}}
+})();
+if(EVS.EDIT){showHello();document.querySelectorAll('.rv,.stp,.ecg').forEach(e=>e.classList.add('in'))}
+}
+</script>
+
+
+</body></html>

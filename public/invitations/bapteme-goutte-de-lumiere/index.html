@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baptême de Léna · Une goutte de lumière</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&amp;family=EB+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Jost:wght@400;500;600&amp;display=swap">
+<style>
+/* VOICE: tendre, lumineux, recueilli — des parents émus qui présentent leur fille
+   IDEA: une goutte d'eau, celle du baptême : chaque souvenir apparaît quand une goutte tombe et que l'onde s'ouvre ; l'invité finit en déposant sa goutte de bénédiction dans l'eau
+   PICTURE: le berceau céleste, l'échographie, la maman, la chambre fleurie, le bébé dans sa serviette
+   COLOUR+TYPE: blanc nacré, rose poudré, or foncé, encre prune ; Cormorant Garamond pour les titres, EB Garamond pour le texte, Jost pour les petites capitales
+   LAYOUT: colonne de 560px ; vidéo et photos en plein cadre, sections claires et aérées */
+:root{color-scheme:light;--white:#fffdfc;--blush:#f8eced;--rose:#b56a7a;--gold:#8f6b2e;--goldl:#e3cfa3;--ink:#3b2f33;--soft:#75676b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}html{scroll-behavior:smooth}
+body{background:#efe5e3;color:var(--ink);font:500 19px/1.6 "EB Garamond",Georgia,serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body.lock{overflow:hidden;height:100svh}
+.col{position:relative;max-width:560px;margin:0 auto;background:radial-gradient(120% 40% at 50% 0,#fff 0,transparent 60%),var(--white);box-shadow:0 0 80px rgba(120,70,80,.16)}
+.lab{font:600 11.5px/1.5 Jost,sans-serif;letter-spacing:.26em;text-transform:uppercase;color:var(--gold)}
+.num{font-variant-numeric:lining-nums}
+.sec{position:relative;padding:clamp(68px,15vw,100px) clamp(26px,8vw,56px);text-align:center}
+.h2{font:italic 500 clamp(42px,11.6vw,56px)/1.08 "Cormorant Garamond",Georgia,serif;margin:12px 0 0;color:var(--ink)}
+.foil{background:linear-gradient(100deg,#6f511d 0%,#a8823f 22%,#dcc083 40%,#a07a36 58%,#6f511d 78%,#a8823f 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:foil 7s linear infinite}
+.foil.lt{background-image:linear-gradient(100deg,#c9a45f 0%,#f3e2b8 30%,#d4b06a 55%,#c9a45f 80%,#f3e2b8 100%)}
+@keyframes foil{to{background-position:-220% 0}}
+.orn{display:block;width:150px;height:18px;margin:16px auto 0}
+.orn path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s .3s ease}
+.orn.in path{stroke-dashoffset:0}
+.orn .d{opacity:0;transition:opacity .6s 1.2s}.orn.in .d{opacity:1}
+.dropi{display:block;margin:0 auto 12px;width:16px;height:22px}
+.rv{opacity:0;transform:translateY(26px);transition:opacity 1.1s ease,transform 1.1s cubic-bezier(.2,.7,.2,1)}.rv.in{opacity:1;transform:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:50px;padding:0 24px;border-radius:999px;text-decoration:none;font:600 11.5px Jost,sans-serif;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;border:0;white-space:nowrap;transition:transform .25s,background .25s;position:relative;overflow:hidden}
+.btn svg{width:15px;height:15px;flex:none}
+.btn.pri{background:var(--rose);color:#fff;box-shadow:0 12px 24px -14px rgba(150,70,90,.9)}
+.btn.pri::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);animation:shine 3.6s ease-in-out infinite}
+@keyframes shine{60%,100%{left:130%}}
+.btn.pri:hover{background:#9c5566}
+.btn.outl{background:#fff;color:var(--ink);border:1px solid rgba(59,47,51,.3)}
+.btn:hover{transform:translateY(-2px)}.btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90}
+.fab{position:fixed;left:50%;bottom:16px;z-index:80;white-space:nowrap;transform:translate(-50%,130px);display:inline-flex;align-items:center;gap:9px;min-height:50px;padding:0 22px;border-radius:999px;background:var(--ink);color:#fff;text-decoration:none;font:600 11.5px Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;box-shadow:0 14px 30px -10px rgba(59,47,51,.7);transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+.fab svg{width:12px;height:16px}.fab.on{transform:translate(-50%,0)}.fab:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.snd{position:fixed;top:14px;left:14px;z-index:85;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.8);background:rgba(59,47,51,.45);color:#fff;display:none;place-items:center;cursor:pointer}
+.snd.on{display:grid}.snd svg{width:18px;height:18px}
+@media (min-width:600px){.snd{left:calc(50% - 266px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body class="lock">
+<canvas id="fx" aria-hidden="true"></canvas>
+<button class="snd" id="snd" type="button" aria-label="Couper le son"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 7h3l4-3v10l-4-3H3z" fill="currentColor"></path><path id="sndw" d="M12.5 6.5a3.5 3.5 0 0 1 0 5M14.5 4.5a6.4 6.4 0 0 1 0 9" fill="none" stroke="currentColor" stroke-width="1.4"></path></svg></button>
+<a class="fab" id="rsvpFab" href="#rsvp"><svg viewBox="0 0 12 16" aria-hidden="true"><path d="M6 1C8 4.5 11 7.5 11 10.4A5 5 0 0 1 1 10.4C1 7.5 4 4.5 6 1z" fill="#f4d9de"></path></svg>Confirmer ma présence</a>
+<div class="col">
+
+<style>
+.stage{position:relative;height:100svh;min-height:600px;max-height:1020px;overflow:hidden;background:#f3efe9}
+.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@property --r{syntax:'<length>';inherits:false;initial-value:0px}
+.gate{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 26px;text-align:center;overflow:hidden;
+  background:radial-gradient(ellipse 80% 55% at 50% 42%,#fffefb 0,#fbf3ef 45%,#f2e2df 100%);
+  -webkit-mask:radial-gradient(circle at 50% 44%,transparent var(--r),#000 calc(var(--r) + 2px));mask:radial-gradient(circle at 50% 44%,transparent var(--r),#000 calc(var(--r) + 2px));
+  transition:--r 1.9s cubic-bezier(.55,0,.2,1),opacity .6s 1.6s}
+.gate.gone{--r:140vmax;opacity:0;pointer-events:none}
+.gate::before{content:"";position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 48%,rgba(246,220,226,.3) 52%,transparent 65%);animation:sheen 6s ease-in-out infinite;pointer-events:none}
+@keyframes sheen{0%{transform:translateX(-40%)}60%,100%{transform:translateX(40%)}}
+.gate::after{content:"";position:absolute;inset:16px;border:1px solid rgba(184,146,79,.5);border-radius:50% 50% 6px 6px/150px 150px 6px 6px;pointer-events:none}
+.gate .fr{position:absolute;inset:24px;pointer-events:none;border:1px solid rgba(184,146,79,.25);border-radius:50% 50% 4px 4px/142px 142px 4px 4px}
+@keyframes pulse{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.35,1.9)}}
+.gate .tw{position:absolute;inset:0;pointer-events:none}
+.gate .tw i{position:absolute;width:4px;height:4px;border-radius:50%;background:#e3cfa3;box-shadow:0 0 8px 2px rgba(227,207,163,.8);opacity:0;animation:tw 3.6s ease-in-out infinite}
+@keyframes tw{50%{opacity:.9}}
+.gate .em{position:relative;width:120px;height:150px;opacity:0;animation:emin 1.6s .2s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes emin{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:none}}
+.gate .em svg{width:100%;height:100%;overflow:visible}
+.gate .em .ln1{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.2s .4s ease forwards}
+.gate .em .fill{opacity:0;animation:fadein 1.2s 1.6s ease forwards}
+@keyframes fadein{to{opacity:1}}
+.gate .em .hl{animation:hl 3s 2.5s ease-in-out infinite}
+@keyframes hl{50%{opacity:.35}}
+.gate .ey{margin:18px 0 0;font:600 11.5px Jost,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);opacity:0;animation:fadein 1s 1.2s forwards}
+.gate .tt{margin:8px 0 0;font:italic 500 clamp(30px,8.6vw,40px)/1.15 "Cormorant Garamond",Georgia,serif;color:var(--ink);opacity:0;animation:fadein 1.2s 1.5s forwards}
+.gate .wrap{position:relative;display:grid;place-items:center;margin-top:30px;opacity:0;animation:fadein 1s 2s forwards}
+.gate .wrap::before,.gate .wrap::after{content:"";position:absolute;inset:-6px -10px;border-radius:999px;border:1px solid rgba(184,146,79,.7);animation:pulse 2.8s 2.5s ease-out infinite;pointer-events:none;opacity:0}
+.gate .wrap::after{animation-delay:3.9s}
+.gate.go .em{animation:none;opacity:1}
+.gate.go .em svg{animation:dropfall .7s cubic-bezier(.55,0,1,.45) forwards}
+@keyframes dropfall{to{transform:translateY(40px) scale(.15);opacity:0}}
+.gate.go .ey,.gate.go .tt,.gate.go .wrap{animation:none;opacity:0;transition:opacity .4s}
+.rip{position:absolute;left:50%;top:44%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:1.5px solid rgba(184,146,79,.8);opacity:0;pointer-events:none;z-index:4}
+.stage.ripple .rip{animation:rip 1.8s ease-out forwards}.stage.ripple .rip:nth-of-type(2){animation-delay:.2s}.stage.ripple .rip:nth-of-type(3){animation-delay:.4s}
+@keyframes rip{0%{opacity:1;transform:scale(.2)}100%{opacity:0;transform:scale(14)}}
+.gate .btn{min-height:60px;padding:0 38px;font-size:12px;letter-spacing:.2em;background:#fff;color:var(--ink);border:1px solid #c9a45f;box-shadow:0 18px 40px -18px rgba(110,80,30,.7),inset 0 0 0 4px #fff,inset 0 0 0 5px rgba(201,164,95,.45)}
+.gate .btn svg{color:#a8823f}
+.gate .btn:hover{background:#fffaf2}
+.reveal{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 26px clamp(44px,7vh,70px);text-align:center;color:var(--ink);background:radial-gradient(ellipse 95% 52% at 50% 80%,rgba(255,252,248,.97) 0,rgba(255,252,248,.9) 42%,rgba(255,252,248,0) 78%);opacity:0;pointer-events:none;transition:opacity 1.4s}
+.reveal.on{opacity:1;pointer-events:auto}
+.reveal .ln{display:block;opacity:0;transform:translateY(18px)}
+.reveal.on .ln{animation:lnin 1.2s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:var(--d)}
+@keyframes lnin{to{opacity:1;transform:none}}
+.reveal .pa{font:600 12.5px/1.6 Jost,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--ink)}
+.reveal .k{margin-top:6px;font:italic 500 21px/1.45 "EB Garamond",serif;color:var(--soft);max-width:19em}
+.reveal .nm{font:italic 600 clamp(84px,26vw,128px)/1 "Cormorant Garamond",Georgia,serif;margin:6px 0 0;padding:0 .08em}
+.reveal .nm span{display:inline-block;opacity:0;transform:translateY(30%) scale(.9);filter:none}
+.reveal.on .nm span{animation:lnin 1.1s cubic-bezier(.2,.8,.2,1) forwards,foil 7s linear infinite}
+.reveal .rule{width:190px;height:16px;margin:2px auto 0}
+.reveal .rule path{stroke-dasharray:1;stroke-dashoffset:1}
+.reveal.on .rule path{animation:draw 1.6s 1.9s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.reveal .dt{margin-top:10px;font:600 12px Jost,sans-serif;letter-spacing:.26em;text-transform:uppercase;color:var(--gold)}
+.reveal a{display:inline-flex;flex-direction:column;align-items:center;margin-top:12px;color:var(--ink);font:600 11px Jost,sans-serif;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;padding:8px}
+.reveal a svg{animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(6px)}}
+.stage .halo{position:absolute;left:50%;top:22%;width:40px;height:40px;margin:-20px;border-radius:50%;border:1.5px solid rgba(255,255,255,.95);opacity:0;pointer-events:none}
+.stage.lit .halo{animation:halo 2.6s ease-out forwards}.stage.lit .halo:nth-of-type(2){animation-delay:.4s}
+@keyframes halo{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(16)}}
+.again{position:absolute;top:14px;right:14px;border:1px solid rgba(59,47,51,.35);background:rgba(255,255,255,.8);color:var(--ink);font:600 11px Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:10px 16px;border-radius:999px;cursor:pointer;display:none}
+</style>
+<section class="stage" id="stage" aria-label="Ouverture">
+  <video id="vid" data-e-src="vid" data-src="ciel.mp4" data-label="Vidéo d'ouverture" muted="" playsinline="" preload="auto" poster="ciel.jpg"></video>
+  <div class="gate" id="gate"><span class="fr"></span><span class="tw"><i style="left:14%;top:18%;animation-delay:0s"></i><i style="left:82%;top:12%;animation-delay:1.2s"></i><i style="left:24%;top:70%;animation-delay:2.1s"></i><i style="left:76%;top:64%;animation-delay:0.6s"></i><i style="left:50%;top:8%;animation-delay:1.8s"></i><i style="left:90%;top:40%;animation-delay:2.7s"></i><i style="left:8%;top:46%;animation-delay:1.5s"></i><i style="left:62%;top:84%;animation-delay:0.3s"></i><i style="left:36%;top:88%;animation-delay:2.4s"></i></span>
+    <div class="em" aria-hidden="true"><svg viewBox="0 0 120 150"><defs><linearGradient id="gdg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3e2b8"></stop><stop offset=".45" stop-color="#c9a45f"></stop><stop offset="1" stop-color="#8f6b2e"></stop></linearGradient><radialGradient id="gdp" cx=".38" cy=".6" r=".7"><stop offset="0" stop-color="#fff"></stop><stop offset=".6" stop-color="#fbeef0"></stop><stop offset="1" stop-color="#f1d3da"></stop></radialGradient></defs>
+      <path class="fill" d="M60 10C74 40 100 62 100 92a40 40 0 0 1-80 0C20 62 46 40 60 10z" fill="url(#gdp)"></path>
+      <path class="ln1" d="M60 10C74 40 100 62 100 92a40 40 0 0 1-80 0C20 62 46 40 60 10z" fill="none" stroke="url(#gdg)" stroke-width="2.2" pathLength="1"></path>
+      <path class="ln1" d="M60 26C71 48 88 66 88 92a28 28 0 0 1-56 0C32 66 49 48 60 26z" fill="none" stroke="#c9a45f" stroke-width=".8" opacity=".6" pathLength="1"></path>
+      <ellipse class="fill hl" cx="44" cy="92" rx="6" ry="13" fill="#fff" opacity=".9"></ellipse>
+      <path class="fill" d="M60 74l2.6 9.4L72 86l-9.4 2.6L60 98l-2.6-9.4L48 86l9.4-2.6z" fill="url(#gdg)"></path></svg></div>
+    <p class="ey" data-e="t1">Faire-part de baptême</p>
+    <p class="tt" data-e="t2">Une goutte de lumière</p>
+    <div class="wrap"><button class="btn" id="openBtn" type="button"><svg viewBox="0 0 12 16" aria-hidden="true"><path d="M6 1C8 4.5 11 7.5 11 10.4A5 5 0 0 1 1 10.4C1 7.5 4 4.5 6 1z" fill="currentColor"></path></svg>Vous êtes conviés</button></div>
+  </div>
+  <i class="rip"></i><i class="rip"></i><i class="rip"></i>
+  <i class="halo"></i><i class="halo"></i>
+  <div class="reveal" id="reveal">
+    <span class="ln pa" style="--d:.2s" data-kt="parents" data-e="t3">Sophie &amp; Daniel Faye</span>
+    <span class="ln k" style="--d:.6s" data-kt="inviteTxt" data-e="t4">ont la joie de vous inviter au baptême de leur fille</span>
+    <span class="nm" id="bname" aria-label=""></span>
+    <svg class="rule" viewBox="0 0 190 16" aria-hidden="true"><path d="M2 8H80M110 8H188" stroke="#b8924f" stroke-width="1" pathLength="1" fill="none"></path><path d="M95 1c2.4 4 6 6.5 6 9.3a6 6 0 0 1-12 0C89 7.5 92.6 5 95 1z" stroke="#b8924f" stroke-width="1" pathLength="1" fill="none"></path></svg>
+    <span class="ln dt num" style="--d:2.4s" data-k="dateLong"></span>
+    <a class="ln" style="--d:2.9s" href="#histoire">Découvrir<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 6l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></a>
+  </div>
+  <button class="again" id="again" type="button">Revoir</button>
+</section>
+
+<style>
+.hist{padding:0}
+.hist .intro{padding:clamp(70px,15vw,100px) clamp(26px,8vw,56px) 30px}
+.hist .intro p{max-width:22em;margin:14px auto 0;color:var(--soft)}
+.mom{position:relative;margin-top:clamp(30px,8vw,50px)}
+.mom .pic{position:relative;height:min(88svh,760px);overflow:hidden;background:radial-gradient(circle at 50% 42%,#fff 0,#fbf1f2 40%,#f3e0e3 100%)}
+.mom .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;clip-path:circle(0% at 50% 42%);transition:clip-path 1.9s cubic-bezier(.3,.6,.2,1)}
+.mom.open .pic img{clip-path:circle(150% at 50% 42%)}
+.mom .fall{position:absolute;left:50%;top:-30px;width:18px;height:26px;margin-left:-9px;opacity:0;z-index:2}
+.mom.go .fall{animation:fall .75s cubic-bezier(.55,0,1,.45) forwards}
+@keyframes fall{0%{opacity:0;transform:translateY(0)}15%{opacity:1}100%{opacity:1;transform:translateY(calc(var(--fy,300px)))}}
+.mom .ring{position:absolute;left:50%;top:42%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:2px solid rgba(255,255,255,.9);opacity:0;z-index:2;pointer-events:none}
+.mom.open .ring{animation:ring 1.8s ease-out forwards}
+.mom.open .ring:nth-of-type(2){animation-delay:.25s}.mom.open .ring:nth-of-type(3){animation-delay:.5s}
+@keyframes ring{0%{opacity:.95;transform:scale(.2)}100%{opacity:0;transform:scale(9)}}
+.mom .txt{padding:26px clamp(26px,8vw,56px) 0;text-align:center}
+.mom .no{font:600 11px Jost,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.mom h3{margin:8px 0 0;font:500 clamp(32px,9vw,42px)/1.15 "Cormorant Garamond",Georgia,serif}
+.mom p{max-width:21em;margin:10px auto 0;font:italic 500 21px/1.5 "EB Garamond",serif;color:var(--soft)}
+.mom .txt>*{opacity:0;transform:translateY(16px);transition:opacity 1s,transform 1s}
+.mom.open .txt>*{opacity:1;transform:none}
+.mom.open .txt>*:nth-child(2){transition-delay:.4s}.mom.open .txt>*:nth-child(3){transition-delay:.7s}
+</style>
+<section class="sec hist" id="histoire">
+  <div class="intro">
+    <svg class="dropi rv" viewBox="0 0 16 22" aria-hidden="true"><path d="M8 1C10.5 6 15 10 15 14a7 7 0 0 1-14 0C1 10 5.5 6 8 1z" fill="none" stroke="#8f6b2e" stroke-width="1.3"></path></svg>
+    <p class="lab rv" data-e="t5">Notre histoire en quatre gouttes</p>
+    <h2 class="h2 rv" data-e="t6">Une goutte de lumière</h2>
+    <p class="rv" data-e="t7">Faites défiler : chaque souvenir s'ouvre au moment où une goutte tombe.</p>
+  </div>
+  <div id="moms"></div>
+</section>
+
+<style>
+.godp{background:var(--blush)}
+.gp{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin-top:34px}
+.gp .p{display:grid;gap:4px}
+.gp .p small{font:600 10.5px Jost,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--rose)}
+.gp .p b{font:500 clamp(26px,7.2vw,32px)/1.15 "Cormorant Garamond",Georgia,serif;font-weight:400}
+.gp .x{width:44px;height:60px}
+.gp .x path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2s .3s ease}
+.gp.in .x path{stroke-dashoffset:0}
+.godp .note{max-width:22em;margin:26px auto 0;color:var(--soft)}
+</style>
+<section class="sec godp" id="parrains">
+  <p class="lab rv" data-e="t8">Ils veilleront sur elle</p>
+  <h2 class="h2 rv" data-e="t9">Parrain &amp; Marraine</h2>
+  <div class="gp rv" id="gp">
+    <div class="p"><small data-e="t10">Marraine</small><b data-kt="marraine" data-e="t11">Awa Diatta</b></div>
+    <svg class="x" viewBox="0 0 44 60" aria-hidden="true"><path d="M22 2v56M8 18h28" stroke="#8f6b2e" stroke-width="1.5" fill="none" pathLength="1"></path></svg>
+    <div class="p"><small data-e="t12">Parrain</small><b data-kt="parrain" data-e="t13">Paul Gomis</b></div>
+  </div>
+  <p class="note rv" data-kt="parrainsTxt" data-e="t14">Devant Dieu et devant vous, ils promettront de l'accompagner et de veiller sur elle toute sa vie.</p>
+</section>
+
+<style>
+.dline{margin:14px 0 0;font:500 clamp(28px,8vw,38px)/1.2 "Cormorant Garamond",Georgia,serif}
+.drops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:420px;margin:32px auto 0}
+.dr{position:relative;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#fff;box-shadow:inset 0 0 0 1.5px rgba(181,106,122,.45),0 10px 20px -14px rgba(150,70,90,.8)}
+.dr .wt{position:absolute;left:-50%;width:200%;height:200%;top:calc(100% - var(--lv,0%));transition:top 1.2s cubic-bezier(.2,.7,.2,1)}
+.dr .wt::before,.dr .wt::after{content:"";position:absolute;left:0;top:0;width:100%;height:100%;border-radius:42%;background:#f3cfd6;animation:wave 7s linear infinite}
+.dr .wt::after{background:rgba(232,180,192,.6);border-radius:40%;animation-duration:10s}
+@keyframes wave{to{transform:rotate(360deg)}}
+.dr div{position:absolute;inset:0;display:grid;place-content:center;text-align:center;z-index:1}
+.dr b{font:500 clamp(22px,6.6vw,30px)/1 "Cormorant Garamond",Georgia,serif;color:var(--ink)}
+.dr span{font:600 8.5px Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);margin-top:3px}
+</style>
+<section class="sec" id="date">
+  <p class="lab rv" data-e="t15">Le jour de son baptême</p>
+  <p class="dline rv" data-k="dateLong"></p>
+  <div class="drops rv" id="drops"></div>
+  <a class="btn outl rv" id="cal" style="margin-top:30px" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2" fill="none" stroke="currentColor"></rect><path d="M2 7h12M5 1v4M11 1v4" stroke="currentColor"></path></svg>Ajouter à mon agenda</a>
+</section>
+
+<style>
+.prog{background:linear-gradient(var(--white),var(--blush))}
+.rail{position:relative;margin:36px 0 0;padding-left:52px;text-align:left}
+.rail::before{content:"";position:absolute;left:18px;top:6px;bottom:6px;width:2px;background:rgba(181,106,122,.2);border-radius:2px}
+.rail .fill{position:absolute;left:18px;top:6px;width:2px;height:calc((100% - 12px)*var(--p,0));background:linear-gradient(var(--goldl),var(--rose));border-radius:2px}
+.rail .drp{position:absolute;left:9px;top:calc(6px + (100% - 12px)*var(--p,0) - 22px);width:20px;height:28px;filter:drop-shadow(0 4px 6px rgba(150,70,90,.35))}
+.stp{position:relative;padding:4px 0 30px;opacity:.35;transition:opacity .6s}
+.stp.lit{opacity:1}
+.stp::before{content:"";position:absolute;left:-40px;top:14px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(181,106,122,.35);transition:all .5s}
+.stp.lit::before{background:var(--rose);box-shadow:0 0 0 5px rgba(181,106,122,.18)}
+.stp .h{font:500 34px/1 "Cormorant Garamond",Georgia,serif;color:var(--rose)}
+.stp h3{margin:6px 0 2px;font:600 23px/1.25 "EB Garamond",serif}
+.stp p{margin:0;color:var(--soft)}
+.stp a{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font:600 10.5px Jost,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);text-decoration:none;padding:8px 14px;border-radius:999px;background:#fff;border:1px solid rgba(181,106,122,.3)}
+.stp a svg{width:12px;height:12px}
+.stp a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+</style>
+<section class="sec prog" id="programme">
+  <p class="lab rv" data-e="t16">Le déroulé de la journée</p>
+  <h2 class="h2 rv" data-e="t17">Le programme</h2>
+  <div class="rail" id="rail"><i class="fill"></i><svg class="drp" viewBox="0 0 20 28" aria-hidden="true"><defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"></stop><stop offset="1" stop-color="#e9a9b8"></stop></linearGradient></defs><path d="M10 1C13 7 19 12 19 18a9 9 0 0 1-18 0C1 12 7 7 10 1z" fill="url(#dg)" stroke="#b56a7a" stroke-width="1"></path><ellipse cx="7" cy="17" rx="2" ry="3.4" fill="#fff" opacity=".8"></ellipse></svg><div id="steps"></div></div>
+</section>
+
+<style>
+.places{display:grid;gap:clamp(44px,10vw,60px);margin-top:36px}
+.pl .pic{display:block;width:80px;height:80px;margin:0 auto}
+.pl .pic path,.pl .pic circle{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.4s ease}
+.pl.in .pic path,.pl.in .pic circle{stroke-dashoffset:0}
+.pl .tm{display:block;margin-top:10px;font:500 40px/1 "Cormorant Garamond",Georgia,serif;color:var(--rose)}
+.pl h3{margin:10px 0 2px;font:500 clamp(26px,7.4vw,32px)/1.2 "Cormorant Garamond",Georgia,serif}
+.pl p{margin:0;color:var(--soft)}
+.pl .nt{margin-top:8px;font-style:italic;color:var(--ink)}
+.pl .bts{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:18px}
+.pl .btn{min-height:46px;padding:0 20px;font-size:10.5px}
+.sws{display:flex;justify-content:center;gap:clamp(14px,4vw,24px);margin-top:30px;flex-wrap:wrap}
+.sws div{display:grid;justify-items:center;gap:9px;font:600 10.5px Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.sws i{width:58px;height:58px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;box-shadow:0 0 0 4px #fff,0 0 0 5px rgba(59,47,51,.15),0 14px 24px -12px rgba(150,70,90,.6);transform:translateY(-40px) scale(.4);opacity:0;transition:transform .9s cubic-bezier(.3,1.6,.5,1),opacity .6s}
+.sws.in i{transform:none;opacity:1}.sws div:nth-child(2) i{transition-delay:.12s}.sws div:nth-child(3) i{transition-delay:.24s}
+</style>
+<section class="sec" id="lieux">
+  <p class="lab rv" data-e="t18">Où nous retrouver</p>
+  <h2 class="h2 rv" data-e="t19">Les lieux</h2>
+  <div class="places" id="places"></div>
+</section>
+<section class="sec" id="tenue" style="background:var(--blush)">
+  <p class="lab rv" data-e="t20">Tenue souhaitée</p>
+  <h2 class="h2 rv" data-e="t21">Dress code</h2>
+  <div class="sws" id="sws"></div>
+  <p class="rv" data-kt="dress" style="max-width:22em;margin:22px auto 0" data-e="t22">Tenue claire et douce : blanc, rose poudré ou doré.</p>
+</section>
+
+<style>
+.pond{position:relative;margin:30px calc(-1*clamp(26px,8vw,56px)) 0;height:300px;overflow:hidden;touch-action:pan-y;cursor:pointer}
+.pond canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pond .hint{position:absolute;left:0;right:0;bottom:14px;font:500 13px Jost,sans-serif;color:var(--ink);opacity:.75;pointer-events:none}
+.pond .nmf{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font:500 clamp(30px,9vw,42px)/1.1 "Cormorant Garamond",Georgia,serif;color:var(--ink);opacity:0;pointer-events:none;white-space:nowrap;text-shadow:0 0 18px #fff}
+.pond .nmf.on{animation:nmf 4s ease forwards}
+@keyframes nmf{0%{opacity:0;transform:translate(-50%,-20%)}25%,70%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:.9;transform:translate(-50%,-60%)}}
+form{display:grid;gap:18px;text-align:left;margin:30px auto 0;max-width:420px}
+.lb{display:block;font:600 10.5px Jost,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--ink);margin-bottom:8px}
+.fi{width:100%;font:500 20px "EB Garamond",serif;color:var(--ink);background:#fff;border:1px solid #edd9dc;border-radius:14px;padding:12px 14px;min-height:52px;resize:vertical}
+.fi:focus{outline:2px solid var(--rose);outline-offset:0}
+fieldset{border:0;margin:0;padding:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:grid;place-items:center;text-align:center;min-height:52px;padding:6px;border-radius:14px;border:1px solid #edd9dc;background:#fff;font:600 11px Jost,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);transition:all .3s}
+.seg input:checked+span{background:var(--rose);border-color:var(--rose);color:#fff;transform:translateY(-2px)}
+.seg input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
+.more{display:grid;gap:18px;overflow:hidden;max-height:0;opacity:0;transition:max-height .6s,opacity .5s}
+.more.on{max-height:300px;opacity:1}
+.qty{display:flex;align-items:center;gap:16px}
+.qty button{width:44px;height:44px;border-radius:50%;border:1px solid var(--rose);background:#fff;color:var(--rose);font:400 20px Jost,sans-serif;cursor:pointer}
+.qty output{font:400 32px "Cormorant Garamond",serif;min-width:1.2em;text-align:center}
+.err{color:#a3283b;font:500 14px Jost,sans-serif;margin:0;min-height:1.2em;text-align:center}
+form .btn.pri{min-height:56px;width:100%;font-size:12px}
+.after{display:none;margin:24px auto 0;max-width:420px}
+.after.on{display:grid;gap:10px;animation:fi .7s ease}
+@keyframes fi{from{opacity:0;transform:translateY(12px)}}
+.after p{margin:0 0 6px;font:400 24px/1.35 "Cormorant Garamond",serif}
+.after small{display:block;margin-top:8px;font:500 17px/1.5 "EB Garamond",serif;color:var(--soft)}
+</style>
+<section class="sec" id="rsvp">
+  <p class="lab rv" data-e="t23">Pour finir</p>
+  <h2 class="h2 rv" data-e="t24">Votre goutte de bénédiction</h2>
+  <p class="rv" style="max-width:22em;margin:12px auto 0;color:var(--soft)" data-e="t25">Touchez l'eau, puis confirmez votre présence : votre goutte rejoindra celles de tous ceux qui aiment <span data-k="bebe"></span>.</p>
+  <div class="pond rv" id="pond"><canvas id="water" aria-hidden="true"></canvas><div class="nmf" id="nmf"></div><p class="hint" id="hint" data-e="t26">Touchez l'eau</p></div>
+  <form id="form" novalidate="">
+    <label><span class="lb">Votre nom</span><input class="fi" id="f-name" autocomplete="name" maxlength="60" placeholder="Prénom et nom"></label>
+    <fieldset><legend class="lb">Serez-vous présent·e ?</legend><div class="seg"><label><input type="radio" name="st" value="oui"><span>Avec joie</span></label><label><input type="radio" name="st" value="non"><span>Hélas, non</span></label></div></fieldset>
+    <div class="more" id="more">
+      <fieldset><legend class="lb">Je serai présent·e</legend><div class="seg"><label><input type="checkbox" id="c-cer" checked=""><span>Au baptême</span></label><label><input type="checkbox" id="c-rec" checked=""><span>Au déjeuner</span></label></div></fieldset>
+      <div><span class="lb">Nombre de personnes</span><div class="qty"><button type="button" id="minus" aria-label="Une personne de moins">−</button><output class="num" id="qty" aria-live="polite">1</output><button type="button" id="plus" aria-label="Une personne de plus">+</button></div></div>
+    </div>
+    <label><span class="lb">Une bénédiction pour <span data-k="bebe"></span></span><textarea class="fi" id="f-msg" rows="2" maxlength="400" placeholder="Une prière, un vœu, un mot doux…"></textarea></label>
+    <p class="err" id="err" role="alert"></p>
+    <button class="btn pri" type="submit" id="send"><svg viewBox="0 0 12 16" aria-hidden="true"><path d="M6 1C8 4.5 11 7.5 11 10.4A5 5 0 0 1 1 10.4C1 7.5 4 4.5 6 1z" fill="currentColor"></path></svg>Déposer ma goutte et confirmer</button>
+  </form>
+  <div class="after" id="after"><p id="afterTxt"></p><a class="btn pri" id="wa" href="https://wa.me/" target="_blank" rel="noopener" data-e="t27">Envoyer ma réponse sur WhatsApp</a><button class="btn outl" type="button" id="edit">Modifier ma réponse</button></div>
+</section>
+
+<footer class="sec" style="background:var(--ink);color:#fff;padding:84px 24px 110px">
+  <svg class="dropi" viewBox="0 0 16 22" aria-hidden="true"><path d="M8 1C10.5 6 15 10 15 14a7 7 0 0 1-14 0C1 10 5.5 6 8 1z" fill="none" stroke="#e3cfa3" stroke-width="1.3"></path></svg>
+  <p class="lab" style="color:#e3cfa3" data-e="t28">Avec tout notre amour</p>
+  <p class="foil lt" data-k="bebe" style="font:italic 600 clamp(64px,18vw,88px)/1 'Cormorant Garamond',Georgia,serif;margin:14px 0 10px"></p>
+  <p data-kt="parents" style="font:600 12px/1.7 Jost,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#f4d9de;margin:0" data-e="t29">Sophie &amp; Daniel Faye</p>
+</footer>
+</div>
+
+<script src="/ev-studio.js"></script>
+<script>window.__evSend=function(r){try{if(!window.EVS||EVS.STUDIO)return false;var yes=r.st==='oui';EVS.rsvp({name:r.name,attending:yes,guests:yes?(Number(r.qty)||1):0,message:[r.msg,r.diet?'Régime : '+r.diet:'',r.extra||''].filter(Boolean).join('\n'),phone:r.tel||''});return !!EVS.EMBED}catch(e){return false}};
+EVS.setupStatic({slug:"bapteme-goutte-de-lumiere",mapsField:false,
+ names:[{text:"Léna",label:"Prénom de l'enfant",always:true},{text:"Sophie & Daniel Faye",label:"Les parents"},{text:"Awa Diatta",label:"La marraine"},{text:"Paul Gomis",label:"Le parrain"}],
+ defaults:{settings:{date:"2027-03-07",time:"10:00"}},
+ editCss:"#gate,#rsvpFab{display:none!important}",
+ title:function(){return "Baptême de "+EVS.name("Prénom de l'enfant","Léna")},
+ location:function(){var l=EVS.items("lieux")[0]||{};return [l.lieu,l.adresse].filter(Boolean).join(", ")},
+ programmeScroll:"#programme",
+ dataLists:[
+  {name:"lieux",step:"essentiel",title:"Les deux lieux",itemLabel:"lieu",min:2,max:2,items:[{"nom":"Baptême","time":"10:00","lieu":"Paroisse Saint-Joseph de Médina","adresse":"Médina, Dakar","note":"Merci d'arriver quelques minutes avant le début de la célébration."},{"nom":"Déjeuner","time":"13:00","lieu":"Radisson Blu","adresse":"Route de la Corniche Ouest, Dakar","note":"Un déjeuner en famille pour fêter son entrée dans la foi."}],
+   summary:function(it){return [it.nom,it.lieu].filter(Boolean).join(" · ")},newItem:function(){return {nom:"",time:"12:00",lieu:"",adresse:"",note:""}},
+   fields:[{key:"nom",label:"Nom du moment",half:true},{key:"time",type:"time",label:"Heure",half:true},{key:"lieu",label:"Lieu",half:true},{key:"adresse",label:"Adresse (itinéraire)",half:true},{key:"note",type:"area",label:"Note"}]},
+  {name:"programme",itemLabel:"moment",addLabel:"un moment",items:[{"time":"09:45","t":"Accueil","d":"Arrivée des familles et des invités à la paroisse.","l":"bapteme"},{"time":"10:00","t":"Célébration du baptême","d":"Bénédiction de l'eau, onction et lumière du cierge.","l":"bapteme"},{"time":"11:30","t":"Photos sur le parvis","d":"Un moment de souvenirs avec la famille.","l":"bapteme"},{"time":"13:00","t":"Déjeuner","d":"Repas, gâteau et lâcher de bulles pour Léna.","l":"reception"},{"time":"16:00","t":"Fin de la fête","d":"Merci de partager ce jour avec nous.","l":"reception"}],
+   summary:function(it){return [it.time,it.t].filter(Boolean).join(" · ")},
+   newItem:function(){return {time:"12:00",t:"Nouveau moment",d:"",l:"reception"}},
+   fields:[{key:"time",type:"time",label:"Heure",half:true},{key:"t",label:"Titre",half:true},{key:"d",type:"area",label:"Description"},
+    {key:"l",type:"select",label:"Lieu",options:[["bapteme","Le premier lieu"],["reception","Le second lieu"]]}]},
+  {name:"couleurs",step:"textes",title:"Couleurs du dress code",fold:true,itemLabel:"couleur",addLabel:"une couleur",items:[{"c":"#fffdfa","n":"Blanc"},{"c":"#f3cfd6","n":"Rose poudré"},{"c":"radial-gradient(circle at 35% 30%,#fff4dc,#e3cfa3 55%,#b8924f)","n":"Doré"}],
+   summary:function(it){return it.n},newItem:function(){return {c:"#f3cfd6",n:"Nouvelle couleur"}},fields:[{key:"n",label:"Nom",half:true},{key:"c",type:"color",label:"Couleur",half:true}]},
+  {name:"souvenirs",step:"photos",title:"Les gouttes (souvenirs)",itemLabel:"souvenir",addLabel:"un souvenir",items:[{"src":"echo.jpg","no":"I","t":"L'attente","p":"Un jour, une petite image a fait battre nos cœurs.","pos":"50% 45%"},{"src":"maman.jpg","no":"II","t":"La promesse","p":"Neuf mois à te porter, à te rêver, à prier pour toi.","pos":"50% 30%"},{"src":"chambre.jpg","no":"III","t":"L'arrivée","p":"Puis tu es arrivée, et la maison s'est remplie de fleurs.","pos":"50% 55%"},{"src":"bebe.jpg","no":"IV","t":"Le baptême","p":"Aujourd'hui, nous te confions à Dieu, entourée de ceux qui t'aiment.","pos":"50% 40%"}],
+   summary:function(it){return it.t},newItem:function(){return {src:"",no:"V",t:"",p:"",pos:"50% 40%"}},fields:[{key:"src",type:"media",label:"Photo"},{key:"no",label:"Numéro",half:true},{key:"t",label:"Titre",half:true},{key:"p",type:"area",label:"Phrase"}]}]});</script>
+<script>
+{
+/* =====================================================================
+   CONTENU DU MODÈLE — tout se modifie ici
+   ===================================================================== */
+const ktx=k=>{const e=document.querySelector('[data-kt="'+k+'"]');return e?e.textContent.replace(/\s+/g,' ').trim():''};
+const lv=i=>{const o=EVS.items('lieux')[i]||{};return {nom:o.nom||'',heure:String(o.time||'').replace(':','h'),lieu:o.lieu||'',adresse:o.adresse||'',note:o.note||'',maps:''}};
+const INV={get bebe(){return EVS.name("Prénom de l'enfant",'Léna')},get parents(){return ktx('parents')},
+ get date(){const d=EVS.date()||new Date(Date.UTC(2027,2,7,10));return {y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate(),h:d.getUTCHours(),min:d.getUTCMinutes()}},
+ get souvenirs(){return EVS.items('souvenirs').filter(c=>c.src).map(c=>[c.src,c.no||'',c.t||'',c.p||'',c.pos||'50% 40%'])},
+ get bapteme(){return lv(0)},get reception(){return lv(1)},
+ get programme(){return EVS.items('programme').map(s=>({h:String(s.time||'').replace(':','h'),t:s.t||'',d:s.d||'',l:s.l}))},
+ get dresscode(){return {texte:ktx('dress'),couleurs:EVS.items('couleurs').map(c=>[c.c,c.n])}}};
+
+const $=id=>document.getElementById(id);
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let EVENT,dstr;
+const J=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'],MO=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const pad=n=>String(n).padStart(2,'0');
+const K={bebe:()=>INV.bebe,parents:()=>INV.parents,inviteTxt:()=>INV.inviteTxt,marraine:()=>INV.marraine,parrain:()=>INV.parrain,parrainsTxt:()=>INV.parrainsTxt,dateDots:()=>pad(INV.date.d)+' · '+pad(INV.date.m)+' · '+INV.date.y,dateLong:()=>dstr+' à '+pad(INV.date.h)+'h'+pad(INV.date.min),dress:()=>INV.dresscode.texte};
+function fillK(){EVENT=new Date(INV.date.y,INV.date.m-1,INV.date.d,INV.date.h,INV.date.min);dstr=`${J[EVENT.getDay()]} ${INV.date.d} ${MO[INV.date.m-1]} ${INV.date.y}`;
+document.querySelectorAll('[data-k]').forEach(el=>{const k=el.dataset.k;if(K[k])el.textContent=K[k]()});}
+fillK();
+const bn=$('bname');function drawName(){bn.innerHTML='';bn.setAttribute('aria-label',INV.bebe);[...INV.bebe].forEach((c,i)=>{const s=document.createElement('span');s.textContent=c;s.className='foil';s.style.animationDelay=(1+i*.12)+'s, 0s';bn.appendChild(s)})}
+drawName();
+document.querySelectorAll('.h2').forEach(h=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','orn rv');s.setAttribute('viewBox','0 0 150 18');s.setAttribute('aria-hidden','true');s.innerHTML='<path d="M2 9H62M88 9H148" stroke="#b8924f" stroke-width="1" pathLength="1" fill="none"/><path class="d" d="M75 2c2 3.4 5 5.6 5 8a5 5 0 0 1-10 0c0-2.4 3-4.6 5-8z" fill="#e8c6cd" stroke="#b8924f" stroke-width=".8"/>';h.after(s)});
+const goURL=l=>/^https:\/\//.test(l.maps)?l.maps:'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(l.lieu+', '+l.adresse);
+const seeURL=l=>/^https:\/\//.test(l.maps)?l.maps:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(l.lieu+', '+l.adresse);
+const gc=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+pad(d.getHours())+pad(d.getMinutes())+'00';
+function cal(){const end=new Date(EVENT.getTime()+6*36e5);$('cal').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Baptême de '+INV.bebe)+'&dates='+gc(EVENT)+'/'+gc(end)+'&location='+encodeURIComponent(INV.bapteme.lieu+', '+INV.bapteme.adresse);}
+cal();
+
+/* ---- son : battements de cœur et gouttes ---- */
+let ac=null,master=null,muted=false;
+function audio(){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.connect(ac.destination)}if(ac.state==='suspended')ac.resume()}catch(x){}}
+function thump(t,v){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(70,t);o.frequency.exponentialRampToValueAtTime(40,t+.18);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(master);o.start(t);o.stop(t+.3)}
+function heart(n){if(!ac||muted)return;const t=ac.currentTime+.05;for(let i=0;i<n;i++){thump(t+i*.85,.5);thump(t+i*.85+.22,.35)}}
+function plink(f){if(!ac||muted)return;const t=ac.currentTime;const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f*1.6,t);o.frequency.exponentialRampToValueAtTime(f,t+.12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+.5);o.connect(g).connect(master);o.start(t);o.stop(t+.55)}
+function chime(){if(!ac||muted)return;const t=ac.currentTime;[1046.5,1318.5,1568,2093].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.08);g.gain.linearRampToValueAtTime(.045,t+i*.08+.01);g.gain.exponentialRampToValueAtTime(.001,t+i*.08+1.6);o.connect(g).connect(master);o.start(t+i*.08);o.stop(t+i*.08+1.7)})}
+$('snd').addEventListener('click',()=>{muted=!muted;if(master)master.gain.value=muted?0:1;$('sndw').style.display=muted?'none':'';$('snd').setAttribute('aria-label',muted?'Activer le son':'Couper le son')});
+
+/* ---- effets : éclats de cristal ---- */
+const cv=$('fx'),cx=cv.getContext('2d');let W=0,H=0,parts=[],FLO=[],floOn=false;const DPR=Math.min(2,devicePixelRatio||1);
+function rs(){W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0)}rs();addEventListener('resize',rs);
+const COL=['#ffffff','#f7dce2','#e9b8c4','#e3cfa3','#c9a45f'];
+function burst(x,y,n,pw){if(still)return;for(let i=0;i<n;i++){const a=Math.random()*6.283,v=pw*(.3+Math.random());parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-pw*.35,s:1.4+Math.random()*3,l:1,dl:.009+Math.random()*.012,c:COL[(Math.random()*5)|0],st:Math.random()<.4})}}
+setInterval(()=>{if(floOn&&!still&&!document.hidden&&FLO.length<14)FLO.push({x:Math.random()*W,y:H+10,vy:.35+Math.random()*.5,s:2+Math.random()*3.5,ph:Math.random()*6})},700);
+(function loop(){cx.clearRect(0,0,W,H);
+  for(let i=FLO.length-1;i>=0;i--){const f=FLO[i];f.ph+=.02;f.y-=f.vy;f.x+=Math.sin(f.ph)*.4;if(f.y<-20){FLO.splice(i,1);continue}cx.globalAlpha=.55;cx.strokeStyle='#d99aaa';cx.lineWidth=1;cx.fillStyle='rgba(255,255,255,.6)';cx.beginPath();cx.arc(f.x,f.y,f.s,0,7);cx.fill();cx.stroke()}
+  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.vy+=.15;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.l-=p.dl;if(p.l<=0||p.y>H+30){parts.splice(i,1);continue}cx.globalAlpha=p.l;cx.fillStyle=p.c;if(p.st){cx.save();cx.translate(p.x,p.y);cx.rotate(p.l*4);cx.beginPath();for(let k=0;k<4;k++){cx.lineTo(0,-p.s*2);cx.rotate(Math.PI/4);cx.lineTo(0,-p.s*.6);cx.rotate(Math.PI/4)}cx.fill();cx.restore()}else{cx.beginPath();cx.arc(p.x,p.y,p.s,0,7);cx.fill()}}
+  cx.globalAlpha=1;requestAnimationFrame(loop)})();
+
+/* ---- ouverture ---- */
+const vid=$('vid');let started=false,shown=false;
+const VS=EVS.media('vid','ciel.mp4');fetch(VS).then(r=>r.ok?r.blob():null).then(b=>{if(!started){vid.src=b?URL.createObjectURL(b):VS;vid.load()}}).catch(()=>{if(!started){vid.src=VS;vid.load()}});
+function showReveal(){if(shown)return;shown=true;$('stage').classList.add('lit');$('reveal').classList.add('on');$('again').style.display='block';document.body.classList.remove('lock');chime();setTimeout(()=>burst(W/2,H*.62,90,7),800);floOn=true;upd()}
+$('openBtn').addEventListener('click',()=>{if(started)return;started=true;audio();$('snd').classList.add('on');const g=$('gate');g.classList.add('go');try{vid.currentTime=0;vid.pause()}catch(x){}setTimeout(()=>{plink(880);heart(3);$('stage').classList.add('ripple');g.classList.add('gone');const r=$('stage').getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height*.44,60,6);vid.play().catch(showReveal)},still?0:650);setTimeout(()=>{if(!shown&&(vid.paused||vid.readyState<2))showReveal()},10000)});
+vid.addEventListener('ended',showReveal);vid.addEventListener('error',()=>{if(started)showReveal()});
+$('again').addEventListener('click',()=>{shown=false;$('stage').classList.remove('lit');$('reveal').classList.remove('on');$('again').style.display='none';try{vid.currentTime=0}catch(x){}vid.play().catch(showReveal)});
+
+/* ---- souvenirs : la goutte tombe, l'onde s'ouvre ---- */
+const DROP='<svg class="fall" viewBox="0 0 18 26" aria-hidden="true"><path d="M9 1C12 7 17 11 17 17a8 8 0 0 1-16 0C1 11 6 7 9 1z" fill="#fff" stroke="#b56a7a" stroke-width="1"/><ellipse cx="6" cy="16" rx="1.8" ry="3" fill="#f3cfd6"/></svg>';
+function drawMoms(redo){$('moms').innerHTML='';INV.souvenirs.forEach(([src,no,t,p,pos],i)=>{const m=document.createElement('article');m.className='mom';m.innerHTML=`<div class="pic">${DROP}<img alt="" loading="${i?'lazy':'eager'}"><i class="ring"></i><i class="ring"></i><i class="ring"></i></div><div class="txt"><div class="no"></div><h3></h3><p></p></div>`;const im=m.querySelector('img');im.src=src;im.alt=t;im.style.objectPosition=pos;m.querySelector('.no').textContent='Goutte '+no;m.querySelector('h3').textContent=t;m.querySelector('p').textContent=p;if(redo)m.classList.add('go','open');$('moms').appendChild(m)})}
+drawMoms();
+const momIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const m=e.target;momIO.unobserve(m);const pic=m.querySelector('.pic');m.style.setProperty('--fy',(pic.clientHeight*.42+20)+'px');if(still){m.classList.add('open');continue}m.classList.add('go');const idx=[...m.parentNode.children].indexOf(m);setTimeout(()=>{m.classList.add('open');audio();plink([880,784,988,1046][idx%4]);if(idx===0)setTimeout(()=>heart(2),600);const r=pic.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height*.42,26,4)},760)}},{threshold:.22});
+document.querySelectorAll('.mom').forEach(m=>momIO.observe(m));
+
+/* ---- compte à rebours : des gouttes qui se remplissent ---- */
+const DR=[['d','jours',365],['h','heures',24],['m','min',60],['s','sec',60]];
+DR.forEach(([k,l])=>{const d=document.createElement('div');d.className='dr';d.id='dr-'+k;d.innerHTML=`<i class="wt"></i><div><b class="num" id="dv-${k}">–</b><span>${l}</span></div>`;$('drops').appendChild(d)});
+function clock(){let ms=Math.max(0,EVENT-new Date());const d=Math.floor(ms/864e5);ms-=d*864e5;const h=Math.floor(ms/36e5);ms-=h*36e5;const m=Math.floor(ms/6e4);const s=Math.floor((ms-m*6e4)/1e3);const v={d,h,m,s};DR.forEach(([k,,mx])=>{$('dv-'+k).textContent=k==='d'?v[k]:pad(v[k]);$('dr-'+k).style.setProperty('--lv',(12+Math.min(1,v[k]/mx)*76).toFixed(1)+'%')})}
+clock();setInterval(clock,1000);
+
+/* ---- programme : la goutte descend avec le défilement ---- */
+const PIN='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 13s4.5-4.2 4.5-7.3A4.5 4.5 0 0 0 2.5 5.7C2.5 8.8 7 13 7 13z" fill="#b56a7a"/></svg>';
+const LIEU={get bapteme(){return INV.bapteme},get reception(){return INV.reception}};
+let stps=[];function drawProg(){$('steps').querySelectorAll('.stp').forEach(x=>x.remove());INV.programme.forEach(s=>{const L=LIEU[s.l]||INV.bapteme;const d=document.createElement('div');d.className='stp';d.innerHTML=`<div class="h num foil"></div><h3></h3><p></p><a target="_blank" rel="noopener">${PIN}<span></span></a>`;d.querySelector('.h').textContent=s.h;d.querySelector('h3').textContent=s.t;d.querySelector('p').textContent=s.d;const a=d.querySelector('a');a.href=goURL(L);a.querySelector('span').textContent=L.lieu;$('steps').appendChild(d)});stps=[...$('rail').querySelectorAll('.stp')];lastLit=-1}
+let lastLit=-1;drawProg();
+const rail=$('rail');
+function railP(){const r=rail.getBoundingClientRect();const p=still?1:Math.max(0,Math.min(1,(innerHeight*.6-r.top)/r.height));rail.style.setProperty('--p',p.toFixed(4));const yp=r.top+r.height*p;let n=-1;stps.forEach((s,i)=>{const on=still||s.getBoundingClientRect().top+14<=yp+4;s.classList.toggle('lit',on);if(on)n=i});if(n>lastLit&&n>=0){plink(660+n*60)}lastLit=n}
+addEventListener('scroll',railP,{passive:true});railP();
+
+/* ---- lieux & tenue ---- */
+const PS='fill="none" stroke="#8f6b2e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" pathLength="1"';
+const PIC={bapteme:`<path ${PS} d="M40 4v12M35 9h10M40 16L24 30v44h32V30zM10 74V46l14-12M70 74V46L56 34M4 74h72M34 74V60a6 6 0 0 1 12 0v14"/><path ${PS} d="M40 36c2 4 5 6 5 9a5 5 0 0 1-10 0c0-3 3-5 5-9z"/>`,reception:`<path ${PS} d="M14 40h52M18 40l4 30h36l4-30M40 40V30M28 30h24l-3-10H31zM40 20v-6"/><circle ${PS} cx="40" cy="11" r="3"/>`};
+function drawPlaces(){$('places').innerHTML='';['bapteme','reception'].forEach(k=>{const L=INV[k];const d=document.createElement('article');d.className='pl rv';d.innerHTML=`<svg class="pic" viewBox="0 0 80 80" aria-hidden="true">${PIC[k]}</svg><span class="tm num foil"></span><span class="lab"></span><h3></h3><p class="ad"></p><p class="nt"></p><div class="bts"><a class="btn pri" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8l12-6-5 13-1.6-5.4z" fill="currentColor"/></svg>Y aller</a><a class="btn outl" target="_blank" rel="noopener">${PIN}Voir le lieu</a></div>`;d.querySelector('.tm').textContent=L.heure;d.querySelector('.lab').textContent=L.nom;d.querySelector('h3').textContent=L.lieu;d.querySelector('.ad').textContent=L.adresse;d.querySelector('.nt').textContent=L.note;const as=d.querySelectorAll('a');as[0].href=goURL(L);as[1].href=seeURL(L);$('places').appendChild(d)})}
+drawPlaces();
+function drawSws(){$('sws').innerHTML='';INV.dresscode.couleurs.forEach(([c,n])=>{const d=document.createElement('div');const i=document.createElement('i');i.style.background=c;d.append(i,n);$('sws').appendChild(d)})}
+drawSws();
+
+/* ---- l'eau du baptême (ondes) ---- */
+const wc=$('water'),wx=wc.getContext('2d'),pond=$('pond');const GW=96,GH=60;let A=new Float32Array(GW*GH),B=new Float32Array(GW*GH),img=wx.createImageData(GW,GH),pondVis=false;
+wc.width=GW;wc.height=GH;
+function splash(fx,fy,str){const x=Math.round(fx*(GW-1)),y=Math.round(fy*(GH-1));for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const xx=x+i,yy=y+j;if(xx>0&&yy>0&&xx<GW-1&&yy<GH-1)A[yy*GW+xx]+=str*(1-(i*i+j*j)/9)}}
+function wstep(){for(let y=1;y<GH-1;y++)for(let x=1;x<GW-1;x++){const k=y*GW+x;B[k]=((A[k-1]+A[k+1]+A[k-GW]+A[k+GW])/2-B[k])*.975}const t=A;A=B;B=t;
+  const d=img.data;for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const k=y*GW+x;const sx=(x>0&&x<GW-1)?A[k-1]-A[k+1]:0,sy=(y>0&&y<GH-1)?A[k-GW]-A[k+GW]:0;const sh=Math.max(-60,Math.min(90,(sx+sy)*1.6));const g=y/GH;const o=k*4;d[o]=Math.min(255,250-g*14+sh);d[o+1]=Math.min(255,228-g*30+sh);d[o+2]=Math.min(255,232-g*24+sh);d[o+3]=255}wx.putImageData(img,0,0)}
+(function wl(){if(pondVis&&!document.hidden){wstep();if(!still&&Math.random()<.02)splash(Math.random(),Math.random(),120)}requestAnimationFrame(wl)})();
+wstep();new IntersectionObserver(es=>{pondVis=es[0].isIntersecting},{threshold:0}).observe(pond);
+let lastSp=0;function touchW(e){const r=pond.getBoundingClientRect();const now=Date.now();if(now-lastSp<40)return;lastSp=now;splash((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,e.type==='pointerdown'?400:140);if(e.type==='pointerdown'){audio();plink(700+Math.random()*400);$('hint').style.opacity=0}}
+pond.addEventListener('pointerdown',touchW);pond.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='mouse')touchW(e)});
+
+/* ---- réponse ---- */
+let qty=1;const form=$('form'),more=$('more');
+form.addEventListener('change',e=>{if(e.target.name==='st')more.classList.toggle('on',e.target.value==='oui')});
+function setQty(n){qty=Math.max(1,Math.min(10,n));$('qty').textContent=qty}
+$('minus').addEventListener('click',()=>setQty(qty-1));$('plus').addEventListener('click',()=>setQty(qty+1));
+const val=()=>(form.querySelector('input[name=st]:checked')||{}).value;
+function waText(r){let t=`Bonjour ! Ma réponse pour le baptême de ${INV.bebe}, ${dstr} : `;if(r.st==='oui'){const w=[r.cer&&'le baptême',r.rec&&'le déjeuner'].filter(Boolean).join(' et ');t+=`je serai présent·e pour ${w}, ${r.qty} personne${r.qty>1?'s':''}.`}else t+='je ne pourrai malheureusement pas être présent·e.';return t+`\nNom : ${r.name}`+(r.msg?`\nMa bénédiction : ${r.msg}`:'')}
+let db=null,uid=null,canWrite=null;
+function dropIn(r){pond.scrollIntoView({behavior:still?'auto':'smooth',block:'center'});const n=$('nmf');n.textContent=r.name.split(' ')[0];setTimeout(()=>{splash(.5,.45,900);setTimeout(()=>splash(.5,.45,500),220);audio();plink(880);setTimeout(chime,250);n.classList.remove('on');void n.offsetWidth;n.classList.add('on');const b=pond.getBoundingClientRect();burst(b.left+b.width/2,b.top+b.height*.45,r.st==='oui'?110:40,8)},600)}
+function showAfter(r,saved,fx){form.style.display='none';$('after').classList.add('on');$('afterTxt').textContent=r.st==='oui'?'Merci '+r.name.split(' ')[0]+', votre goutte a rejoint les nôtres.':'Merci pour votre bénédiction, '+r.name.split(' ')[0]+'.';const s=document.createElement('small');s.textContent=saved?'Votre réponse est bien enregistrée.':'Pour que les parents la reçoivent, envoyez-la aussi sur WhatsApp.';$('afterTxt').appendChild(s);$('wa').href='https://wa.me/?text='+encodeURIComponent(waText(r));if(fx)dropIn(r)}
+$('edit').addEventListener('click',()=>{$('after').classList.remove('on');form.style.display='grid'});
+form.addEventListener('submit',async e=>{e.preventDefault();const st=val();const r={name:$('f-name').value.trim(),st,cer:$('c-cer').checked,rec:$('c-rec').checked,qty:st==='oui'?qty:0,msg:$('f-msg').value.trim()};
+  if(!r.name){$('err').textContent='Écrivez votre nom, s\'il vous plaît.';$('f-name').focus();return}if(!st){$('err').textContent='Dites-nous si vous serez présent·e.';return}if(st==='oui'&&!r.cer&&!r.rec){$('err').textContent='Choisissez le baptême, le déjeuner, ou les deux.';return}
+  $('err').textContent='';let saved=__evSend(r);if(db&&uid&&canWrite!==false){$('send').disabled=true;try{await db.doc('rsvp/'+uid).set({...r,at:Date.now()});saved=true}catch(x){canWrite=false}$('send').disabled=false}showAfter(r,saved,true)});
+(async()=>{let user=null,owner=false;try{user=await claude.use('user')}catch(x){}try{db=await claude.use('db')}catch(x){}
+  if(user){try{uid=await user.id()}catch(x){}try{canWrite=await user.can('data.write')}catch(x){}try{owner=!!(await user.isOwner())}catch(x){}}
+  if(db&&uid&&!owner){try{const s=await db.doc('rsvp/'+uid).get();if(s.exists){const r=s.data();$('f-name').value=r.name||'';setQty(Number(r.qty)||1);showAfter(r,true,false)}}catch(x){}}})();
+
+/* ---- bouton flottant ---- */
+const fab=$('rsvpFab');let inR=false;new IntersectionObserver(es=>{inR=es[0].isIntersecting;upd()},{threshold:.15}).observe($('rsvp'));
+function upd(){fab.classList.toggle('on',!document.body.classList.contains('lock')&&$('stage').getBoundingClientRect().bottom<0&&!inR)}addEventListener('scroll',upd,{passive:true});
+fab.addEventListener('click',e=>{e.preventDefault();$('rsvp').scrollIntoView({behavior:still?'auto':'smooth'})});
+
+/* ---- apparitions ---- */
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}},{threshold:.15,rootMargin:'0px 0px -6% 0px'});
+document.querySelectorAll('.rv,.sws').forEach(e=>io.observe(e));
+function sweep(){const h=innerHeight;document.querySelectorAll('.rv:not(.in)').forEach(e=>{if(e.getBoundingClientRect().top<h*.94)e.classList.add('in')})}
+let swT;addEventListener('scroll',()=>{clearTimeout(swT);swT=setTimeout(sweep,150)},{passive:true});setInterval(sweep,1500);
+EVS.onChange(()=>{fillK();drawName();cal();drawMoms(true);drawProg();railP();drawPlaces();drawSws();document.querySelectorAll('.rv,.pl,.sws').forEach(e=>e.classList.add('in'))});
+if(EVS.EDIT){started=true;$('gate').classList.add('gone');showReveal();vid.src=VS;document.querySelectorAll('.rv,.pl,.sws').forEach(e=>e.classList.add('in'));document.querySelectorAll('.mom').forEach(m=>m.classList.add('go','open'))}
+}
+</script>
+
+
+</body></html>

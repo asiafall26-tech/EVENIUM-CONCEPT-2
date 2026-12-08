@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EVJF d'Alice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&amp;family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&amp;family=Jost:wght@300;400;500&amp;display=swap">
+<style>
+/* VOICE: tendre, élégant, prestige — une soirée entre filles
+   IDEA: un coffret de papeterie de mariage en soie rose qu'on déplie
+   PICTURE: la vidéo du rideau, puis une frise dorée, une carte dessinée, un carton-réponse qui part sous enveloppe
+   COLOUR+TYPE: blanc nacré, rose poudré, vieux rose, or · Pinyon Script + Cormorant Garamond + Jost
+   LAYOUT: une colonne-écrin de 560px, plein écran sur téléphone */
+:root{color-scheme:light;--bg:#f3dfe1;--paper:#fffaf9;--blush:#fbecec;--rose:#e8b4b8;--deep:#8e4552;--ink:#4a2a30;--soft:#8a6a70;--gold:#c9a36a;--gold2:#e8d2a6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}html{scroll-behavior:smooth}
+body{background:radial-gradient(circle at 15% 8%,#fff 0,transparent 35%),radial-gradient(circle at 90% 70%,#f8e9ea 0,transparent 40%),var(--bg);color:var(--ink);font:17px/1.6 "Cormorant Garamond",Georgia,serif;overflow-x:clip}
+.col{max-width:560px;margin:0 auto;background:var(--paper);box-shadow:0 0 80px rgba(142,69,82,.2)}
+.script{font-family:"Pinyon Script",cursive;font-weight:400;line-height:1.05}
+.ui{font-family:Jost,system-ui,sans-serif}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+.h3{font-size:clamp(40px,11vw,54px);color:var(--deep);text-align:center;margin:0}
+.eyebrow{display:block;text-align:center;font:italic 18px "Cormorant Garamond",serif;color:var(--soft);margin:0 0 2px}
+.gold-line{display:block;width:90px;height:12px;margin:10px auto 26px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="col">
+
+<style>
+.stage{position:relative;height:100svh;min-height:560px;max-height:1000px;overflow:hidden;background:#3a2328}
+.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.veil{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:clamp(28px,7vh,64px) 24px clamp(36px,8vh,72px);background:linear-gradient(180deg,rgba(58,35,40,.6),transparent 32%,transparent 55%,rgba(58,35,40,.72));color:#fff;transition:opacity .9s ease}
+.veil.gone{opacity:0;pointer-events:none}
+.veil .from{font-size:18px;font-style:italic;margin:0;text-shadow:0 1px 8px rgba(0,0,0,.4)}
+.veil .name{font-size:clamp(64px,18vw,96px);margin:2px 0 0;text-shadow:0 2px 16px rgba(0,0,0,.35)}
+.open{position:relative;appearance:none;border:1px solid var(--gold);background:#fffaf9;color:var(--deep);font:500 16px Jost,sans-serif;padding:16px 34px;min-height:52px;border-radius:999px;cursor:pointer;box-shadow:0 8px 30px rgba(0,0,0,.25),inset 0 0 0 4px #fffaf9,inset 0 0 0 5px rgba(201,163,106,.5)}
+.open::after{content:"";position:absolute;inset:-6px;border-radius:999px;border:1px solid rgba(255,255,255,.8);animation:pulse 2.2s ease-out infinite}
+@keyframes pulse{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.18)}}
+.open:focus-visible{outline:2px solid #fff;outline-offset:6px}
+.hint{margin:14px 0 0;font:300 13px Jost,sans-serif;opacity:.9}
+.after{position:absolute;left:0;right:0;bottom:0;padding:24px 24px 34px;text-align:center;color:#fff;background:linear-gradient(transparent,rgba(58,35,40,.78));opacity:0;transform:translateY(16px);transition:opacity 1s,transform 1s;pointer-events:none}
+.after.on{opacity:1;transform:none;pointer-events:auto}
+.after p{margin:0;font-size:clamp(42px,12vw,60px)}
+.after a{display:inline-flex;flex-direction:column;align-items:center;gap:4px;margin-top:6px;color:#fff;font:400 14px Jost,sans-serif;text-decoration:none;padding:10px}
+.after a svg{animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(5px)}}
+.replay{position:absolute;top:14px;right:14px;border:0;background:rgba(255,255,255,.22);color:#fff;font:400 13px Jost,sans-serif;padding:10px 14px;border-radius:999px;cursor:pointer;backdrop-filter:blur(6px);display:none}
+.petal{position:absolute;top:-30px;width:14px;height:11px;border-radius:70% 0 70% 0;background:linear-gradient(135deg,#fff,#f3c6cb);opacity:.9;animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r));opacity:.2}}
+</style>
+<section class="stage" id="stage" aria-label="Ouverture de l'invitation">
+  <video id="vid" src="rideau.mp4" poster="rideau.jpg" muted="" playsinline="" preload="auto" data-e-src="m1"></video>
+  <div class="veil" id="veil">
+    <div>
+      <p class="from" data-e="t1">Une invitation de la future mariée</p>
+      <h1 class="script name" data-e="t2">Alice</h1>
+    </div>
+    <div>
+      <button class="open" id="openBtn" type="button">Ouvrir le rideau</button>
+      <p class="hint" data-e="t3">Touchez pour découvrir votre invitation</p>
+    </div>
+  </div>
+  <div class="after" id="after">
+    <p class="script" data-e="t4">Entre filles…</p>
+    <a href="#invitation">Découvrir l'invitation<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 6l6 6 6-6" fill="none" stroke="#fff" stroke-width="1.5"></path></svg></a>
+  </div>
+  <button class="replay" id="replay" type="button">Revoir</button>
+</section>
+
+<style>
+.card{padding:clamp(40px,9vw,70px) clamp(20px,6vw,48px) clamp(30px,6vw,50px);text-align:center;background:linear-gradient(180deg,#fff 0,var(--paper) 100%)}
+.frame{position:relative;border:1px solid var(--rose);padding:clamp(34px,8vw,56px) clamp(18px,5vw,40px)}
+.frame::before{content:"";position:absolute;inset:7px;border:1px solid rgba(201,163,106,.55);pointer-events:none}
+.mono{display:block;width:96px;height:96px;margin:0 auto 10px}
+.mono circle{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.2s ease}
+.mono text{opacity:0;transition:opacity 1.2s .8s}
+.in .mono circle{stroke-dashoffset:0}.in .mono text{opacity:1}
+.kicker{font-style:italic;font-size:19px;color:var(--soft);margin:0}
+.title{font-size:clamp(44px,12.5vw,68px);margin:6px 0 4px;background:linear-gradient(100deg,var(--deep) 0,var(--deep) 40%,#d79aa3 50%,var(--deep) 60%,var(--deep) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 6s ease-in-out infinite}
+@keyframes sheen{0%{background-position:100% 0}60%,100%{background-position:0 0}}
+.sub{font-size:22px;font-weight:500;margin:0}
+.msg{font-size:19px;margin:22px auto 0;max-width:34em}
+.sign{margin:16px 0 0;font-size:36px;color:var(--deep)}
+.count{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:30px 0 0}
+.count div{background:linear-gradient(180deg,#fff,var(--blush));border:1px solid #f1d6d9;border-radius:10px;padding:14px 4px 10px;overflow:hidden}
+.count b{display:block;font:500 clamp(28px,8vw,38px)/1 "Cormorant Garamond",serif;color:var(--deep)}
+.count b.tk{animation:tk .45s ease}
+@keyframes tk{0%{transform:translateY(-40%);opacity:0}100%{transform:none;opacity:1}}
+.count span{font:300 13px Jost,sans-serif;color:var(--soft)}
+</style>
+<section class="card" id="invitation">
+  <div class="frame rv">
+    <svg class="mono" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="44" fill="none" stroke="#c9a36a" stroke-width="1.2" pathLength="1"></circle><circle cx="48" cy="48" r="38" fill="none" stroke="#e8b4b8" stroke-width="1" pathLength="1"></circle><text id="mono" x="48" y="64" text-anchor="middle" font-family="Pinyon Script" font-size="48" fill="#8e4552">A</text></svg>
+    <p class="kicker" data-e="t5">Avant de dire oui pour la vie…</p>
+    <h2 class="script title" data-e="t6">Enterrement de vie de jeune fille</h2>
+    <p class="sub" data-e="t7">une dernière soirée entre filles</p>
+    <p class="msg" data-e="t8">Mes chéries, dans quelques semaines je deviens Madame. Avant ce grand jour, j'ai envie de vous avoir toutes autour de moi, pour rire, danser, se faire belles et trinquer à notre amitié. Une soirée rien qu'à nous, en rose et blanc, pleine de douceur et de surprises.</p>
+    <p class="script sign" data-e="t9">Alice</p>
+    <div class="count ui" aria-label="Compte à rebours">
+      <div><b id="cd-d">–</b><span data-e="t10">jours</span></div>
+      <div><b id="cd-h">–</b><span data-e="t11">heures</span></div>
+      <div><b id="cd-m">–</b><span data-e="t12">minutes</span></div>
+      <div><b id="cd-s">–</b><span data-e="t13">secondes</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.band{padding:clamp(40px,9vw,64px) clamp(20px,6vw,48px)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fact{background:#fff;border:1px solid #f1d6d9;border-radius:14px;padding:20px 10px 16px;text-align:center;box-shadow:0 10px 24px -18px rgba(142,69,82,.5)}
+.fact svg{width:40px;height:40px;display:block;margin:0 auto 8px}
+.fact dt{font:400 13px Jost,sans-serif;color:var(--soft)}
+.fact dd{margin:2px 0 0;font-size:18px;font-weight:600;line-height:1.25}
+.fact small{display:block;font-weight:400;font-size:15px;color:var(--soft)}
+.sw{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;border:1px solid #e6cfd1;margin:0 2px}
+.rv.d1{transition-delay:.12s}.rv.d2{transition-delay:.24s}
+@media(max-width:440px){.facts{grid-template-columns:1fr}.fact{display:grid;grid-template-columns:48px minmax(0,1fr);text-align:left;align-items:center;gap:12px;padding:14px 16px}.fact svg{margin:0}}
+</style>
+<section class="band" style="padding-top:8px">
+  <span class="eyebrow" data-e="t14">quand, où, comment</span>
+  <h3 class="script h3" data-e="t15">Les détails</h3>
+  <svg class="gold-line" viewBox="0 0 90 12" aria-hidden="true"><path d="M0 6h36M54 6h36" stroke="#c9a36a"></path><path d="M45 1c3 3 3 7 0 10-3-3-3-7 0-10z" fill="#e8b4b8"></path></svg>
+  <dl class="facts" style="margin:0">
+    <div class="fact rv"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="9" width="28" height="25" rx="4" fill="#fbecec" stroke="#8e4552"></rect><path d="M6 16h28M13 5v8M27 5v8" stroke="#8e4552"></path><path d="M20 30c-5-3-7-6-5-8.5 1.5-1.8 4-1 5 .7 1-1.7 3.5-2.5 5-.7 2 2.5 0 5.5-5 8.5z" fill="#e8b4b8"></path></svg><div><dt data-e="t16">Quand</dt><dd><span data-d="{Weekday} {day} {month} {year}">Samedi 20 février 2027</span><small data-d="dès {time}">dès 19h00</small></dd></div></div>
+    <div class="fact rv d1"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 36s11-11 11-19a11 11 0 0 0-22 0c0 8 11 19 11 19z" fill="#fbecec" stroke="#8e4552"></path><circle cx="20" cy="17" r="4" fill="#e8b4b8"></circle></svg><div><dt data-e="t17">Où</dt><dd><span data-e="t18">Villa Rose</span><small data-e="t18b">Almadies, Dakar</small></dd></div></div>
+    <div class="fact rv d2"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M15 5h10l-2 6 8 23H9l8-23z" fill="#fbecec" stroke="#8e4552"></path><path d="M12 25h16" stroke="#e8b4b8" stroke-width="3"></path></svg><div><dt data-e="t19">Dress code</dt><dd><span class="sw" style="background:#e8b4b8"></span> <span data-e="t20">Rose &amp;</span> <span class="sw" style="background:#fff"></span> <span data-e="t20b">blanc</span><small data-e="t20c">la mariée en blanc</small></dd></div></div>
+  </dl>
+</section>
+
+<style>
+.prog{background:linear-gradient(180deg,var(--blush),#fff);position:relative;overflow:hidden}
+.tl{position:relative;list-style:none;margin:0;padding:0}
+.tl::before,.tl .fill{content:"";position:absolute;left:50%;top:10px;width:2px;margin-left:-1px;border-radius:2px}
+.tl::before{bottom:10px;background:#f1d6d9}
+.tl .fill{height:calc(var(--p,0) * (100% - 20px));background:linear-gradient(var(--gold2),var(--gold));box-shadow:0 0 10px rgba(201,163,106,.6)}
+.step{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);align-items:center;padding:14px 0}
+.dot{grid-column:2;justify-self:center;width:52px;height:52px;border-radius:50%;background:#fff;border:1px solid var(--rose);display:grid;place-items:center;position:relative;z-index:1;transform:scale(.6);opacity:.4;transition:transform .6s cubic-bezier(.3,1.6,.5,1),opacity .6s,border-color .6s,box-shadow .6s}
+.dot svg{width:26px;height:26px}
+.step.in .dot{transform:none;opacity:1;border-color:var(--gold);box-shadow:0 0 0 6px rgba(232,180,184,.25)}
+.when{font:400 clamp(34px,9vw,44px)/1 "Pinyon Script",cursive;color:var(--deep);white-space:nowrap;padding:0 14px}
+.what{background:#fff;border:1px solid #f1d6d9;border-radius:14px;padding:14px 16px;box-shadow:0 14px 30px -22px rgba(142,69,82,.6)}
+.what b{display:block;font-size:19px;font-weight:600;line-height:1.25}
+.what span{display:block;font-size:16px;color:var(--soft);line-height:1.35;margin-top:2px}
+.step .when,.step .what{opacity:0;transition:opacity .8s .15s,transform .8s .15s cubic-bezier(.2,.7,.2,1)}
+.step:nth-of-type(odd) .when{grid-column:1;grid-row:1;text-align:right;transform:translateX(-30px)}
+.step:nth-of-type(odd) .what{grid-column:3;grid-row:1;transform:translateX(30px)}
+.step:nth-of-type(even) .when{grid-column:3;grid-row:1;text-align:left;transform:translateX(30px)}
+.step:nth-of-type(even) .what{grid-column:1;grid-row:1;transform:translateX(-30px)}
+.step.in .when,.step.in .what{opacity:1;transform:none}
+.dot .ic{transform-origin:50% 60%}
+.step.in .dot .ic{animation:wig 1.2s .5s ease}
+@keyframes wig{20%{transform:rotate(-12deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(3deg)}}
+@media(max-width:480px){
+ .tl::before,.tl .fill{left:26px}
+ .step{grid-template-columns:52px minmax(0,1fr);column-gap:14px;align-items:start}
+ .dot{grid-column:1!important;grid-row:1/3}
+ .step .when,.step .what{grid-column:2!important;text-align:left!important;transform:translateY(16px)!important;padding:0}
+ .step .when{grid-row:1!important;margin:6px 0 6px}.step .what{grid-row:2!important}
+ .step.in .when,.step.in .what{transform:none!important}
+}
+</style>
+<section class="band prog" id="programme">
+  <span class="eyebrow" data-e="t21">le déroulé de la soirée</span>
+  <h3 class="script h3" data-e="t22">Le programme</h3>
+  <svg class="gold-line" viewBox="0 0 90 12" aria-hidden="true"><path d="M0 6h36M54 6h36" stroke="#c9a36a"></path><path d="M45 1c3 3 3 7 0 10-3-3-3-7 0-10z" fill="#e8b4b8"></path></svg>
+  <ol class="tl" id="tl">
+    <i class="fill" id="tlfill" aria-hidden="true"></i>
+    <li class="step"><span class="dot"><svg class="ic" viewBox="0 0 26 26" aria-hidden="true"><path d="M7 3h7l-1 7a2.5 2.5 0 0 1-5 0z M10.5 12.5V21M7.5 21h6" fill="none" stroke="#8e4552" stroke-width="1.3"></path><path d="M8.2 7h5.6l-.5 3a2 2 0 0 1-4.6 0z" fill="#e8b4b8"></path><circle cx="18" cy="6" r="1" fill="#c9a36a"></circle><circle cx="20" cy="10" r=".8" fill="#c9a36a"></circle></svg></span><time class="when" data-e="t23">19h00</time><div class="what"><b data-e="t24">Accueil &amp; cocktail rosé</b><span data-e="t25">Mocktails, bar à fleurs et photobooth</span></div></li>
+    <li class="step"><span class="dot"><svg class="ic" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="14" r="7" fill="#fbecec" stroke="#8e4552" stroke-width="1.3"></circle><circle cx="13" cy="14" r="3.6" fill="#e8b4b8"></circle><path d="M3 6v15M5 6v4a2 2 0 0 1-4 0V6M23 6c-2 0-2.5 3-2.5 6H23v9" fill="none" stroke="#8e4552" stroke-width="1.2"></path></svg></span><time class="when" data-e="t26">20h30</time><div class="what"><b data-e="t27">Dîner aux chandelles</b><span data-e="t28">Une grande tablée rien qu'entre nous</span></div></li>
+    <li class="step"><span class="dot"><svg class="ic" viewBox="0 0 26 26" aria-hidden="true"><rect x="4" y="11" width="18" height="11" rx="1.5" fill="#fbecec" stroke="#8e4552" stroke-width="1.3"></rect><rect x="3" y="8" width="20" height="4" rx="1" fill="#e8b4b8" stroke="#8e4552" stroke-width="1.1"></rect><path d="M13 8v14M13 8c-2-4-6-4-6-1.5S11 8 13 8c2-4 6-4 6-1.5S15 8 13 8" fill="none" stroke="#8e4552" stroke-width="1.2"></path></svg></span><time class="when" data-e="t29">22h00</time><div class="what"><b data-e="t30">Surprises pour la mariée</b><span data-e="t31">Jeux, souvenirs et mots doux</span></div></li>
+    <li class="step"><span class="dot"><svg class="ic" viewBox="0 0 26 26" aria-hidden="true"><path d="M10 19V6l11-2.5v13" fill="none" stroke="#8e4552" stroke-width="1.3"></path><ellipse cx="7.5" cy="19" rx="3" ry="2.3" fill="#e8b4b8" stroke="#8e4552" stroke-width="1.1"></ellipse><ellipse cx="18.5" cy="16.5" rx="3" ry="2.3" fill="#e8b4b8" stroke="#8e4552" stroke-width="1.1"></ellipse></svg></span><time class="when" data-e="t32">23h00</time><div class="what"><b data-e="t33">Piste de danse</b><span data-e="t34">Jusqu'au bout de la nuit</span></div></li>
+  </ol>
+</section>
+
+<style>
+.map{position:relative;border-radius:20px;overflow:hidden;border:1px solid #f1d6d9;box-shadow:0 24px 50px -30px rgba(142,69,82,.7);background:#fdf3f2}
+.map svg{display:block;width:100%;height:auto}
+.route{stroke-dasharray:1;stroke-dashoffset:1}
+.map.in .route{animation:draw 3.2s .3s ease-in-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.pin{transform-box:fill-box;transform-origin:50% 100%;opacity:0}
+.map.in .pin{animation:drop .9s 3.2s cubic-bezier(.3,1.5,.5,1) forwards}
+@keyframes drop{0%{opacity:0;transform:translateY(-40px) scale(.7)}100%{opacity:1;transform:none}}
+.ring{transform-box:fill-box;transform-origin:center;opacity:0}
+.map.in .ring{animation:ring 2s 4s ease-out infinite}
+@keyframes ring{0%{opacity:.8;transform:scale(.4)}100%{opacity:0;transform:scale(2.2)}}
+.wave{animation:wave 5s ease-in-out infinite alternate}
+@keyframes wave{to{transform:translateX(-8px)}}
+.tag{opacity:0;transition:opacity .8s 3.9s}.map.in .tag{opacity:1}
+.mapinfo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;margin-top:18px}
+.mapinfo p{margin:0;font-size:18px;line-height:1.35}
+.mapinfo small{display:block;color:var(--soft);font-size:15px}
+.go{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.go a{flex:1 1 140px;display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:48px;border-radius:999px;text-decoration:none;font:500 15px Jost,sans-serif;border:1px solid var(--deep);color:var(--deep);background:#fff;transition:background .3s,color .3s}
+.go a:first-child{background:var(--deep);color:#fff}
+.go a:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+</style>
+<section class="band" id="itineraire">
+  <span class="eyebrow" data-e="t35">pour nous rejoindre</span>
+  <h3 class="script h3" data-e="t36">L'itinéraire</h3>
+  <svg class="gold-line" viewBox="0 0 90 12" aria-hidden="true"><path d="M0 6h36M54 6h36" stroke="#c9a36a"></path><path d="M45 1c3 3 3 7 0 10-3-3-3-7 0-10z" fill="#e8b4b8"></path></svg>
+  <div class="map rv" id="map">
+    <svg viewBox="0 0 400 300" role="img" aria-label="Plan illustré : trajet du centre de Dakar vers la Villa Rose aux Almadies">
+      <defs><pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".8" fill="#f1d6d9"></circle></pattern></defs>
+      <rect width="400" height="300" fill="url(#dots)"></rect>
+      <path d="M0 0h120c-20 40 10 70-15 110s-50 60-40 110 30 60 20 80H0z" fill="#f6e1e3"></path>
+      <g class="wave" stroke="#fff" stroke-width="1.5" fill="none" opacity=".9"><path d="M14 60q8-6 16 0t16 0"></path><path d="M30 150q8-6 16 0t16 0"></path><path d="M10 230q8-6 16 0t16 0"></path></g>
+      <text x="22" y="120" font-family="Cormorant Garamond" font-style="italic" font-size="14" fill="#b07c84" transform="rotate(-70 22 120)">Océan Atlantique</text>
+      <g fill="#fff" stroke="#f1d6d9"><rect x="150" y="30" width="54" height="38" rx="6"></rect><rect x="220" y="24" width="70" height="44" rx="6"></rect><rect x="300" y="40" width="80" height="60" rx="6"></rect><rect x="170" y="120" width="60" height="50" rx="6"></rect><rect x="250" y="130" width="50" height="40" rx="6"></rect><rect x="320" y="150" width="64" height="50" rx="6"></rect><rect x="160" y="210" width="70" height="60" rx="6"></rect><rect x="250" y="230" width="60" height="50" rx="6"></rect></g>
+      <g fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"><path d="M130 100C190 95 250 110 390 115"></path><path d="M240 10C235 80 240 180 238 300"></path><path d="M110 200C200 195 300 205 400 215"></path></g>
+      <g fill="none" stroke="#f1d6d9" stroke-width="1" stroke-dasharray="4 5"><path d="M130 100C190 95 250 110 390 115"></path><path d="M240 10C235 80 240 180 238 300"></path><path d="M110 200C200 195 300 205 400 215"></path></g>
+      <path id="rt" class="route" pathLength="1" d="M360 270C330 240 300 220 280 208S240 200 238 170 236 120 210 102 160 92 150 78" fill="none" stroke="#8e4552" stroke-width="3" stroke-linecap="round" stroke-dasharray="1"></path>
+      <circle cx="360" cy="270" r="6" fill="#fff" stroke="#8e4552" stroke-width="2"></circle>
+      <text class="tag" x="352" y="292" text-anchor="end" font-family="Jost" font-size="12" fill="#8a6a70">Centre-ville</text>
+      <circle class="ring" cx="150" cy="78" r="12" fill="none" stroke="#c9a36a" stroke-width="2"></circle>
+      <g class="pin"><path d="M150 78c-12-14-18-22-18-30a18 18 0 0 1 36 0c0 8-6 16-18 30z" fill="#8e4552"></path><path d="M150 54c-5-3-7-6-5-8.5 1.5-1.8 4-1 5 .7 1-1.7 3.5-2.5 5-.7 2 2.5 0 5.5-5 8.5z" fill="#fff"></path></g>
+      <g class="tag"><rect x="172" y="34" width="92" height="28" rx="14" fill="#fff" stroke="#e8b4b8"></rect><text x="218" y="53" text-anchor="middle" font-family="Cormorant Garamond" font-weight="600" font-size="16" fill="#8e4552" id="maptag">Villa Rose</text></g>
+      <text x="300" y="20" font-family="Jost" font-size="11" fill="#b07c84">Almadies</text>
+    </svg>
+  </div>
+  <div class="mapinfo"><p><span id="addr" data-e="t37">Villa Rose, Almadies, Dakar</span><small data-e="t38">Environ 25 min depuis le centre-ville · parking sur place</small></p></div>
+  <div class="go">
+    <a href="https://www.google.com/maps/search/?api=1&amp;query=Almadies%20Dakar" target="_blank" rel="noopener" data-e="t39">Google Maps</a>
+    <a id="waze" href="https://waze.com/ul?q=Almadies%20Dakar" target="_blank" rel="noopener" data-e="t40">Waze</a>
+  </div>
+</section>
+
+<style>
+.rsvp{position:relative;padding:clamp(44px,9vw,70px) clamp(16px,5vw,40px);background:linear-gradient(160deg,#f7d9dc,#fbeeee 50%,#f4d2d6);overflow:hidden}
+.rsvp::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 80% 0,rgba(255,255,255,.8),transparent 45%)}
+.reply{position:relative;background:#fffdfc;border-radius:4px;padding:clamp(30px,7vw,48px) clamp(18px,6vw,40px);box-shadow:0 30px 60px -30px rgba(142,69,82,.6),0 0 0 1px #f1d6d9;transition:transform .9s cubic-bezier(.6,0,.4,1),opacity .6s .5s}
+.reply::before{content:"";position:absolute;inset:8px;border:1px solid rgba(201,163,106,.5);pointer-events:none;border-radius:2px}
+.reply.away{transform:translateY(60%) scale(.6);opacity:0}
+.rs-big{font-size:clamp(46px,13vw,64px);color:var(--deep);text-align:center;margin:0}
+.rs-sub{text-align:center;font-style:italic;color:var(--soft);margin:2px 0 26px;font-size:18px}
+form{display:grid;gap:22px}
+.fl{position:relative;display:block}
+.fl input,.fl textarea{width:100%;font:400 17px Jost,sans-serif;color:var(--ink);background:transparent;border:0;border-bottom:1px solid #e3c2c6;padding:22px 2px 8px;min-height:52px;border-radius:0;resize:vertical}
+.fl span{position:absolute;left:2px;top:20px;font:400 16px Jost,sans-serif;color:var(--soft);transition:all .25s;pointer-events:none}
+.fl input:focus,.fl textarea:focus{outline:0;border-bottom-color:var(--deep)}
+.fl input:focus+span,.fl input:not(:placeholder-shown)+span,.fl textarea:focus+span,.fl textarea:not(:placeholder-shown)+span{top:0;font-size:12px;color:var(--deep)}
+.fl::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--gold);transition:width .4s}
+.fl:focus-within::after{width:100%}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:12px;border:0;padding:0;margin:0}
+.choice legend{font:400 18px "Cormorant Garamond",serif;font-style:italic;text-align:center;width:100%;margin-bottom:10px;color:var(--ink)}
+.choice label{position:relative;cursor:pointer}
+.choice input{position:absolute;opacity:0;width:1px;height:1px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 8px 14px;border:1px solid #ecd0d3;border-radius:14px;background:#fff;font:500 15px Jost,sans-serif;color:var(--ink);text-align:center;transition:all .35s}
+.tile svg{width:54px;height:44px}
+.tile small{font:300 13px Jost,sans-serif;color:var(--soft)}
+.choice input:checked+.tile{border-color:var(--deep);background:var(--deep);color:#fff;transform:translateY(-3px);box-shadow:0 14px 26px -14px rgba(142,69,82,.8)}
+.choice input:checked+.tile small{color:#f5d6da}
+.choice input:focus-visible+.tile{outline:2px solid var(--deep);outline-offset:3px}
+.g1,.g2{transform-box:fill-box;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.g1{transform-origin:100% 100%}.g2{transform-origin:0 100%}
+input:checked+.tile .g1{transform:rotate(14deg) translateX(3px)}
+input:checked+.tile .g2{transform:rotate(-14deg) translateX(-3px)}
+.spark{opacity:0;transition:opacity .3s .3s}input:checked+.tile .spark{opacity:1}
+.hrt{transform-box:fill-box;transform-origin:center}
+input:checked+.tile .hrt{animation:beat 1s ease 2}
+@keyframes beat{30%{transform:scale(1.2)}60%{transform:scale(.95)}}
+.input-row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:440px){.input-row{grid-template-columns:1fr}}
+.err{color:#a3283b;font:500 14px Jost,sans-serif;margin:0;min-height:1em;text-align:center}
+.btn{appearance:none;border:0;background:var(--deep);color:#fff;font:500 16px Jost,sans-serif;min-height:54px;border-radius:999px;cursor:pointer;padding:0 28px;position:relative;overflow:hidden}
+.btn.send::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);animation:shine 3.5s ease-in-out infinite}
+@keyframes shine{60%,100%{left:130%}}
+.btn.alt{background:#fff;color:var(--deep);border:1px solid var(--deep)}
+.btn:focus-visible{outline:2px solid var(--deep);outline-offset:3px}
+.btn[disabled]{opacity:.7}
+.done{display:none;position:relative;text-align:center}
+.done.on{display:block}
+.env{position:relative;width:min(280px,80%);aspect-ratio:1.5;margin:0 auto 22px}
+.env .back{position:absolute;inset:0;background:#f3cdd2;border-radius:6px}
+.env .letter{position:absolute;left:8%;right:8%;top:-30%;height:80%;background:#fffdfc;border-radius:3px;box-shadow:0 0 0 1px #f1d6d9;display:grid;place-items:center;font:400 30px "Pinyon Script",cursive;color:var(--deep);animation:slip 1s .2s cubic-bezier(.6,0,.4,1) forwards}
+@keyframes slip{to{top:18%}}
+.env .front{position:absolute;inset:0;background:linear-gradient(155deg,transparent 49.5%,#efc1c7 50%) ,linear-gradient(205deg,transparent 49.5%,#f0c6cb 50%);border-radius:6px}
+.env .flap{position:absolute;left:0;right:0;top:0;height:56%;background:#e8b4b8;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transform:rotateX(180deg);animation:close .7s 1.2s ease forwards;z-index:2}
+@keyframes close{to{transform:rotateX(0)}}
+.env .seal{position:absolute;left:50%;top:46%;width:46px;height:46px;margin-left:-23px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b15a68,#7a3442);color:#f8dfe2;display:grid;place-items:center;font:400 26px "Pinyon Script",cursive;z-index:3;transform:scale(0);animation:seal .5s 1.85s cubic-bezier(.3,1.7,.5,1) forwards;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+@keyframes seal{to{transform:scale(1)}}
+.done h4{font:400 clamp(40px,11vw,54px)/1.05 "Pinyon Script",cursive;color:var(--deep);margin:0 0 8px}
+.done p{margin:0 auto 18px;font-size:19px;max-width:28em}
+.done .btns{display:grid;gap:10px;max-width:320px;margin:0 auto}
+.wa{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.note{font:300 13px Jost,sans-serif;color:var(--soft);text-align:center;margin:16px 0 0}
+</style>
+<section class="rsvp" id="rsvp">
+  <div class="reply rv" id="reply">
+    <h3 class="script rs-big" data-e="t41">Répondez s'il vous plaît</h3>
+    <p class="rs-sub" data-e="t42">avant le 5 février 2027</p>
+    <form id="form" novalidate="">
+      <label class="fl"><input id="f-name" autocomplete="name" maxlength="80" placeholder=" "><span>Votre prénom et nom</span></label>
+      <fieldset class="choice"><legend>Serez-vous des nôtres ?</legend>
+        <label><input type="radio" name="st" value="oui"><span class="tile">
+          <svg viewBox="0 0 54 44" aria-hidden="true"><g class="g1"><path d="M14 6h10l-1.5 11a3.5 3.5 0 0 1-7 0z M19 20.5V36M15 36h8" fill="none" stroke="currentColor" stroke-width="1.4"></path><path d="M15.2 10h7.6l-.9 6.5a3 3 0 0 1-5.8 0z" fill="#e8b4b8"></path></g><g class="g2"><path d="M30 6h10l-1.5 11a3.5 3.5 0 0 1-7 0z M35 20.5V36M31 36h8" fill="none" stroke="currentColor" stroke-width="1.4"></path><path d="M31.2 10h7.6l-.9 6.5a3 3 0 0 1-5.8 0z" fill="#e8b4b8"></path></g><g class="spark" fill="#c9a36a"><circle cx="27" cy="2" r="1.4"></circle><circle cx="21" cy="3" r="1"></circle><circle cx="33" cy="3" r="1"></circle></g></svg>
+          Oui, avec joie<small>je serai là</small></span></label>
+        <label><input type="radio" name="st" value="non"><span class="tile">
+          <svg viewBox="0 0 54 44" aria-hidden="true"><path class="hrt" d="M27 38C13 29 8 21 13 14c4-5 11-3 14 2 3-5 10-7 14-2 5 7 0 15-14 24z" fill="#e8b4b8" stroke="currentColor" stroke-width="1.4"></path></svg>
+          À contrecœur<small>je ne pourrai pas</small></span></label>
+      </fieldset>
+      <div class="input-row">
+        <label class="fl"><input id="f-tel" type="tel" autocomplete="tel" maxlength="30" placeholder=" "><span>Téléphone (facultatif)</span></label>
+        <label class="fl"><input id="f-diet" maxlength="120" placeholder=" "><span>Allergies, régime</span></label>
+      </div>
+      <label class="fl"><textarea id="f-msg" rows="2" maxlength="500" placeholder=" "></textarea><span>Un mot doux pour Alice</span></label>
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn send" type="submit" id="send">Envoyer ma réponse</button>
+    </form>
+  </div>
+  <div class="done" id="done" aria-live="polite">
+    <div class="env" aria-hidden="true"><div class="back"></div><div class="letter" data-e="t43">Alice</div><div class="front"></div><div class="flap"></div><div class="seal" id="seal" data-noe="">A</div></div>
+    <h4 id="done-t">Merci !</h4>
+    <p id="done-p"></p>
+    <div class="btns">
+      <a class="btn wa" id="wa" href="https://wa.me/" target="_blank" rel="noopener">Envoyer aussi sur WhatsApp</a>
+      <button class="btn alt" type="button" id="edit">Modifier ma réponse</button>
+    </div>
+  </div>
+</section>
+
+<footer style="text-align:center;padding:30px 20px 44px"><p class="script" style="font-size:34px;color:var(--deep);margin:0" data-e="t44">Avec tout mon amour</p><p class="ui" style="font-size:13px;color:var(--soft);margin:4px 0 0" data-e="t45">Alice</p></footer>
+</div>
+
+<script src="/ev-studio.js"></script>
+<script>window.__evSend=function(r){try{if(!window.EVS||EVS.STUDIO)return false;var yes=r.st==='oui';EVS.rsvp({name:r.name,attending:yes,guests:yes?(Number(r.qty)||1):0,message:[r.msg,r.diet?'Régime : '+r.diet:'',r.extra||''].filter(Boolean).join('\n'),phone:r.tel||''});return !!EVS.EMBED}catch(e){return false}};
+EVS.setupStatic((function(){var f=document.getElementById("tlfill");if(f)f.remove();return {slug:"evjf-alice",
+ names:[{text:"Alice",label:"La future mariée"}],
+ defaults:{settings:{date:"2027-02-20",time:"19:00",maps:"Almadies, Dakar"}},
+ title:function(){return "EVJF de "+EVS.name("La future mariée","Alice")},
+ lists:[{name:"programme",container:"ol.tl",after:function(box){if(f)box.prepend(f)},
+  fields:[{key:"time",sel:"time.when",type:"time",label:"Heure",render:function(v){var p=String(v||"").split(":");return p[0]?p[0]+"h"+(p[1]||"00"):""}},{key:"title",sel:".what b",label:"Titre"},{key:"text",sel:".what span",label:"Détail"}]}]}})());</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const vid=$('vid'),veil=$('veil'),after=$('after'),stage=$('stage');
+let BRIDE=EVS.name('La future mariée','Alice'), EVENT=EVS.target('2027-02-20T19:00:00Z');
+EVS.onSettings(()=>{EVENT=EVS.target('2027-02-20T19:00:00Z');waze()});
+function waze(){const q=(EVS.state.settings||{}).maps||'';const a=$('waze');if(a&&q)a.href=/^https?:/.test(q)?q:'https://waze.com/ul?q='+encodeURIComponent(q)}
+function marks(){BRIDE=EVS.name('La future mariée','Alice');const i=(BRIDE.trim()[0]||'A').toUpperCase();$('mono').textContent=i;$('seal').textContent=i;const a=$('addr');if(a)$('maptag').textContent=a.textContent.split(',')[0].trim().slice(0,18)}
+marks();waze();EVS.onChange(marks);
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let opened=false,shown=false;
+
+function petals(){
+  if(still)return;
+  for(let i=0;i<24;i++){
+    const p=document.createElement('i');p.className='petal';
+    p.style.left=(Math.random()*100)+'%';
+    p.style.setProperty('--dx',(Math.random()*120-60)+'px');
+    p.style.setProperty('--r',(Math.random()*720-360)+'deg');
+    p.style.animationDuration=(5+Math.random()*4)+'s';
+    p.style.animationDelay=(1+Math.random()*4)+'s';
+    stage.appendChild(p);setTimeout(()=>p.remove(),11000);
+  }
+}
+function showAfter(){if(shown)return;shown=true;after.classList.add('on');$('replay').style.display='block'}
+function open(){
+  opened=true;shown=false;after.classList.remove('on');veil.classList.add('gone');
+  vid.currentTime=0;const pr=vid.play();if(pr&&pr.catch)pr.catch(()=>showAfter());petals();
+}
+$('openBtn').addEventListener('click',open);$('replay').addEventListener('click',open);
+vid.addEventListener('timeupdate',()=>{if(opened&&vid.duration&&vid.currentTime>vid.duration-2.2)showAfter()});
+vid.addEventListener('ended',showAfter);vid.addEventListener('error',()=>{if(opened)showAfter()});
+
+/* compte à rebours */
+const prev={};
+function set(id,v){const el=$(id);if(prev[id]===v)return;prev[id]=v;el.textContent=v;if(!still){el.classList.remove('tk');void el.offsetWidth;el.classList.add('tk')}}
+function tick(){
+  let ms=Math.max(0,EVENT-new Date());
+  const d=Math.floor(ms/864e5);ms-=d*864e5;const h=Math.floor(ms/36e5);ms-=h*36e5;const m=Math.floor(ms/6e4);const s=Math.floor((ms-m*6e4)/1e3);
+  set('cd-d',String(d));set('cd-h',String(h).padStart(2,'0'));set('cd-m',String(m).padStart(2,'0'));set('cd-s',String(s).padStart(2,'0'));
+}
+tick();setInterval(tick,1000);
+
+/* apparitions au défilement */
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}},{threshold:.25});
+document.querySelectorAll('.rv,.step').forEach(el=>io.observe(el));
+
+/* fil doré du programme */
+const tl=$('tl');
+function prog(){
+  const r=tl.getBoundingClientRect(),vh=innerHeight;
+  const p=Math.min(1,Math.max(0,(vh*.7-r.top)/r.height));
+  tl.style.setProperty('--p',p.toFixed(3));
+}
+addEventListener('scroll',prog,{passive:true});addEventListener('resize',prog);prog();
+
+/* ---- RSVP ---- */
+let db=null,user=null,uid=null,canWrite=null,isOwner=false;
+const form=$('form'),done=$('done'),reply=$('reply');
+function waText(r){
+  return `Bonjour ${BRIDE} ! Réponse pour ton EVJF du ${EVS.fmt('{weekday} {day} {month}')} : `+
+   (r.st==='oui'?'je serai présente avec joie':'je ne pourrai malheureusement pas venir')+`.\nNom : ${r.name}`+
+   (r.tel?`\nTél : ${r.tel}`:'')+(r.diet?`\nRégime : ${r.diet}`:'')+(r.msg?`\nMot doux : ${r.msg}`:'');
+}
+function showDone(r,saved,anim){
+  const fin=()=>{reply.style.display='none';done.classList.remove('on');void done.offsetWidth;done.classList.add('on')};
+  $('done-t').textContent=r.st==='oui'?'Merci, à très vite !':'Merci, tu nous manqueras';
+  $('done-p').textContent=saved
+    ?'Ta réponse est bien arrivée chez '+BRIDE+'. Tu peux aussi la prévenir sur WhatsApp.'
+    :'Dernière étape : envoie ta réponse à '+BRIDE+' sur WhatsApp pour qu\'elle soit bien comptée.';
+  $('wa').textContent=saved?'Prévenir aussi sur WhatsApp':'Envoyer sur WhatsApp';
+  $('wa').href='https://wa.me/?text='+encodeURIComponent(waText(r));
+  if(anim&&!still){reply.classList.add('away');setTimeout(fin,900)}else fin();
+}
+function fill(r){
+  $('f-name').value=r.name||'';$('f-tel').value=r.tel||'';$('f-diet').value=r.diet||'';$('f-msg').value=r.msg||'';
+  const el=form.querySelector(`input[name=st][value="${r.st==='oui'?'oui':'non'}"]`);if(el)el.checked=true;
+}
+$('edit').addEventListener('click',()=>{done.classList.remove('on');reply.style.display='';reply.classList.remove('away');reply.scrollIntoView({block:'start'})});
+form.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const st=(form.querySelector('input[name=st]:checked')||{}).value;
+  const r={name:$('f-name').value.trim(),st,tel:$('f-tel').value.trim(),diet:$('f-diet').value.trim(),msg:$('f-msg').value.trim()};
+  if(!r.name){$('err').textContent='Indique ton prénom et ton nom.';$('f-name').focus();return}
+  if(!st){$('err').textContent='Dis-nous si tu seras présente.';return}
+  $('err').textContent='';
+  let saved=__evSend(r);
+  if(db&&uid&&canWrite!==false){
+    $('send').disabled=true;$('send').textContent='Envoi…';
+    try{await db.doc('rsvp/'+uid).set({...r,at:Date.now(),src:'page'});saved=true}catch(x){canWrite=false}
+    $('send').disabled=false;$('send').textContent='Envoyer ma réponse';
+  }
+  showDone(r,saved,true);
+});
+
+(async()=>{
+  try{user=await claude.use('user')}catch(x){}
+  try{db=await claude.use('db')}catch(x){}
+  if(user){
+    try{uid=await user.id()}catch(x){}
+    try{canWrite=await user.can('data.write')}catch(x){}
+    try{isOwner=!!(await user.isOwner())}catch(x){}
+  }
+  if(db&&uid&&!isOwner){
+    try{const s=await db.doc('rsvp/'+uid).get();if(s.exists){const r=s.data();fill(r);showDone(r,true,false)}}catch(x){}
+  }
+})();
+}
+</script>
+
+
+</body></html>

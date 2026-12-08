@@ -737,17 +737,22 @@
           title: opts.title ? opts.title(textOf) : "",
           date: d ? d.toISOString().slice(0, 10) : "",
           time: d ? pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()) : "",
-          location: (st.settings && st.settings.maps) || "",
+          location: (opts.location ? opts.location(st) : "") || (st.settings && st.settings.maps) || "",
         };
       },
     });
     // Listes répétées (programme…) : lues dans la page puis pilotées par l'état
     var lists = (opts.lists || []).map(function (L) { var d = domList(L); return d ? { cfg: L, dom: d } : null; }).filter(Boolean);
+    // Listes dessinées par le script du modèle (programme, souvenirs, lieux…) : valeurs d'origine dans opts.dataLists,
+    // le modèle les lit avec EVS.items(nom) et se redessine avec EVS.onChange
+    var dataLists = opts.dataLists || [];
+    state.lists = state.lists || {};
+    dataLists.forEach(function (L) { if (!Array.isArray(state.lists[L.name])) state.lists[L.name] = clone(L.items || []); });
     // Noms (ex. les parents) : repérés dans la page d'origine, partout où ils apparaissent, même au milieu d'une phrase
     state.names = state.names || {};
     var nameTargets = (opts.names || []).map(function (n) {
       return { n: n, ids: Array.prototype.filter.call(document.querySelectorAll("[data-e]"), function (el) { return plainOf(el).indexOf(n.text) >= 0; }).map(function (el) { return el.getAttribute("data-e"); }) };
-    }).filter(function (t) { return t.ids.length; });
+    }).filter(function (t) { return t.ids.length || t.n.always; });
     inline();
     applyDates();
     applyMaps();
@@ -755,9 +760,12 @@
     if (EDIT) {
       if (opts.editCss) window.EVS.editCss(opts.editCss);
       var saveT = null;
+      var redrawT = null;
       var onChange = function (kind) {
         if (kind === "settings") settingsChanged();
         if (kind === "list" || kind === "structure") lists.forEach(function (l) { l.dom.draw(); });
+        clearTimeout(redrawT);
+        redrawT = setTimeout(function () { changeListeners.forEach(function (fn) { try { fn(kind); } catch (e) { } }); }, 120);
         clearTimeout(saveT); saveT = setTimeout(persist, 200);
       };
       // Champ lié à un ou plusieurs textes de la page (ex. les noms des parents, présents à plusieurs endroits)
@@ -786,8 +794,14 @@
             t.ids.forEach(function (id) {
               var el = document.querySelector('[data-e="' + id + '"]');
               if (!el) return;
-              setPlain(el, plainOf(el).split(old).join(v));
+              setPlain(el, swapName(plainOf(el), old, v));
               state.texts[id] = sanitize(el.innerHTML);
+            });
+            // …et dans les listes dessinées par le modèle (ex. « Gabriel reçoit le sacrement… »)
+            dataLists.forEach(function (L) {
+              (state.lists[L.name] || []).forEach(function (it) {
+                Object.keys(it).forEach(function (k) { if (typeof it[k] === "string") it[k] = swapName(it[k], old, v); });
+              });
             });
             state.names[key] = v;
           },
@@ -801,22 +815,33 @@
       var mediaFields = Array.prototype.map.call(document.querySelectorAll("[data-e-src]"), function (m, i) {
         var id = m.getAttribute("data-e-src"), vid = m.tagName === "VIDEO" || m.tagName === "SOURCE";
         var v = m.tagName === "SOURCE" ? m.closest("video") : m;
-        return { type: "media", kind: vid ? "video" : "image", label: vid ? "Vidéo de l'invitation" : "Photo " + (i + 1),
+        return { type: "media", kind: vid ? "video" : "image", label: m.getAttribute("data-label") || (vid ? "Vidéo de l'invitation" : "Photo " + (i + 1)),
           poster: function () { return state.media[id] ? "" : v && v.getAttribute("poster"); },
-          get: function () { return state.media[id] || m.getAttribute("src") || ""; },
+          get: function () { return state.media[id] || m.getAttribute("src") || m.getAttribute("data-src") || ""; },
           set: function (url) { if (!url) return; state.media[id] = url; setMedia(m, url); } };
       });
+      // Listes dessinées par le modèle, rangées dans l'étape demandée (programme par défaut)
+      var dataGroups = function (step) {
+        return dataLists.filter(function (L) { return (L.step || "programme") === step; }).map(function (L) {
+          return { title: L.title || "", fold: !!L.fold, fields: [{ type: "list", label: L.label || "", itemLabel: L.itemLabel || "élément", addLabel: L.addLabel || "un élément", min: L.min, max: L.max,
+            get: function () { return state.lists[L.name]; }, set: function (arr) { state.lists[L.name] = arr; },
+            summary: function (it, i) { return L.summary ? L.summary(it, i) : ""; },
+            newItem: function () { return L.newItem ? L.newItem() : {}; },
+            fields: L.fields }] };
+        });
+      };
+      var placeFields = [
+        { type: "date", label: "Date", half: true, get: function () { return state.settings.date; }, set: function (v) { state.settings.date = v; }, kind: "settings" },
+        { type: "time", label: "Heure", half: true, get: function () { return state.settings.time; }, set: function (v) { state.settings.time = v; }, kind: "settings" },
+      ];
+      if (opts.mapsField !== false) placeFields.push({ type: "text", label: "Adresse pour l'itinéraire", placeholder: "Ex. Cité Keur Gorgui, Dakar", help: "Ou collez un lien Google Maps.", get: function () { return state.settings.maps; }, set: function (v) { state.settings.maps = v; }, kind: "settings" });
       editor([
         { title: "L'essentiel", lead: "Les informations principales de votre invitation.", groups: [
-          { title: "Date et lieu", fields: [
-            { type: "date", label: "Date", half: true, get: function () { return state.settings.date; }, set: function (v) { state.settings.date = v; }, kind: "settings" },
-            { type: "time", label: "Heure", half: true, get: function () { return state.settings.time; }, set: function (v) { state.settings.time = v; }, kind: "settings" },
-            { type: "text", label: "Adresse pour l'itinéraire", placeholder: "Ex. Cité Keur Gorgui, Dakar", help: "Ou collez un lien Google Maps.", get: function () { return state.settings.maps; }, set: function (v) { state.settings.maps = v; }, kind: "settings" },
-          ] },
-          { title: "Noms et titre", fields: essentials },
-        ] },
-        { title: "Textes", lead: "Touchez une rubrique pour modifier ses textes.", groups: textGroups },
-        { title: "Programme", lead: "Ajoutez, retirez ou réordonnez les moments de la journée.", scroll: lists[0] && lists[0].cfg.container, groups: lists.map(function (l) {
+          { title: opts.mapsField === false ? "Date et heure" : "Date et lieu", fields: placeFields },
+          { title: "Noms et titre", fields: essentials.concat(opts.essentials || []) },
+        ].concat(dataGroups("essentiel")) },
+        { title: "Textes", lead: "Touchez une rubrique pour modifier ses textes.", groups: textGroups.concat(dataGroups("textes")) },
+        { title: "Programme", lead: "Ajoutez, retirez ou réordonnez les moments de la journée.", scroll: opts.programmeScroll || (lists[0] && lists[0].cfg.container), groups: dataGroups("programme").concat(lists.map(function (l) {
           var L = l.cfg;
           return { title: "", fields: [{ type: "list", label: "", itemLabel: L.itemLabel || "moment", addLabel: L.addLabel || "un moment",
             get: function () { return state.lists[L.name]; }, set: function (arr) { state.lists[L.name] = arr; },
@@ -824,8 +849,8 @@
             newItem: function () { var o = {}; L.fields.forEach(function (x) { o[x.key] = x.type === "time" ? "12:00" : ""; }); o.title = "Nouveau moment"; if (L.flag) o[L.flag.key] = false; return o; },
             fields: L.fields.map(function (x) { return { key: x.key, type: x.type === "time" ? "time" : x.area ? "area" : "text", label: x.label, half: x.type === "time" }; })
               .concat(L.flag ? [{ key: L.flag.key, type: "toggle", label: L.flag.label }] : []) }] };
-        }) },
-        { title: "Photos & vidéos", lead: "Remplacez les photos et la vidéo par les vôtres.", groups: [{ title: "", fields: mediaFields }] },
+        })) },
+        { title: "Photos & vidéos", lead: "Remplacez les photos et la vidéo par les vôtres.", groups: [{ title: "", fields: mediaFields }].concat(dataGroups("photos")) },
         { title: "Musique", lead: "Choisissez un morceau et la partie jouée en boucle.", groups: [{ title: "", fields: [{ type: "music", get: function () { return state.music; }, set: function (m) { state.music = m; } }] }] },
       ], { onChange: onChange });
     }
@@ -844,6 +869,15 @@
     }
   }
   var EVS_merge = merge;
+  /** Remplace un nom en mot entier seulement (pendant la frappe, « M » ne doit pas toucher « Marie ») */
+  function swapName(text, old, v) {
+    var e = String(old).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    try { return String(text).replace(new RegExp("(^|[^\\p{L}\\p{N}])" + e + "(?![\\p{L}\\p{N}])", "gu"), function (a, pre) { return pre + v; }); }
+    catch (x) { return String(text).split(old).join(v); }
+  }
+  var changeListeners = [];
+  /** Nom saisi dans « L'essentiel » (setupStatic, option names) */
+  function nameOf(label, fallback) { return (state && state.names && state.names[label]) || fallback; }
 
   /* ---------- musique : banque Evenium ou son importé, partie du morceau choisie ---------- */
   var fmtT = function (sec) { sec = Math.max(0, Math.round(Number(sec) || 0)); return Math.floor(sec / 60) + ":" + pad(sec % 60); };
@@ -1617,6 +1651,13 @@
     fmt: fmt,
     mapsUrl: mapsUrl,
     onSettings: function (fn) { settingsListeners.push(fn); },
+    /** Toute modification faite dans l'éditeur (le modèle redessine ses parties calculées) */
+    onChange: function (fn) { changeListeners.push(fn); },
+    /** Liste dessinée par le modèle (setupStatic, option dataLists) */
+    items: function (name) { return (state && state.lists && state.lists[name]) || []; },
+    name: nameOf,
+    /** Photo ou vidéo choisie pour une clé (sinon l'adresse d'origine) */
+    media: function (key, fallback) { return (state && state.media && state.media[key]) || fallback; },
     /** Feuille de style appliquée seulement en mode édition */
     editCss: function (css) {
       if (!EDIT) return;

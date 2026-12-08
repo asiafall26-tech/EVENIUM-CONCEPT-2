@@ -103,11 +103,39 @@ BUILTIN_CUSTOM_MODELS.push(
   }))
 );
 
+/** Lot du 07/12/26 : modèles HTML branchés sur l'éditeur guidé commun (public/ev-studio.js). */
+const LOT_071226: { slug: string; name: string; cover: string; events: string[] }[] = [
+  { slug: "bapteme-gabriel", name: "Baptême · Gabriel", cover: "/invitations/bapteme-gabriel/bapteme.jpg", events: ["Baptême"] },
+  { slug: "bapteme-goutte-de-lumiere", name: "Baptême · Une goutte de lumière", cover: "/invitations/bapteme-goutte-de-lumiere/ciel.jpg", events: ["Baptême"] },
+  { slug: "evjf-alice", name: "EVJF · Alice", cover: "/invitations/evjf-alice/rideau.jpg", events: ["Enterrement de vie de jeune fille"] },
+  { slug: "mariage-vip-ines-malick", name: "Mariage VIP · Inès & Malick", cover: "/invitations/mariage-vip-ines-malick/ouverture.jpg", events: ["Mariage"] },
+  { slug: "mariage-ariane-joel", name: "Mariage · Ariane & Joël", cover: "/invitations/mariage-ariane-joel/ouverture.jpg", events: ["Mariage"] },
+  { slug: "mariage-aida-moustapha", name: "Mariage · Aïda & Moustapha", cover: "/invitations/mariage-aida-moustapha/mosquee.jpg", events: ["Mariage"] },
+  { slug: "mariage-le-pass", name: "Mariage · Le Pass", cover: "/invitations/mariage-le-pass/portes.jpg", events: ["Mariage"] },
+  { slug: "mariage-rose-fatou-ibrahima", name: "Mariage · Fatou & Ibrahima · Rose", cover: "/invitations/mariage-rose-fatou-ibrahima/portes.jpg", events: ["Mariage"] },
+];
+BUILTIN_CUSTOM_MODELS.push(
+  ...LOT_071226.map((m) => ({
+    slug: m.slug,
+    name: m.name,
+    entry: "index.html",
+    fields: [],
+    content: {},
+    draft_content: null,
+    cover_url: m.cover,
+    invitation_type: "animée" as InvitationKind,
+    event_types: m.events,
+    status: "published" as CustomStatus,
+    updated_at: "2026-12-07T12:00:00.000Z",
+    published_at: "2026-12-07T12:00:00.000Z",
+  }))
+);
+
 /**
  * Modèles qui embarquent leur propre éditeur complet (mode ?studio=1) :
  * le studio du site n'affiche alors qu'une barre « Modifier en ligne · Aperçu · Sauvegarder ».
  */
-export const NATIVE_STUDIO_SLUGS = [LOY_SLUG, ...LOT_031226.map((m) => m.slug)];
+export const NATIVE_STUDIO_SLUGS = [LOY_SLUG, ...LOT_031226.map((m) => m.slug), ...LOT_071226.map((m) => m.slug)];
 export const hasNativeStudio = (slug?: string | null) => !!slug && NATIVE_STUDIO_SLUGS.includes(slug);
 /** Brouillon local du studio natif (à effacer une fois l'invitation achetée) */
 export const nativeStudioDraftKey = (slug: string) => `evenium-${slug}-draft-v1`;
