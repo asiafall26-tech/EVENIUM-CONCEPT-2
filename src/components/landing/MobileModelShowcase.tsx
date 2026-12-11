@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Check, RotateCcw } from "lucide-react";
 
 const MODEL_IFRAME_SRC =
-  "/m/loy/index.html?demo=1&hideEdit=1&hideCta=1&autoShowcase=1";
+  "/m/mariage-le-pass/index.html?demo=1&hideEdit=1&hideCta=1&autoShowcase=1";
 
 const HIGHLIGHTS = [
   "Vidéo d'ouverture & musique d'ambiance",
@@ -142,7 +142,7 @@ export default function MobileModelShowcase() {
             style={{ gap: "0.85rem" }}
           >
             <Link
-              href="/create?model=custom%3Aloy"
+              href="/create?model=custom%3Amariage-le-pass"
               className="btn-gold-foil inline-flex items-center justify-center gap-2.5 rounded-full font-bold uppercase w-full sm:w-auto group"
               style={{
                 padding: "1rem 1.9rem",
@@ -271,7 +271,7 @@ export default function MobileModelShowcase() {
                     height: "clamp(650px, 82vh, 760px)",
                     borderRadius: "2.35rem",
                     overflow: "hidden",
-                    backgroundColor: "#f3ece1",
+                    backgroundColor: "#2a1018",
                   }}
                 >
                   {/* Dynamic Island discret */}
@@ -311,20 +311,20 @@ export default function MobileModelShowcase() {
                     <iframe
                       ref={iframeRef}
                       src={MODEL_IFRAME_SRC}
-                      title="Démonstration — Loy · Lin & Or"
+                      title="Démonstration — Mariage au bord de la mer V2"
                       allow="autoplay"
                       style={{
                         width: "100%",
                         height: "100%",
                         border: "0",
                         display: "block",
-                        backgroundColor: "#f3ece1",
+                        backgroundColor: "#2a1018",
                       }}
                     />
                   ) : (
                     <img
-                      src="/invitations/loy/media/ouverture.jpg"
-                      alt="Loy · Lin & Or"
+                      src="/invitations/mariage-le-pass/portes.jpg"
+                      alt="Mariage au bord de la mer V2"
                       style={{
                         width: "100%",
                         height: "100%",
