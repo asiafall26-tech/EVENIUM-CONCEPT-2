@@ -1,26 +1,52 @@
 "use client";
 
 import { useState, Suspense } from "react";
-import { ArrowRight, Eye, EyeOff, CalendarHeart, Store, Sparkles } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, CalendarHeart, Store, Sparkles, MailCheck, KeyRound, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { Fleuron, LuxFrame } from "@/components/landing/LuxOrnaments";
-import { login } from "../auth-actions";
-import { useSearchParams } from "next/navigation";
+import { login, requestPasswordResetAction } from "../auth-actions";
+import { useRouter, useSearchParams } from "next/navigation";
+import EmailOtpModal from "@/components/auth/EmailOtpModal";
 
 const inputCls =
   "w-full bg-[#fffdf9] border border-[#e4d8c4] text-gray-900 rounded-xl px-4 py-3.5 focus:ring-2 focus:ring-[#b8924a]/25 focus:border-[#b8924a] outline-none transition-all placeholder:text-gray-400 text-sm";
 
 function LoginForm() {
+  const router = useRouter();
   const [role, setRole] = useState<"client" | "prestataire">("client");
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const searchParams = useSearchParams();
   const errorMsg = searchParams.get("error");
+  const emailFromParams = searchParams.get("email") || "";
   const explicitRedirect = searchParams.get("redirectTo");
+  const isUnconfirmed = errorMsg === "unconfirmed";
+
+  // Modale code OTP (si e-mail non encore confirmé)
+  const [otpOpen, setOtpOpen] = useState(false);
+
+  // Mot de passe oublié
+  const [forgotOpen, setForgotOpen] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState(emailFromParams);
+  const [forgotBusy, setForgotBusy] = useState(false);
+  const [forgotFeedback, setForgotFeedback] = useState<{ ok: boolean; text: string } | null>(null);
 
   const effectiveRedirect =
     explicitRedirect || (role === "prestataire" ? "/prestataire" : "/dashboard");
+
+  const handleForgotSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!forgotEmail.trim()) return;
+    setForgotBusy(true);
+    setForgotFeedback(null);
+    const res = await requestPasswordResetAction(forgotEmail);
+    setForgotBusy(false);
+    setForgotFeedback({
+      ok: res.success,
+      text: res.success ? res.message || "E-mail envoyé." : res.error || "Erreur lors de l'envoi.",
+    });
+  };
 
   return (
     <main
@@ -80,12 +106,87 @@ function LoginForm() {
           </p>
         </div>
 
-        {errorMsg && (
+        {isUnconfirmed && (
+          <div className="relative z-10 mb-5 p-4 bg-amber-50/90 border border-amber-200 text-amber-950 rounded-2xl text-xs space-y-2.5 text-center">
+            <p className="font-semibold flex items-center justify-center gap-1.5">
+              <MailCheck size={15} className="text-[#8f6f33]" />
+              <span>Confirmez votre adresse e-mail</span>
+            </p>
+            <p className="text-amber-900/90 leading-relaxed">
+              Un code de confirmation a été envoyé à <strong>{emailFromParams || "votre boîte mail"}</strong>.
+            </p>
+            {emailFromParams && (
+              <button
+                type="button"
+                onClick={() => setOtpOpen(true)}
+                className="px-4 py-2 rounded-full bg-black text-[#f0d999] text-xs font-bold cursor-pointer"
+              >
+                Saisir mon code à 6 chiffres
+              </button>
+            )}
+          </div>
+        )}
+
+        {errorMsg && !isUnconfirmed && (
           <div className="relative z-10 mb-5 p-3.5 bg-red-50/90 border border-red-200 text-red-700 rounded-xl text-xs sm:text-sm font-medium text-center">
             {errorMsg}
           </div>
         )}
 
+        {forgotOpen ? (
+          <form onSubmit={handleForgotSubmit} className="space-y-4 relative z-10">
+            <div className="p-3.5 rounded-2xl bg-[#fbf7f0] border border-[#e4d8c4] text-xs text-[#5c4939] flex items-start gap-2.5">
+              <KeyRound size={16} className="text-[#8f6f33] shrink-0 mt-0.5" />
+              <span>Saisissez votre adresse e-mail pour recevoir un lien de réinitialisation de mot de passe.</span>
+            </div>
+
+            <label className="block">
+              <span className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
+                Votre adresse e-mail
+              </span>
+              <input
+                type="email"
+                required
+                value={forgotEmail}
+                onChange={(e) => setForgotEmail(e.target.value)}
+                placeholder="vous@exemple.com"
+                className={inputCls}
+              />
+            </label>
+
+            {forgotFeedback && (
+              <div
+                className={`p-3 rounded-xl text-xs font-medium flex items-start gap-2 ${
+                  forgotFeedback.ok
+                    ? "bg-emerald-50 border border-emerald-200 text-emerald-800"
+                    : "bg-red-50 border border-red-200 text-red-700"
+                }`}
+              >
+                {forgotFeedback.ok && <CheckCircle2 size={14} className="shrink-0 mt-0.5" />}
+                <span>{forgotFeedback.text}</span>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={forgotBusy}
+              className="btn-lux w-full py-3.5 text-xs font-bold tracking-wide"
+            >
+              {forgotBusy ? "Envoi en cours..." : "Recevoir le lien de réinitialisation"}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setForgotOpen(false);
+                setForgotFeedback(null);
+              }}
+              className="w-full text-center text-xs font-semibold text-[#8f6f33] hover:underline cursor-pointer"
+            >
+              ← Retour à la connexion
+            </button>
+          </form>
+        ) : (
         <form action={login} onSubmit={() => setIsLoading(true)} className="space-y-4 relative z-10">
           <input type="hidden" name="redirectTo" value={effectiveRedirect} />
 
@@ -97,6 +198,7 @@ function LoginForm() {
               name="email"
               type="email"
               required
+              defaultValue={emailFromParams}
               autoComplete="email"
               placeholder={role === "prestataire" ? "contact@votre-agence.com" : "vous@exemple.com"}
               className={inputCls}
@@ -106,6 +208,13 @@ function LoginForm() {
           <label className="block">
             <div className="flex items-center justify-between mb-1.5">
               <span className="block text-xs font-bold uppercase tracking-wider text-gray-700">Mot de passe</span>
+              <button
+                type="button"
+                onClick={() => setForgotOpen(true)}
+                className="text-[11px] font-semibold text-[#8f6f33] hover:underline cursor-pointer"
+              >
+                Mot de passe oublié ?
+              </button>
             </div>
             <span className="relative block">
               <input
@@ -142,6 +251,7 @@ function LoginForm() {
             )}
           </button>
         </form>
+        )}
 
         {role === "prestataire" ? (
           <div className="relative z-10 mt-6 pt-5 border-t border-[#d9c08c]/30 text-center">
@@ -186,6 +296,16 @@ function LoginForm() {
           </Link>
         )}
       </div>
+      <EmailOtpModal
+        isOpen={otpOpen}
+        email={emailFromParams}
+        onClose={() => setOtpOpen(false)}
+        onVerified={() => {
+          setOtpOpen(false);
+          router.push(effectiveRedirect);
+          router.refresh();
+        }}
+      />
     </main>
   );
 }

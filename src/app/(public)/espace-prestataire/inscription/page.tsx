@@ -6,6 +6,8 @@ import { ShieldCheck, Mail, Lock, CreditCard, Smartphone, User, Eye, EyeOff, Spa
 import Link from 'next/link';
 import Image from 'next/image';
 import { createClient } from '@/utils/supabase/client';
+import { validateEmailAction } from '@/app/actions/validateEmail';
+import EmailOtpModal from '@/components/auth/EmailOtpModal';
 import { ActivityFields } from '@/components/prestataire/ActivityFields';
 import { EMPTY_ACTIVITY, missingActivity, saveActivity, type ProviderActivity } from '@/lib/providerProfile';
 import { Fleuron, LuxFrame } from '@/components/landing/LuxOrnaments';
@@ -29,18 +31,27 @@ export default function PrestataireExterneInscription() {
   const [showPassword, setShowPassword] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [otpEmail, setOtpEmail] = useState<string | null>(null);
 
   const supabase = createClient();
 
-  const handleNextStep = (e: React.FormEvent) => {
+  const handleNextStep = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (formData.name && formData.email && formData.password.length >= 6) {
-      setErrorMsg(null);
-      setStep(2);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else {
+    if (!formData.name || !formData.email || formData.password.length < 6) {
       setErrorMsg("Veuillez remplir le nom, l'email et un mot de passe d'au moins 6 caractères.");
+      return;
     }
+    setIsProcessing(true);
+    setErrorMsg(null);
+    const check = await validateEmailAction(formData.email);
+    setIsProcessing(false);
+    if (!check.valid) {
+      setErrorMsg(check.error || "Cette adresse e-mail n'existe pas. Utilisez votre vraie adresse e-mail.");
+      return;
+    }
+    setFormData((prev) => ({ ...prev, email: check.normalizedEmail }));
+    setStep(2);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleActivityStep = (e: React.FormEvent) => {
@@ -56,20 +67,42 @@ export default function PrestataireExterneInscription() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const finalizeProviderProfile = async (userId: string) => {
+    await supabase
+      .from('profiles')
+      .upsert({
+        id: userId,
+        full_name: formData.name,
+        email: formData.email.trim().toLowerCase(),
+        phone: formData.phone || null,
+        role: 'prestataire',
+        is_evenium_certified: false
+      }, { onConflict: 'id' });
+    await saveActivity(supabase, userId, activity);
+    router.push('/prestataire');
+  };
+
   const handlePayment = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsProcessing(true);
     setErrorMsg(null);
     
     try {
+      const check = await validateEmailAction(formData.email);
+      if (!check.valid) {
+        throw new Error(check.error || "Cette adresse e-mail n'existe pas.");
+      }
+      const cleanEmail = check.normalizedEmail;
+
       // 1. Simulation du paiement de 20 000 FCFA
       await new Promise(resolve => setTimeout(resolve, 1400));
       
       // 2. Création du compte prestataire
       const { data: authData, error: authError } = await supabase.auth.signUp({
-        email: formData.email,
+        email: cleanEmail,
         password: formData.password,
         options: {
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=/prestataire`,
           data: {
             full_name: formData.name,
             manager_name: formData.managerName,
@@ -83,24 +116,24 @@ export default function PrestataireExterneInscription() {
 
       if (authError) throw authError;
 
-      // 2.5. Sauvegarde immédiate du profil avec le nom, coordonnées et activité
-      if (authData?.user) {
-        await supabase
-          .from('profiles')
-          .upsert({
-            id: authData.user.id,
-            full_name: formData.name,
-            email: formData.email,
-            phone: formData.phone || null,
-            role: 'prestataire',
-            is_evenium_certified: false
-          }, { onConflict: 'id' });
-        await saveActivity(supabase, authData.user.id, activity);
+      // Si Confirm email est activé dans Supabase -> demander le code à 6 chiffres reçu par mail
+      if (authData?.user && !authData.session) {
+        const { data: signInData, error: signInErr } = await supabase.auth.signInWithPassword({
+          email: cleanEmail,
+          password: formData.password,
+        });
+        if (!signInErr && signInData?.user) {
+          await finalizeProviderProfile(signInData.user.id);
+          return;
+        }
+        setOtpEmail(cleanEmail);
+        setIsProcessing(false);
+        return;
       }
 
-      // 3. Redirection vers le dashboard prestataire
-      router.push('/prestataire');
-      
+      if (authData?.user) {
+        await finalizeProviderProfile(authData.user.id);
+      }
     } catch (err: any) {
       setIsProcessing(false);
       setErrorMsg(`Erreur : ${err.message || "Impossible de créer le compte. L'adresse e-mail est peut-être déjà utilisée."}`);
@@ -497,6 +530,16 @@ export default function PrestataireExterneInscription() {
           </div>
         </div>
       </div>
+      <EmailOtpModal
+        isOpen={Boolean(otpEmail)}
+        email={otpEmail || ""}
+        onClose={() => setOtpEmail(null)}
+        onVerified={(verifiedUser) => {
+          setOtpEmail(null);
+          setIsProcessing(true);
+          void finalizeProviderProfile(verifiedUser.id);
+        }}
+      />
     </main>
   );
 }

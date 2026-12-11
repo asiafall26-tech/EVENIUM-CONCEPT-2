@@ -2,13 +2,28 @@
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
+import { headers } from 'next/headers'
 import { createClient } from '@/utils/supabase/server'
+import { validateEmailAction } from '@/app/actions/validateEmail'
+
+async function resolveSiteOrigin() {
+  if (process.env.NEXT_PUBLIC_SITE_URL) {
+    return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, '')
+  }
+  try {
+    const h = await headers()
+    const host = h.get('x-forwarded-host') || h.get('host')
+    const proto = h.get('x-forwarded-proto') || (host?.includes('localhost') ? 'http' : 'https')
+    if (host) return `${proto}://${host}`
+  } catch {}
+  return 'http://localhost:3000'
+}
 
 export async function login(formData: FormData) {
   const supabase = await createClient()
 
-  const email = formData.get('email') as string
-  const password = formData.get('password') as string
+  const email = String(formData.get('email') || '').trim().toLowerCase()
+  const password = String(formData.get('password') || '')
   const redirectTo = formData.get('redirectTo') as string | null
 
   const { data: authData, error } = await supabase.auth.signInWithPassword({
@@ -17,9 +32,19 @@ export async function login(formData: FormData) {
   })
 
   if (error || !authData.user) {
-    const errorUrl = redirectTo 
-      ? `/login?error=Email ou mot de passe incorrect&redirectTo=${encodeURIComponent(redirectTo)}` 
-      : '/login?error=Email ou mot de passe incorrect'
+    const isUnconfirmed = error?.message?.toLowerCase().includes('not confirmed')
+    if (isUnconfirmed) {
+      const qs = new URLSearchParams({
+        error: 'unconfirmed',
+        email,
+      })
+      if (redirectTo) qs.set('redirectTo', redirectTo)
+      redirect(`/login?${qs.toString()}`)
+    }
+
+    const errorUrl = redirectTo
+      ? `/login?error=${encodeURIComponent('Email ou mot de passe incorrect')}&redirectTo=${encodeURIComponent(redirectTo)}`
+      : `/login?error=${encodeURIComponent('Email ou mot de passe incorrect')}`
     redirect(errorUrl)
   }
 
@@ -66,15 +91,27 @@ export async function signup(formData: FormData) {
   const supabase = await createClient()
 
   const role = (formData.get('role') as string) || 'client'
-  const fullName = formData.get('fullName') as string
-  const email = formData.get('email') as string
-  const password = formData.get('password') as string
+  const fullName = String(formData.get('fullName') || '').trim()
+  const rawEmail = String(formData.get('email') || '')
+  const password = String(formData.get('password') || '')
   const redirectTo = formData.get('redirectTo') as string | null
+
+  // Rejet immédiat des faux domaines, fautes de frappe et mails jetables
+  const check = await validateEmailAction(rawEmail)
+  if (!check.valid) {
+    const msg = encodeURIComponent(check.error || "Cette adresse e-mail n'existe pas.")
+    redirect(redirectTo ? `/register?error=${msg}&redirectTo=${encodeURIComponent(redirectTo)}` : `/register?error=${msg}`)
+  }
+
+  const email = check.normalizedEmail
+  const origin = await resolveSiteOrigin()
+  const destinationAfterConfirm = role === 'prestataire' ? '/prestataire' : '/dashboard'
 
   const data = {
     email,
     password,
     options: {
+      emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(destinationAfterConfirm)}`,
       data: {
         full_name: fullName,
         role: role,
@@ -85,22 +122,33 @@ export async function signup(formData: FormData) {
   const { data: authData, error } = await supabase.auth.signUp(data)
 
   if (error || !authData.user) {
-    const errorUrl = redirectTo 
-      ? `/register?error=Erreur lors de la création du compte&redirectTo=${encodeURIComponent(redirectTo)}` 
-      : '/register?error=Erreur lors de la création du compte'
+    const msg = encodeURIComponent(error?.message || 'Erreur lors de la création du compte')
+    const errorUrl = redirectTo
+      ? `/register?error=${msg}&redirectTo=${encodeURIComponent(redirectTo)}`
+      : `/register?error=${msg}`
     redirect(errorUrl)
   }
 
   if (authData.user && fullName) {
     await supabase.from('profiles').upsert({
       id: authData.user.id,
-      full_name: fullName.trim(),
+      full_name: fullName,
       email: email,
       role: role
     }, { onConflict: 'id' })
   }
 
-  let destination = role === 'prestataire' ? '/prestataire' : '/dashboard'
+  // Si Confirm email est activé dans Supabase -> rediriger vers /login avec saisie du code OTP
+  if (!authData.session) {
+    const qs = new URLSearchParams({
+      error: 'unconfirmed',
+      email,
+      redirectTo: destinationAfterConfirm,
+    })
+    redirect(`/login?${qs.toString()}`)
+  }
+
+  let destination = destinationAfterConfirm
   if (redirectTo && redirectTo.startsWith('/') && !redirectTo.startsWith('//')) {
     if (role === 'prestataire' && redirectTo.startsWith('/prestataire')) {
       destination = redirectTo
@@ -116,6 +164,29 @@ export async function signup(formData: FormData) {
   }
 
   redirect(destination)
+}
+
+export async function requestPasswordResetAction(rawEmail: string) {
+  const check = await validateEmailAction(rawEmail)
+  if (!check.valid) {
+    return { success: false, error: check.error || "Cette adresse e-mail n'existe pas." }
+  }
+
+  const supabase = await createClient()
+  const origin = await resolveSiteOrigin()
+
+  const { error } = await supabase.auth.resetPasswordForEmail(check.normalizedEmail, {
+    redirectTo: `${origin}/auth/callback?next=/reset-password`,
+  })
+
+  if (error) {
+    return { success: false, error: error.message || "Impossible d'envoyer l'e-mail de réinitialisation." }
+  }
+
+  return {
+    success: true,
+    message: `Si un compte existe pour ${check.normalizedEmail}, un lien de réinitialisation vient d'y être envoyé.`,
+  }
 }
 
 export async function loginWithProvider(provider: 'google' | 'apple' | 'github') {

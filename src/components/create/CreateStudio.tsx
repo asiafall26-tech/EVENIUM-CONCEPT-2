@@ -36,6 +36,8 @@ import {
   MessageCircle
 } from 'lucide-react';
 import { createClient } from '@/utils/supabase/client';
+import { validateEmailAction } from '@/app/actions/validateEmail';
+import EmailOtpModal from '@/components/auth/EmailOtpModal';
 import ModelCard from '@/components/landing/ModelCard';
 import { modelMatchesQuery } from '@/lib/modelSearch';
 import { EVENT_TYPES, EVENT_TYPE_ICONS as EVENT_ICONS } from '@/lib/eventTypes';
@@ -1046,9 +1048,15 @@ function CreateExpressStudioContent({
     location: eventDetails.location || eventMetadata.rawLocation,
   };
 
+  const [otpModalEmail, setOtpModalEmail] = useState<string | null>(null);
+
   // Action Finale : Inscription / Connexion + Paiement + Insertion en Base + Accès Dashboard & Partage
   const handleFinalActivation = async (e: React.FormEvent) => {
     e.preventDefault();
+    await runFinalActivation();
+  };
+
+  const runFinalActivation = async (overrideUser?: any) => {
     setIsSubmitting(true);
     setErrorMessage("");
     setCardError(null);
@@ -1075,7 +1083,7 @@ function CreateExpressStudioContent({
       // Toutes les informations d'organisation (budget, invités, prestataires)
       // sont complétées directement depuis le dashboard débloqué.
 
-      let user = currentUser;
+      let user = overrideUser || currentUser;
 
       // 1. Si pas connecté, créer le compte avec les éléments d'authentification ou connecter l'organisateur existant
       if (!user) {
@@ -1087,12 +1095,19 @@ function CreateExpressStudioContent({
           throw new Error("Veuillez renseigner un mot de passe d'au moins 6 caractères pour sécuriser l'accès à votre tableau de bord.");
         }
 
+        // Vérification côté serveur de l'existence réelle du domaine email (DNS MX + anti-jetables + anti-fautes)
+        const emailCheck = await validateEmailAction(email);
+        if (!emailCheck.valid) {
+          throw new Error(emailCheck.error || "Cette adresse e-mail n'existe pas. Veuillez utiliser votre vraie adresse e-mail.");
+        }
+        const cleanEmail = emailCheck.normalizedEmail;
         const generatedPassword = password;
 
         const { data: authData, error: authError } = await supabase.auth.signUp({
-          email: email.trim().toLowerCase(),
+          email: cleanEmail,
           password: generatedPassword,
           options: {
+            emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
             data: {
               full_name: fullName.trim(),
               role: 'client'
@@ -1105,11 +1120,20 @@ function CreateExpressStudioContent({
           if (isExisting) {
             // Tenter la connexion sur le compte existant avec le mot de passe fourni
             const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
-              email: email.trim().toLowerCase(),
+              email: cleanEmail,
               password: generatedPassword
             });
             if (!signInError && signInData?.user) {
               user = signInData.user;
+            } else if (signInError?.message?.toLowerCase().includes('not confirmed')) {
+              await supabase.auth.resend({
+                type: 'signup',
+                email: cleanEmail,
+                options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard` },
+              });
+              setOtpModalEmail(cleanEmail);
+              setIsSubmitting(false);
+              return;
             } else {
               throw new Error("Cette adresse email est déjà enregistrée. Veuillez saisir le mot de passe associé à votre compte Evenium pour rattacher cet événement, ou vous connecter d'abord.");
             }
@@ -1117,16 +1141,23 @@ function CreateExpressStudioContent({
             throw new Error(authError.message || "Erreur lors de la création de votre compte organisateur.");
           }
         } else if (authData?.user) {
-          user = authData.user;
-          // Si le signUp n'a pas immédiatement établi la session active dans les cookies, connecter explicitement
+          // Si Confirm email est activé dans Supabase, authData.session est null :
+          // vérifier si la connexion directe passe ou s'il faut saisir le code OTP reçu par mail
           if (!authData.session) {
-            try {
-              const { data: signInData } = await supabase.auth.signInWithPassword({
-                email: email.trim().toLowerCase(),
-                password: generatedPassword
-              });
-              if (signInData?.user) user = signInData.user;
-            } catch { }
+            const { data: signInData, error: signInErr } = await supabase.auth.signInWithPassword({
+              email: cleanEmail,
+              password: generatedPassword
+            });
+            if (!signInErr && signInData?.user) {
+              user = signInData.user;
+            } else {
+              // Confirmation email obligatoire active -> ouvrir la modale de code à 6 chiffres
+              setOtpModalEmail(cleanEmail);
+              setIsSubmitting(false);
+              return;
+            }
+          } else {
+            user = authData.user;
           }
         }
       }
@@ -2120,6 +2151,16 @@ function CreateExpressStudioContent({
       )}
 
 
+      <EmailOtpModal
+        isOpen={Boolean(otpModalEmail)}
+        email={otpModalEmail || ""}
+        onClose={() => setOtpModalEmail(null)}
+        onVerified={(verifiedUser) => {
+          setOtpModalEmail(null);
+          setCurrentUser(verifiedUser);
+          void runFinalActivation(verifiedUser);
+        }}
+      />
     </div>
   );
 }
