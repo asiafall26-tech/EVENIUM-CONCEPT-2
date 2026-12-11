@@ -38,6 +38,24 @@ export default function MobileModelShowcase() {
     return () => io.disconnect();
   }, [activated]);
 
+  // Son de la vitrine : le navigateur n'autorise la musique qu'après un geste du visiteur.
+  // Au premier clic / toucher / touche n'importe où sur la page, on lance la musique de l'invitation
+  // DANS ce même geste (iframe de même origine → appel direct, accepté aussi par Safari iOS).
+  useEffect(() => {
+    if (!activated) return;
+    const events = ["pointerdown", "touchend", "keydown"] as const;
+    const kick = () => {
+      try {
+        const w = iframeRef.current?.contentWindow as (Window & { __evShowcaseSound?: () => void }) | null | undefined;
+        w?.__evShowcaseSound?.();
+      } catch {
+        /* iframe pas encore prête */
+      }
+    };
+    events.forEach((t) => document.addEventListener(t, kick, { capture: true, passive: true }));
+    return () => events.forEach((t) => document.removeEventListener(t, kick, { capture: true }));
+  }, [activated]);
+
   const handleReplay = () => {
     try {
       iframeRef.current?.contentWindow?.postMessage(

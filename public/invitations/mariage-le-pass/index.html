@@ -494,12 +494,24 @@ if (/[?&]autoShowcase=1(&|$)/.test(location.search) && !EVS.STUDIO) {
     '#scFade{position:fixed;inset:0;z-index:99;background:#2a1018;opacity:0;pointer-events:none;transition:opacity .6s ease}#scFade.on{opacity:1}';
   document.head.appendChild(sc);
   const fade = document.createElement('div'); fade.id = 'scFade'; document.body.appendChild(fade);
+  // Son : lancé à l'ouverture si le navigateur l'autorise, sinon au premier geste sur la page d'accueil
+  // (window.__evShowcaseSound, appelé par la page parente dans le geste même). Coupé hors écran.
+  let au = null, viewPaused = false;
+  const getAu = () => au || (au = [...document.querySelectorAll('audio')].find((a) => a.src) || null);
+  const userMuted = () => !!document.querySelector('.evs-mbtn.off');
+  window.__evShowcaseSound = () => {
+    const a = getAu();
+    if (!a || userMuted() || !visible || !a.paused) return;
+    a.volume = 0.8;
+    const pr = a.play();
+    if (pr && pr.then) pr.then(() => { const b = document.querySelector('.evs-mbtn'); if (b) b.classList.add('show'); }).catch(() => {});
+  };
   // La musique (ev-studio) démarre au premier toucher : on l'indique, puis l'indication s'efface
   const findAudio = (n) => {
     const au = [...document.querySelectorAll('audio')].find((a) => a.src);
     if (!au) { if (n < 20) setTimeout(() => findAudio(n + 1), 500); return; }
     if (!au.paused) return;
-    const hint = document.createElement('div'); hint.id = 'scSound'; hint.textContent = '♪  Touchez pour activer le son';
+    const hint = document.createElement('div'); hint.id = 'scSound'; hint.textContent = '♪  Touchez l\'écran pour le son';
     document.body.appendChild(hint);
     au.addEventListener('playing', () => { hint.classList.add('off'); setTimeout(() => hint.remove(), 600); }, { once: true });
   };
@@ -554,6 +566,7 @@ if (/[?&]autoShowcase=1(&|$)/.test(location.search) && !EVS.STUDIO) {
   $('openBtn').addEventListener('click', () => {
     if (phase !== 'auto') return;
     phase = 'open';
+    window.__evShowcaseSound();
     // La vidéo se termine sur les noms (showReveal) ; filet de sécurité si elle ne joue pas
     const waitReveal = (n) => { if (shown) return startTour(); if (n > 60) { showReveal(); return startTour(); } later(() => waitReveal(n + 1), 300); };
     later(() => waitReveal(0), 500);
@@ -593,7 +606,15 @@ if (/[?&]autoShowcase=1(&|$)/.test(location.search) && !EVS.STUDIO) {
     }, 6000);
   };
   ['wheel', 'touchmove', 'keydown'].forEach((t) => addEventListener(t, onUser, { passive: true }));
-  try { new IntersectionObserver((es) => { visible = es[0].isIntersecting; }).observe(document.body); } catch (x) {}
+  try {
+    new IntersectionObserver((es) => {
+      visible = es[0].isIntersecting;
+      const a = getAu();
+      if (!a) return;
+      if (!visible && !a.paused) { a.pause(); viewPaused = true; }
+      else if (visible && viewPaused && !userMuted()) { viewPaused = false; a.play().catch(() => {}); }
+    }).observe(document.body);
+  } catch (x) {}
   addEventListener('message', (e) => { if (e.data && e.data.type === 'evenium:replay-showcase') begin(); });
   begin();
 }
