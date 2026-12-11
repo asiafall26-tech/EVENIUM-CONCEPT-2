@@ -50,23 +50,21 @@ export async function markFailed(id: string, reason: string) {
 
 export async function fulfill(p: PaiementRow) {
   const admin = getSupabaseAdmin();
-  const via = `Bictorys · ${PAYMENT_METHOD_LABEL[p.method || ""] || "Paiement en ligne"}`;
-  const now = new Date().toISOString();
+  const via = `Bictorys · ${PAYMENT_METHOD_LABEL[p.method || ""] || "Paiement en ligne"} · paiement ${p.id}`;
 
+  // Livraison : une erreur ici fait échouer le webhook → Bictorys le renverra
   if (p.purpose === "invitation") {
-    await admin.from("events").update({ status: "active" }).eq("id", p.target_id);
-    await admin.from("transactions").insert([
-      { event_id: p.target_id, libelle: p.label || "Achat invitation", montant: p.amount, type: "revenu", moyen_paiement: via, date: now },
-    ]);
+    const { error } = await admin.from("events").update({ status: "active" }).eq("id", p.target_id);
+    if (error) throw error;
+    await recordRevenue({ event_id: p.target_id, libelle: p.label || "Achat invitation", categorie: "Invitation", montant: p.amount, description: via });
     safeRevalidate(["/admin", "/admin/budget", "/admin/evenements", `/admin/evenements/${p.target_id}`, "/dashboard", `/dashboard/events/${p.target_id}`]);
     return;
   }
 
   if (p.purpose === "carte") {
-    await admin.from("cartes_virtuelles").update({ payment_status: "paid" }).eq("id", p.target_id);
-    await admin.from("transactions").insert([
-      { libelle: p.label || "Vente carte virtuelle", montant: p.amount, type: "revenu", moyen_paiement: via, date: now },
-    ]);
+    const { error } = await admin.from("cartes_virtuelles").update({ payment_status: "paid" }).eq("id", p.target_id);
+    if (error) throw error;
+    await recordRevenue({ libelle: p.label || "Vente carte virtuelle", categorie: "Carte virtuelle", montant: p.amount, description: via });
     safeRevalidate(["/admin", "/admin/budget"]);
     return;
   }
@@ -74,11 +72,16 @@ export async function fulfill(p: PaiementRow) {
   if (p.purpose === "campagne") {
     const plan = String((p.meta || {}).plan || "boost_7j") as CampaignPlanType;
     await activateCampaignAction(p.target_id, plan);
-    await admin.from("transactions").insert([
-      { libelle: p.label || "Boost prestataire", montant: p.amount, type: "revenu", moyen_paiement: via, date: now },
-    ]);
+    await recordRevenue({ libelle: p.label || "Boost prestataire", categorie: "Boost prestataire", montant: p.amount, description: via });
     safeRevalidate(["/admin", "/admin/promotions", "/prestataire/publicite"]);
   }
+}
+
+/** Recette de la plateforme (table transactions) — n'empêche pas la livraison si elle échoue, mais le signale. */
+async function recordRevenue(t: { event_id?: string; libelle: string; categorie: string; montant: number; description: string }) {
+  const admin = getSupabaseAdmin();
+  const { error } = await admin.from("transactions").insert([{ ...t, type: "revenu", status: "Payé", date: new Date().toISOString() }]);
+  if (error) console.error("[paiement] recette non enregistrée :", error.message, t.libelle);
 }
 
 function safeRevalidate(paths: string[]) {
