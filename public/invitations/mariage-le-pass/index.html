@@ -482,24 +482,32 @@ let swT;addEventListener('scroll',()=>{clearTimeout(swT);swT=setTimeout(sweep,15
 EVS.onChange(()=>{fillK();cal();drawChap();drawProg();hmark(0);drawPlaces();buildGal();gshow(0);drawSws();$('chapitres').querySelectorAll('.panel').forEach(p=>{p.classList.add('in');io.observe(p)});document.querySelectorAll('.rv,.pl').forEach(e=>e.classList.add('in'))});
 if(EVS.EDIT){$('gate').classList.add('gone');showReveal();document.querySelectorAll('.rv,.pl,.panel').forEach(e=>e.classList.add('in'))}
 /* ===================== vitrine (accueil Evenium, ?autoShowcase=1) =====================
-   Comme un vrai visiteur : les portes attendent le clic sur « Vous êtes conviés » (le navigateur n'autorise
-   la musique qu'après un vrai geste). Dès le clic : portes + vidéo, musique, noms, puis visite guidée
-   automatique section par section. À la fin : retour aux portes et nouvelle ouverture automatique
-   (la musique continue). Un geste pendant la visite met en pause ; reprise seule après quelques secondes. */
+   La vitrine appuie elle-même sur « Vous êtes conviés » : portes + vidéo, noms, puis visite guidée
+   automatique de toutes les sections ; à la fin, retour aux portes et ça recommence, en boucle.
+   Le navigateur n'autorise la musique qu'après un geste du visiteur : le premier toucher lance le son
+   SANS interrompre la visite. Seul un défilement manuel met la visite en pause (reprise seule ensuite). */
 if (/[?&]autoShowcase=1(&|$)/.test(location.search) && !EVS.STUDIO) {
   const sc = document.createElement('style');
   sc.textContent = 'html,body{scroll-behavior:auto!important;scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}' +
     '#rsvpFab,#skip,#again{display:none!important}' +
-    '#gate.scWait #openBtn{animation:scPulse 1.9s ease-in-out infinite}' +
-    '@keyframes scPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,236,240,.55)}60%{box-shadow:0 0 0 16px rgba(255,236,240,0)}}' +
+    '#scSound{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:98;padding:8px 14px;border-radius:999px;background:rgba(30,10,16,.72);color:#fff;font:600 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.02em;pointer-events:none;backdrop-filter:blur(6px);transition:opacity .5s;white-space:nowrap}#scSound.off{opacity:0}' +
     '#scFade{position:fixed;inset:0;z-index:99;background:#2a1018;opacity:0;pointer-events:none;transition:opacity .6s ease}#scFade.on{opacity:1}';
   document.head.appendChild(sc);
   const fade = document.createElement('div'); fade.id = 'scFade'; document.body.appendChild(fade);
+  // La musique (ev-studio) démarre au premier toucher : on l'indique, puis l'indication s'efface
+  const findAudio = (n) => {
+    const au = [...document.querySelectorAll('audio')].find((a) => a.src);
+    if (!au) { if (n < 20) setTimeout(() => findAudio(n + 1), 500); return; }
+    if (!au.paused) return;
+    const hint = document.createElement('div'); hint.id = 'scSound'; hint.textContent = '♪  Touchez pour activer le son';
+    document.body.appendChild(hint);
+    au.addEventListener('playing', () => { hint.classList.add('off'); setTimeout(() => hint.remove(), 600); }, { once: true });
+  };
+  findAudio(0);
   // Carillon : seulement à l'ouverture par le visiteur, pas à chaque boucle automatique
-  const realChime = chime; let byVisitor = false;
-  chime = () => { if (byVisitor) realChime(); };
+  chime = () => {};
   const SE = document.scrollingElement || document.documentElement;
-  let run = 0, paused = false, resumeT = null, rafS = null, visible = true, phase = 'idle', stops = [], si = 0, engaged = false;
+  let run = 0, paused = false, resumeT = null, rafS = null, visible = true, phase = 'idle', stops = [], si = 0;
   const T = [];
   const later = (fn, ms) => { const r = run; const id = setTimeout(() => { if (r === run) fn(); }, ms); T.push(id); return id; };
   const clearAll = () => { T.splice(0).forEach(clearTimeout); if (rafS) cancelAnimationFrame(rafS); rafS = null; };
@@ -543,11 +551,9 @@ if (/[?&]autoShowcase=1(&|$)/.test(location.search) && !EVS.STUDIO) {
   function startTour() { stops = buildStops(); si = 0; later(nextStop, 3600); } // le temps de lire les noms
 
   // Toute ouverture (clic du visiteur ou ouverture automatique en boucle) passe par le vrai bouton du modèle
-  $('openBtn').addEventListener('click', (e) => {
-    if (phase !== 'await' && phase !== 'auto') return;
-    if (e.isTrusted) engaged = true;
+  $('openBtn').addEventListener('click', () => {
+    if (phase !== 'auto') return;
     phase = 'open';
-    $('gate').classList.remove('scWait');
     // La vidéo se termine sur les noms (showReveal) ; filet de sécurité si elle ne joue pas
     const waitReveal = (n) => { if (shown) return startTour(); if (n > 60) { showReveal(); return startTour(); } later(() => waitReveal(n + 1), 300); };
     later(() => waitReveal(0), 500);
@@ -561,16 +567,14 @@ if (/[?&]autoShowcase=1(&|$)/.test(location.search) && !EVS.STUDIO) {
     try { vid.pause(); vid.currentTime = 0; } catch (x) {}
     SE.scrollTop = 0;
   }
-  function awaitOrOpen(delay) {
-    if (engaged) { phase = 'auto'; byVisitor = false; later(() => whenReady(() => $('openBtn').click()), delay); }
-    else { phase = 'await'; byVisitor = true; $('gate').classList.add('scWait'); } // on attend le clic du visiteur
-  }
+  // La vitrine appuie elle-même sur « Vous êtes conviés »
+  function awaitOrOpen(delay) { phase = 'auto'; later(() => whenReady(() => $('openBtn').click()), delay); }
   function restart() {
     phase = 'restart';
     fade.classList.add('on');
     later(() => { resetToGate(); later(() => { fade.classList.remove('on'); awaitOrOpen(1600); }, 350); }, 650);
   }
-  function begin() { run++; clearAll(); paused = false; fade.classList.remove('on'); resetToGate(); awaitOrOpen(900); }
+  function begin() { run++; clearAll(); paused = false; fade.classList.remove('on'); resetToGate(); awaitOrOpen(1400); }
 
   // Geste pendant la visite : pause, puis reprise automatique là où le visiteur s'est arrêté
   const onUser = () => {
@@ -588,7 +592,7 @@ if (/[?&]autoShowcase=1(&|$)/.test(location.search) && !EVS.STUDIO) {
       later(nextStop, 600);
     }, 6000);
   };
-  ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((t) => addEventListener(t, onUser, { passive: true }));
+  ['wheel', 'touchmove', 'keydown'].forEach((t) => addEventListener(t, onUser, { passive: true }));
   try { new IntersectionObserver((es) => { visible = es[0].isIntersecting; }).observe(document.body); } catch (x) {}
   addEventListener('message', (e) => { if (e.data && e.data.type === 'evenium:replay-showcase') begin(); });
   begin();
