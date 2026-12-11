@@ -391,7 +391,7 @@ let ac=null;function chime(){try{ac=ac||new (window.AudioContext||window.webkitA
 const vid=$('vid');let started=false,shown=false;
 const VS=EVS.media('vid','portes.mp4');fetch(VS).then(r=>r.ok?r.blob():null).then(b=>{if(!started){vid.src=b?URL.createObjectURL(b):VS;vid.load()}}).catch(()=>{if(!started){vid.src=VS;vid.load()}});
 function showReveal(){if(shown)return;shown=true;$('reveal').classList.add('on');$('skip').style.display='none';$('again').style.display='block';document.body.classList.remove('lock');const r=$('stage').getBoundingClientRect();burst(W/2,Math.min(H*.6,r.bottom-260),80,7)}
-$('openBtn').addEventListener('click',()=>{started=true;petOn=true;chime();const r=$('openBtn').getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,130,11);$('gate').classList.add('gone');try{vid.currentTime=0}catch(x){}vid.play().catch(showReveal);setTimeout(()=>{if(!shown)$('skip').style.display='block'},1500)});
+$('openBtn').addEventListener('click',()=>{started=true;petOn=true;chime();const r=$('openBtn').getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,130,11);$('gate').classList.add('gone');if(!vid.getAttribute('src')){vid.src=VS}try{vid.currentTime=0}catch(x){}vid.play().catch(showReveal);setTimeout(()=>{if(!shown)$('skip').style.display='block'},1500)});
 vid.addEventListener('ended',showReveal);vid.addEventListener('error',()=>{if(started)showReveal()});
 $('skip').addEventListener('click',()=>{try{vid.currentTime=Math.max(0,(vid.duration||8)-.1)}catch(x){}vid.pause();showReveal()});
 $('again').addEventListener('click',()=>{shown=false;$('reveal').classList.remove('on');$('again').style.display='none';try{vid.currentTime=0}catch(x){}vid.play().catch(showReveal)});
@@ -481,37 +481,40 @@ function sweep(){const h=innerHeight;document.querySelectorAll('.rv:not(.in),.pl
 let swT;addEventListener('scroll',()=>{clearTimeout(swT);swT=setTimeout(sweep,150)},{passive:true});setInterval(sweep,1500);
 EVS.onChange(()=>{fillK();cal();drawChap();drawProg();hmark(0);drawPlaces();buildGal();gshow(0);drawSws();$('chapitres').querySelectorAll('.panel').forEach(p=>{p.classList.add('in');io.observe(p)});document.querySelectorAll('.rv,.pl').forEach(e=>e.classList.add('in'))});
 if(EVS.EDIT){$('gate').classList.add('gone');showReveal();document.querySelectorAll('.rv,.pl,.panel').forEach(e=>e.classList.add('in'))}
-/* ===================== vitrine automatique (accueil Evenium, ?autoShowcase=1) =====================
-   L'invitation s'ouvre seule (portes + vidéo), les noms apparaissent, puis la page défile doucement
-   section par section jusqu'à la fin ; on revient alors aux portes fermées et tout recommence, en boucle.
-   Un geste du visiteur met en pause ; l'animation reprend d'elle-même après quelques secondes. */
+/* ===================== vitrine (accueil Evenium, ?autoShowcase=1) =====================
+   Comme un vrai visiteur : les portes attendent le clic sur « Vous êtes conviés » (le navigateur n'autorise
+   la musique qu'après un vrai geste). Dès le clic : portes + vidéo, musique, noms, puis visite guidée
+   automatique section par section. À la fin : retour aux portes et nouvelle ouverture automatique
+   (la musique continue). Un geste pendant la visite met en pause ; reprise seule après quelques secondes. */
 if (/[?&]autoShowcase=1(&|$)/.test(location.search) && !EVS.STUDIO) {
   const sc = document.createElement('style');
   sc.textContent = 'html,body{scroll-behavior:auto!important;scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}' +
-    '#rsvpFab,#skip,#again,.evs-mbtn{display:none!important}' +
+    '#rsvpFab,#skip,#again{display:none!important}' +
+    '#gate.scWait #openBtn{animation:scPulse 1.9s ease-in-out infinite}' +
+    '@keyframes scPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,236,240,.55)}60%{box-shadow:0 0 0 16px rgba(255,236,240,0)}}' +
     '#scFade{position:fixed;inset:0;z-index:99;background:#2a1018;opacity:0;pointer-events:none;transition:opacity .6s ease}#scFade.on{opacity:1}';
   document.head.appendChild(sc);
-  chime = () => {}; // pas de carillon en boucle sur la page d'accueil
   const fade = document.createElement('div'); fade.id = 'scFade'; document.body.appendChild(fade);
+  // Carillon : seulement à l'ouverture par le visiteur, pas à chaque boucle automatique
+  const realChime = chime; let byVisitor = false;
+  chime = () => { if (byVisitor) realChime(); };
   const SE = document.scrollingElement || document.documentElement;
-  let run = 0, paused = false, resumeT = null, rafS = null, visible = true, phase = 'idle', stops = [], si = 0;
+  let run = 0, paused = false, resumeT = null, rafS = null, visible = true, phase = 'idle', stops = [], si = 0, engaged = false;
   const T = [];
   const later = (fn, ms) => { const r = run; const id = setTimeout(() => { if (r === run) fn(); }, ms); T.push(id); return id; };
   const clearAll = () => { T.splice(0).forEach(clearTimeout); if (rafS) cancelAnimationFrame(rafS); rafS = null; };
-  // n'avance que si l'invitation est visible à l'écran et que le visiteur ne l'a pas touchée
   const whenReady = (fn) => { if (paused || !visible || document.hidden) later(() => whenReady(fn), 500); else fn(); };
   const absTop = (el) => el.getBoundingClientRect().top + SE.scrollTop;
   function buildStops() {
     const vh = innerHeight, out = [];
     const chap = $('chapitres'), panels = [...chap.querySelectorAll('.panel')];
     const c0 = absTop(chap);
-    panels.forEach((p, i) => out.push({ y: c0 + i * p.offsetHeight, wait: 2600 }));
+    panels.forEach((p, i) => out.push({ y: c0 + i * p.offsetHeight, wait: 2800 }));
     document.querySelectorAll('section.sec, footer.sec').forEach((s) => {
       const top = absTop(s), h = s.offsetHeight;
-      out.push({ y: top, wait: s.id === 'galerie' ? 6200 : s.id === 'programme' ? 4200 : 2800 });
-      // section plus haute que l'écran : arrêts intermédiaires pour tout montrer
-      for (let y = top + vh * 0.7; y < top + h - vh * 0.95; y += vh * 0.7) out.push({ y, wait: 2400 });
-      if (h > vh * 1.05) out.push({ y: top + h - vh, wait: 2600 });
+      out.push({ y: top, wait: s.id === 'galerie' ? 6200 : s.id === 'programme' ? 4200 : 3000 });
+      for (let y = top + vh * 0.7; y < top + h - vh * 0.95; y += vh * 0.7) out.push({ y, wait: 2500 });
+      if (h > vh * 1.05) out.push({ y: top + h - vh, wait: 2700 });
     });
     const max = SE.scrollHeight - vh;
     return out.map((s) => ({ y: Math.max(0, Math.min(max, Math.round(s.y))), wait: s.wait }))
@@ -535,21 +538,20 @@ if (/[?&]autoShowcase=1(&|$)/.test(location.search) && !EVS.STUDIO) {
     phase = 'tour';
     if (si >= stops.length) return later(restart, 3200);
     const s = stops[si];
-    whenReady(() => glide(s.y, Math.min(2200, 900 + Math.abs(s.y - SE.scrollTop) * 0.9), () => { si++; later(nextStop, s.wait); }));
+    whenReady(() => glide(s.y, Math.min(2400, 1000 + Math.abs(s.y - SE.scrollTop) * 0.9), () => { si++; later(nextStop, s.wait); }));
   }
-  function startTour() {
-    stops = buildStops(); si = 0;
-    later(nextStop, 3400); // le temps de lire les noms
-  }
-  function open() {
+  function startTour() { stops = buildStops(); si = 0; later(nextStop, 3600); } // le temps de lire les noms
+
+  // Toute ouverture (clic du visiteur ou ouverture automatique en boucle) passe par le vrai bouton du modèle
+  $('openBtn').addEventListener('click', (e) => {
+    if (phase !== 'await' && phase !== 'auto') return;
+    if (e.isTrusted) engaged = true;
     phase = 'open';
-    whenReady(() => {
-      $('openBtn').click();
-      // la vidéo se termine sur les noms (showReveal) ; filet de sécurité si elle ne joue pas
-      const waitReveal = (n) => { if (shown) return startTour(); if (n > 50) { showReveal(); return startTour(); } later(() => waitReveal(n + 1), 300); };
-      later(() => waitReveal(0), 600);
-    });
-  }
+    $('gate').classList.remove('scWait');
+    // La vidéo se termine sur les noms (showReveal) ; filet de sécurité si elle ne joue pas
+    const waitReveal = (n) => { if (shown) return startTour(); if (n > 60) { showReveal(); return startTour(); } later(() => waitReveal(n + 1), 300); };
+    later(() => waitReveal(0), 500);
+  });
   function resetToGate() {
     shown = false; started = false;
     $('reveal').classList.remove('on');
@@ -559,14 +561,18 @@ if (/[?&]autoShowcase=1(&|$)/.test(location.search) && !EVS.STUDIO) {
     try { vid.pause(); vid.currentTime = 0; } catch (x) {}
     SE.scrollTop = 0;
   }
+  function awaitOrOpen(delay) {
+    if (engaged) { phase = 'auto'; byVisitor = false; later(() => whenReady(() => $('openBtn').click()), delay); }
+    else { phase = 'await'; byVisitor = true; $('gate').classList.add('scWait'); } // on attend le clic du visiteur
+  }
   function restart() {
     phase = 'restart';
     fade.classList.add('on');
-    later(() => { resetToGate(); later(() => { fade.classList.remove('on'); later(open, 1600); }, 350); }, 650);
+    later(() => { resetToGate(); later(() => { fade.classList.remove('on'); awaitOrOpen(1600); }, 350); }, 650);
   }
-  function begin() { run++; clearAll(); paused = false; fade.classList.remove('on'); resetToGate(); later(open, 1400); }
+  function begin() { run++; clearAll(); paused = false; fade.classList.remove('on'); resetToGate(); awaitOrOpen(900); }
 
-  // Geste du visiteur : pause, puis reprise automatique là où il s'est arrêté
+  // Geste pendant la visite : pause, puis reprise automatique là où le visiteur s'est arrêté
   const onUser = () => {
     if (phase !== 'tour') return;
     paused = true;
@@ -583,9 +589,7 @@ if (/[?&]autoShowcase=1(&|$)/.test(location.search) && !EVS.STUDIO) {
     }, 6000);
   };
   ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((t) => addEventListener(t, onUser, { passive: true }));
-  // Hors de l'écran (page d'accueil défilée ailleurs) : on n'avance pas, on reprend en revenant
   try { new IntersectionObserver((es) => { visible = es[0].isIntersecting; }).observe(document.body); } catch (x) {}
-  // Bouton « Rejouer » de la page d'accueil
   addEventListener('message', (e) => { if (e.data && e.data.type === 'evenium:replay-showcase') begin(); });
   begin();
 }
