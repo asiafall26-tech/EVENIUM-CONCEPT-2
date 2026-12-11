@@ -46,8 +46,8 @@ import { subscribeToSync, broadcastChange } from '@/lib/syncService';
 import { EventDetailsFields } from '@/components/events/EventDetailsFields';
 import { EMPTY_EVENT_DETAILS, eventDetailsToRow, missingEventDetails, requiresEventDetails, type EventDetails } from '@/lib/eventDetails';
 import { generateAccompanimentMessage, getAccompanimentSuggestions } from '@/lib/accompanimentMessages';
-import { recordClientPurchaseAction } from '@/app/actions/clientPurchase';
-import CreditCardFields, { CreditCardData, validateCreditCard } from '@/components/ui/CreditCardFields';
+import { startCheckoutAction } from '@/app/actions/paymentActions';
+import type { CreditCardData } from '@/components/ui/CreditCardFields';
 
 // Model defaults & read-only invitations
 import { VELOURS_MODEL_ID, DEFAULT_VELOURS, withDefaults as veloursDefaults, type VeloursContent } from '@/components/invitations/velours/content';
@@ -738,7 +738,6 @@ function CreateExpressStudioContent({
     cardExpiry: '',
     cardCvc: '',
   });
-  const [cardError, setCardError] = useState<string | null>(null);
 
   // Authentification de l'organisateur
   const [currentUser, setCurrentUser] = useState<any>(null);
@@ -1059,25 +1058,8 @@ function CreateExpressStudioContent({
   const runFinalActivation = async (overrideUser?: any) => {
     setIsSubmitting(true);
     setErrorMessage("");
-    setCardError(null);
 
-    // Validation stricte du moyen de paiement
-    if (paymentMethod === 'card') {
-      const cardValidation = validateCreditCard(cardData);
-      if (cardValidation) {
-        setCardError(cardValidation);
-        setErrorMessage(cardValidation);
-        setIsSubmitting(false);
-        return;
-      }
-    } else if (paymentMethod === 'wave' || paymentMethod === 'om') {
-      if (!phoneNumber.trim()) {
-        setErrorMessage("Veuillez renseigner votre numéro de téléphone pour la validation du paiement.");
-        setIsSubmitting(false);
-        return;
-      }
-    }
-
+    // Le moyen de paiement (numéro Mobile Money, carte) est saisi sur la page sécurisée Bictorys.
     try {
       // Processus express : aucun blocage sur les détails organisationnels.
       // Toutes les informations d'organisation (budget, invités, prestataires)
@@ -1201,7 +1183,8 @@ function CreateExpressStudioContent({
         location: eventMetadata.location || "À définir",
         plan: isMotDoux ? "Mots Doux" : isVoeu ? "Vœux" : isCouple ? "Couple" : selectedPlan,
         format: isStaticCard ? 'Carte' : 'Animée',
-        status: 'active',
+        // Activé par le webhook Bictorys une fois le paiement confirmé
+        status: 'pending_payment',
         invitation_model_id: selectedModelId,
         invitation_title: finalEventName,
         invitation_message: accompanimentMessage || eventMetadata.welcomeText,
@@ -1243,31 +1226,22 @@ function CreateExpressStudioContent({
       }
 
       if (eventError || !newEvent) {
-        console.warn("Événement fallback local :", eventError);
-        newEvent = {
-          id: `evt-${Date.now()}`,
-          client_id: effectiveUserId,
-          ...eventPayload
-        };
+        console.warn("Création de l'événement impossible :", eventError);
+        throw new Error("Votre invitation n'a pas pu être enregistrée. Vérifiez votre connexion puis réessayez.");
       }
 
-      // 3. Enregistrer de manière robuste la transaction et le profil via Server Action (contourne RLS)
-      try {
-        await recordClientPurchaseAction({
-          eventId: newEvent.id,
-          userId: effectiveUserId,
-          fullName: fullName?.trim() || user.user_metadata?.full_name || "Client Organisateur",
-          email: email ? email.trim().toLowerCase() : user.email || "",
-          plan: "Premium",
-          format: isStaticCard ? "Carte" : "Animée",
-          modelName: currentModel?.name || "Modèle Haute Couture",
-          amount: currentActualPrice,
-        });
-      } catch (txErr) {
-        console.warn("Transaction warning:", txErr);
-      }
+      // 3. Paiement Bictorys : montant fixé côté serveur, page de paiement sécurisée (Mobile Money ou carte)
+      const checkout = await startCheckoutAction({
+        purpose: "invitation",
+        targetId: newEvent.id,
+        mode: paymentMethod === 'card' ? 'card' : 'mobile_money',
+        customerName: fullName?.trim() || user.user_metadata?.full_name || undefined,
+        customerEmail: email ? email.trim().toLowerCase() : user.email || undefined,
+        customerPhone: phoneNumber.trim() || undefined,
+      });
+      if (!checkout.ok) throw new Error(checkout.error);
 
-      // 4. Débloquer l'accès au Dashboard et notifier en temps réel
+      // 4. Mémoriser les coordonnées puis partir vers la page de paiement
       try {
         localStorage.setItem('evenium_client_saved_info', JSON.stringify({
           fullName: fullName?.trim() || user.user_metadata?.full_name || '',
@@ -1287,13 +1261,12 @@ function CreateExpressStudioContent({
 
       broadcastChange("events");
       broadcastChange("profiles");
-      broadcastChange("transactions");
-      // Invitation achetée : le prochain passage dans le studio repart du modèle d'origine
+      // Invitation enregistrée : le prochain passage dans le studio repart du modèle d'origine
       if (isNativeStudio && selectedSlug) {
         try { localStorage.removeItem(nativeStudioDraftKey(selectedSlug)); } catch { }
       }
-      setStandardSuccessEvent(newEvent);
-      setIsSubmitting(false);
+      // L'activation (dashboard, partage) se fait au retour, quand Bictorys a confirmé le paiement
+      window.location.href = checkout.checkoutUrl;
 
     } catch (err: any) {
       setIsSubmitting(false);
@@ -2104,22 +2077,16 @@ function CreateExpressStudioContent({
                         type="tel"
                         value={phoneNumber}
                         onChange={(e) => setPhoneNumber(e.target.value)}
-                        placeholder="Numéro de téléphone"
+                        placeholder="Numéro Mobile Money (facultatif)"
                         autoComplete="tel"
                         className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#b8924a] focus:bg-white outline-none"
                       />
                     )}
-                    {paymentMethod === 'card' && (
-                      <CreditCardFields
-                        cardData={cardData}
-                        onChange={(data) => {
-                          setCardData(data);
-                          if (cardError) setCardError(null);
-                        }}
-                        error={cardError}
-                        compact
-                      />
-                    )}
+                    <p className="text-[11px] text-gray-500 leading-snug">
+                      {paymentMethod === 'card'
+                        ? "Vous saisirez votre carte sur la page sécurisée de notre partenaire Bictorys."
+                        : "Vous validerez le paiement sur la page sécurisée Bictorys, puis sur votre téléphone."}
+                    </p>
                   </div>
 
                   {errorMessage && (
@@ -2134,14 +2101,14 @@ function CreateExpressStudioContent({
                     {isSubmitting ? (
                       <>
                         <div className="w-4 h-4 border-2 border-[#f0d999] border-t-transparent rounded-full animate-spin shrink-0" />
-                        <span>Validation…</span>
+                        <span>Redirection vers le paiement…</span>
                       </>
                     ) : (
                       <span>Payer {currentActualPrice.toLocaleString('fr-FR')} FCFA</span>
                     )}
                   </button>
                   <p className="text-[11px] text-gray-400 text-center flex items-center justify-center gap-1">
-                    <Lock size={11} className="shrink-0" /> Paiement sécurisé
+                    <Lock size={11} className="shrink-0" /> Paiement sécurisé par Bictorys · Wave, Orange Money, Free Money, carte
                   </p>
                 </div>
               </form>

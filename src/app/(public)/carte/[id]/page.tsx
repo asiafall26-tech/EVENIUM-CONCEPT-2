@@ -80,6 +80,21 @@ export default function CardViewPage({ params }: { params: Promise<{ id: string 
     );
   }
 
+  // Carte créée mais paiement pas encore confirmé par Bictorys : elle reste scellée
+  if (card.paymentStatus === "pending") {
+    return (
+      <div className="min-h-screen bg-[#0e0704] text-[#fbf7ee] flex items-center justify-center p-6 text-center">
+        <div className="max-w-md space-y-4">
+          <span className="text-4xl">✉️</span>
+          <h1 className="font-serif text-2xl text-[#d4af37]">Cette carte n&apos;est pas encore envoyée</h1>
+          <p className="text-xs text-gray-400">
+            Son paiement est en cours de confirmation. Revenez dans quelques instants : la lettre s&apos;ouvrira dès que le paiement sera validé.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   const isCouple = card.type === "invitation_couple";
   const isMotDoux = card.type === "mot_doux";
 

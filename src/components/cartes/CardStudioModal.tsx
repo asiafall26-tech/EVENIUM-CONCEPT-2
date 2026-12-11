@@ -24,9 +24,10 @@ import {
   CheckCircle2,
   ExternalLink
 } from "lucide-react";
-import { registerPurchasedCard, type VirtualCard, type CardCategoryType } from "@/lib/cartesService";
+import { saveToLocalVault, type VirtualCard, type CardCategoryType } from "@/lib/cartesService";
+import { createPendingCardAction, startCheckoutAction } from "@/app/actions/paymentActions";
 import { CartesStudio, type CartesStudioValue } from "./CartesStudio";
-import CreditCardFields, { CreditCardData, validateCreditCard } from "@/components/ui/CreditCardFields";
+import type { CreditCardData } from "@/components/ui/CreditCardFields";
 
 interface CardStudioModalProps {
   isOpen: boolean;
@@ -88,7 +89,6 @@ export function CardStudioModal({ isOpen, onClose, cardConfig }: CardStudioModal
     cardExpiry: "",
     cardCvc: "",
   });
-  const [cardError, setCardError] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -118,7 +118,6 @@ export function CardStudioModal({ isOpen, onClose, cardConfig }: CardStudioModal
       setDressCode(cardConfig.defaultDressCode || "");
       setStep(1);
       setErrorMessage("");
-      setCardError(null);
       setGeneratedCard(null);
 
       try {
@@ -162,23 +161,13 @@ export function CardStudioModal({ isOpen, onClose, cardConfig }: CardStudioModal
       return;
     }
 
-    if (paymentMethod === "card") {
-      const cardVal = validateCreditCard(cardData);
-      if (cardVal) {
-        setCardError(cardVal);
-        setErrorMessage(cardVal);
-        return;
-      }
-    } else {
-      if (!buyerPhone.trim()) {
-        setErrorMessage("Veuillez renseigner votre numéro de téléphone pour la validation du paiement mobile.");
-        return;
-      }
+    if (!buyerPhone.trim()) {
+      setErrorMessage("Veuillez renseigner votre numéro de téléphone : il sert à retrouver votre carte.");
+      return;
     }
 
     setIsProcessing(true);
     setErrorMessage("");
-    setCardError(null);
 
     try {
       // Enregistrement des coordonnées pour réutilisation automatique
@@ -218,19 +207,26 @@ export function CardStudioModal({ isOpen, onClose, cardConfig }: CardStudioModal
         buyerPhone: buyerPhone.trim(),
         amount: cardConfig.priceFcfa,
         paymentMethod: paymentMethod,
-        paymentStatus: "paid",
+        paymentStatus: "pending",
         createdAt: new Date().toISOString(),
       };
 
-      // Simulation de paiement réaliste
-      await new Promise((r) => setTimeout(r, 1200));
+      // 1. Carte enregistrée côté serveur, scellée tant que le paiement n'est pas confirmé
+      const created = await createPendingCardAction(newCard);
+      if (!created.ok) throw new Error(created.error);
+      saveToLocalVault({ ...newCard, id: created.id });
 
-      // Sauvegarde dans le service (Supabase + Local Vault)
-      await registerPurchasedCard(newCard);
-
-      setGeneratedCard(newCard);
-      setIsProcessing(false);
-      setStep(3);
+      // 2. Paiement Bictorys (Mobile Money ou carte) sur la page sécurisée, retour sur /paiement/retour
+      const checkout = await startCheckoutAction({
+        purpose: "carte",
+        targetId: created.id,
+        mode: paymentMethod === "card" ? "card" : "mobile_money",
+        customerName: buyerName.trim(),
+        customerEmail: buyerEmail.trim(),
+        customerPhone: buyerPhone.trim(),
+      });
+      if (!checkout.ok) throw new Error(checkout.error);
+      window.location.href = checkout.checkoutUrl;
 
     } catch (err: any) {
       setIsProcessing(false);
@@ -475,19 +471,12 @@ export function CardStudioModal({ isOpen, onClose, cardConfig }: CardStudioModal
                   </button>
                 </div>
 
-                {paymentMethod === "card" && (
-                  <div className="pt-3">
-                    <CreditCardFields
-                      cardData={cardData}
-                      onChange={(d) => {
-                        setCardData(d);
-                        if (cardError) setCardError(null);
-                      }}
-                      error={cardError}
-                      compact
-                    />
-                  </div>
-                )}
+                <p className="pt-3 text-[11px] text-[#665140] leading-snug flex items-start gap-1.5">
+                  <Lock size={12} className="mt-0.5 shrink-0" />
+                  {paymentMethod === "card"
+                    ? "Vous saisirez votre carte sur la page sécurisée de notre partenaire Bictorys."
+                    : "Vous validerez le paiement sur la page sécurisée Bictorys, puis sur votre téléphone."}
+                </p>
               </div>
 
               <div className="pt-2 flex items-center justify-between">
@@ -508,7 +497,7 @@ export function CardStudioModal({ isOpen, onClose, cardConfig }: CardStudioModal
                   {isProcessing ? (
                     <>
                       <span className="animate-spin">⏳</span>
-                      <span>Création du sceau...</span>
+                      <span>Redirection vers le paiement...</span>
                     </>
                   ) : (
                     <>

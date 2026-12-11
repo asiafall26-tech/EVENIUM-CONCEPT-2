@@ -8,6 +8,7 @@ import { useEvents } from "@/store/EventsContext";
 import { createClient } from "@/utils/supabase/client";
 import WhatsAppShareWidget from "@/components/invitations/WhatsAppShareWidget";
 import { ContactSupportButton } from "@/components/ContactSupportButton";
+import PendingPaymentBanner from "@/components/payments/PendingPaymentBanner";
 import { extractGroupAndWish } from "@/lib/guestImportUtils";
 import { getWishRepliesAction } from "@/app/actions/wishReplies";
 import { getEventBudgetAndExpensesAction } from "@/app/actions/budgetActions";
@@ -160,6 +161,7 @@ export default function EventDashboardPage({ params }: { params: Promise<{ id: s
 
   return (
     <div className="max-w-3xl mx-auto w-full space-y-5 sm:space-y-6 animate-in fade-in duration-300">
+      {event.status === "pending_payment" && <PendingPaymentBanner eventId={event.id} />}
       {/* Détails */}
       <section className="bg-white rounded-3xl border border-gray-200/80 shadow-sm p-5 sm:p-7">
         <p className="text-[11px] uppercase tracking-[0.25em] text-[#8f6f33]">{event.type}</p>

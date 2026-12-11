@@ -32,7 +32,7 @@ export interface VirtualCard {
   buyerPhone: string;
   amount: number;
   paymentMethod: "wave" | "om" | "card";
-  paymentStatus: "paid";
+  paymentStatus: "paid" | "pending";
   createdAt: string;
 }
 

@@ -95,6 +95,18 @@ export default function InvitePage({ params }: { params: Promise<{ id: string }>
 
   if (!event) return notFound();
 
+  // Invitation créée mais paiement pas encore confirmé : rien n'est montré aux invités
+  if (event.status === "pending_payment") {
+    return (
+      <div className="min-h-screen bg-[#111111] text-[#f5efe3] flex items-center justify-center p-6 text-center">
+        <div className="max-w-sm space-y-3">
+          <h1 className="font-serif text-2xl text-[#D4AF37]">Invitation bientôt disponible</h1>
+          <p className="text-sm text-gray-400">Cette invitation n&apos;est pas encore activée. Revenez un peu plus tard.</p>
+        </div>
+      </div>
+    );
+  }
+
   const isStatic = event.format === "Carte" || event.format === "Statique";
 
   // Messages de remerciement choisis par l'organisateur (tableau de bord › Réponses)

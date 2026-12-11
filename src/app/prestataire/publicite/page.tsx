@@ -49,7 +49,6 @@ import { EVENT_TYPES } from "@/lib/eventTypes";
 import { 
   fetchProviderCampaignsAction, 
   saveProviderCampaignAction, 
-  activateCampaignAction,
   deleteProviderCampaignAction
 } from "@/app/actions/campaignActions";
 import { 
@@ -59,7 +58,8 @@ import {
 } from "@/lib/campaignsStorage";
 import { MAIN_COUNTRIES, regionsOf, quartiersOf } from "@/lib/zones";
 import { activityFromProfile, ProviderActivity } from "@/lib/providerProfile";
-import CreditCardFields, { CreditCardData, validateCreditCard } from "@/components/ui/CreditCardFields";
+import type { CreditCardData } from "@/components/ui/CreditCardFields";
+import { startCheckoutAction } from "@/app/actions/paymentActions";
 import { Modal } from "@/components/ui/Modal";
 
 const BADGE_OPTIONS = [
@@ -140,7 +140,6 @@ export default function PrestatairePublicitePage() {
     cardExpiry: "",
     cardCvc: "",
   });
-  const [cardError, setCardError] = useState<string | null>(null);
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [paymentSuccessMessage, setPaymentSuccessMessage] = useState<string | null>(null);
 
@@ -483,69 +482,42 @@ export default function PrestatairePublicitePage() {
       return;
     }
 
-    if (paymentMethod === "card") {
-      const cardVal = validateCreditCard(cardData);
-      if (cardVal) {
-        setCardError(cardVal);
-        alert(cardVal);
-        return;
-      }
-    }
-
-    let activeCampaignId = campaign?.id;
-    if (!activeCampaignId) {
-      const created = await saveCampaignLocallyAndRemotely({
-        provider_id: currentProviderId,
-        provider_name: providerName,
-        provider_avatar: providerAvatar,
-        title,
-        hook,
-        badge,
-        media_url: mediaUrl,
-        cta_label: ctaLabel,
-        target_event_types: targetEventTypes,
-        target_zones: unifiedTargetZones,
-        plan_type: selectedPlan,
-        status: "active",
-      });
-      setCampaign(created);
-      activeCampaignId = created.id;
-    }
-
     setIsProcessingPayment(true);
-    setTimeout(async () => {
-      try {
-        const result = await activateCampaignAction(activeCampaignId!, selectedPlan);
-        setIsProcessingPayment(false);
-        setPaymentSuccessMessage(result.message);
-        
-        setCampaign((prev) =>
-          prev
-            ? {
-                ...prev,
-                status: "active",
-                plan_type: selectedPlan,
-                ends_at: result.endsAt,
-              }
-            : null
-        );
-        setAllCampaigns((prev) =>
-          prev.map((c) =>
-            c.id === activeCampaignId
-              ? {
-                  ...c,
-                  status: "active",
-                  plan_type: selectedPlan,
-                  ends_at: result.endsAt,
-                }
-              : c
-          )
-        );
-      } catch {
-        setIsProcessingPayment(false);
-        alert("Une erreur est survenue lors de l'activation.");
+    try {
+      let activeCampaignId = campaign?.id;
+      if (!activeCampaignId) {
+        const created = await saveCampaignLocallyAndRemotely({
+          provider_id: currentProviderId,
+          provider_name: providerName,
+          provider_avatar: providerAvatar,
+          title,
+          hook,
+          badge,
+          media_url: mediaUrl,
+          cta_label: ctaLabel,
+          target_event_types: targetEventTypes,
+          target_zones: unifiedTargetZones,
+          plan_type: selectedPlan,
+          status: "draft",
+        });
+        setCampaign(created);
+        activeCampaignId = created.id;
       }
-    }, 1200);
+
+      // Paiement Bictorys (Mobile Money ou carte) : le boost est activé par le webhook une fois le paiement confirmé
+      const checkout = await startCheckoutAction({
+        purpose: "campagne",
+        targetId: activeCampaignId!,
+        plan: selectedPlan,
+        mode: paymentMethod === "card" ? "card" : "mobile_money",
+        customerName: providerName,
+      });
+      if (!checkout.ok) throw new Error(checkout.error);
+      window.location.href = checkout.checkoutUrl;
+    } catch (err) {
+      setIsProcessingPayment(false);
+      alert((err as Error)?.message || "Le paiement n'a pas pu être lancé.");
+    }
   };
 
   const daysRemaining = campaign?.ends_at
@@ -1908,19 +1880,11 @@ export default function PrestatairePublicitePage() {
                     </button>
                   </div>
 
-                  {paymentMethod === "card" && (
-                    <div className="pt-3">
-                      <CreditCardFields
-                        cardData={cardData}
-                        onChange={(data) => {
-                          setCardData(data);
-                          if (cardError) setCardError(null);
-                        }}
-                        error={cardError}
-                        compact
-                      />
-                    </div>
-                  )}
+                  <p className="pt-3 text-[11px] text-gray-500 leading-snug">
+                    {paymentMethod === "card"
+                      ? "Vous saisirez votre carte sur la page sécurisée de notre partenaire Bictorys."
+                      : "Vous validerez le paiement sur la page sécurisée Bictorys, puis sur votre téléphone."}
+                  </p>
                 </div>
 
                 <div className="flex items-center justify-between gap-3 pt-2">
@@ -1942,7 +1906,7 @@ export default function PrestatairePublicitePage() {
                     ) : (
                       <>
                         <Zap size={15} className="text-[#e2c178]" />
-                        <span>Confirmer & Activer</span>
+                        <span>Payer & Activer</span>
                       </>
                     )}
                   </button>
