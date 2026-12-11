@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, Suspense } from "react";
-import { ArrowRight, Eye, EyeOff, CalendarHeart, Store, Sparkles, MailCheck, KeyRound, CheckCircle2 } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, CalendarHeart, MailCheck, KeyRound, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { Fleuron, LuxFrame } from "@/components/landing/LuxOrnaments";
@@ -14,7 +14,6 @@ const inputCls =
 
 function LoginForm() {
   const router = useRouter();
-  const [role, setRole] = useState<"client" | "prestataire">("client");
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const searchParams = useSearchParams();
@@ -32,8 +31,9 @@ function LoginForm() {
   const [forgotBusy, setForgotBusy] = useState(false);
   const [forgotFeedback, setForgotFeedback] = useState<{ ok: boolean; text: string } | null>(null);
 
-  const effectiveRedirect =
-    explicitRedirect || (role === "prestataire" ? "/prestataire" : "/dashboard");
+  // Espace prestataires en pause : connexion réservée aux organisateurs et à l'administrateur.
+  // Sans redirection explicite, le serveur oriente selon le rôle (organisateur → /dashboard, admin → /admin).
+  const effectiveRedirect = explicitRedirect || "/dashboard";
 
   const handleForgotSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -67,42 +67,12 @@ function LoginForm() {
         <LuxFrame className="inset-2.5" />
         <Fleuron className="mx-auto w-32 h-auto mb-2 opacity-90" />
 
-        {/* Sélecteur de profil fluide Haute Couture */}
-        <div className="relative z-10 flex p-1 mb-6 rounded-2xl bg-[#f2ebd9]/70 border border-[#d9c08c]/40">
-          <button
-            type="button"
-            onClick={() => setRole("client")}
-            className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-bold transition-all ${
-              role === "client"
-                ? "bg-[#281a10] text-[#f7e7b4] shadow-md"
-                : "text-[#5c4939] hover:text-gray-900"
-            }`}
-          >
-            <CalendarHeart size={15} />
-            <span>Organisateur</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setRole("prestataire")}
-            className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-bold transition-all ${
-              role === "prestataire"
-                ? "bg-[#281a10] text-[#f7e7b4] shadow-md"
-                : "text-[#5c4939] hover:text-gray-900"
-            }`}
-          >
-            <Store size={15} />
-            <span>Prestataire Pro</span>
-          </button>
-        </div>
-
         <div className="text-center relative z-10 mb-6">
           <h1 className="font-serif not-italic text-2xl sm:text-3xl text-[#1d120a] font-bold">
-            {role === "prestataire" ? "Espace Prestataire" : "Bienvenue sur Evenium"}
+            Bienvenue sur Evenium
           </h1>
           <p className="text-[#5c4939] text-xs sm:text-sm mt-1.5 leading-relaxed">
-            {role === "prestataire"
-              ? "Accédez à votre vitrine, vos devis et gérez vos boosts publicitaires."
-              : "Connectez-vous pour suivre vos événements et vos invitations."}
+            Connectez-vous pour suivre vos événements et vos invitations.
           </p>
         </div>
 
@@ -188,11 +158,11 @@ function LoginForm() {
           </form>
         ) : (
         <form action={login} onSubmit={() => setIsLoading(true)} className="space-y-4 relative z-10">
-          <input type="hidden" name="redirectTo" value={effectiveRedirect} />
+          {explicitRedirect && <input type="hidden" name="redirectTo" value={explicitRedirect} />}
 
           <label className="block">
             <span className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
-              Adresse e-mail {role === "prestataire" && "professionnelle"}
+              Adresse e-mail
             </span>
             <input
               name="email"
@@ -200,7 +170,7 @@ function LoginForm() {
               required
               defaultValue={emailFromParams}
               autoComplete="email"
-              placeholder={role === "prestataire" ? "contact@votre-agence.com" : "vous@exemple.com"}
+              placeholder="vous@exemple.com"
               className={inputCls}
             />
           </label>
@@ -253,49 +223,17 @@ function LoginForm() {
         </form>
         )}
 
-        {role === "prestataire" ? (
-          <div className="relative z-10 mt-6 pt-5 border-t border-[#d9c08c]/30 text-center">
-            <p className="text-xs text-gray-600 mb-2">Vous n&apos;avez pas encore rejoint le réseau Evenium ?</p>
-            <Link
-              href="/espace-prestataire/inscription"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#8f6f33] hover:text-[#5c4939] underline underline-offset-4"
-            >
-              <Sparkles size={13} /> Devenir Prestataire Partenaire
-            </Link>
-          </div>
-        ) : (
-          <div className="relative z-10 mt-6 pt-5 border-t border-[#d9c08c]/30 text-center">
-            <p className="text-xs text-gray-600 mb-2">Pas encore de compte organisateur ?</p>
-            <Link
-              href="/register"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#8f6f33] hover:text-[#5c4939] underline underline-offset-4"
-            >
-              <CalendarHeart size={13} /> Créer mon compte gratuit
-            </Link>
-          </div>
-        )}
-      </div>
-
-      {/* Raccourci vers l'autre inscription */}
-      <div className="relative w-full max-w-md mt-5 text-center">
-        {role === "client" ? (
-          <Link
-            href="/espace-prestataire/inscription"
-            className="inline-flex items-center gap-2 text-xs font-medium text-[#5c4939] hover:text-gray-900 bg-white/70 hover:bg-white px-4 py-2 rounded-full border border-[#d9c08c]/40 transition-all shadow-2xs"
-          >
-            <Store size={14} className="text-[#8f6f33]" />
-            <span>Vous êtes traiteur, photographe ou lieu ? <strong>Espace Pro</strong></span>
-          </Link>
-        ) : (
+        <div className="relative z-10 mt-6 pt-5 border-t border-[#d9c08c]/30 text-center">
+          <p className="text-xs text-gray-600 mb-2">Pas encore de compte organisateur ?</p>
           <Link
             href="/register"
-            className="inline-flex items-center gap-2 text-xs font-medium text-[#5c4939] hover:text-gray-900 bg-white/70 hover:bg-white px-4 py-2 rounded-full border border-[#d9c08c]/40 transition-all shadow-2xs"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#8f6f33] hover:text-[#5c4939] underline underline-offset-4"
           >
-            <CalendarHeart size={14} className="text-[#8f6f33]" />
-            <span>Vous organisez un mariage ou une fête ? <strong>Espace Client</strong></span>
+            <CalendarHeart size={13} /> Créer mon compte gratuit
           </Link>
-        )}
+        </div>
       </div>
+
       <EmailOtpModal
         isOpen={otpOpen}
         email={emailFromParams}

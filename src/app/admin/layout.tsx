@@ -32,10 +32,12 @@ export default async function AdminLayout({
     .eq("id", user.id)
     .maybeSingle();
 
+  // user_metadata est modifiable par l'utilisateur lui-même : il ne peut jamais donner le rôle admin
+  const metaRole = user.user_metadata?.role === "admin" ? null : user.user_metadata?.role;
   const userRole =
     user.email === "asiafall26@gmail.com"
       ? "admin"
-      : profile?.role || user.user_metadata?.role;
+      : profile?.role || metaRole;
 
   if (userRole === "client") {
     redirect("/dashboard");

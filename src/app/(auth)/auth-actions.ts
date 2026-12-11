@@ -55,7 +55,9 @@ export async function login(formData: FormData) {
     .eq('id', authData.user.id)
     .single()
 
-  const role = profile?.role || authData.user.user_metadata?.role || 'client'
+  // user_metadata est modifiable par l'utilisateur : jamais source du rôle admin
+  const metaRole = authData.user.user_metadata?.role === 'admin' ? null : authData.user.user_metadata?.role
+  const role = profile?.role || metaRole || 'client'
 
   // Determine destination
   let destination = '/dashboard'
@@ -90,7 +92,9 @@ export async function login(formData: FormData) {
 export async function signup(formData: FormData) {
   const supabase = await createClient()
 
-  const role = (formData.get('role') as string) || 'client'
+  // Inscription publique = organisateur uniquement. Le rôle n'est JAMAIS pris du formulaire
+  // (sinon n'importe qui pourrait s'inscrire « admin ») ; espace prestataires en pause.
+  const role: string = 'client'
   const fullName = String(formData.get('fullName') || '').trim()
   const rawEmail = String(formData.get('email') || '')
   const password = String(formData.get('password') || '')
