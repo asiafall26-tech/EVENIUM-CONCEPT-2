@@ -1092,6 +1092,7 @@ if (EVS.EDIT) {
       { title: "Les mariés", fields: [P("couple.bride", "Prénom de la mariée", "text", { half: true }), P("couple.groom", "Prénom du marié", "text", { half: true })] },
       { title: "Ouverture", fields: [P("opening.kicker", "Petit titre"), P("opening.city", "Ville"),
         P("opening.plateEvent", "Lieu affiché sous la vidéo", "select", { options: () => CONFIG.events.map((e, i) => [String(i), e.title]), set: v => { CONFIG.opening.plateEvent = Number(v) || 0; } })] },
+      EVS.mapsCard(() => CONFIG.events, e => e.title, "mapUrl", e => e.place),
     ] },
     { title: "Textes", lead: "Touchez une rubrique pour modifier ses textes.", groups: [
       { title: "Annonce", fold: true, fields: [P("welcome.kicker", "Petit titre"), P("welcome.parents", "Annonce des parents", "area", { help: "Entourez un nom de [[ ]] pour l'écrire en gras, ex. [[Mendy]]." }), P("welcome.invite", "Invitation", "area"), P("welcome.verse", "Verset biblique", "area"), P("welcome.ref", "Référence")] },
@@ -1110,7 +1111,7 @@ if (EVS.EDIT) {
         { key: "datetime", type: "datetime", label: "Date et heure", half: true }, { key: "duration", type: "number", label: "Durée (heures)", half: true, min: 1, max: 24 },
         { key: "icon", type: "select", label: "Animation", options: Object.entries(ANIMS) },
         { key: "place", label: "Nom du lieu" }, { key: "address", label: "Adresse" },
-        EVS.mapsLinkField(null, null, "Lien Google Maps (recommandé)", { key: "mapUrl" }),
+        EVS.mapsLinkField(null, null, e => "Lien Google Maps · " + (e.title || "cette cérémonie"), { key: "mapUrl" }),
         { key: "desc", type: "area", label: "Texte (facultatif)" },
         { key: "program", type: "list", label: "Étapes", itemLabel: "étape", addLabel: "une étape", summary: p => [p.time, p.label].filter(Boolean).join(" · "), newItem: () => ({ time: "12:00", label: "Nouvelle étape" }),
           fields: [{ key: "time", type: "time", label: "Heure", half: true }, { key: "label", label: "Étape", half: true }] },

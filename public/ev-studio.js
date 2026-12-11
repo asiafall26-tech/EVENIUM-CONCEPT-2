@@ -735,6 +735,25 @@
     Object.keys(extra || {}).forEach(function (k) { f[k] = extra[k]; });
     return f;
   }
+  /**
+   * Rubrique « Itinéraires » : un lien Google Maps par cérémonie présente dans l'invitation
+   * (Henné, mariage religieux, église, réception…), chacun nommé d'après sa cérémonie.
+   * items() → éléments actuels ; nameOf(it) → nom de la cérémonie ; key → propriété du lien dans l'élément.
+   */
+  function mapsCard(items, nameOf, key, placeOf) {
+    return {
+      title: "Itinéraires (Google Maps)",
+      lead: "Un lien par cérémonie : chaque bouton « Itinéraire » de l'invitation mène au bon lieu.",
+      fields: function () {
+        var list = items() || [];
+        return list.map(function (it, i) {
+          var place = placeOf ? placeOf(it) : "";
+          return mapsLinkField(function () { return it[key] || ""; }, function (v) { it[key] = v; },
+            (nameOf(it) || "Lieu " + (i + 1)) + (place ? " · " + place : ""), { help: i === list.length - 1 ? MAPS_HELP : "" });
+        });
+      },
+    };
+  }
   var settingsListeners = [];
   function settingsChanged(key) {
     applyDates();
@@ -870,12 +889,15 @@
           "Lien Google Maps · " + p.label, { kind: "settings", help: "" });
       });
       if (placeLinks.length) placeLinks[placeLinks.length - 1].help = MAPS_HELP;
+      // Lieux tenus dans une liste du modèle (ex. étapes du programme) : un lien par lieu, nommé, dans « L'essentiel »
+      var mc = opts.mapsCard;
+      var mapsCardGroup = mc ? [mapsCard(function () { return state.lists[mc.list]; }, function (it) { return it[mc.name]; }, mc.key || "maps", function (it) { return mc.place ? it[mc.place] : ""; })] : [];
       editor([
         { title: "L'essentiel", lead: "Les informations principales de votre invitation.", groups: [
           { title: opts.mapsField === false ? "Date et heure" : "Date et lieu", fields: placeFields },
         ].concat(placeLinks.length ? [{ title: "Itinéraires (Google Maps)", fields: placeLinks }] : []).concat([
           { title: "Noms et titre", fields: essentials.concat(opts.essentials || []) },
-        ]).concat(dataGroups("essentiel")) },
+        ]).concat(dataGroups("essentiel")).concat(mapsCardGroup) },
         { title: "Textes", lead: "Touchez une rubrique pour modifier ses textes.", groups: textGroups.concat(dataGroups("textes")) },
         { title: "Programme", lead: "Ajoutez, retirez ou réordonnez les moments de la journée.", scroll: opts.programmeScroll || (lists[0] && lists[0].cfg.container), groups: dataGroups("programme").concat(lists.map(function (l) {
           var L = l.cfg;
@@ -1355,7 +1377,7 @@
   function editor(steps, opts) {
     opts = opts || {};
     if (!EDIT) return null;
-    steps = steps.filter(function (s) { return s && s.groups && s.groups.some(function (g) { return g.fields && g.fields.length; }); });
+    steps = steps.filter(function (s) { return s && s.groups && s.groups.some(function (g) { return typeof g.fields === "function" || (g.fields && g.fields.length); }); });
     injectCss();
     if (!document.getElementById("evs-ed-css")) { var c = document.createElement("style"); c.id = "evs-ed-css"; c.textContent = ED_PAGE_CSS; (document.head || document.documentElement).appendChild(c); }
     document.documentElement.classList.add(opts.noPad ? "evs-has-ed-np" : "evs-has-ed");
@@ -1393,7 +1415,9 @@
       else if (t === "select") html = '<select data-f="' + id + '">' + ((typeof f.options === "function" ? f.options() : f.options) || []).map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(v) ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") + "</select>";
       else if (t === "toggle") return '<label class="tg"><input type="checkbox" data-f="' + id + '"' + (v ? " checked" : "") + ">" + esc(f.label) + "</label>";
       else html = '<input data-f="' + id + '" type="' + ({ datetime: "datetime-local" }[t] || t) + '" value="' + esc(v == null ? "" : v) + '" placeholder="' + esc(f.placeholder || "") + '"' + (t === "tel" ? ' inputmode="tel"' : "") + (f.min != null ? ' min="' + f.min + '"' : "") + (f.max != null ? ' max="' + f.max + '"' : "") + ">";
-      return '<label class="ef"><span>' + esc(f.label) + "</span>" + html + (f.help ? "<small>" + esc(f.help) + "</small>" : "") + "</label>";
+      // Libellé calculé selon l'élément (ex. « Lien Google Maps · Henné Time »)
+      var lab = typeof f.label === "function" ? f.label(item) : f.label;
+      return '<label class="ef"><span>' + esc(lab) + "</span>" + html + (f.help ? "<small>" + esc(f.help) + "</small>" : "") + "</label>";
     }
     function media(f, item) {
       var id = reg.length;
@@ -1454,10 +1478,13 @@
       var h = '<nav class="st">' + steps.map(function (x, i) { return '<button type="button" data-step="' + i + '"' + (i === cur ? ' class="on"' : "") + "><i>" + (i + 1) + "</i>" + esc(x.title) + "</button>"; }).join("") + "</nav>";
       h += '<div class="bd"><h3>' + esc(s.title) + "</h3>" + (s.lead ? '<p class="lead">' + esc(s.lead) + "</p>" : "");
       s.groups.forEach(function (g, gi) {
-        if (!g.fields || !g.fields.length) return;
-        var inner = fields(g.fields, null, cur + "." + gi);
-        if (g.fold) h += '<details class="card"' + (openItems["g" + cur + "." + gi] ? " open" : "") + ' data-k="g' + cur + "." + gi + '"><summary>' + esc(g.title) + '</summary><div class="in">' + inner + "</div></details>";
-        else h += '<div class="card">' + (g.title ? '<p class="ct">' + esc(g.title) + "</p>" : "") + inner + "</div>";
+        // Rubrique dont les champs dépendent du contenu (ex. un lien Google Maps par cérémonie présente)
+        var gf = typeof g.fields === "function" ? g.fields() || [] : g.fields || [];
+        if (!gf.length) return;
+        var inner = fields(gf, null, cur + "." + gi);
+        var lead = g.lead ? '<p class="lead" style="margin:-4px 0 0">' + esc(g.lead) + "</p>" : "";
+        if (g.fold) h += '<details class="card"' + (openItems["g" + cur + "." + gi] ? " open" : "") + ' data-k="g' + cur + "." + gi + '"><summary>' + esc(g.title) + '</summary><div class="in">' + lead + inner + "</div></details>";
+        else h += '<div class="card">' + (g.title ? '<p class="ct">' + esc(g.title) + "</p>" : "") + lead + inner + "</div>";
       });
       if (cur === steps.length - 1) h += '<button type="button" class="reset">Revenir au modèle d\'origine</button>';
       h += "</div>";
@@ -1707,6 +1734,7 @@
     mapsHref: mapsHref,
     placeLink: placeLink,
     mapsLinkField: mapsLinkField,
+    mapsCard: mapsCard,
     onSettings: function (fn) { settingsListeners.push(fn); },
     /** Toute modification faite dans l'éditeur (le modèle redessine ses parties calculées) */
     onChange: function (fn) { changeListeners.push(fn); },

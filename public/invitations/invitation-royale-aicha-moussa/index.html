@@ -1224,6 +1224,7 @@ if (EVS.EDIT) {
     { title: "L'essentiel", lead: "Les informations principales de votre invitation.", groups: [
       { title: "Le couple", fields: [P("couple.bride", "Prénom de la mariée", "text", { half: true }), P("couple.groom", "Prénom du marié", "text", { half: true }),
         P("families.bride", "Famille de la mariée", "text", { half: true }), P("families.groom", "Famille du marié", "text", { half: true })] },
+      EVS.mapsCard(() => CONFIG.events, e => e.title, "mapUrl", e => e.place),
     ] },
     { title: "Textes", lead: "Touchez une rubrique pour modifier ses textes.", groups: [
       { title: "Ouverture & parchemin", fold: true, fields: [P("intro.kicker", "Petit titre"), P("intro.title", "Phrase d'ouverture"), P("bismillah", "Formule en arabe (vide = masquée)"),
@@ -1241,7 +1242,7 @@ if (EVS.EDIT) {
         { key: "datetime", type: "datetime", label: "Date et heure", half: true }, { key: "duration", type: "number", label: "Durée (heures)", half: true, min: 1, max: 24 },
         { key: "icon", type: "select", label: "Icône", options: iconOpts },
         { key: "place", label: "Nom du lieu" }, { key: "address", label: "Adresse" },
-        EVS.mapsLinkField(null, null, "Lien Google Maps (recommandé)", { key: "mapUrl" }),
+        EVS.mapsLinkField(null, null, e => "Lien Google Maps · " + (e.title || "cette cérémonie"), { key: "mapUrl" }),
         { key: "note", label: "Remarque (vide = masquée)" }, { key: "story", type: "area", label: "Texte de présentation" },
         { key: "progTitle", label: "Titre du programme" },
         { key: "program", type: "list", label: "Étapes", itemLabel: "étape", addLabel: "une étape", summary: p => [p.time, p.label].filter(Boolean).join(" · "), newItem: () => ({ time: "12:00", label: "Nouvelle étape", icon: "star" }),

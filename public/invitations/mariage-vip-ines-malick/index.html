@@ -342,13 +342,14 @@ EVS.setupStatic({slug:"mariage-vip-ines-malick",mapsField:false,
  editCss:"#intro{display:none!important}",
  title:function(){return EVS.name("La mariée","Inès")+" & "+EVS.name("Le marié","Malick")},
  location:function(){var s=EVS.items("programme")[0]||{};return [s.nom,s.adr].filter(Boolean).join(", ")},
+ mapsCard:{list:"programme",name:"h",place:"nom",key:"maps"},
  programmeScroll:"#programme",
  dataLists:[{name:"programme",itemLabel:"étape",addLabel:"une étape",items:[{"time":"15:30","h":"Accueil des invités","d":"Champagne de bienvenue et violon, le temps que chacun prenne place.","i":"coeur","nom":"Mairie de Dakar-Plateau","adr":"Avenue Léopold Sédar Senghor, Dakar"},{"time":"16:00","h":"Cérémonie de mariage","d":"L'échange des consentements et des alliances, entourés de nos deux familles.","i":"bague","nom":"Mairie de Dakar-Plateau","adr":"Avenue Léopold Sédar Senghor, Dakar"},{"time":"17:30","h":"Cortège & photos","d":"Les mariés et leurs proches au pied du monument, face à l'océan.","i":"photo","nom":"Monument de la Renaissance africaine","adr":"Ouakam, Dakar"},{"time":"20:00","h":"Réception & dîner","d":"Accueil aux chandelles puis dîner de gala au bord de la mer.","i":"diner","nom":"Hôtel Terrou-Bi","adr":"Boulevard Martin Luther King, Corniche Ouest, Dakar"},{"time":"22:30","h":"Soirée dansante","d":"Ouverture du bal par les mariés, jusqu'au bout de la nuit.","i":"musique","nom":"Hôtel Terrou-Bi","adr":"Boulevard Martin Luther King, Corniche Ouest, Dakar"}],
   summary:function(it){return [it.time,it.h].filter(Boolean).join(" · ")},
   newItem:function(){var l=EVS.items("programme"),p=l[l.length-1]||{};return {time:"12:00",h:"Nouveau moment",d:"",i:"coeur",nom:p.nom||"",adr:p.adr||"",maps:p.maps||""}},
   fields:[{key:"time",type:"time",label:"Heure",half:true},{key:"h",label:"Titre",half:true},{key:"d",type:"area",label:"Description"},
    {key:"i",type:"select",label:"Icône",options:[["coeur","Cœur"],["bague","Alliance"],["photo","Photo"],["diner","Dîner"],["musique","Musique"]]},
-   {key:"nom",label:"Lieu",half:true},{key:"adr",label:"Adresse (itinéraire)",half:true},EVS.mapsLinkField(null,null,"Lien Google Maps du lieu (recommandé)",{key:"maps"})]}]});</script>
+   {key:"nom",label:"Lieu",half:true},{key:"adr",label:"Adresse (itinéraire)",half:true},EVS.mapsLinkField(null,null,function(it){return "Lien Google Maps · "+(it&&it.h||"cette étape")},{key:"maps"})]}]});</script>
 <script>
 {
 const $=id=>document.getElementById(id);
