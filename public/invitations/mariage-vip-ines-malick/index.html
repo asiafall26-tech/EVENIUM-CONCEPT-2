@@ -345,10 +345,10 @@ EVS.setupStatic({slug:"mariage-vip-ines-malick",mapsField:false,
  programmeScroll:"#programme",
  dataLists:[{name:"programme",itemLabel:"étape",addLabel:"une étape",items:[{"time":"15:30","h":"Accueil des invités","d":"Champagne de bienvenue et violon, le temps que chacun prenne place.","i":"coeur","nom":"Mairie de Dakar-Plateau","adr":"Avenue Léopold Sédar Senghor, Dakar"},{"time":"16:00","h":"Cérémonie de mariage","d":"L'échange des consentements et des alliances, entourés de nos deux familles.","i":"bague","nom":"Mairie de Dakar-Plateau","adr":"Avenue Léopold Sédar Senghor, Dakar"},{"time":"17:30","h":"Cortège & photos","d":"Les mariés et leurs proches au pied du monument, face à l'océan.","i":"photo","nom":"Monument de la Renaissance africaine","adr":"Ouakam, Dakar"},{"time":"20:00","h":"Réception & dîner","d":"Accueil aux chandelles puis dîner de gala au bord de la mer.","i":"diner","nom":"Hôtel Terrou-Bi","adr":"Boulevard Martin Luther King, Corniche Ouest, Dakar"},{"time":"22:30","h":"Soirée dansante","d":"Ouverture du bal par les mariés, jusqu'au bout de la nuit.","i":"musique","nom":"Hôtel Terrou-Bi","adr":"Boulevard Martin Luther King, Corniche Ouest, Dakar"}],
   summary:function(it){return [it.time,it.h].filter(Boolean).join(" · ")},
-  newItem:function(){var l=EVS.items("programme"),p=l[l.length-1]||{};return {time:"12:00",h:"Nouveau moment",d:"",i:"coeur",nom:p.nom||"",adr:p.adr||""}},
+  newItem:function(){var l=EVS.items("programme"),p=l[l.length-1]||{};return {time:"12:00",h:"Nouveau moment",d:"",i:"coeur",nom:p.nom||"",adr:p.adr||"",maps:p.maps||""}},
   fields:[{key:"time",type:"time",label:"Heure",half:true},{key:"h",label:"Titre",half:true},{key:"d",type:"area",label:"Description"},
    {key:"i",type:"select",label:"Icône",options:[["coeur","Cœur"],["bague","Alliance"],["photo","Photo"],["diner","Dîner"],["musique","Musique"]]},
-   {key:"nom",label:"Lieu",half:true},{key:"adr",label:"Adresse (itinéraire)",half:true}]}]});</script>
+   {key:"nom",label:"Lieu",half:true},{key:"adr",label:"Adresse (itinéraire)",half:true},EVS.mapsLinkField(null,null,"Lien Google Maps du lieu (recommandé)",{key:"maps"})]}]});</script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -430,7 +430,7 @@ function mapSVG(i,ic){const r=ROUTES[i%ROUTES.length],end=r.split(' ').slice(-2)
   <g class="pin"><path d="M${ex} ${ey}c-11-13-16-20-16-27a16 16 0 0 1 32 0c0 7-5 14-16 27z" fill="#2c221c"/><g transform="translate(${ex-11} ${ey-38})"><svg width="22" height="22" viewBox="0 0 22 22">${ic}</svg></g></g></svg>`}
 const PIN='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 13s4.5-4.2 4.5-7.3A4.5 4.5 0 0 0 2.5 5.7C2.5 8.8 7 13 7 13z" fill="currentColor"/></svg>',NAV='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8l12-6-5 13-1.6-5.4z" fill="currentColor"/></svg>';
 const fmtT=v=>{const p=String(v||'').split(':');return p[0]?p[0]+'H'+(p[1]||'00'):''};
-function drawSteps(redo){tl.querySelectorAll('li.st').forEach(x=>x.remove());EVS.items('programme').forEach((s,i)=>{s=Object.assign({},s,{t:fmtT(s.time)});const L={nom:s.nom||'',adr:s.adr||'',q:[s.nom,s.adr].filter(Boolean).join(', '),maps:''};const li=document.createElement('li');li.className='st';
+function drawSteps(redo){tl.querySelectorAll('li.st').forEach(x=>x.remove());EVS.items('programme').forEach((s,i)=>{s=Object.assign({},s,{t:fmtT(s.time)});const L={nom:s.nom||'',adr:s.adr||'',q:[s.nom,s.adr].filter(Boolean).join(', '),maps:EVS.mapsHref(s.maps)};const li=document.createElement('li');li.className='st';
   li.innerHTML=`<span class="ic"><svg viewBox="0 0 22 22" aria-hidden="true">${ICO[s.i]||ICO.coeur}</svg></span><div class="hd"><span class="tm num"></span><h4></h4><p></p></div><div class="mapc"><a class="mp" target="_blank" rel="noopener" aria-label="">${mapSVG(i,ICO[s.i]||ICO.coeur)}<span class="tag">${NAV}ITINÉRAIRE</span></a><div class="ft"><h5></h5><p class="ad"></p><div class="bts"><a class="btn dark go" target="_blank" rel="noopener">${NAV}Y ALLER</a><a class="btn line see" target="_blank" rel="noopener">${PIN}VOIR LE LIEU</a></div></div></div>`;
   li.querySelector('.tm').textContent=s.t;li.querySelector('h4').textContent=s.h;li.querySelector('.hd p').textContent=s.d;
   li.querySelector('h5').textContent=L.nom;li.querySelector('.ad').textContent=L.adr;

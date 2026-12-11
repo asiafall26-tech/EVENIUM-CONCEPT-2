@@ -336,7 +336,7 @@ EVS.setupStatic({slug:"bapteme-goutte-de-lumiere",mapsField:false,
  dataLists:[
   {name:"lieux",step:"essentiel",title:"Les deux lieux",itemLabel:"lieu",min:2,max:2,items:[{"nom":"Baptême","time":"10:00","lieu":"Paroisse Saint-Joseph de Médina","adresse":"Médina, Dakar","note":"Merci d'arriver quelques minutes avant le début de la célébration."},{"nom":"Déjeuner","time":"13:00","lieu":"Radisson Blu","adresse":"Route de la Corniche Ouest, Dakar","note":"Un déjeuner en famille pour fêter son entrée dans la foi."}],
    summary:function(it){return [it.nom,it.lieu].filter(Boolean).join(" · ")},newItem:function(){return {nom:"",time:"12:00",lieu:"",adresse:"",note:""}},
-   fields:[{key:"nom",label:"Nom du moment",half:true},{key:"time",type:"time",label:"Heure",half:true},{key:"lieu",label:"Lieu",half:true},{key:"adresse",label:"Adresse (itinéraire)",half:true},{key:"note",type:"area",label:"Note"}]},
+   fields:[{key:"nom",label:"Nom du moment",half:true},{key:"time",type:"time",label:"Heure",half:true},{key:"lieu",label:"Lieu",half:true},{key:"adresse",label:"Adresse (itinéraire)",half:true},EVS.mapsLinkField(null,null,null,{key:"maps"}),{key:"note",type:"area",label:"Note"}]},
   {name:"programme",itemLabel:"moment",addLabel:"un moment",items:[{"time":"09:45","t":"Accueil","d":"Arrivée des familles et des invités à la paroisse.","l":"bapteme"},{"time":"10:00","t":"Célébration du baptême","d":"Bénédiction de l'eau, onction et lumière du cierge.","l":"bapteme"},{"time":"11:30","t":"Photos sur le parvis","d":"Un moment de souvenirs avec la famille.","l":"bapteme"},{"time":"13:00","t":"Déjeuner","d":"Repas, gâteau et lâcher de bulles pour Léna.","l":"reception"},{"time":"16:00","t":"Fin de la fête","d":"Merci de partager ce jour avec nous.","l":"reception"}],
    summary:function(it){return [it.time,it.t].filter(Boolean).join(" · ")},
    newItem:function(){return {time:"12:00",t:"Nouveau moment",d:"",l:"reception"}},
@@ -352,7 +352,7 @@ EVS.setupStatic({slug:"bapteme-goutte-de-lumiere",mapsField:false,
    CONTENU DU MODÈLE — tout se modifie ici
    ===================================================================== */
 const ktx=k=>{const e=document.querySelector('[data-kt="'+k+'"]');return e?e.textContent.replace(/\s+/g,' ').trim():''};
-const lv=i=>{const o=EVS.items('lieux')[i]||{};return {nom:o.nom||'',heure:String(o.time||'').replace(':','h'),lieu:o.lieu||'',adresse:o.adresse||'',note:o.note||'',maps:''}};
+const lv=i=>{const o=EVS.items('lieux')[i]||{};return {nom:o.nom||'',heure:String(o.time||'').replace(':','h'),lieu:o.lieu||'',adresse:o.adresse||'',note:o.note||'',maps:EVS.mapsHref(o.maps)}};
 const INV={get bebe(){return EVS.name("Prénom de l'enfant",'Léna')},get parents(){return ktx('parents')},
  get date(){const d=EVS.date()||new Date(Date.UTC(2027,2,7,10));return {y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate(),h:d.getUTCHours(),min:d.getUTCMinutes()}},
  get souvenirs(){return EVS.items('souvenirs').filter(c=>c.src).map(c=>[c.src,c.no||'',c.t||'',c.p||'',c.pos||'50% 40%'])},

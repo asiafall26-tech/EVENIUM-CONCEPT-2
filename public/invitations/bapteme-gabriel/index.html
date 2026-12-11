@@ -349,6 +349,7 @@ EVS.setupStatic({slug:"bapteme-gabriel",mapsField:false,
  editCss:"#intro{display:none!important}",
  title:function(){return "Baptême de "+EVS.name("Prénom de l'enfant","Gabriel")},
  location:function(){var w=document.querySelector('.where .h');return w?w.textContent.trim():""},
+ places:[{key:"eglise",label:"La célébration"},{key:"fete",label:"La réception"}],
  programmeScroll:"#programme",
  dataLists:[{name:"programme",itemLabel:"moment",addLabel:"un moment",items:[{"time":"10:00","t":"Le baptême","d":"Gabriel reçoit le sacrement du baptême, entouré de ses parents, de son parrain et de sa marraine.","i":"croix","l":"eglise"},{"time":"11:30","t":"Photos en famille","d":"Un moment de souvenirs sur le parvis de l'église.","i":"photo","l":"eglise"},{"time":"13:00","t":"Le déjeuner","d":"Tous réunis autour d'une grande table.","i":"repas","l":"fete"},{"time":"15:30","t":"Le gâteau et les dragées","d":"Une douceur pour chacun.","i":"gateau","l":"fete"},{"time":"16:00","t":"La fête continue","d":"Jeux pour les enfants et moments de partage jusqu'au soir.","i":"ballon","l":"fete"}],
   summary:function(it){return [it.time,it.t].filter(Boolean).join(" · ")},
@@ -424,7 +425,7 @@ function tick(){let ms=Math.max(0,EVENT-new Date());const d=Math.floor(ms/864e5)
 tick();setInterval(tick,1000);
 
 /* ---- lieux : collez ici vos liens Google Maps ---- */
-const LIEUX={};function lieux(){const w=[...document.querySelectorAll('.where > div')];['eglise','fete'].forEach((k,i)=>{const d=w[i];if(!d)return;const nom=((d.querySelector('.h')||{}).textContent||'').trim();const ad=((d.querySelector('p:not(.tm):not(.h)')||{}).textContent||'').trim();LIEUX[k]={nom,maps:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([nom,ad].filter(Boolean).join(', '))}});document.querySelectorAll('[data-lieu]').forEach(a=>{const l=LIEUX[a.dataset.lieu];if(l)a.href=l.maps})}
+const LIEUX={};function lieux(){const w=[...document.querySelectorAll('.where > div')];['eglise','fete'].forEach((k,i)=>{const d=w[i];if(!d)return;const nom=((d.querySelector('.h')||{}).textContent||'').trim();const ad=((d.querySelector('p:not(.tm):not(.h)')||{}).textContent||'').trim();LIEUX[k]={nom,maps:EVS.mapsHref(EVS.placeLink(k),[nom,ad].filter(Boolean).join(', '))}});document.querySelectorAll('[data-lieu]').forEach(a=>{const l=LIEUX[a.dataset.lieu];if(l)a.href=l.maps})}
 lieux();
 function calLink(){const d=EVS.date();const a=$('cal');if(!d||!a)return;const e=new Date(d.getTime()+7*36e5),f=x=>x.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';a.href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Baptême de '+EVS.name("Prénom de l'enfant","Gabriel"))+'&dates='+f(d)+'/'+f(e)+'&location='+encodeURIComponent((LIEUX.eglise||{}).nom||'')}
 calLink();

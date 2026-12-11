@@ -340,7 +340,7 @@ const $=id=>document.getElementById(id);
 const vid=$('vid'),veil=$('veil'),after=$('after'),stage=$('stage');
 let BRIDE=EVS.name('La future mariée','Alice'), EVENT=EVS.target('2027-02-20T19:00:00Z');
 EVS.onSettings(()=>{EVENT=EVS.target('2027-02-20T19:00:00Z');waze()});
-function waze(){const q=(EVS.state.settings||{}).maps||'';const a=$('waze');if(a&&q)a.href=/^https?:/.test(q)?q:'https://waze.com/ul?q='+encodeURIComponent(q)}
+function waze(){const s=EVS.state.settings||{};const q=/^https?:/i.test(String(s.mapsLink||'').trim())?String(s.mapsLink).trim():(s.maps||'');const a=$('waze');if(a&&q)a.href=/^https?:/.test(q)?q:'https://waze.com/ul?q='+encodeURIComponent(q)}
 function marks(){BRIDE=EVS.name('La future mariée','Alice');const i=(BRIDE.trim()[0]||'A').toUpperCase();$('mono').textContent=i;$('seal').textContent=i;const a=$('addr');if(a)$('maptag').textContent=a.textContent.split(',')[0].trim().slice(0,18)}
 marks();waze();EVS.onChange(marks);
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -105,6 +105,18 @@ export function withDefaults(partial?: Partial<VeloursContent> | null): VeloursC
 }
 
 /** Pre-fills the model from what the user typed in the event creation wizard. */
+/** Vrai lien Google Maps collé par l'organisateur (le lien générique d'origine « https://maps.google.com » ne compte pas) */
+export function isRealMapsLink(url?: string): url is string {
+  const u = (url || "").trim();
+  return /^https?:\/\//i.test(u) && !/^https?:\/\/(www\.)?maps\.google\.com\/?$/i.test(u);
+}
+
+/** Bouton « Voir sur la carte » : le lien collé, sinon une recherche sur le lieu */
+export function veloursMapsLink(c: Pick<VeloursContent, "venue" | "address" | "city" | "mapsUrl">): string {
+  if (isRealMapsLink(c.mapsUrl)) return c.mapsUrl.trim();
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([c.venue, c.address, c.city].filter(Boolean).join(" "))}`;
+}
+
 export function seedFromEvent(event: { name?: string; date?: string; time?: string; location?: string }): VeloursContent {
   const seeded = { ...DEFAULT_VELOURS };
   // "Mariage Astou & Ali" → Astou / Ali

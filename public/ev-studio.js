@@ -697,18 +697,43 @@
       el.innerHTML = esc(v).replace(/\n/g, "<br>");
     });
   }
+  var isUrl = function (v) { return /^https?:\/\//i.test(String(v || "").trim()); };
+  /** Lien d'itinéraire : le lien Google Maps collé s'il y en a un, sinon une recherche sur l'adresse */
+  function mapsHref(link, query) {
+    link = String(link || "").trim();
+    if (isUrl(link)) return link;
+    var q = String(query || link || "").trim();
+    return q ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q) : "";
+  }
   function mapsUrl() {
-    var q = String(((state && state.settings) || {}).maps || "").trim();
-    if (!q) return "";
-    return /^https?:\/\//i.test(q) ? q : "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+    var s = (state && state.settings) || {};
+    return mapsHref(s.mapsLink, s.maps);
+  }
+  /** Lien Google Maps collé pour un lieu précis (setupStatic, option places) */
+  function placeLink(key) {
+    var l = (((state && state.settings) || {}).links || {})[key];
+    return isUrl(l) ? String(l).trim() : "";
   }
   function applyMaps() {
     var url = mapsUrl();
     if (!url) return;
+    var s = (state && state.settings) || {};
     Array.prototype.forEach.call(document.querySelectorAll('a[href*="google.com/maps"],a[href*="maps.app.goo.gl"],a[href*="goo.gl/maps"],a[data-maps]'), function (a) {
       a.setAttribute("href", url);
       a.setAttribute("data-maps", "1");
     });
+    // Waze suit la même destination (adresse, ou le lien Google Maps collé)
+    Array.prototype.forEach.call(document.querySelectorAll('a[href*="waze.com"],a[data-waze]'), function (a) {
+      a.setAttribute("href", isUrl(s.mapsLink) || !s.maps ? url : "https://waze.com/ul?q=" + encodeURIComponent(String(s.maps).trim()) + "&navigate=yes");
+      a.setAttribute("data-waze", "1");
+    });
+  }
+  var MAPS_HELP = "Dans Google Maps : ouvrez le lieu, touchez « Partager », puis « Copier le lien » et collez-le ici. Vos invités arrivent pile au bon endroit.";
+  /** Champ « Lien Google Maps » prêt à l'emploi pour les éditeurs des modèles */
+  function mapsLinkField(get, set, label, extra) {
+    var f = { type: "url", label: label || "Lien Google Maps (recommandé)", placeholder: "https://maps.app.goo.gl/…", help: MAPS_HELP, get: get, set: set };
+    Object.keys(extra || {}).forEach(function (k) { f[k] = extra[k]; });
+    return f;
   }
   var settingsListeners = [];
   function settingsChanged(key) {
@@ -834,12 +859,23 @@
         { type: "date", label: "Date", half: true, get: function () { return state.settings.date; }, set: function (v) { state.settings.date = v; }, kind: "settings" },
         { type: "time", label: "Heure", half: true, get: function () { return state.settings.time; }, set: function (v) { state.settings.time = v; }, kind: "settings" },
       ];
-      if (opts.mapsField !== false) placeFields.push({ type: "text", label: "Adresse pour l'itinéraire", placeholder: "Ex. Cité Keur Gorgui, Dakar", help: "Ou collez un lien Google Maps.", get: function () { return state.settings.maps; }, set: function (v) { state.settings.maps = v; }, kind: "settings" });
+      if (opts.mapsField !== false) {
+        placeFields.push({ type: "text", label: "Adresse du lieu", placeholder: "Ex. Cité Keur Gorgui, Dakar", get: function () { return state.settings.maps; }, set: function (v) { state.settings.maps = v; }, kind: "settings" });
+        placeFields.push(mapsLinkField(function () { return state.settings.mapsLink; }, function (v) { state.settings.mapsLink = v; }, null, { kind: "settings" }));
+      }
+      // Plusieurs lieux (cérémonie, réception…) : un lien Google Maps par lieu
+      var placeLinks = (opts.places || []).map(function (p) {
+        return mapsLinkField(function () { return (state.settings.links || {})[p.key] || ""; },
+          function (v) { state.settings.links = state.settings.links || {}; state.settings.links[p.key] = v; },
+          "Lien Google Maps · " + p.label, { kind: "settings", help: "" });
+      });
+      if (placeLinks.length) placeLinks[placeLinks.length - 1].help = MAPS_HELP;
       editor([
         { title: "L'essentiel", lead: "Les informations principales de votre invitation.", groups: [
           { title: opts.mapsField === false ? "Date et heure" : "Date et lieu", fields: placeFields },
+        ].concat(placeLinks.length ? [{ title: "Itinéraires (Google Maps)", fields: placeLinks }] : []).concat([
           { title: "Noms et titre", fields: essentials.concat(opts.essentials || []) },
-        ].concat(dataGroups("essentiel")) },
+        ]).concat(dataGroups("essentiel")) },
         { title: "Textes", lead: "Touchez une rubrique pour modifier ses textes.", groups: textGroups.concat(dataGroups("textes")) },
         { title: "Programme", lead: "Ajoutez, retirez ou réordonnez les moments de la journée.", scroll: opts.programmeScroll || (lists[0] && lists[0].cfg.container), groups: dataGroups("programme").concat(lists.map(function (l) {
           var L = l.cfg;
@@ -887,9 +923,9 @@
     var range = function () { var m = get() || {}; var st = Math.max(0, Number(m.start) || 0), en = Number(m.end) || 0; return { st: st, en: en > st ? en : 0 }; };
     var outside = function () { var r = range(); return audio.currentTime < r.st - 0.3 || (r.en && audio.currentTime >= r.en); };
     var back = function () { try { audio.currentTime = range().st; } catch (e) { } };
-    audio.addEventListener("play", function () { if (outside()) back(); });
+    // Le début n'est accepté qu'une fois le fichier chargé (iPhone surtout) : on le replace à chaque étape
+    ["loadedmetadata", "canplay", "play", "playing"].forEach(function (t) { audio.addEventListener(t, function () { if (outside()) back(); }); });
     audio.addEventListener("timeupdate", function () { if (!audio.paused && outside()) back(); });
-    audio.addEventListener("loadedmetadata", function () { if (outside()) back(); });
   }
   var library = null;
   function loadLibrary() {
@@ -1150,7 +1186,9 @@
         en = st + span;
       }
       d.st = st;
-      d.en = en >= d.tot - 1 ? 0 : en;
+      // « Jusqu'à la fin » seulement si la durée réelle est connue (sur iPhone elle ne l'est qu'après lecture :
+      // sans ça, la poignée au bord d'une frise de 30 s faisait jouer tout le morceau)
+      d.en = duration && en >= duration - 1 ? 0 : en;
       paintWave(d.st, d.en, d.tot);
     });
     function endDrag() {
@@ -1283,7 +1321,9 @@
     ".evs-ed .ct{font-size:13px;font-weight:700;color:#7d5f27;margin:0}" +
     ".evs-ed .ef{display:grid;gap:5px;margin:0}.evs-ed .ef>span{font-size:13px;font-weight:600;color:#5A4A40}.evs-ed .ef small{font-size:12.5px;color:#6B5A50}" +
     ".evs-ed input,.evs-ed textarea,.evs-ed select{width:100%!important;font-size:16px!important;line-height:1.4!important;color:#221812!important;background:#FDFBF9!important;border:1px solid #DCCFC3!important;border-radius:10px!important;padding:10px 12px!important;min-height:44px;margin:0!important;box-shadow:none!important}" +
-    ".evs-ed textarea{min-height:80px;resize:vertical}.evs-ed input[type=color]{padding:3px!important;width:48px!important;height:44px}" +
+    ".evs-ed textarea{min-height:80px;resize:vertical;white-space:pre-wrap;overflow-wrap:anywhere}" +
+    ".evs-ed textarea.grow{overflow:hidden;resize:none}.evs-ed textarea.one{min-height:46px}" +
+    ".evs-ed input[type=color]{padding:3px!important;width:48px!important;height:44px}" +
     ".evs-ed input:focus,.evs-ed textarea:focus,.evs-ed select:focus{outline:2px solid #b8893e!important;border-color:transparent!important}" +
     ".evs-ed .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}" +
     ".evs-ed .row2>*,.evs-ed .ef,.evs-ed input,.evs-ed select{min-width:0!important;max-width:100%}.evs-ed input[type=datetime-local],.evs-ed input[type=date],.evs-ed input[type=time]{-webkit-appearance:none;appearance:none;font-size:15px!important}" +
@@ -1295,14 +1335,14 @@
     ".evs-ed .add{width:100%;border:1.5px dashed #CDBBA8;background:transparent;border-radius:12px;min-height:48px;font-weight:700;color:#7d5f27;cursor:pointer;font-size:14.5px}" +
     ".evs-ed .it{border:1px solid #EDE3DA;border-radius:12px;background:#FDFBF9}.evs-ed .it>summary{list-style:none;cursor:pointer;padding:11px 12px;display:flex;align-items:center;gap:10px;font-size:14px}" +
     ".evs-ed .it>summary::-webkit-details-marker{display:none}.evs-ed .it>summary .n{width:24px;height:24px;border-radius:50%;background:#221812;color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}" +
-    ".evs-ed .it>summary .s{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.evs-ed .it>summary::after{content:'›';font-size:20px;color:#9b8b7d;transition:transform .2s}.evs-ed .it[open]>summary::after{transform:rotate(90deg)}" +
+    ".evs-ed .it>summary .s{flex:1;min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;line-height:1.3;font-weight:600}.evs-ed .it>summary::after{content:'›';font-size:20px;color:#9b8b7d;transition:transform .2s}.evs-ed .it[open]>summary::after{transform:rotate(90deg)}" +
     ".evs-ed .it>.in{padding:2px 12px 12px;display:grid;gap:10px}.evs-ed .it .ops{display:flex;gap:6px;flex-wrap:wrap;padding-top:4px;border-top:1px dashed #E3D7CC;margin-top:2px}" +
     ".evs-ed .ft{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid #E8DED5;background:#fff}" +
     ".evs-ed .ft .b{min-height:42px;padding:0 14px;white-space:nowrap;flex:none}.evs-ed .done{font-size:12.5px;color:#2e7d32;font-weight:600;text-align:right;line-height:1.25;min-width:0}" +
     ".evs-ed .reset{background:none;border:0;color:#9a2b2b;font-weight:600;font-size:13.5px;text-decoration:underline;cursor:pointer;padding:6px 0}" +
-    "@media (min-width:900px){.evs-ed{width:420px;border-right:1px solid #E6DAD0}}";
+    "@media (min-width:900px){.evs-ed{width:480px;border-right:1px solid #E6DAD0}.evs-ed .bd{padding:20px 22px 26px}}";
   var ED_PAGE_CSS = ".evs-ed-host{all:initial}" +
-    "@media (min-width:900px){html.evs-has-ed body{padding-left:420px!important}}" +
+    "@media (min-width:900px){html.evs-has-ed body{padding-left:480px!important}}" +
     "@media (max-width:899px){html.evs-has-ed body,html.evs-has-ed-np body{overflow:hidden!important}}";
 
   /**
@@ -1347,7 +1387,9 @@
       reg.push({ f: f, item: item, sum: sumFn });
       var v = val(f, item), t = f.type || "text";
       var html;
-      if (t === "area") html = '<textarea data-f="' + id + '" placeholder="' + esc(f.placeholder || "") + '">' + esc(v) + "</textarea>";
+      if (t === "area") html = '<textarea class="grow" data-f="' + id + '" placeholder="' + esc(f.placeholder || "") + '">' + esc(v) + "</textarea>";
+      // Texte sur une ligne : zone qui s'agrandit et passe à la ligne, pour lire tout le texte pendant qu'on le modifie
+      else if (t === "text" || t === "url") html = '<textarea class="grow one" rows="1" data-f="' + id + '"' + (t === "url" ? ' inputmode="url" autocapitalize="off" spellcheck="false"' : "") + ' placeholder="' + esc(f.placeholder || "") + '">' + esc(v == null ? "" : v) + "</textarea>";
       else if (t === "select") html = '<select data-f="' + id + '">' + ((typeof f.options === "function" ? f.options() : f.options) || []).map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(v) ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") + "</select>";
       else if (t === "toggle") return '<label class="tg"><input type="checkbox" data-f="' + id + '"' + (v ? " checked" : "") + ">" + esc(f.label) + "</label>";
       else html = '<input data-f="' + id + '" type="' + ({ datetime: "datetime-local" }[t] || t) + '" value="' + esc(v == null ? "" : v) + '" placeholder="' + esc(f.placeholder || "") + '"' + (t === "tel" ? ' inputmode="tel"' : "") + (f.min != null ? ' min="' + f.min + '"' : "") + (f.max != null ? ' max="' + f.max + '"' : "") + ">";
@@ -1363,6 +1405,10 @@
         '<button type="button" class="b pr sm" data-pick="' + id + '">' + (url ? "Remplacer" : "Ajouter") + "</button>" +
         (url && f.removable ? '<button type="button" class="b dn sm" data-unpick="' + id + '">Retirer</button>' : "") + "</div>";
     }
+    var SHORT = { date: 1, time: 1, datetime: 1, number: 1, color: 1, select: 1, tel: 1 };
+    // Hauteur des zones de texte ajustée à leur contenu
+    function grow(el) { el.style.height = "auto"; el.style.height = el.scrollHeight + 2 + "px"; }
+    function growAll() { Array.prototype.forEach.call(root.querySelectorAll("textarea.grow"), function (el) { if (el.offsetParent !== null) grow(el); }); }
     function fields(list, item, path, sumFn) {
       var h = "", row = [];
       list.forEach(function (f, fi) {
@@ -1371,7 +1417,8 @@
         else if (f.type === "media") out = media(f, item);
         else if (f.type === "music") out = '<div class="evs-mus" data-mus="' + (reg.push({ f: f }) - 1) + '"></div>';
         else out = input(f, item, sumFn);
-        if (f.half) { row.push(out); if (row.length === 2) { h += '<div class="row2">' + row.join("") + "</div>"; row = []; } }
+        // Demi-largeur seulement pour les champs courts (heure, date, couleur…) : les textes gardent toute la largeur
+        if (f.half && SHORT[f.type || "text"]) { row.push(out); if (row.length === 2) { h += '<div class="row2">' + row.join("") + "</div>"; row = []; } }
         else { if (row.length) { h += row.join(""); row = []; } h += out; }
       });
       if (row.length) h += row.join("");
@@ -1417,6 +1464,7 @@
       h += '<div class="ft">' + (cur > 0 ? '<button type="button" class="b" data-go="-1">← Précédent</button>' : "<span></span>") +
         (cur < steps.length - 1 ? '<button type="button" class="b pr" data-go="1">' + esc(steps[cur + 1].title) + " →</button>" : '<span class="done">✓ Prêt · Aperçu puis Sauvegarder</span>') + "</div>";
       root.innerHTML = h;
+      growAll();
       Array.prototype.forEach.call(root.querySelectorAll("[data-mus]"), function (box) {
         var e = reg[Number(box.getAttribute("data-mus"))];
         musicEditor(box, e.f.get, function (m) { e.f.set(m); changed("music"); });
@@ -1443,6 +1491,8 @@
       if (id == null) return;
       var r = reg[Number(id)];
       if (!r) return;
+      if (t.classList && t.classList.contains("one") && /\n/.test(t.value)) t.value = t.value.replace(/\s*\n\s*/g, " ");
+      if (t.classList && t.classList.contains("grow")) grow(t);
       var v = t.type === "checkbox" ? t.checked : t.type === "number" ? (t.value === "" ? "" : Number(t.value)) : t.value;
       put(r.f, r.item, v);
       if (r.f.onSet) r.f.onSet(r.item, v);
@@ -1451,6 +1501,10 @@
       if (r.f.rerender) render();
     }
     root.addEventListener("input", function (e) { if (e.target.type !== "checkbox" && e.target.tagName !== "SELECT") onField(e); });
+    // Une ligne : Entrée ne crée pas de retour à la ligne
+    root.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.classList && e.target.classList.contains("one")) e.preventDefault(); });
+    // Rubriques repliables : les zones deviennent visibles à l'ouverture, on ajuste alors leur hauteur
+    root.addEventListener("toggle", function () { growAll(); }, true);
     root.addEventListener("change", function (e) { if (e.target.type === "checkbox" || e.target.tagName === "SELECT") onField(e); });
     root.addEventListener("click", function (e) {
       var b = e.target.closest && e.target.closest("button");
@@ -1650,6 +1704,9 @@
     target: function (fallback) { var d = eventDate(); return d ? d.getTime() : new Date(fallback).getTime(); },
     fmt: fmt,
     mapsUrl: mapsUrl,
+    mapsHref: mapsHref,
+    placeLink: placeLink,
+    mapsLinkField: mapsLinkField,
     onSettings: function (fn) { settingsListeners.push(fn); },
     /** Toute modification faite dans l'éditeur (le modèle redessine ses parties calculées) */
     onChange: function (fn) { changeListeners.push(fn); },

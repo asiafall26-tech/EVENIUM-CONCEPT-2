@@ -6,7 +6,7 @@ import ToneSelector from "../ToneSelector";
 import { builtInSections, sectionsOf } from "@/lib/invitationSections";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronDown, ImagePlus, Play, Plus, Trash2, Loader2, Music, UploadCloud, Pause, CheckCircle, HeartHandshake, BookHeart, Clock, Camera, MapPin, Quote, Sparkles } from "lucide-react";
-import { type VeloursContent } from "./content";
+import { isRealMapsLink, type VeloursContent } from "./content";
 import { uploadMedia } from "@/utils/uploadMedia";
 import { AudioPickerModal } from "@/components/media/AudioPickerModal";
 import { AudioTrimmer } from "@/components/media/AudioTrimmer";
@@ -485,6 +485,18 @@ export default function VeloursStudio({ value, onChange, onViewFullScreen, onFin
           </div>
           <Field label="Adresse complète" hint="Utilisée directement pour le bouton GPS « Voir sur la carte »">
             <input className={inputCls} value={value.address} onChange={(e) => set("address", e.target.value)} placeholder="Ex : 20 rue des Lilas, 75000 Paris" />
+          </Field>
+          <Field label="Lien Google Maps (recommandé)" hint="Dans Google Maps : ouvrez le lieu, touchez « Partager », puis « Copier le lien » et collez-le ici. Vos invités arrivent pile au bon endroit.">
+            <input
+              className={inputCls}
+              type="url"
+              inputMode="url"
+              autoCapitalize="off"
+              spellCheck={false}
+              value={isRealMapsLink(value.mapsUrl) ? value.mapsUrl : ""}
+              onChange={(e) => set("mapsUrl", e.target.value)}
+              placeholder="https://maps.app.goo.gl/…"
+            />
           </Field>
         </StudioSectionCard>
       )}

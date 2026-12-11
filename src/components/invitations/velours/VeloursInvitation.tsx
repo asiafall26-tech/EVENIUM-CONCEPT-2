@@ -11,6 +11,7 @@ import {
   formatDates,
   initial,
   PREVIEW_MSG,
+  veloursMapsLink,
   weddingDate,
   withDefaults,
   type VeloursContent,
@@ -438,9 +439,7 @@ function ProgrammeSection({ c }: SectionProps) {
 }
 
 function DetailsSection({ c, dates }: SectionProps) {
-  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    [c.venue, c.address, c.city].filter(Boolean).join(" "),
-  )}`;
+  const mapUrl = veloursMapsLink(c);
   const rows = [
     { key: "date", icon: CalendarDays, main: dates.long, sub: dates.weekday },
     { key: "time", icon: Clock, main: c.time || "—", sub: "Accueil des invités · Merci d'arriver à l'avance" },

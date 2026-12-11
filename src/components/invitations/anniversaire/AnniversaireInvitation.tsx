@@ -24,6 +24,7 @@ import InvitationEndCta from "../InvitationEndCta";
 import InvitationStyleTag, { modelSelectors } from "../InvitationStyleTag";
 import InvitationSections from "../InvitationSections";
 import { cls } from "@/lib/invitationStyle";
+import { bindSegment, cleanRange } from "@/utils/audioSegment";
 import type { RsvpPayload } from "../velours/VeloursInvitation";
 import { anniversaireFontVars } from "./fonts";
 import s from "./anniversaire.module.css";
@@ -91,22 +92,14 @@ function useMusic(c: AnniversaireContent) {
     if (!c.audioUrl) return;
     const a = new Audio(c.audioUrl);
     a.preload = "auto";
-    const start = c.audioStart ?? 0;
-    const end = c.audioEnd ?? 0;
-    a.currentTime = start;
-    const loop = () => {
-      if (end > start && a.currentTime >= end) a.currentTime = start;
-    };
-    a.addEventListener("timeupdate", loop);
-    a.addEventListener("ended", () => {
-      a.currentTime = start;
-      a.play().catch(() => {});
-    });
+    const range = cleanRange(c.audioStart, c.audioEnd);
+    // Placer le début avant le chargement ne marche pas : bindSegment le replace une fois le fichier prêt
+    const unbind = bindSegment(a, () => range);
     audio.current = a;
     return () => {
       a.pause();
       setPlaying(false);
-      a.removeEventListener("timeupdate", loop);
+      unbind();
       audio.current = null;
     };
   }, [c.audioUrl, c.audioStart, c.audioEnd]);

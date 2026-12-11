@@ -1720,7 +1720,7 @@
     function ambToStart() { try { amb.currentTime = ambRange().start } catch (_) { } }
     amb.addEventListener('play', () => { if (ambOutside()) ambToStart() });
     amb.addEventListener('timeupdate', () => { if (!amb.paused && ambOutside()) ambToStart() });
-    amb.addEventListener('loadedmetadata', () => { if (ambOutside()) ambToStart() });
+    ['loadedmetadata', 'canplay', 'playing'].forEach(t => amb.addEventListener(t, () => { if (ambOutside()) ambToStart() }));
     let muted = false;
     function setSoundIcon() { $('waves').style.display = muted ? 'none' : ''; $('mute').style.display = muted ? '' : 'none' }
     function openEnvelope(silent) {

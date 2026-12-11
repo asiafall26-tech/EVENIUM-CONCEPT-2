@@ -153,7 +153,7 @@ export default function ModelCard({
   }
 
   return (
-    <article className={wrap} style={{ paddingTop: badge ? "0.7rem" : 0 }}>
+    <article className={`${wrap} h-full`} style={{ paddingTop: badge ? "0.7rem" : 0 }}>
       {onPreview ? (
         <button
           type="button"
@@ -170,7 +170,8 @@ export default function ModelCard({
           {caption}
         </>
       )}
-      {actions && <div style={{ paddingTop: compact ? "0.5rem" : "0.75rem" }}>{actions}</div>}
+      {/* mt-auto : boutons alignés d'une carte à l'autre, même si les titres n'ont pas la même longueur */}
+      {actions && <div className="mt-auto" style={{ paddingTop: compact ? "0.5rem" : "0.75rem" }}>{actions}</div>}
     </article>
   );
 }

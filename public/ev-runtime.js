@@ -742,9 +742,20 @@
     var end = parseFloat(values.__music_end) || 0;
     if (!bg) {
       bg = new Audio();
-      bg.loop = !end;
+      bg.preload = "auto";
+      // Seul l'extrait choisi [début, fin] est joué, en boucle. Le début ne peut être placé qu'une fois le
+      // fichier chargé (sinon le navigateur l'ignore et le morceau part de 0:00) : on le replace à chaque étape.
+      bg.loop = true;
+      var outside = function () {
+        var s = bg.__start || 0;
+        return bg.currentTime < s - 0.3 || (bg.__end && bg.currentTime >= bg.__end);
+      };
+      var toStart = function () { try { bg.currentTime = bg.__start || 0; } catch (e) { } };
+      ["loadedmetadata", "canplay", "play", "playing"].forEach(function (t) {
+        bg.addEventListener(t, function () { if (outside()) toStart(); });
+      });
       bg.addEventListener("timeupdate", function () {
-        if (bg.__end && bg.currentTime >= bg.__end) bg.currentTime = bg.__start || 0;
+        if (!bg.paused && outside()) toStart();
       });
       var startOnce = function () {
         if (bg.src && bg.paused && !bg.__userPaused) bg.play().then(sync).catch(function () { });
@@ -775,7 +786,7 @@
     bg.__end = end > start ? end : 0;
     if (bg.getAttribute("src") !== url) {
       bg.src = url;
-      bg.currentTime = start;
+      bg.load();
     }
     bgBtn.style.display = "block";
     sync();

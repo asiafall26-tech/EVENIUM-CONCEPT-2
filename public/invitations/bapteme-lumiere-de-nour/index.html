@@ -25,7 +25,7 @@ html.evs-studio-edit .editor .add{width:100%;border-style:dashed;min-height:46px
 html.evs-studio-edit .editor .pick{background:#7d5f27;border-color:#7d5f27;color:#fff}
 @media (min-width:900px){
   html.evs-studio-edit .editor{width:420px!important;border-right:1px solid #E6DAD0}
-  html.evs-studio-edit body{padding-left:420px}
+  html.evs-studio-edit body{padding-left:480px}
 }
 </style>
 </head><body>
@@ -710,7 +710,7 @@ function render(st){
   const gfmt = x => x.getFullYear()+pad(x.getMonth()+1)+pad(x.getDate())+'T'+pad(x.getHours())+pad(x.getMinutes())+'00';
   $('#calBtn').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Baptême de '+st.bebe)
     +'&dates='+gfmt(DATE)+'/'+gfmt(fin)+'&location='+encodeURIComponent(lieu);
-  $('#mapBtn').href = 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(st.venueAddr || lieu);
+  $('#mapBtn').href = EVS.mapsHref(st.venueMaps, st.venueAddr || lieu);
 
   // programme
   const tl = $('#timeline'); tl.textContent = '';
@@ -1185,7 +1185,7 @@ if (window.EVS && EVS.EDIT) {
       { title: 'Bébé', fields: [F('bebe', 'Prénom de bébé')] },
       { title: 'Les parents', fields: [F('pere', 'Le papa', 'text', { half: true }), F('mere', 'La maman', 'text', { half: true })] },
       { title: 'Date du baptême', fields: [F('date', 'Jour', 'date', { half: true }), F('heure', 'Heure de début', 'time', { half: true })] },
-      { title: 'Lieu', fields: [F('venueLabel', 'Type de lieu'), F('venueName', 'Nom du lieu'), F('venueAddr', "Adresse (pour l'itinéraire)")] },
+      { title: 'Lieu', fields: [F('venueLabel', 'Type de lieu'), F('venueName', 'Nom du lieu'), F('venueAddr', "Adresse (pour l'itinéraire)"), EVS.mapsLinkField(() => S.venueMaps, v => { S.venueMaps = v; })] },
     ] },
     { title: 'Textes', lead: 'Touchez une rubrique pour modifier ses textes.', groups: [
       { title: "Écran d'accueil", fold: true, fields: [F('introHint', 'Petit titre tout en haut'), F('introPsst', 'Premier mot'), F('introTitle', 'Titre'), F('introMsg', 'Message', 'area'), F('btnText', "Phrase sous l'orbe doré"), F('heroEyebrow', 'Au-dessus du prénom (après la vidéo)')] },

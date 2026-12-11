@@ -1110,7 +1110,7 @@ if (EVS.EDIT) {
         { key: "datetime", type: "datetime", label: "Date et heure", half: true }, { key: "duration", type: "number", label: "Durée (heures)", half: true, min: 1, max: 24 },
         { key: "icon", type: "select", label: "Animation", options: Object.entries(ANIMS) },
         { key: "place", label: "Nom du lieu" }, { key: "address", label: "Adresse" },
-        { key: "mapUrl", type: "url", label: "Lien Google Maps (facultatif)", placeholder: "https://maps.app.goo.gl/…" },
+        EVS.mapsLinkField(null, null, "Lien Google Maps (recommandé)", { key: "mapUrl" }),
         { key: "desc", type: "area", label: "Texte (facultatif)" },
         { key: "program", type: "list", label: "Étapes", itemLabel: "étape", addLabel: "une étape", summary: p => [p.time, p.label].filter(Boolean).join(" · "), newItem: () => ({ time: "12:00", label: "Nouvelle étape" }),
           fields: [{ key: "time", type: "time", label: "Heure", half: true }, { key: "label", label: "Étape", half: true }] },

@@ -521,7 +521,7 @@ function render(){
   if(d){ const f=(cfg.fin||'').match(/(\d{1,2})[:h](\d{2})/), e=new Date(d); if(f) e.setHours(+f[1],+f[2]); else e.setHours(d.getHours()+5);
     const z = x => x.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
     $('#calBtn').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(evName())+'&dates='+z(d)+'/'+z(e)+'&details='+encodeURIComponent(cfg.intro||'')+'&location='+encodeURIComponent([cfg.lieu,cfg.adresse].filter(Boolean).join(', ')); }
-  $('#mapBtn').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(cfg.adresse||cfg.lieu||''); $('#mapBtn').hidden=!(cfg.adresse||cfg.lieu);
+  $('#mapBtn').href=EVS.mapsHref(cfg.maps, cfg.adresse||cfg.lieu||''); $('#mapBtn').hidden=!(cfg.maps||cfg.adresse||cfg.lieu);
   const tl=$('#tl'); tl.textContent='';
   (cfg.programme||'').split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(p=>p[0]||p[1]).forEach(([t,b,p]) => { const li=document.createElement('li'); li.className='rv';
     const ti=document.createElement('time'); ti.textContent=(t||'').replace(':','h'); const bb=document.createElement('b'); bb.textContent=b||''; li.append(ti,bb); if(p){ const pp=document.createElement('p'); pp.textContent=p; li.appendChild(pp); } tl.appendChild(li); if(io) io.observe(li); });
@@ -717,7 +717,7 @@ if (EVS.EDIT) {
   EVS.editor([
     { title: "L'essentiel", lead: "Les informations principales de votre invitation.", groups: [
       { title: "Le titre", fields: [F('title1', 'Titre', 'text', { half: true }), F('title2', 'Suite du titre', 'text', { half: true }), F('tagline', 'Sous-titre'), F('hote', "Votre nom (signature, facultatif)"), F('sceau', 'Lettre du sceau', 'text', { half: true })] },
-      { title: "Date et lieu", fields: [F('debut', 'Date et heure', 'datetime', { half: true }), F('fin', 'Heure de fin (ex. 17:00)', 'text', { half: true }), F('lieu', 'Lieu'), F('adresse', "Adresse (pour l'itinéraire)"), F('table', 'Votre table')] },
+      { title: "Date et lieu", fields: [F('debut', 'Date et heure', 'datetime', { half: true }), F('fin', 'Heure de fin (ex. 17:00)', 'text', { half: true }), F('lieu', 'Lieu'), F('adresse', "Adresse (pour l'itinéraire)"), EVS.mapsLinkField(() => cfg.maps, v => { cfg.maps = v; }), F('table', 'Votre table')] },
     ] },
     { title: "Textes", lead: "Touchez une rubrique pour modifier ses textes.", groups: [
       { title: "Ouverture", fold: true, fields: [F('surprise', 'Phrase de la surprise', 'area'), F('intro', "Texte d'introduction", 'area'), F('cap2', 'Légende de la plage', 'area')] },

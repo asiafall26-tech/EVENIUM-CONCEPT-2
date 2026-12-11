@@ -41,14 +41,16 @@ export function bindSegment(audio: HTMLAudioElement, getRange: () => AudioRange)
   const onLoaded = () => {
     if (outside()) toStart();
   };
+  // The start is only accepted once the file is loaded (iPhone especially): place it again at each step
+  const LOAD_EVENTS = ["loadedmetadata", "canplay", "playing"] as const;
   audio.addEventListener("play", onPlay);
   audio.addEventListener("timeupdate", onTime);
-  audio.addEventListener("loadedmetadata", onLoaded);
+  LOAD_EVENTS.forEach((t) => audio.addEventListener(t, onLoaded));
   if (audio.readyState >= 1) onLoaded();
   return () => {
     audio.removeEventListener("play", onPlay);
     audio.removeEventListener("timeupdate", onTime);
-    audio.removeEventListener("loadedmetadata", onLoaded);
+    LOAD_EVENTS.forEach((t) => audio.removeEventListener(t, onLoaded));
   };
 }
 
