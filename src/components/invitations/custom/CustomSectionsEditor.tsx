@@ -49,7 +49,7 @@ export function CustomMusicFields({
   return (
     <div className="space-y-4">
       <AudioField
-        label="Musique d'ambiance de l'invitation"
+        label="Audio d'ambiance de l'invitation"
         value={{
           url: values[MUSIC.url] ?? "",
           title: values[MUSIC.title] ?? "",
@@ -64,8 +64,21 @@ export function CustomMusicFields({
           <AudioField
             key={f.id}
             label={f.label}
-            value={{ url: asset(values[f.id] ?? ""), title: values[`${f.id}__title`] ?? "", start: 0, end: 0 }}
-            onChange={(a) => onChange({ ...values, [f.id]: a.url, [`${f.id}__title`]: a.title })}
+            value={{
+              url: asset(values[f.id] ?? ""),
+              title: values[`${f.id}__title`] ?? "",
+              start: Number(values[`${f.id}__start`]) || 0,
+              end: Number(values[`${f.id}__end`]) || 0,
+            }}
+            onChange={(a) =>
+              onChange({
+                ...values,
+                [f.id]: a.url,
+                [`${f.id}__title`]: a.title,
+                [`${f.id}__start`]: String(a.start),
+                [`${f.id}__end`]: String(a.end),
+              })
+            }
           />
         ))}
     </div>
@@ -249,7 +262,7 @@ export default function CustomSectionsEditor({ model, fields, values, onChange, 
       demoUrl={customModelUrl(model)}
       menus={[
         ...sectionMenus.map((m) => ({ id: `s${m.section}`, label: m.label, icon: LayoutList, badge: m.fields.length, muted: hidden.includes(m.section) })),
-        ...(showMusic ? [{ id: "music", label: "Musique", icon: Music }] : []),
+        ...(showMusic ? [{ id: "music", label: "Audio", icon: Music }] : []),
       ]}
       active={active}
       onActive={setActive}
@@ -334,8 +347,8 @@ export default function CustomSectionsEditor({ model, fields, values, onChange, 
         <StudioSectionCard
           num={sectionMenus.length + 1}
           icon={Music}
-          title="Musique d'ambiance"
-          desc="Musique jouée à l'ouverture de l'invitation : banque de sons Evenium ou votre propre fichier"
+          title="Audio d'ambiance"
+          desc="Audio joué à l'ouverture de l'invitation : banque audio Evenium ou votre propre fichier"
         >
           <CustomMusicFields model={model} fields={audios} values={values} onChange={onChange} />
         </StudioSectionCard>

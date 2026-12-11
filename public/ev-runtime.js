@@ -246,9 +246,69 @@
         if (el.getAttribute("src") !== v) el.setAttribute("src", v);
       } else if (type === "bg") el.style.backgroundImage = v ? 'url("' + v + '")' : "none";
       else if (type === "audio" || type === "video") {
-        if (el.getAttribute("src") !== v) {
+        var media = el.tagName === "SOURCE" ? el.parentElement : el;
+        var cleanSrc = String(v || "").replace(/#t=[^#]*$/i, "");
+        if (type === "audio" && media) {
+          var s = Math.max(0, Number(values[id + "__start"]) || 0);
+          var e = Number(values[id + "__end"]) || 0;
+          if (!(e > s)) e = 0;
+          media.__evRange = { start: s, end: e };
+          if (!media.__evSegBound) {
+            media.__evSegBound = true;
+            var segMuted = false;
+            var targetStart = function (r) {
+              var d = isFinite(media.duration) && media.duration > 0 ? media.duration : 0;
+              return d && r.start >= d - 0.5 ? Math.max(0, d - 0.5) : r.start;
+            };
+            var restoreMute = function () {
+              if (!segMuted) return;
+              segMuted = false;
+              media.muted = false;
+            };
+            var seekStart = function (allowMute) {
+              var r = media.__evRange || { start: 0, end: 0 };
+              var st = targetStart(r);
+              if (st <= 0) { restoreMute(); return; }
+              if (allowMute && !media.muted) { segMuted = true; media.muted = true; }
+              try { media.currentTime = st; } catch (_) { }
+              if (media.currentTime >= st - 0.35) restoreMute();
+            };
+            var ensure = function () {
+              var r = media.__evRange || { start: 0, end: 0 };
+              var st = targetStart(r);
+              var cur = media.currentTime || 0;
+              if ((st > 0 && cur < st - 0.3) || (r.end > st && cur >= r.end - 0.05)) seekStart(!media.paused);
+              else restoreMute();
+            };
+            media.__evSyncSegment = ensure;
+            ["loadedmetadata", "durationchange", "loadeddata", "canplay", "canplaythrough", "progress", "play", "playing"].forEach(function (ev) {
+              media.addEventListener(ev, ensure);
+            });
+            media.addEventListener("seeked", function () {
+              var r = media.__evRange || { start: 0, end: 0 };
+              var st = targetStart(r);
+              if (st <= 0 || media.currentTime >= st - 0.35) restoreMute();
+            });
+            media.addEventListener("timeupdate", function () {
+              if (!media.paused) ensure();
+            });
+          }
+          var fragSrc = cleanSrc && !/^blob:|^data:/i.test(cleanSrc) && (s > 0 || e > s)
+            ? cleanSrc + "#t=" + s + (e > s ? "," + e : "")
+            : cleanSrc;
+          if (el.getAttribute("data-ev-clean-src") !== cleanSrc) {
+            el.setAttribute("data-ev-clean-src", cleanSrc);
+            el.setAttribute("src", fragSrc);
+            if (media.load) media.load();
+            if (media.autoplay && media.play) {
+              if (media.__evSyncSegment) media.__evSyncSegment();
+              media.play().catch(function () { });
+            }
+          } else if (media.__evSyncSegment) {
+            media.__evSyncSegment();
+          }
+        } else if (el.getAttribute("src") !== v) {
           el.setAttribute("src", v);
-          var media = el.tagName === "SOURCE" ? el.parentElement : el;
           if (media && media.load) media.load();
           if (media && media.autoplay && media.play) media.play().catch(function () { });
         }
@@ -728,43 +788,73 @@
     });
   }
 
-  /* Musique d'ambiance ajoutée dans le studio : démarre au premier toucher, bouton lecture / pause */
+  /* Audio d'ambiance ajouté dans le studio : démarre au premier toucher, bouton lecture / pause */
   var bg = null;
   var bgBtn = null;
   function music(values) {
-    var url = values && values.__music;
-    if (!url) {
+    var rawUrl = values && values.__music;
+    if (!rawUrl) {
       if (bg) bg.pause();
       if (bgBtn) bgBtn.style.display = "none";
       return;
     }
-    var start = parseFloat(values.__music_start) || 0;
+    var cleanUrl = String(rawUrl).replace(/#t=[^#]*$/i, "");
+    var start = Math.max(0, parseFloat(values.__music_start) || 0);
     var end = parseFloat(values.__music_end) || 0;
+    var fragUrl = start > 0 || end > start
+      ? cleanUrl + "#t=" + (Math.round(start * 10) / 10) + (end > start ? "," + (Math.round(end * 10) / 10) : "")
+      : cleanUrl;
+
     if (!bg) {
       bg = new Audio();
       bg.preload = "auto";
-      // Seul l'extrait choisi [début, fin] est joué, en boucle. Le début ne peut être placé qu'une fois le
-      // fichier chargé (sinon le navigateur l'ignore et le morceau part de 0:00) : on le replace à chaque étape.
       bg.loop = true;
+      var segMuted = false;
       var outside = function () {
         var s = bg.__start || 0;
-        return bg.currentTime < s - 0.3 || (bg.__end && bg.currentTime >= bg.__end);
+        return (s > 0.25 && bg.currentTime < s - 0.3) || (bg.__end && bg.currentTime >= bg.__end);
       };
-      var toStart = function () { try { bg.currentTime = bg.__start || 0; } catch (e) { } };
-      ["loadedmetadata", "canplay", "play", "playing"].forEach(function (t) {
-        bg.addEventListener(t, function () { if (outside()) toStart(); });
+      var unmuteIfReady = function () {
+        if (!segMuted) return;
+        var s = bg.__start || 0;
+        if (s <= 0.25 || bg.currentTime >= s - 0.5) {
+          segMuted = false;
+          bg.muted = false;
+        }
+      };
+      var toStart = function () {
+        var s = bg.__start || 0;
+        if (s > 0.25 && bg.currentTime < s - 0.3 && !bg.muted) {
+          segMuted = true;
+          bg.muted = true;
+        }
+        try {
+          if (bg.readyState >= 1) {
+            var target = isFinite(bg.duration) && bg.duration > 0.5 ? Math.min(s, Math.max(0, bg.duration - 0.5)) : s;
+            bg.currentTime = target;
+          }
+        } catch (e) { }
+        unmuteIfReady();
+      };
+      var enforce = function () { if (outside()) toStart(); else unmuteIfReady(); };
+      bg.__evSyncSegment = toStart;
+      ["loadedmetadata", "durationchange", "loadeddata", "canplay", "canplaythrough", "progress", "play", "playing", "seeked"].forEach(function (t) {
+        bg.addEventListener(t, enforce);
       });
       bg.addEventListener("timeupdate", function () {
-        if (!bg.paused && outside()) toStart();
+        if (!bg.paused) enforce();
       });
       var startOnce = function () {
-        if (bg.src && bg.paused && !bg.__userPaused) bg.play().then(sync).catch(function () { });
+        if (bg.src && bg.paused && !bg.__userPaused) {
+          if (bg.__evSyncSegment) bg.__evSyncSegment();
+          bg.play().then(sync).catch(function () { });
+        }
         document.removeEventListener("pointerdown", startOnce, true);
       };
       document.addEventListener("pointerdown", startOnce, true);
       bgBtn = document.createElement("button");
       bgBtn.type = "button";
-      bgBtn.setAttribute("aria-label", "Musique");
+      bgBtn.setAttribute("aria-label", "Audio");
       bgBtn.setAttribute(
         "style",
         "all:initial;position:fixed;z-index:2147483000;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;background:rgba(20,16,12,.75);color:#f5eee1;font:18px/44px system-ui;text-align:center;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.3)"
@@ -773,6 +863,7 @@
         e.stopPropagation();
         if (bg.paused) {
           bg.__userPaused = false;
+          if (bg.__evSyncSegment) bg.__evSyncSegment();
           bg.play().catch(function () { });
         } else {
           bg.__userPaused = true;
@@ -782,11 +873,14 @@
       };
       document.body.appendChild(bgBtn);
     }
+    var rangeChanged = bg.__start !== start || bg.__end !== (end > start ? end : 0);
     bg.__start = start;
     bg.__end = end > start ? end : 0;
-    if (bg.getAttribute("src") !== url) {
-      bg.src = url;
+    if (String(bg.getAttribute("src") || "").replace(/#t=[^#]*$/i, "") !== cleanUrl) {
+      bg.src = fragUrl;
       bg.load();
+    } else if (rangeChanged && bg.__evSyncSegment) {
+      bg.__evSyncSegment();
     }
     bgBtn.style.display = "block";
     sync();

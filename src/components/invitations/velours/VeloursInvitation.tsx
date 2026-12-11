@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, CalendarDays, Clock, MapPin, Music, Volume2, VolumeX } from "lucide-react";
 import s from "./velours.module.css";
 import { veloursFontVars } from "./fonts";
-import { bindSegment, cleanRange } from "@/utils/audioSegment";
+import { bindSegment, cleanRange, syncSegment, withAudioFragment } from "@/utils/audioSegment";
 import {
   formatDates,
   initial,
@@ -763,6 +763,7 @@ export default function VeloursInvitation({ content, onRsvp, preview, onBackToEd
   const audioRange = useRef(cleanRange(c.audioStart, c.audioEnd));
   useEffect(() => {
     audioRange.current = cleanRange(c.audioStart, c.audioEnd);
+    syncSegment(audioRef.current);
   }, [c.audioStart, c.audioEnd]);
   useEffect(() => {
     const el = audioRef.current;
@@ -837,7 +838,7 @@ export default function VeloursInvitation({ content, onRsvp, preview, onBackToEd
         timers.current.forEach((t) => window.clearTimeout(t));
         if (audioRef.current) {
           audioRef.current.pause();
-          audioRef.current.currentTime = 0;
+          audioRef.current.currentTime = audioRange.current.start || 0;
           setIsPlaying(false);
         }
         window.scrollTo(0, 0);
@@ -876,6 +877,7 @@ export default function VeloursInvitation({ content, onRsvp, preview, onBackToEd
   const open = () => {
     if (phase !== "closed") return;
     if (c.audioUrl && audioRef.current) {
+      syncSegment(audioRef.current);
       audioRef.current.play().then(() => setIsPlaying(true)).catch(() => {});
     }
     setPhase("opening");
@@ -892,6 +894,7 @@ export default function VeloursInvitation({ content, onRsvp, preview, onBackToEd
       audioRef.current.pause();
       setIsPlaying(false);
     } else {
+      syncSegment(audioRef.current);
       audioRef.current.play().then(() => setIsPlaying(true)).catch(() => {});
     }
   };
@@ -970,7 +973,7 @@ export default function VeloursInvitation({ content, onRsvp, preview, onBackToEd
       {c.audioUrl && (
         <audio
           ref={audioRef}
-          src={c.audioUrl}
+          src={withAudioFragment(c.audioUrl, c.audioStart, c.audioEnd)}
           loop
           preload="auto"
           onPlay={() => setIsPlaying(true)}
@@ -1010,8 +1013,8 @@ export default function VeloursInvitation({ content, onRsvp, preview, onBackToEd
           type="button"
           onClick={toggleAudio}
           className={s.musicFab}
-          title={isPlaying ? "Mettre la musique en pause" : "Jouer la musique"}
-          aria-label={isPlaying ? "Mettre la musique en pause" : "Jouer la musique"}
+          title={isPlaying ? "Mettre l'audio en pause" : "Jouer l'audio"}
+          aria-label={isPlaying ? "Mettre l'audio en pause" : "Jouer l'audio"}
         >
           <div className={`${s.musicDisc} ${isPlaying ? s.musicDiscPlaying : ""}`}>
             {isPlaying ? <Music size={16} /> : <VolumeX size={16} />}

@@ -130,7 +130,7 @@ export default function IvoireStudio({ value, onChange, onViewFullScreen, onFina
     { id: "programme" as const, label: "4. Programme de la Journée", shortLabel: "Programme", icon: Clock, badge: blocks.length, desc: "Organisation par parties et étapes horaires", muted: isHidden("programme") },
     { id: "dresscode" as const, label: "5. Dress Code & Nuances", shortLabel: "Dress Code", icon: Palette, badge: value.dressColors.length, desc: "Guide vestimentaire et palette de couleurs", muted: isHidden("dress") },
     { id: "rsvp" as const, label: "6. Confirmation & Clôture", shortLabel: "RSVP & Fin", icon: Palette, desc: "Date limite de réponse et signature finale", muted: isHidden("rsvp") },
-    ...(!isStatic ? [{ id: "music" as const, label: "7. Musique d'ambiance", shortLabel: "Musique", icon: Music, desc: "Bande sonore d'ouverture" }] : []),
+    ...(!isStatic ? [{ id: "music" as const, label: "7. Audio d'ambiance", shortLabel: "Audio", icon: Music, desc: "Bande sonore d'ouverture" }] : []),
   ];
 
   return (
@@ -400,8 +400,8 @@ export default function IvoireStudio({ value, onChange, onViewFullScreen, onFina
         <StudioSectionCard
           num={7}
           icon={Music}
-          title={isStatic ? "Section 7 : Mode Carte Statique" : "Section 7 : Musique d'Ambiance"}
-          desc={isStatic ? "Format visuel pur sans musique" : "Piste sonore jouée à l'ouverture avec découpe et gestion"}
+          title={isStatic ? "Section 7 : Mode Carte Statique" : "Section 7 : Audio d'Ambiance"}
+          desc={isStatic ? "Format visuel pur sans audio" : "Piste audio jouée à l'ouverture avec découpe et gestion"}
         >
           {isStatic ? (
             <div className="p-4 bg-amber-50/90 rounded-2xl border border-amber-200 text-xs text-amber-950 flex items-start gap-2.5">
@@ -415,8 +415,8 @@ export default function IvoireStudio({ value, onChange, onViewFullScreen, onFina
             </div>
           ) : (
             <AudioField
-              label="Musique de l'invitation"
-              emptyHint="Choisissez un morceau dans la bibliothèque Evenium ou importez le vôtre."
+              label="Audio de l'invitation"
+              emptyHint="Choisissez un audio dans la bibliothèque Evenium ou importez le vôtre."
               value={{ url: value.audioUrl ?? "", title: value.audioTitle ?? "", start: value.audioStart ?? 0, end: value.audioEnd ?? 0 }}
               onChange={(a) => onChange({ ...value, audioUrl: a.url, audioTitle: a.title, audioStart: a.start, audioEnd: a.end })}
             />

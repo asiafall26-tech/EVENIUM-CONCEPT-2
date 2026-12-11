@@ -1242,7 +1242,7 @@ if (window.EVS && EVS.EDIT) {
       type: 'list', itemLabel: 'photo', addLabel: 'une photo', get: () => S.photos, set: a => { S.photos = a; },
       summary: (it, i) => it.cap || 'Photo ' + (i + 1), newItem: () => ({ src: '', cap: '' }),
       fields: [{ key: 'src', type: 'media', kind: 'image', label: 'Photo' }, { key: 'cap', label: 'Légende' }] }] }] },
-    { title: 'Musique', lead: 'Choisissez un morceau et la partie jouée en boucle.', groups: [{ title: '', fields: [{ type: 'music', get: () => S.music || {}, set: m => { S.music = m; if (typeof applyMusic === 'function') applyMusic(); } }] }] },
+    { title: 'Audio', lead: 'Choisissez un audio et la partie jouée en boucle.', groups: [{ title: '', fields: [{ type: 'music', get: () => S.music || {}, set: m => { S.music = m; if (typeof applyMusic === 'function') applyMusic(); } }] }] },
     { title: 'Réponses', lead: 'Les réponses arrivent dans votre espace ; elles peuvent aussi être envoyées sur WhatsApp.', groups: [{ title: '', fields: [
       F('rsvpWa', 'Numéro WhatsApp qui reçoit les réponses', 'tel', { placeholder: '+221 77 123 45 67' }), F('rsvpDate', 'Répondre avant le', 'date') ] }] },
   ], { onChange: refresh });

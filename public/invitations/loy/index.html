@@ -902,16 +902,29 @@ deck.addEventListener("submit", ev => {
 });
 function toast(t){ const el = $("#toast"); el.textContent = fr(t); el.classList.add("show"); clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove("show"), 2400); }
 
-/* ===================== musique ===================== */
+/* ===================== audio ===================== */
 const music = $("#music"), musicBtn = $("#musicBtn");
 EVS.segment(music, () => ({ start: CONFIG.musicStart, end: CONFIG.musicEnd }));
 let musicUrl = "", musicStarted = false;
-function setMusicUI(){ const on = !music.paused; musicBtn.classList.toggle("playing", on); musicBtn.setAttribute("aria-label", on ? "Mettre la musique en pause" : "Lire la musique"); musicBtn.hidden = !musicUrl; renderMusicEd(); }
+function setMusicUI(){ const on = !music.paused; musicBtn.classList.toggle("playing", on); musicBtn.setAttribute("aria-label", on ? "Mettre l'audio en pause" : "Lire l'audio"); musicBtn.hidden = !musicUrl; renderMusicEd(); }
 function fade(to, ms){ const from = music.volume, t0 = performance.now(); (function st(t){ const k = Math.min(1,(t-t0)/ms); music.volume = Math.max(0, Math.min(1, from + (to-from)*k)); if (k < 1) requestAnimationFrame(st); })(t0); }
-function startMusicOnce(){ if (musicStarted || !musicUrl || !opened || body.classList.contains("edit")) return; musicStarted = true; music.volume = 0; music.play().then(() => fade(+CONFIG.musicVol || .6, 2400)).catch(() => { musicStarted = false; }); }
-function setMusic(url){ musicUrl = url || ""; musicStarted = false; music.pause(); if (musicUrl) music.src = musicUrl; else music.removeAttribute("src"); music.load(); setMusicUI(); }
+function startMusicOnce(){ if (musicStarted || !musicUrl || !opened || body.classList.contains("edit")) return; musicStarted = true; if (music.__evSyncSegment) music.__evSyncSegment(); music.volume = 0; music.play().then(() => fade(+CONFIG.musicVol || .6, 2400)).catch(() => { musicStarted = false; }); }
+function setMusic(url){
+  const clean = String(url || "").replace(/#t=[^#]*$/i, "");
+  const s = Math.max(0, Number(CONFIG.musicStart) || 0);
+  const e = Number(CONFIG.musicEnd) || 0;
+  const frag = clean && !/^blob:|^data:/i.test(clean) && (s > 0 || e > s) ? clean + "#t=" + s + (e > s ? "," + e : "") : clean;
+  if (clean === musicUrl){
+    if (clean && music.__evSyncSegment) music.__evSyncSegment();
+    setMusicUI();
+    return;
+  }
+  musicUrl = clean; musicStarted = false; music.pause();
+  if (musicUrl) music.src = frag; else music.removeAttribute("src");
+  music.load(); setMusicUI();
+}
 music.addEventListener("play", setMusicUI); music.addEventListener("pause", setMusicUI);
-musicBtn.addEventListener("click", ev => { ev.stopPropagation(); musicStarted = true; if (music.paused){ music.volume = +CONFIG.musicVol || .6; music.play().catch(()=>{}); } else music.pause(); });
+musicBtn.addEventListener("click", ev => { ev.stopPropagation(); musicStarted = true; if (music.paused){ if (music.__evSyncSegment) music.__evSyncSegment(); music.volume = +CONFIG.musicVol || .6; music.play().catch(()=>{}); } else music.pause(); });
 document.addEventListener("visibilitychange", () => { if (document.hidden && !music.paused){ music.pause(); music.dataset.r = "1"; } else if (!document.hidden && music.dataset.r){ delete music.dataset.r; music.play().catch(()=>{}); } });
 
 /* ===================== PERSONNALISER ===================== */
@@ -972,7 +985,7 @@ function buildEditor(){
     ${CONFIG.dress.colors.length < 8 ? `<button type="button" class="add" data-act="cadd">+ Ajouter une couleur</button>` : ""}
     ${field("dress.text","Consigne","area")}`, isOpen("dress"));
   h += group("prog","Programme", field("progTitle","Titre"), isOpen("prog"));
-  h += group("mus","Musique", `<p class="ehint">Elle démarre au premier geste de l'invité, puis se contrôle avec le disque en haut à gauche.</p><div id="edMusic"></div>`, isOpen("mus"));
+  h += group("mus","Audio", `<p class="ehint">L'audio démarre au premier geste de l'invité, puis se contrôle avec le disque en haut à gauche.</p><div id="edMusic"></div>`, isOpen("mus"));
   h += group("rsvp","Réponses", field("rsvp.deadline","Date limite","date")+`<label class="ef"><span>Pays de l'indicatif WhatsApp</span><select data-p="rsvp.country" data-ph="1">${dialOptions()}</select></label>`+field("rsvp.phone","Numéro WhatsApp qui reçoit les réponses","tel",'data-ph="1" inputmode="tel"')+`<p class="ehint" id="edPhone"></p>`+field("rsvp.maxGuests","Personnes max par moment","number",'min="1" max="20"'), isOpen("rsvp"));
   h += group("fin","Page finale", field("countdownLabel","Texte du compte à rebours")+field("closing.quote","Citation","area")+field("closing.ref","Référence"), isOpen("fin"));
   h += `<button type="button" class="reset" data-act="reset">Revenir au modèle d'origine</button>`;
@@ -1123,7 +1136,7 @@ if (EVS.EDIT) {
       { type: "media", kind: "video", label: "Vidéo de la demande", poster: () => CONFIG.story.custom ? "" : CONFIG.story.poster,
         get: () => CONFIG.story.video, set: url => { if (!url) { CONFIG.story.custom = false; CONFIG.story.video = DEFAULT_CONFIG.story.video; CONFIG.story.poster = DEFAULT_CONFIG.story.poster; } else { CONFIG.story.custom = true; CONFIG.story.video = url; CONFIG.story.poster = ""; } } },
     ] }] },
-    { title: "Musique", lead: "Choisissez un morceau et la partie jouée en boucle.", groups: [{ title: "", fields: [{ type: "music",
+    { title: "Audio", lead: "Choisissez un audio et la partie jouée en boucle.", groups: [{ title: "", fields: [{ type: "music",
       get: () => ({ url: CONFIG.musicUrl, name: CONFIG.musicName, start: CONFIG.musicStart, end: CONFIG.musicEnd }),
       set: m => { CONFIG.musicUrl = m.url || ""; CONFIG.musicName = m.name || ""; CONFIG.musicStart = +m.start || 0; CONFIG.musicEnd = +m.end || 0; setMusic(CONFIG.musicUrl); } }] }] },
     { title: "Réponses", lead: "Les réponses arrivent dans votre espace ; elles peuvent aussi être envoyées sur WhatsApp.", scroll: "#rsvp", groups: [{ title: "", fields: [

@@ -733,7 +733,7 @@ body.pre .fab{opacity:0;pointer-events:none}
         summary: function(x){ return [x.time, x.label].filter(Boolean).join(" · "); }, newItem: function(){ return { time: "21:00", label: "Nouveau moment" }; },
         fields: [{ key: "time", type: "time", label: "Heure", half: true }, { key: "label", label: "Moment", half: true }] }] }] },
       { title: "Photos & vidéos", lead: "Remplacez les vidéos par les vôtres.", groups: [{ title: "", fields: MEDIA.fields() }] },
-      { title: "Musique", lead: "Par défaut, une boîte à musique. Choisissez un morceau pour la remplacer.", groups: [{ title: "", fields: [{ type: "music", get: function(){ return D.music; }, set: function(x){ D.music = x; } }] }] },
+      { title: "Audio", lead: "Par défaut, une boîte à musique. Choisissez un audio pour la remplacer.", groups: [{ title: "", fields: [{ type: "music", get: function(){ return D.music; }, set: function(x){ D.music = x; } }] }] },
       { title: "Réponses", lead: "La réponse arrive dans votre espace ; elle peut aussi vous être envoyée sur WhatsApp.", groups: [{ title: "", fields: [F("tel", "Votre numéro WhatsApp", "tel", { placeholder: "+221 77 123 45 67" })] }] },
     ], { onChange: onChange });
   }

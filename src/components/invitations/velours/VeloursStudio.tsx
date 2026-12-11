@@ -10,6 +10,7 @@ import { isRealMapsLink, type VeloursContent } from "./content";
 import { uploadMedia } from "@/utils/uploadMedia";
 import { AudioPickerModal } from "@/components/media/AudioPickerModal";
 import { AudioTrimmer } from "@/components/media/AudioTrimmer";
+import { bindSegment, cleanRange, syncSegment, withAudioFragment } from "@/utils/audioSegment";
 
 interface Props {
   value: VeloursContent;
@@ -189,11 +190,26 @@ export function AudioField({
   emptyHint?: string;
 }) {
   const audioPlayerRef = useRef<HTMLAudioElement>(null);
+  const rangeRef = useRef(cleanRange(value.start, value.end));
   const fileRef = useRef<HTMLInputElement>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+
+  useEffect(() => {
+    rangeRef.current = cleanRange(value.start, value.end);
+    syncSegment(audioPlayerRef.current);
+  }, [value.start, value.end]);
+
+  useEffect(() => {
+    const el = audioPlayerRef.current;
+    if (!el || !value.url) return;
+    return bindSegment(el, () => rangeRef.current, {
+      loop: false,
+      onSegmentEnd: () => setIsPlaying(false),
+    });
+  }, [value.url]);
 
   // A bank song comes with its suggested excerpt; an imported file starts with the whole track
   const pick = (url: string, songTitle: string, start = 0, end = 0) => {
@@ -215,14 +231,24 @@ export function AudioField({
   };
 
   const togglePlay = () => {
-    if (!audioPlayerRef.current) return;
+    const el = audioPlayerRef.current;
+    if (!el) return;
     if (isPlaying) {
-      audioPlayerRef.current.pause();
+      el.pause();
       setIsPlaying(false);
     } else {
-      audioPlayerRef.current.currentTime = value.start;
-      audioPlayerRef.current.play().catch(() => {});
-      setIsPlaying(true);
+      syncSegment(el);
+      try {
+        el.currentTime = rangeRef.current.start;
+      } catch {
+        // bindSegment will seek once ready
+      }
+      el.play()
+        .then(() => {
+          syncSegment(el);
+          setIsPlaying(true);
+        })
+        .catch(() => setIsPlaying(false));
     }
   };
 
@@ -242,16 +268,16 @@ export function AudioField({
             <div className="flex-1 min-w-0">
               {value.url ? (
                 <div>
-                  <p className="text-xs sm:text-sm font-bold text-gray-900 truncate" title={value.title || "Musique d'ouverture sélectionnée"}>
-                    {value.title || "Musique d'ouverture sélectionnée"}
+                  <p className="text-xs sm:text-sm font-bold text-gray-900 truncate" title={value.title || "Audio d'ouverture sélectionné"}>
+                    {value.title || "Audio d'ouverture sélectionné"}
                   </p>
                   <p className="text-[11px] text-green-700 font-medium flex items-center gap-1 mt-0.5">
-                    <CheckCircle size={12} className="shrink-0" /> Prête pour l&apos;ouverture
+                    <CheckCircle size={12} className="shrink-0" /> Prêt pour l&apos;ouverture
                   </p>
                 </div>
               ) : (
                 <div>
-                  <p className="text-xs sm:text-sm font-medium text-gray-700">Aucune musique ajoutée</p>
+                  <p className="text-xs sm:text-sm font-medium text-gray-700">Aucun audio ajouté</p>
                   <p className="text-[11px] text-gray-400 truncate">{emptyHint}</p>
                 </div>
               )}
@@ -277,7 +303,7 @@ export function AudioField({
               className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#5c0f21] hover:bg-[#7a1a2e] text-white text-xs font-semibold transition-colors shadow-2xs"
             >
               <Music size={14} />
-              <span>{value.url ? "Changer" : "Choisir une musique"}</span>
+              <span>{value.url ? "Changer" : "Choisir un audio"}</span>
             </button>
           </div>
         </div>
@@ -296,7 +322,7 @@ export function AudioField({
 
         {value.url && (
           <div className="flex items-center justify-between pt-1 border-t border-gray-200/60">
-            <audio ref={audioPlayerRef} src={value.url} onEnded={() => setIsPlaying(false)} className="hidden" />
+            <audio ref={audioPlayerRef} src={withAudioFragment(value.url, value.start, value.end)} preload="auto" onEnded={() => setIsPlaying(false)} className="hidden" />
             <span className="text-[11px] text-gray-500">Se lance automatiquement à l&apos;ouverture</span>
             <button
               type="button"
@@ -307,7 +333,7 @@ export function AudioField({
               }}
               className="text-xs text-red-600 hover:underline font-medium"
             >
-              Retirer le morceau
+              Retirer l&apos;audio
             </button>
           </div>
         )}
@@ -354,7 +380,7 @@ export default function VeloursStudio({ value, onChange, onViewFullScreen, onFin
     { id: "details" as const, label: "4. Date, Lieux & Accès", shortLabel: "Lieux & Date", icon: MapPin, desc: "Date, horaires, adresse et carte interactive", muted: isHidden("details") },
     { id: "programme" as const, label: "5. Programme du Jour J", shortLabel: "Programme", icon: Clock, badge: value.programme.length, desc: "Déroulé heure par heure et photo du programme", muted: isHidden("programme") },
     { id: "rsvp" as const, label: "6. Confirmation (RSVP)", shortLabel: "RSVP & Fin", icon: Quote, desc: "Consignes de réponse, date limite et mot de fin", muted: isHidden("rsvp") },
-    ...(!isStatic ? [{ id: "media" as const, label: "7. Musique d'ambiance", shortLabel: "Musique", icon: Music, desc: "Bande sonore d'ouverture" }] : []),
+    ...(!isStatic ? [{ id: "media" as const, label: "7. Audio d'ambiance", shortLabel: "Audio", icon: Music, desc: "Bande sonore d'ouverture" }] : []),
   ];
 
   return (
@@ -586,8 +612,8 @@ export default function VeloursStudio({ value, onChange, onViewFullScreen, onFin
         <StudioSectionCard
           num={7}
           icon={Music}
-          title={isStatic ? "Section 7 : Mode Carte Statique" : "Section 7 : Musique d'Ambiance"}
-          desc={isStatic ? "Format visuel pur sans musique" : "Piste sonore lancée à l'ouverture avec découpe et volume"}
+          title={isStatic ? "Section 7 : Mode Carte Statique" : "Section 7 : Audio d'Ambiance"}
+          desc={isStatic ? "Format visuel pur sans audio" : "Piste audio lancée à l'ouverture avec découpe et volume"}
         >
           {isStatic ? (
             <div className="p-4 bg-amber-50/90 rounded-2xl border border-amber-200 text-xs text-amber-950 flex items-start gap-2.5">
@@ -601,7 +627,7 @@ export default function VeloursStudio({ value, onChange, onViewFullScreen, onFin
             </div>
           ) : (
             <AudioField
-              label="Musique d'ouverture (Fichier audio MP3/WAV)"
+              label="Audio d'ouverture (Fichier audio MP3/WAV)"
               value={{ url: value.audioUrl ?? "", title: value.audioTitle ?? "", start: value.audioStart ?? 0, end: value.audioEnd ?? 0 }}
               onChange={(a) => onChange({ ...value, audioUrl: a.url, audioTitle: a.title, audioStart: a.start, audioEnd: a.end })}
             />

@@ -6,7 +6,7 @@ import { Modal } from "@/components/ui/Modal";
 import { AudioTrimmer } from "@/components/media/AudioTrimmer";
 import { uploadMedia } from "@/utils/uploadMedia";
 import { isVideoFile, videoToMp3 } from "@/utils/videoToMp3";
-import { formatTime } from "@/utils/audioSegment";
+import { bindSegment, cleanRange, formatTime, syncSegment, withAudioFragment } from "@/utils/audioSegment";
 import { createTrack, deleteTrack, getAllTracks, reorderTracks, updateTrack } from "@/app/actions/musicLibrary";
 import { ALL_EVENTS, MUSIC_CATEGORIES, joinTrackEvents, trackEvents, type LibraryTrack } from "@/data/musicLibrary";
 
@@ -71,7 +71,10 @@ export default function AdminSoundBankPage() {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch: state is only set once the request resolves
     load();
-    return () => audioRef.current?.pause();
+    return () => {
+      audioRef.current?.pause();
+      unbindRef.current?.();
+    };
   }, []);
 
   const visible = useMemo(() => {
@@ -117,24 +120,35 @@ export default function AdminSoundBankPage() {
   };
 
   /* ---------- Playback ---------- */
+  const unbindRef = useRef<(() => void) | null>(null);
+  const stopAudio = () => {
+    audioRef.current?.pause();
+    unbindRef.current?.();
+    unbindRef.current = null;
+    setPlayingId(null);
+  };
   const togglePlay = (t: LibraryTrack) => {
     if (playingId === t.id) {
-      audioRef.current?.pause();
-      setPlayingId(null);
+      stopAudio();
       return;
     }
-    audioRef.current?.pause();
-    const a = new Audio(t.audio_url);
-    a.currentTime = t.excerpt_start || 0;
-    a.ontimeupdate = () => {
-      if (t.excerpt_end > t.excerpt_start && a.currentTime >= t.excerpt_end) {
-        a.pause();
-        setPlayingId(null);
-      }
-    };
-    a.onended = () => setPlayingId(null);
+    stopAudio();
+    const range = cleanRange(t.excerpt_start, t.excerpt_end);
+    const a = new Audio(withAudioFragment(t.audio_url, range.start, range.end));
+    a.preload = "auto";
+    unbindRef.current = bindSegment(a, () => range, {
+      loop: false,
+      onSegmentEnd: () => stopAudio(),
+    });
+    a.onended = () => stopAudio();
     audioRef.current = a;
-    a.play().then(() => setPlayingId(t.id)).catch(() => setPlayingId(null));
+    syncSegment(a);
+    a.play()
+      .then(() => {
+        syncSegment(a);
+        setPlayingId(t.id);
+      })
+      .catch(() => setPlayingId(null));
   };
 
   /* ---------- Edits ---------- */
@@ -187,7 +201,7 @@ export default function AdminSoundBankPage() {
             Banque de sons <Music size={24} className="text-[#b8924a]" />
           </h1>
           <p className="text-gray-500 text-sm">
-            Les morceaux proposés aux clients pour la musique de leur invitation · {activeCount} visible{activeCount > 1 ? "s" : ""} sur {tracks.length}
+            Les audios proposés aux clients pour leur invitation · {activeCount} visible{activeCount > 1 ? "s" : ""} sur {tracks.length}
           </p>
         </div>
         <button

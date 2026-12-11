@@ -732,7 +732,7 @@ if (EVS.EDIT) {
       fields: [{ key: 'time', type: 'time', label: 'Heure', half: true }, { key: 'title', label: 'Titre', half: true }, { key: 'text', label: 'Description', type: 'area' }] },
       lines('programme', l => { const p = l.split('|').map(x => x.trim()); return { time: p[0] || '', title: p[1] || '', text: p[2] || '' }; }, x => [x.time, x.title, x.text].join(' | ')))] }] },
     { title: "Photos & vidéos", lead: "Remplacez les photos et les vidéos par les vôtres.", groups: [{ title: '', fields: MEDIA.fields() }] },
-    { title: "Musique", lead: "Choisissez un morceau et la partie jouée en boucle.", groups: [{ title: '', fields: [{ type: 'music', get: () => cfg.music, set: x => { cfg.music = x; } }] }] },
+    { title: "Audio", lead: "Choisissez un audio et la partie jouée en boucle.", groups: [{ title: '', fields: [{ type: 'music', get: () => cfg.music, set: x => { cfg.music = x; } }] }] },
     { title: "Réponses", lead: "Les réponses arrivent dans votre espace ; elles peuvent aussi être envoyées sur WhatsApp.", groups: [{ title: '', fields: [
       F('rsvpAvant', 'Répondre avant le', 'date'), F('whatsapp', 'Numéro WhatsApp qui reçoit les réponses', 'tel', { placeholder: '+221 77 123 45 67' }),
       Object.assign({ type: 'list', label: "Autres dates proposées si l'invité n'est pas libre", itemLabel: 'date', addLabel: 'une date', summary: x => x.d, newItem: () => ({ d: '' }), fields: [{ key: 'd', type: 'date', label: 'Date' }] },

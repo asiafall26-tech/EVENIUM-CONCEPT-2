@@ -797,23 +797,39 @@ function holdLoop(){
 }
 /* Musique : lancée en silence au moment où le doigt se pose (geste de l'invité), puis le son monte à l'ouverture */
 const music = $('#music'), musicBtn = $('#musicBtn');
-/* Musique choisie (banque Evenium ou son importé) et partie du morceau jouée en boucle */
-function applyMusic(){ const m = S.music || {}; if (m.url){ if (music.getAttribute('src') !== m.url) music.src = m.url; } else music.removeAttribute('src'); }
+/* Audio choisi (banque Evenium ou son importé) et partie jouée en boucle */
+function applyMusic(){
+  const m = S.music || {};
+  const clean = String(m.url || '').replace(/#t=[^#]*$/i, '');
+  const s = Math.max(0, Number(m.start) || 0);
+  const e = Number(m.end) || 0;
+  const frag = clean && (s > 0 || e > s) ? clean + '#t=' + s + (e > s ? ',' + e : '') : clean;
+  if (clean){
+    if (music.dataset.evSrc !== clean){ music.dataset.evSrc = clean; music.src = frag; }
+    else if (music.__evSyncSegment) music.__evSyncSegment();
+  } else {
+    delete music.dataset.evSrc;
+    music.pause();
+    music.removeAttribute('src');
+  }
+}
 applyMusic(); EVS.segment(music, () => S.music || {});
 let soundOn = true;
 function armMusic(){
-  if (!music.paused) return;
+  if (!music.paused || !music.getAttribute('src')) return;
+  if (music.__evSyncSegment) music.__evSyncSegment();
   music.muted = true;
   const m = music.play(); if (m && m.catch) m.catch(() => {});
 }
 function fadeIn(){
+  if (music.__evSyncSegment) music.__evSyncSegment();
   music.muted = false;
   try { music.volume = 0; const t0 = performance.now(); (function step(t){ const k = Math.min(1,(t-t0)/1500); music.volume = .8*k; if (k<1) requestAnimationFrame(step); })(t0); } catch(_) {}
 }
-function setMusicUI(on){ soundOn = on; musicBtn.classList.toggle('playing', on); musicBtn.setAttribute('aria-label', on ? 'Couper la musique' : 'Remettre la musique'); }
+function setMusicUI(on){ soundOn = on; musicBtn.classList.toggle('playing', on); musicBtn.setAttribute('aria-label', on ? "Couper l'audio" : "Remettre l'audio"); }
 musicBtn.addEventListener('click', () => {
   if (soundOn){ music.pause(); setMusicUI(false); }
-  else { setMusicUI(true); music.muted = false; music.volume = .8; music.play().catch(() => setMusicUI(false)); }
+  else { setMusicUI(true); if (music.__evSyncSegment) music.__evSyncSegment(); music.muted = false; music.volume = .8; music.play().catch(() => setMusicUI(false)); }
 });
 function startHold(e){
   if (opened) return;
@@ -826,7 +842,7 @@ function startHold(e){
 function endHold(){
   if (opened || !orb.classList.contains('holding')) return;
   orb.classList.remove('holding'); cancelAnimationFrame(holdRaf);
-  if (!opened){ music.pause(); try { music.currentTime = 0; } catch(_) {} }
+  if (!opened){ music.pause(); try { music.currentTime = Math.max(0, Number((S.music || {}).start) || 0); } catch(_) {} }
   const quick = performance.now() - holdStart < 450;
   holdHint.textContent = quick ? 'Gardez le doigt appuyé un petit instant' : 'Presque… recommencez';
   holdHint.classList.add('nudge');
@@ -850,7 +866,8 @@ function openNow(){
   if (opened) return; opened = true;
   cancelAnimationFrame(holdRaf); setRing(1); buzz([40,60,80]);
   musicBtn.hidden = !(S.music && S.music.url); setMusicUI(true);
-  try { music.currentTime = 0; } catch(_) {}   // le morceau commence bien à 1 min 15
+  try { music.currentTime = Math.max(0, Number((S.music || {}).start) || 0); } catch(_) {}
+  if (music.__evSyncSegment) music.__evSyncSegment();
   if (music.paused){ music.muted = false; music.volume = .8; music.play().catch(() => setMusicUI(false)); } else fadeIn();
   burstMode = true; warp = 1;
   intro.classList.add('burst');
@@ -1204,7 +1221,7 @@ if (window.EVS && EVS.EDIT) {
       type: 'list', itemLabel: 'photo', addLabel: 'une photo', get: () => S.photos, set: a => { S.photos = a; },
       summary: (it, i) => it.cap || 'Photo ' + (i + 1), newItem: () => ({ src: '', cap: '' }),
       fields: [{ key: 'src', type: 'media', kind: 'image', label: 'Photo' }, { key: 'cap', label: 'Légende' }] }] }] },
-    { title: 'Musique', lead: 'Choisissez un morceau et la partie jouée en boucle.', groups: [{ title: '', fields: [{ type: 'music', get: () => S.music || {}, set: m => { S.music = m; if (typeof applyMusic === 'function') applyMusic(); } }] }] },
+    { title: 'Audio', lead: 'Choisissez un audio et la partie jouée en boucle.', groups: [{ title: '', fields: [{ type: 'music', get: () => S.music || {}, set: m => { S.music = m; if (typeof applyMusic === 'function') applyMusic(); } }] }] },
     { title: 'Réponses', lead: 'Les réponses arrivent dans votre espace ; elles peuvent aussi être envoyées sur WhatsApp.', groups: [{ title: '', fields: [
       F('rsvpWa', 'Numéro WhatsApp qui reçoit les réponses', 'tel', { placeholder: '+221 77 123 45 67' }), F('rsvpDate', 'Répondre avant le', 'date') ] }] },
   ], { onChange: refresh });

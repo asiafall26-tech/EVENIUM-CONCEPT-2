@@ -1339,9 +1339,9 @@ function buildEditor() {
       b.appendChild(textField("Rôle / Lien avec la mariée", "contactRole"));
       b.appendChild(textField("Téléphone WhatsApp", "contactTel"));
     }],
-    ["07", "MUSIQUE", b => {
-      b.appendChild(textField("Lien / Fichier audio musique", "musique"));
-      b.appendChild(el("p", { class: "ed-sub" }, "Entrez l'URL d'un fichier audio (MP3, WAV) pour jouer une mélodie d'ambiance à l'ouverture."));
+    ["07", "AUDIO", b => {
+      b.appendChild(textField("Lien / Fichier audio", "musique"));
+      b.appendChild(el("p", { class: "ed-sub" }, "Entrez l'URL d'un fichier audio (MP3, WAV) pour jouer un audio d'ambiance à l'ouverture."));
     }]
   ];
 

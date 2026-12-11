@@ -909,7 +909,7 @@
               .concat(L.flag ? [{ key: L.flag.key, type: "toggle", label: L.flag.label }] : []) }] };
         })) },
         { title: "Photos & vidéos", lead: "Remplacez les photos et la vidéo par les vôtres.", groups: [{ title: "", fields: mediaFields }].concat(dataGroups("photos")) },
-        { title: "Musique", lead: "Choisissez un morceau et la partie jouée en boucle.", groups: [{ title: "", fields: [{ type: "music", get: function () { return state.music; }, set: function (m) { state.music = m; } }] }] },
+        { title: "Audio", lead: "Choisissez un audio et la partie jouée en boucle.", groups: [{ title: "", fields: [{ type: "music", get: function () { return state.music; }, set: function (m) { state.music = m; } }] }] },
       ], { onChange: onChange });
     }
     if (opts.rsvp) {
@@ -937,17 +937,78 @@
   /** Nom saisi dans « L'essentiel » (setupStatic, option names) */
   function nameOf(label, fallback) { return (state && state.names && state.names[label]) || fallback; }
 
-  /* ---------- musique : banque Evenium ou son importé, partie du morceau choisie ---------- */
+  /* ---------- audio : banque Evenium ou son importé, partie de l'audio choisie ---------- */
   var fmtT = function (sec) { sec = Math.max(0, Math.round(Number(sec) || 0)); return Math.floor(sec / 60) + ":" + pad(sec % 60); };
-  /** Lit seulement l'extrait [start, end] (en secondes, end 0 = jusqu'à la fin), en boucle */
+  function cleanAudioUrl(u) { return String(u || "").replace(/#t=[^#]*$/i, ""); }
+  function mediaFragUrl(u, st, en) {
+    var base = cleanAudioUrl(u);
+    if (!base) return "";
+    st = Math.max(0, Number(st) || 0);
+    en = Number(en) || 0;
+    if (st <= 0 && !(en > 0)) return base;
+    return base + "#t=" + (Math.round(st * 10) / 10) + (en > st ? "," + (Math.round(en * 10) / 10) : "");
+  }
+  /** Lit seulement l'extrait [start, end] (en secondes, end 0 = jusqu'à la fin), en boucle, sans jamais démarrer à 0:00 */
   function segment(audio, get) {
     audio.loop = true;
-    var range = function () { var m = get() || {}; var st = Math.max(0, Number(m.start) || 0), en = Number(m.end) || 0; return { st: st, en: en > st ? en : 0 }; };
-    var outside = function () { var r = range(); return audio.currentTime < r.st - 0.3 || (r.en && audio.currentTime >= r.en); };
-    var back = function () { try { audio.currentTime = range().st; } catch (e) { } };
-    // Le début n'est accepté qu'une fois le fichier chargé (iPhone surtout) : on le replace à chaque étape
-    ["loadedmetadata", "canplay", "play", "playing"].forEach(function (t) { audio.addEventListener(t, function () { if (outside()) back(); }); });
-    audio.addEventListener("timeupdate", function () { if (!audio.paused && outside()) back(); });
+    var segMuted = false;
+    var range = function () {
+      var m = get() || {};
+      var st = Math.max(0, Number(m.start) || 0);
+      var en = Number(m.end) || 0;
+      if (isFinite(audio.duration) && audio.duration > 1 && st >= audio.duration) {
+        st = Math.max(0, audio.duration - 1);
+      }
+      return { st: st, en: en > st ? en : 0 };
+    };
+    var outside = function () {
+      var r = range();
+      return (r.st > 0.25 && audio.currentTime < r.st - 0.3) || (r.en > r.st && audio.currentTime >= r.en);
+    };
+    var unmuteIfReady = function () {
+      if (!segMuted) return;
+      var r = range();
+      if (r.st <= 0.25 || audio.currentTime >= r.st - 0.5) {
+        segMuted = false;
+        audio.muted = false;
+      }
+    };
+    var seekToStart = function () {
+      var r = range();
+      if (r.st <= 0 && !r.en) {
+        unmuteIfReady();
+        return;
+      }
+      // Évite toute fuite sonore à 0:00 le temps que Safari/Chrome se positionne sur r.st
+      if (r.st > 0.25 && audio.currentTime < r.st - 0.3 && !audio.muted) {
+        segMuted = true;
+        audio.muted = true;
+      }
+      try {
+        if (audio.readyState >= 1) {
+          var target = r.st;
+          if (isFinite(audio.duration) && audio.duration > 0.5) {
+            target = Math.min(target, Math.max(0, audio.duration - 0.5));
+          }
+          audio.currentTime = target;
+        }
+      } catch (e) { }
+      unmuteIfReady();
+    };
+    var enforce = function () {
+      if (outside()) seekToStart();
+      else unmuteIfReady();
+    };
+    audio.__evSyncSegment = function () {
+      seekToStart();
+    };
+    ["loadedmetadata", "durationchange", "loadeddata", "canplay", "canplaythrough", "progress", "play", "playing", "seeked"].forEach(function (t) {
+      audio.addEventListener(t, enforce);
+    });
+    audio.addEventListener("timeupdate", function () {
+      if (!audio.paused) enforce();
+    });
+    if (audio.readyState >= 1) enforce();
   }
   var library = null;
   function loadLibrary() {
@@ -982,6 +1043,13 @@
     ".evs-head.on{display:block}" +
     ".evs-ptimes{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11.5px;color:rgba(251,243,228,.7);font-variant-numeric:tabular-nums}" +
     ".evs-ptimes strong{color:#f5dfaa;font-weight:700}" +
+    ".evs-pctrl{display:grid;grid-template-columns:1fr 1fr;gap:8px}" +
+    ".evs-pbox{display:flex;align-items:center;justify-content:space-between;gap:4px;background:rgba(255,248,235,.07);border:1px solid rgba(255,248,235,.14);border-radius:10px;padding:6px 8px;font-size:12px}" +
+    ".evs-pbox>span{color:rgba(251,243,228,.72);font-weight:600}" +
+    ".evs-pbox .nudge{display:inline-flex;align-items:center;gap:4px}" +
+    ".evs-pbox button{width:26px;height:26px;border-radius:7px;border:1px solid rgba(255,248,235,.22);background:rgba(255,248,235,.1);color:#fbf3e4;font-weight:700;font-size:14px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}" +
+    ".evs-pbox button:active{background:#c9a04e;color:#170f09}" +
+    ".evs-pbox strong{min-width:36px;text-align:center;color:#f5dfaa;font-variant-numeric:tabular-nums;font-size:12.5px}" +
     /* Banque de sons lisible sur tous les écrans (bouton Choisir toujours visible) */
     ".evs-music .lib{display:grid;gap:6px;max-height:310px;overflow-y:auto;overflow-x:hidden;border:1px solid #E5D9CC;border-radius:14px;padding:10px;background:#fff;min-width:0;max-width:100%}" +
     ".evs-music .lib input{width:100%;min-width:0;border:1px solid #DCCFC3;border-radius:10px;padding:9px 12px;font-size:15px}" +
@@ -1012,14 +1080,15 @@
     return out;
   }
   /**
-   * Bloc « Musique » monté dans container :
-   * Banque de sons + import direct + lecteur d'onde sonore ajustable (poignées Début/Fin + glissement de l'extrait).
+   * Bloc « Audio » monté dans container :
+   * Banque de sons + import direct + lecteur d'onde sonore ajustable (poignées Début/Fin, boutons -1s/+1s, glissement).
    */
   function musicEditor(container, get, set) {
     musicCss();
     var preview = new Audio();
-    preview.preload = "metadata";
-    segment(preview, get);
+    preview.preload = "auto";
+    var previewRange = null;
+    segment(preview, function () { return previewRange || get() || {}; });
     var duration = 0, showLib = false, query = "", previewing = null, dragging = null, rafHead = null;
     var cur = function () { return get() || {}; };
     function totalSec() {
@@ -1039,10 +1108,21 @@
       head.classList.add("on");
       rafHead = requestAnimationFrame(updateHead);
     }
-    preview.addEventListener("loadedmetadata", function () {
-      duration = isFinite(preview.duration) ? preview.duration : 0;
-      render();
-    });
+    function syncDurationDisplay() {
+      if (!isFinite(preview.duration) || preview.duration <= 0) return;
+      duration = preview.duration;
+      if (dragging) return;
+      var m = cur();
+      if (!m.url) return;
+      var tot = totalSec();
+      var st = Math.max(0, Number(m.start) || 0);
+      var en = Number(m.end) || 0;
+      paintWave(st, en, tot);
+      var totEl = container.querySelector(".evs-tot");
+      if (totEl) totEl.textContent = fmtT(duration);
+    }
+    preview.addEventListener("loadedmetadata", syncDurationDisplay);
+    preview.addEventListener("durationchange", syncDurationDisplay);
     preview.addEventListener("play", function () {
       if (rafHead) cancelAnimationFrame(rafHead);
       rafHead = requestAnimationFrame(updateHead);
@@ -1059,12 +1139,13 @@
     }
     function setSrc() {
       var m = cur();
-      if (m.url && preview.getAttribute("src") !== m.url) {
+      var clean = cleanAudioUrl(m.url);
+      if (clean && cleanAudioUrl(preview.getAttribute("src")) !== clean) {
         duration = 0;
-        preview.src = m.url;
+        preview.src = mediaFragUrl(clean, m.start, m.end);
         preview.load();
       }
-      if (!m.url) {
+      if (!clean) {
         preview.pause();
         preview.removeAttribute("src");
       }
@@ -1088,8 +1169,26 @@
         var spanSec = Math.max(1, Math.round(effEnd - st));
         badge.textContent = fmtT(st) + " – " + (en ? fmtT(effEnd) : "fin") + " · " + spanSec + " s";
       }
-      var tm = container.querySelector(".evs-trange");
-      if (tm) tm.innerHTML = "Début <strong>" + fmtT(st) + "</strong> · Fin <strong>" + (en ? fmtT(effEnd) : "fin") + "</strong>";
+      var stVal = container.querySelector(".evs-stval");
+      if (stVal) stVal.textContent = fmtT(st);
+      var enVal = container.querySelector(".evs-enval");
+      if (enVal) enVal.textContent = en ? fmtT(effEnd) : "fin";
+    }
+    function commitRange(st, en) {
+      var m = cur();
+      if (!m.url) return;
+      var tot = totalSec();
+      var minSpan = Math.min(5, Math.max(2, Math.round(tot * 0.05)));
+      st = Math.max(0, Math.min(Math.round(st), Math.max(0, Math.round(tot - minSpan))));
+      if (en > 0) {
+        en = Math.max(st + minSpan, Math.min(Math.round(tot), Math.round(en)));
+        if (duration && en >= duration - 1) en = 0;
+      } else {
+        en = 0;
+      }
+      set({ url: cleanAudioUrl(m.url), name: m.name, start: st, end: en });
+      paintWave(st, en, tot);
+      if (preview.__evSyncSegment && !previewing) preview.__evSyncSegment();
     }
     function render() {
       var m = cur(), h = '<div class="evs-music">';
@@ -1111,7 +1210,7 @@
           '<div class="evs-phead">' +
             '<button type="button" class="evs-pplay" data-a="play" aria-label="Lire ou mettre en pause">' + (!preview.paused && !previewing ? "❚❚" : "▶") + '</button>' +
             '<div class="evs-pmeta">' +
-              '<span class="evs-ptitle">♪ ' + esc(m.name || "Ma musique") + '</span>' +
+              '<span class="evs-ptitle">♪ ' + esc(m.name || "Mon audio") + '</span>' +
               '<span class="evs-pbadge">' + fmtT(st) + ' – ' + (en ? fmtT(effEnd) : "fin") + ' · ' + spanSec + ' s</span>' +
             '</div>' +
           '</div>' +
@@ -1125,30 +1224,42 @@
           '</div>' +
           '<div class="evs-ptimes">' +
             '<span>0:00</span>' +
-            '<span class="evs-trange">Début <strong>' + fmtT(st) + '</strong> · Fin <strong>' + (en ? fmtT(effEnd) : "fin") + '</strong></span>' +
-            '<span>' + (duration ? fmtT(duration) : fmtT(tot)) + '</span>' +
+            '<span class="evs-tot">' + (duration ? fmtT(duration) : fmtT(tot)) + '</span>' +
+          '</div>' +
+          '<div class="evs-pctrl">' +
+            '<div class="evs-pbox"><span>Début</span><div class="nudge">' +
+              '<button type="button" data-a="st-" aria-label="Reculer le début">−</button>' +
+              '<strong class="evs-stval">' + fmtT(st) + '</strong>' +
+              '<button type="button" data-a="st+" aria-label="Avancer le début">+</button>' +
+            '</div></div>' +
+            '<div class="evs-pbox"><span>Fin</span><div class="nudge">' +
+              '<button type="button" data-a="en-" aria-label="Reculer la fin">−</button>' +
+              '<strong class="evs-enval">' + (en ? fmtT(effEnd) : "fin") + '</strong>' +
+              '<button type="button" data-a="en+" aria-label="Avancer la fin">+</button>' +
+            '</div></div>' +
           '</div>' +
         '</div>' +
-        '<p class="hint">Glissez les poignées dorées ou la zone centrale pour choisir l\'extrait joué en boucle.</p>' +
+        '<p class="hint">Glissez les poignées dorées ou utilisez − / + pour choisir exactement la seconde de départ de votre audio.</p>' +
         '<div class="row">' +
-          '<button type="button" class="eb2 primary" data-a="lib">' + (showLib ? "Fermer la banque" : "Changer de son") + '</button>' +
-          '<button type="button" class="eb2" data-a="up">Importer un son</button>' +
+          '<button type="button" class="eb2 primary" data-a="lib">' + (showLib ? "Fermer la banque" : "Changer d'audio") + '</button>' +
+          '<button type="button" class="eb2" data-a="up">Importer un audio</button>' +
+          (st > 0 || en > 0 ? '<button type="button" class="eb2" data-a="whole">Tout l\'audio</button>' : '') +
           '<button type="button" class="eb2 danger" data-a="del">Retirer</button>' +
         '</div>';
       } else {
-        h += '<p class="hint">Ajoutez une musique : choisissez un morceau dans la banque ou importez le vôtre, puis découpez l\'extrait voulu.</p><div class="row">' +
+        h += '<p class="hint">Ajoutez un audio : choisissez un son dans la banque ou importez le vôtre, puis découpez l\'extrait voulu.</p><div class="row">' +
           '<button type="button" class="eb2 primary" data-a="lib">Banque de sons Evenium</button>' +
-          '<button type="button" class="eb2" data-a="up">Importer un son</button></div>';
+          '<button type="button" class="eb2" data-a="up">Importer un audio</button></div>';
       }
       if (showLib) {
-        h += '<div class="lib"><input type="search" placeholder="Rechercher un morceau…" data-q value="' + esc(query) + '">';
+        h += '<div class="lib"><input type="search" placeholder="Rechercher un audio…" data-q value="' + esc(query) + '">';
         if (!library) h += '<p class="hint">Chargement…</p>';
         else {
           var q = query.trim().toLowerCase();
           var list = library.filter(function (t) { return !q || t.title.toLowerCase().indexOf(q) >= 0; });
-          if (!list.length) h += '<p class="hint">Aucun morceau trouvé.</p>';
+          if (!list.length) h += '<p class="hint">Aucun audio trouvé.</p>';
           list.slice(0, 60).forEach(function (t) {
-            var isCur = m.url && m.url === t.url;
+            var isCur = m.url && cleanAudioUrl(m.url) === cleanAudioUrl(t.url);
             h += '<div class="tr' + (isCur ? " active" : "") + '">' +
               '<button type="button" class="eb2 tplay" data-t="' + esc(t.id) + '" data-a="try" aria-label="Écouter">' + (previewing === t.id ? "■" : "▶") + '</button>' +
               '<span class="tname" data-t="' + esc(t.id) + '" data-a="pick" title="' + esc(t.title) + '">' + esc(t.title) + '</span>' +
@@ -1163,11 +1274,61 @@
     }
     var trackOf = function (id) { return (library || []).filter(function (t) { return t.id === id; })[0]; };
 
-    // Glisser les poignées Début / Fin ou déplacer toute la fenêtre sur la forme d'onde
+    // Glisser les poignées Début / Fin ou déplacer toute la fenêtre sur la forme d'onde (écouté sur window pour ne jamais rater le relâchement)
+    function onWinMove(e) {
+      if (!dragging) return;
+      e.preventDefault();
+      var d = dragging;
+      var ratio = Math.max(0, Math.min(1, (e.clientX - d.rect.left) / d.rect.width));
+      var secAt = Math.round(ratio * d.tot);
+      var minSpan = Math.min(5, Math.max(2, Math.round(d.tot * 0.05)));
+      var st = d.st0, en = d.en0;
+      if (d.mode === "start") {
+        st = Math.max(0, Math.min(secAt, en - minSpan));
+      } else if (d.mode === "end") {
+        en = Math.max(st + minSpan, Math.min(d.tot, secAt));
+      } else {
+        var deltaSec = Math.round(((e.clientX - d.startX) / d.rect.width) * d.tot);
+        var span = d.en0 - d.st0;
+        st = Math.max(0, Math.min(d.tot - span, d.st0 + deltaSec));
+        en = st + span;
+      }
+      d.st = st;
+      d.en = duration && en >= duration - 1 ? 0 : en;
+      paintWave(d.st, d.en, d.tot);
+    }
+    function endDrag() {
+      if (!dragging) return;
+      var d = dragging;
+      dragging = null;
+      window.removeEventListener("pointermove", onWinMove);
+      window.removeEventListener("pointerup", endDrag);
+      window.removeEventListener("pointercancel", endDrag);
+      commitRange(d.st, d.en);
+      if (!preview.paused && !previewing) {
+        try { preview.currentTime = d.st; } catch (x) { }
+      }
+    }
     container.addEventListener("pointerdown", function (e) {
       var dragEl = e.target.closest && e.target.closest("[data-drag]");
       var wave = container.querySelector("[data-wave]");
-      if (!dragEl || !wave) return;
+      if (!wave) return;
+      // Clic direct sur la barre d'onde (hors poignées) : déplace la poignée la plus proche
+      if (!dragEl) {
+        if (e.target.closest && e.target.closest("[data-wave]")) {
+          var r0 = wave.getBoundingClientRect();
+          if (!r0.width) return;
+          var m0 = cur();
+          var tot0 = totalSec();
+          var clickSec = Math.round(Math.max(0, Math.min(1, (e.clientX - r0.left) / r0.width)) * tot0);
+          var curSt = Math.max(0, Number(m0.start) || 0);
+          var curEn = Number(m0.end) > curSt ? Math.min(Number(m0.end), tot0) : tot0;
+          if (Math.abs(clickSec - curSt) <= Math.abs(clickSec - curEn)) commitRange(clickSec, Number(m0.end) || 0);
+          else commitRange(curSt, clickSec);
+          if (!preview.paused && !previewing && preview.__evSyncSegment) preview.__evSyncSegment();
+        }
+        return;
+      }
       e.preventDefault();
       e.stopPropagation();
       var mode = dragEl.getAttribute("data-drag");
@@ -1188,54 +1349,38 @@
         en: Number(m.end) || 0,
       };
       try { dragEl.setPointerCapture(e.pointerId); } catch (x) { }
+      window.addEventListener("pointermove", onWinMove, { passive: false });
+      window.addEventListener("pointerup", endDrag);
+      window.addEventListener("pointercancel", endDrag);
     });
-    container.addEventListener("pointermove", function (e) {
-      if (!dragging) return;
-      e.preventDefault();
-      var d = dragging;
-      var ratio = Math.max(0, Math.min(1, (e.clientX - d.rect.left) / d.rect.width));
-      var secAt = Math.round(ratio * d.tot);
-      var minSpan = Math.min(5, Math.max(2, Math.round(d.tot * 0.05)));
-      var st = d.st0, en = d.en0;
-      if (d.mode === "start") {
-        st = Math.max(0, Math.min(secAt, en - minSpan));
-      } else if (d.mode === "end") {
-        en = Math.max(st + minSpan, Math.min(d.tot, secAt));
-      } else {
-        var deltaSec = Math.round(((e.clientX - d.startX) / d.rect.width) * d.tot);
-        var span = d.en0 - d.st0;
-        st = Math.max(0, Math.min(d.tot - span, d.st0 + deltaSec));
-        en = st + span;
-      }
-      d.st = st;
-      // « Jusqu'à la fin » seulement si la durée réelle est connue (sur iPhone elle ne l'est qu'après lecture :
-      // sans ça, la poignée au bord d'une frise de 30 s faisait jouer tout le morceau)
-      d.en = duration && en >= duration - 1 ? 0 : en;
-      paintWave(d.st, d.en, d.tot);
-    });
-    function endDrag() {
-      if (!dragging) return;
-      var d = dragging;
-      dragging = null;
-      var m = cur();
-      set({ url: m.url, name: m.name, start: d.st, end: d.en });
-      if (!preview.paused && !previewing) {
-        try { preview.currentTime = d.st; } catch (x) { }
-      }
-    }
-    container.addEventListener("pointerup", endDrag);
-    container.addEventListener("pointercancel", endDrag);
 
     container.addEventListener("click", function (e) {
       var b = e.target.closest && e.target.closest("[data-a]");
       if (!b) return;
       e.preventDefault();
       var a = b.getAttribute("data-a"), m = cur();
+      if (a === "st-" || a === "st+" || a === "en-" || a === "en+") {
+        var tot = totalSec();
+        var st = Math.max(0, Number(m.start) || 0);
+        var en = Number(m.end) > st ? Math.min(Number(m.end), tot) : tot;
+        if (a === "st-") commitRange(st - 1, Number(m.end) || 0);
+        else if (a === "st+") commitRange(st + 1, Number(m.end) || 0);
+        else if (a === "en-") commitRange(st, en - 1);
+        else if (a === "en+") commitRange(st, en + 1);
+        if (!preview.paused && !previewing && preview.__evSyncSegment) preview.__evSyncSegment();
+        return;
+      }
+      if (a === "whole") {
+        commitRange(0, 0);
+        render();
+        return;
+      }
       if (a === "play") {
         previewing = null;
+        previewRange = null;
         setSrc();
         if (preview.paused) {
-          try { preview.currentTime = Number(m.start) || 0; } catch (x) { }
+          if (preview.__evSyncSegment) preview.__evSyncSegment();
           preview.play().catch(function () { });
         } else {
           preview.pause();
@@ -1243,24 +1388,27 @@
         setTimeout(updatePlayBtn, 50);
         return;
       }
-      if (a === "del") { preview.pause(); set({ url: "", name: "", start: 0, end: 0 }); setSrc(); render(); return; }
+      if (a === "del") { preview.pause(); previewRange = null; set({ url: "", name: "", start: 0, end: 0 }); setSrc(); render(); return; }
       if (a === "lib") { showLib = !showLib; render(); loadLibrary().then(render); return; }
       if (a === "up") {
         pickFile("audio/*,.mp3,.m4a,.wav,.aac,.ogg,.flac", "audio").then(function (url) {
-          set({ url: url, name: lastUploadedName || "Ma musique", start: 0, end: 0 });
+          set({ url: cleanAudioUrl(url), name: lastUploadedName || "Mon audio", start: 0, end: 0 });
           showLib = false;
           setSrc();
           render();
-          toast("Musique ajoutée");
+          toast("Audio ajouté");
         }, function () { });
         return;
       }
       var t = trackOf(b.getAttribute("data-t"));
       if (!t) return;
       if (a === "try") {
-        if (previewing === t.id) { preview.pause(); previewing = null; render(); return; }
-        previewing = t.id; preview.src = t.url; preview.load();
-        preview.addEventListener("loadedmetadata", function once() { preview.removeEventListener("loadedmetadata", once); try { preview.currentTime = t.start || 0; } catch (x) { } }, { once: true });
+        if (previewing === t.id) { preview.pause(); previewing = null; previewRange = null; render(); return; }
+        previewing = t.id;
+        previewRange = { start: t.start || 0, end: t.end || 0 };
+        preview.src = mediaFragUrl(t.url, t.start, t.end);
+        preview.load();
+        if (preview.__evSyncSegment) preview.__evSyncSegment();
         preview.play().catch(function () { });
         render();
         return;
@@ -1268,11 +1416,12 @@
       if (a === "pick") {
         preview.pause();
         previewing = null;
-        set({ url: t.url, name: t.title, start: t.start || 0, end: t.end || 0 });
+        previewRange = null;
+        set({ url: cleanAudioUrl(t.url), name: t.title, start: t.start || 0, end: t.end || 0 });
         showLib = false;
         setSrc();
         render();
-        toast("Morceau sélectionné — ajustez l'extrait ci-dessus");
+        toast("Audio sélectionné — ajustez l'extrait ci-dessus");
       }
     });
     container.addEventListener("input", function (e) {
@@ -1289,7 +1438,7 @@
     render();
   }
   /**
-   * Musique côté invité : démarre au premier geste, joue l'extrait choisi en boucle ; petit bouton pour couper.
+   * Audio côté invité : démarre au premier geste, joue l'extrait choisi en boucle ; petit bouton pour couper.
    * audio : élément existant du modèle (sinon créé). Ne joue rien pendant l'édition.
    */
   function musicPlayer(get, audio) {
@@ -1298,16 +1447,17 @@
     musicCss();
     audio = audio || document.body.appendChild(document.createElement("audio"));
     audio.preload = "auto";
-    audio.src = m.url;
+    audio.src = mediaFragUrl(m.url, m.start, m.end);
     segment(audio, get);
     var btn = document.createElement("button");
-    btn.type = "button"; btn.className = "evs-mbtn"; btn.setAttribute("aria-label", "Couper la musique"); btn.textContent = "♪";
+    btn.type = "button"; btn.className = "evs-mbtn"; btn.setAttribute("aria-label", "Couper l'audio"); btn.textContent = "♪";
     document.body.appendChild(btn);
     var started = false, muted = false;
     var start = function () {
       if (started || muted) return;
       started = true;
       audio.volume = 0.8;
+      if (audio.__evSyncSegment) audio.__evSyncSegment();
       audio.play().then(function () { btn.classList.add("show"); }).catch(function () { started = false; });
     };
     ["pointerdown", "touchstart", "keydown", "click"].forEach(function (t) { window.addEventListener(t, start, { passive: true }); });
@@ -1315,9 +1465,13 @@
       e.stopPropagation();
       muted = !muted;
       btn.classList.toggle("off", muted);
-      if (muted) audio.pause(); else audio.play().catch(function () { });
+      if (muted) audio.pause();
+      else {
+        if (audio.__evSyncSegment) audio.__evSyncSegment();
+        audio.play().catch(function () { });
+      }
     });
-    document.addEventListener("visibilitychange", function () { if (document.hidden) audio.pause(); else if (started && !muted) audio.play().catch(function () { }); });
+    document.addEventListener("visibilitychange", function () { if (document.hidden) audio.pause(); else if (started && !muted) { if (audio.__evSyncSegment) audio.__evSyncSegment(); audio.play().catch(function () { }); } });
     return audio;
   }
 

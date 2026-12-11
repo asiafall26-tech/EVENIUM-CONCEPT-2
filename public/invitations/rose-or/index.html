@@ -1702,10 +1702,18 @@
       if (fp) $('footerPhoto').src = fp;
       document.querySelector('.band').style.marginTop = fp ? '' : '0';
 
-      /* musique */
+      /* audio */
       const music = safeSrc(c.music);
-      if (!music) { amb.pause(); amb.removeAttribute('src'); $('sound').style.display = 'none' }
-      else { $('sound').style.display = ''; if (amb.dataset.src !== music) { const playing = !amb.paused; amb.dataset.src = music; amb.src = music; if (playing) amb.play().catch(() => { }) } }
+      const cleanMusic = String(music || '').replace(/#t=[^#]*$/i, '');
+      const mStart = Math.max(0, +c.musicStart || 0);
+      const mEnd = +c.musicEnd > mStart ? +c.musicEnd : 0;
+      const musicFrag = cleanMusic && (mStart > 0 || mEnd > mStart) ? cleanMusic + '#t=' + mStart + (mEnd > mStart ? ',' + mEnd : '') : cleanMusic;
+      if (!cleanMusic) { amb.pause(); amb.removeAttribute('src'); delete amb.dataset.src; $('sound').style.display = 'none' }
+      else {
+        $('sound').style.display = '';
+        if (amb.dataset.src !== cleanMusic) { const playing = !amb.paused; amb.dataset.src = cleanMusic; amb.src = musicFrag; if (playing) { ambSync(); amb.play().catch(() => { }) } }
+        else { ambSync(); }
+      }
 
       tick();
       observeReveals();
@@ -1715,12 +1723,23 @@
     /* ===== Ouverture de l'enveloppe + vidéo ===== */
     amb.volume = .6;
     /* seul l'extrait choisi dans l'éditeur est joué, en boucle (musicEnd 0 = jusqu'à la fin) */
+    let ambSegMuted = false;
     function ambRange() { const s = Math.max(0, +C.musicStart || 0), e = +C.musicEnd || 0; return { start: s, end: e > s ? e : 0 } }
-    function ambOutside() { const r = ambRange(); return amb.currentTime < r.start - 0.3 || (r.end > r.start && amb.currentTime >= r.end) }
-    function ambToStart() { try { amb.currentTime = ambRange().start } catch (_) { } }
-    amb.addEventListener('play', () => { if (ambOutside()) ambToStart() });
-    amb.addEventListener('timeupdate', () => { if (!amb.paused && ambOutside()) ambToStart() });
-    ['loadedmetadata', 'canplay', 'playing'].forEach(t => amb.addEventListener(t, () => { if (ambOutside()) ambToStart() }));
+    function ambTargetStart(r) { const d = isFinite(amb.duration) && amb.duration > 0 ? amb.duration : 0; return d && r.start >= d - 0.5 ? Math.max(0, d - 0.5) : r.start }
+    function ambRestoreMute() { if (!ambSegMuted) return; ambSegMuted = false; amb.muted = false }
+    function ambOutside() { const r = ambRange(), s = ambTargetStart(r), cur = amb.currentTime || 0; return (s > 0 && cur < s - 0.3) || (r.end > s && cur >= r.end - 0.05) }
+    function ambToStart(allowMute) {
+      const r = ambRange(), s = ambTargetStart(r);
+      if (s <= 0) { ambRestoreMute(); return }
+      if (allowMute && !amb.muted) { ambSegMuted = true; amb.muted = true }
+      try { amb.currentTime = s } catch (_) { }
+      if (amb.currentTime >= s - 0.35) ambRestoreMute();
+    }
+    function ambSync() { if (ambOutside()) ambToStart(!amb.paused); else ambRestoreMute() }
+    amb.addEventListener('play', () => { if (ambOutside()) ambToStart(true) });
+    amb.addEventListener('seeked', () => { const r = ambRange(), s = ambTargetStart(r); if (s <= 0 || amb.currentTime >= s - 0.35) ambRestoreMute() });
+    amb.addEventListener('timeupdate', () => { if (!amb.paused) ambSync() });
+    ['loadedmetadata', 'durationchange', 'loadeddata', 'canplay', 'canplaythrough', 'progress', 'playing'].forEach(t => amb.addEventListener(t, ambSync));
     let muted = false;
     function setSoundIcon() { $('waves').style.display = muted ? 'none' : ''; $('mute').style.display = muted ? '' : 'none' }
     function openEnvelope(silent) {
@@ -1728,7 +1747,7 @@
       env.classList.add('open');
       vid.currentTime = 0; vid.play().catch(() => { });
       if (silent === true) { muted = true; setSoundIcon() }
-      else if (amb.getAttribute('src')) amb.play().catch(() => { muted = true; setSoundIcon() });
+      else if (amb.getAttribute('src')) { ambSync(); amb.play().catch(() => { muted = true; setSoundIcon() }); }
       setTimeout(() => { document.body.classList.remove('locked'); document.body.classList.add('opened') }, 500);
       setTimeout(() => document.body.classList.add('titles'), 900);   // titres juste après l'ouverture
       setTimeout(() => env.classList.add('gone'), 1700);
@@ -1739,7 +1758,7 @@
       document.body.classList.remove('locked'); document.body.classList.add('opened', 'titles');
     }
     function replayEnvelope() {
-      amb.pause(); amb.currentTime = 0; vid.pause();
+      amb.pause(); try { amb.currentTime = ambRange().start || 0 } catch (_) { } vid.pause();
       window.scrollTo(0, 0);
       env.classList.remove('open', 'gone');
       document.body.classList.remove('opened', 'titles'); document.body.classList.add('locked');
@@ -1749,7 +1768,7 @@
     env.addEventListener('click', openEnvelope);
     $('sound').addEventListener('click', () => {
       muted = !muted; setSoundIcon();
-      if (muted) amb.pause(); else amb.play().catch(() => { });
+      if (muted) amb.pause(); else { ambSync(); amb.play().catch(() => { }); }
     });
 
     /* ===== Compte à rebours ===== */

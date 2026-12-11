@@ -934,7 +934,7 @@ function buildEditor(){
     ${CONFIG.dress.colors.length < 8 ? `<button type="button" class="add" data-act="cadd">+ Ajouter une couleur</button>` : ""}
     ${field("dress.text","Consigne","area")}`, isOpen("dress"));
   h += group("prog","Programme", field("progTitle","Titre"), isOpen("prog"));
-  h += group("mus","Musique", `<p class="ehint">Elle démarre au premier geste de l'invité, puis se contrôle avec le disque en haut à gauche.</p><div id="edMusic"></div>`, isOpen("mus"));
+  h += group("mus","Audio", `<p class="ehint">L'audio démarre au premier geste de l'invité, puis se contrôle avec le disque en haut à gauche.</p><div id="edMusic"></div>`, isOpen("mus"));
   h += group("rsvp","Réponses", field("rsvp.deadline","Date limite","date")+`<label class="ef"><span>Pays de l'indicatif WhatsApp</span><select data-p="rsvp.country" data-ph="1">${dialOptions()}</select></label>`+field("rsvp.phone","Numéro WhatsApp qui reçoit les réponses","tel",'data-ph="1" inputmode="tel"')+`<p class="ehint" id="edPhone"></p>`+field("rsvp.maxGuests","Personnes max par moment","number",'min="1" max="20"'), isOpen("rsvp"));
   h += group("fin","Page finale", field("countdownLabel","Texte du compte à rebours")+field("closing.quote","Citation","area")+field("closing.ref","Référence"), isOpen("fin"));
   h += `<button type="button" class="reset" data-act="reset">Revenir au modèle d'origine</button>`;

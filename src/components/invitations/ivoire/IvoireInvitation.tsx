@@ -486,7 +486,7 @@ export default function IvoireInvitation({ content, onRsvp, preview, onBackToEdi
         </div>
       )}
       {music !== "hidden" && (
-        <button className={s.music} onClick={toggleMusic} aria-label={music === "on" ? "Couper la musique" : "Activer la musique"}>
+        <button className={s.music} onClick={toggleMusic} aria-label={music === "on" ? "Couper l'audio" : "Activer l'audio"}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
             <path d="M4 9v6h4l5 4V5L8 9H4z" />
             {music === "on" ? <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /> : <path d="M17 9l5 6M22 9l-5 6" />}

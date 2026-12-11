@@ -632,7 +632,7 @@ export default function SceauInvitation({ content, onRsvp, preview, onBackToEdit
         <button
           className={s.sound}
           onClick={toggleMusic}
-          aria-label={music === "on" ? "Couper la musique" : "Activer la musique"}
+          aria-label={music === "on" ? "Couper l'audio" : "Activer l'audio"}
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
             <path d="M4 9v6h4l5 4V5L8 9H4z" />

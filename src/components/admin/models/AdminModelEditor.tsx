@@ -18,7 +18,7 @@ const TABS: { id: Tab; label: string; icon: typeof PenLine }[] = [
   { id: "contenu", label: "Contenu", icon: PenLine },
   { id: "message", label: "Message chic", icon: Mail },
   { id: "style", label: "Style & polices", icon: Palette },
-  { id: "musique", label: "Musique", icon: Music },
+  { id: "musique", label: "Audio", icon: Music },
 ];
 
 interface Props {
@@ -352,7 +352,7 @@ export default function AdminModelEditor({
             <div className="h-full overflow-y-auto overscroll-contain p-4 sm:p-6 lg:p-8 space-y-5 max-w-3xl mx-auto">
               <div className="bg-white rounded-2xl border border-gray-200/80 p-4 sm:p-5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="font-serif text-xl text-gray-900">Musique de l&apos;invitation</h3>
+                  <h3 className="font-serif text-xl text-gray-900">Audio de l&apos;invitation</h3>
                   <button
                     type="button"
                     onClick={() => {
@@ -366,10 +366,10 @@ export default function AdminModelEditor({
                   </button>
                 </div>
                 <p className="text-xs text-gray-500">
-                  « Choisir une musique » ouvre la banque de sons Evenium. Écoutez, choisissez, puis ajustez le passage joué avec la barre de découpe.
+                  « Choisir un audio » ouvre la banque audio Evenium. Écoutez, choisissez, puis ajustez le passage joué avec la barre de découpe.
                 </p>
                 <AudioField
-                  label="Morceau joué à l'ouverture"
+                  label="Audio joué à l'ouverture"
                   value={{ url: draft[a.url] ?? "", title: draft[a.title] ?? "", start: draft[a.start] ?? 0, end: draft[a.end] ?? 0 }}
                   onChange={(v) => update({ ...draft, [a.url]: v.url, [a.title]: v.title, [a.start]: v.start, [a.end]: v.end })}
                 />

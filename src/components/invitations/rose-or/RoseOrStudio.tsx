@@ -106,7 +106,7 @@ export default function RoseOrStudio({ value, onChange, onViewFullScreen, onFina
     { id: "programme", label: "5. Déroulé du Jour J", shortLabel: "Le Déroulé", icon: Clock, badge: programme.length, desc: "Programme heure par heure de la journée", muted: isHidden("programme") },
     { id: "venue", label: "6. Lieu & Accès", shortLabel: "Lieu & Maps", icon: MapPin, desc: "Salle, adresse, horaires et carte interactive", muted: isHidden("details") },
     { id: "rsvp", label: "7. Confirmation & RSVP", shortLabel: "RSVP & Fin", icon: Sparkles, desc: "Date limite de confirmation, message et signature", muted: isHidden("rsvp") },
-    ...(!isStatic ? [{ id: "music" as const, label: "8. Musique d'ambiance", shortLabel: "Musique", icon: Music, desc: "Piste sonore d'ouverture" }] : []),
+    ...(!isStatic ? [{ id: "music" as const, label: "8. Audio d'ambiance", shortLabel: "Audio", icon: Music, desc: "Piste audio d'ouverture" }] : []),
   ];
 
   return (
@@ -384,8 +384,8 @@ export default function RoseOrStudio({ value, onChange, onViewFullScreen, onFina
         <StudioSectionCard
           num={8}
           icon={Music}
-          title={isStatic ? "Section 8 : Mode Carte Statique" : "Section 8 : Musique d'Ambiance"}
-          desc={isStatic ? "Format visuel pur sans musique" : "Piste sonore jouée à l'ouverture de l'invitation"}
+          title={isStatic ? "Section 8 : Mode Carte Statique" : "Section 8 : Audio d'Ambiance"}
+          desc={isStatic ? "Format visuel pur sans audio" : "Piste audio jouée à l'ouverture de l'invitation"}
         >
           {isStatic ? (
             <div className="p-4 bg-amber-50/90 rounded-2xl border border-amber-200 text-xs text-amber-950 flex items-start gap-2.5">
@@ -399,7 +399,7 @@ export default function RoseOrStudio({ value, onChange, onViewFullScreen, onFina
             </div>
           ) : (
             <AudioField
-              label="Musique d'ambiance de l'invitation"
+              label="Audio d'ambiance de l'invitation"
               value={{ url: value.music, title: value.musicTitle, start: value.musicStart ?? 0, end: value.musicEnd ?? 0 }}
               onChange={(a) => onChange({ ...value, music: a.url, musicTitle: a.title, musicStart: a.start, musicEnd: a.end })}
             />

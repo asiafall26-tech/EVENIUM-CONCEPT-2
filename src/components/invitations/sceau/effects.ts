@@ -1,4 +1,4 @@
-import { bindSegment, cleanRange, type AudioRange } from "@/utils/audioSegment";
+import { bindSegment, cleanRange, stripAudioFragment, syncSegment, withAudioFragment, type AudioRange } from "@/utils/audioSegment";
 // Imperative visual/audio effects of the "Sceau d'Or" model (canvas + Web Audio), kept out of React.
 
 export function rng(seed: number) {
@@ -423,7 +423,10 @@ export function createSoundtrack(): Soundtrack {
   let playing = false;
 
   const play = () => {
-    if (audio) audio.play().catch(() => {});
+    if (audio) {
+      syncSegment(audio);
+      audio.play().catch(() => {});
+    }
   };
   const pause = () => {
     audio?.pause();
@@ -439,15 +442,22 @@ export function createSoundtrack(): Soundtrack {
       pause();
     },
     setTrack(nextUrl = "", start, end) {
+      const cleanNext = stripAudioFragment(nextUrl);
+      const prevRange = range;
       range = cleanRange(start, end);
-      if (nextUrl === url) return;
+      if (cleanNext === url) {
+        if (audio && (prevRange.start !== range.start || prevRange.end !== range.end)) {
+          syncSegment(audio);
+        }
+        return;
+      }
       pause();
       unbind?.();
       unbind = null;
       audio = null;
-      url = nextUrl;
+      url = cleanNext;
       if (url) {
-        audio = new Audio(url);
+        audio = new Audio(withAudioFragment(url, range.start, range.end));
         audio.preload = "auto";
         audio.volume = 0.7;
         unbind = bindSegment(audio, () => range);

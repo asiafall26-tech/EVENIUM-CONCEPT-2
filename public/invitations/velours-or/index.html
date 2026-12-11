@@ -737,7 +737,7 @@ body.editing .music{left:auto;right:16px;bottom:16px}
   // Champs de l'éditeur : [section, [[id, libellé, élément, type]]]  type : t = texte long, l = texte animé lettre à lettre
   const FIELDS=[
     ['Couple',[['@hero'],['kicker',"Phrase d'introduction",()=>$('heroKicker'),'l'],['n1','Prénom 1',()=>qa('.h-name')[0]],['n2','Prénom 2',()=>qa('.h-name')[1]],['intro',"Phrase d'invitation",()=>$('heroText'),'lt']]],
-    ['Musique',[['@audio']]],
+    ['Audio',[['@audio']]],
     ['Date',[['@date'],['revLead','Texte au-dessus de la médaille',()=>$('reveal').querySelector('.lead'),'t']]],
     ['Programme',[['@prog']]],
     ['Dress code',[['theme','Style vestimentaire',()=>qa('.theme')[0]],['@dress'],['@colors'],['avoid','Mention',()=>qa('.avoid')[0],'t']]],
@@ -939,9 +939,11 @@ body.editing .music{left:auto;right:16px;bottom:16px}
     const tx=(mode,fn)=>open().then(db=>new Promise((ok,ko)=>{const t=db.transaction('files',mode),q=fn(t.objectStore('files'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>ko(t.error)}));
     return{get:k=>tx('readonly',s=>s.get(k)),set:(k,v)=>tx('readwrite',s=>s.put(v,k)),del:k=>tx('readwrite',s=>s.delete(k))}})();
   function showMusic(on){mb.hidden=!on}
-  function setState(){const p=!bgm.paused;mb.classList.toggle('playing',p);mb.setAttribute('aria-pressed',p);mb.setAttribute('aria-label',p?'Musique : pause':'Musique : lecture')}
+  function setState(){const p=!bgm.paused;mb.classList.toggle('playing',p);mb.setAttribute('aria-pressed',p);mb.setAttribute('aria-label',p?'Audio : pause':'Audio : lecture')}
   bgm.addEventListener('play',setState);bgm.addEventListener('pause',setState);
-  function playMusic(){if(!bgm.src)return;if(!started){started=true;try{bgm.currentTime=D.audioStart||0}catch(e){}}bgm.play().catch(()=>{})}
+  function syncBgmStart(){const s=Math.max(0,+D.audioStart||0);if(s>0&&(bgm.currentTime||0)<s-0.3){try{bgm.currentTime=s}catch(e){}}}
+  ['loadedmetadata','durationchange','loadeddata','canplay','playing','timeupdate'].forEach(ev=>bgm.addEventListener(ev,()=>{if(ev==='timeupdate'&&bgm.paused)return;syncBgmStart()}));
+  function playMusic(){if(!bgm.src)return;if(!started){started=true;syncBgmStart()}bgm.play().then(syncBgmStart).catch(()=>{})}
   function pauseMusic(){bgm.pause()}
   async function setAudio(file,name){
     if(bgm.src){URL.revokeObjectURL(bgm.src);bgm.removeAttribute('src');bgm.load()}
@@ -1035,11 +1037,11 @@ body.editing .music{left:auto;right:16px;bottom:16px}
       bgm.addEventListener('play',()=>test.textContent='❚❚ Pause');bgm.addEventListener('pause',()=>test.textContent='▶ Écouter depuis le début choisi');
       (function tick(){if(dur&&!bgm.paused){head.style.left=(bgm.currentTime/dur*100)+'%';head.hidden=false}else head.hidden=true;requestAnimationFrame(tick)})();
       addEventListener('resize',draw);
-      body.append(h('div',{class:'ed-f'},h('span',{},'Musique de fond'),name,
-        h('div',{class:'row'},fileBtn2('Ajouter une musique','audio/*',async f=>{if(f.size>15e6){toast('Fichier trop lourd : 15 Mo maximum');return}await setAudio(f,f.name);toast('Musique ajoutée')}),
+      body.append(h('div',{class:'ed-f'},h('span',{},'Audio de fond'),name,
+        h('div',{class:'row'},fileBtn2('Ajouter un audio','audio/*',async f=>{if(f.size>15e6){toast('Fichier trop lourd : 15 Mo maximum');return}await setAudio(f,f.name);toast('Audio ajouté')}),
           h('button',{type:'button',class:'pbtn danger',onclick:async()=>{pauseMusic();await setAudio(null)}},'Retirer'))),
         box,
-        h('p',{class:'ed-sub'},"Touchez ou faites glisser sur l'onde pour choisir le début. La musique démarre à ce moment au premier toucher de l'invité."));
+        h('p',{class:'ed-sub'},"Touchez ou faites glisser sur l'onde pour choisir le début. L'audio démarre à ce moment au premier toucher de l'invité."));
       requestAnimationFrame(load);
     }
     if(key==='@prog'){const box=h('div',{class:'ed-body',style:'padding:0'});progEditor(box);body.append(box)}

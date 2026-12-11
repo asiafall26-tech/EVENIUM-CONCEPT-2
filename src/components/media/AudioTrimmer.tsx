@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2, Minus, Pause, Play, Plus, RotateCcw, Scissors } from "lucide-react";
-import { formatTime } from "@/utils/audioSegment";
+import { bindSegment, formatTime, syncSegment } from "@/utils/audioSegment";
 
 interface Props {
   url: string;
@@ -62,31 +62,33 @@ export function AudioTrimmer({ url, start: startProp, end: endProp, onChange }: 
   const range = useRef({ start, end: realEnd });
   useEffect(() => {
     range.current = { start, end: realEnd };
+    syncSegment(audioRef.current);
   }, [start, realEnd]);
 
   // Duration + waveform of the current track
   useEffect(() => {
     const ctrl = new AbortController();
     const a = new Audio();
-    a.preload = "metadata";
+    a.preload = "auto";
     a.src = url;
     const onMeta = () => setDuration(Number.isFinite(a.duration) ? a.duration : 0);
     a.addEventListener("loadedmetadata", onMeta);
+    a.addEventListener("durationchange", onMeta);
     audioRef.current = a;
     loadPeaks(url, ctrl.signal).then((p) => {
       if (ctrl.signal.aborted) return;
       setPeaks(p);
       setLoadingWave(false);
     });
-    const onTime = () => {
-      const { start: s, end: e } = range.current;
-      setPlayhead(a.currentTime);
-      if (e > s && a.currentTime >= e) {
-        a.pause();
-        a.currentTime = s;
+    const unbind = bindSegment(a, () => range.current, {
+      loop: false,
+      onSegmentEnd: () => {
         setPlaying(false);
         setPlayhead(null);
-      }
+      },
+    });
+    const onTime = () => {
+      if (!a.paused) setPlayhead(a.currentTime);
     };
     const onEnded = () => {
       setPlaying(false);
@@ -97,7 +99,9 @@ export function AudioTrimmer({ url, start: startProp, end: endProp, onChange }: 
     return () => {
       ctrl.abort();
       a.pause();
+      unbind();
       a.removeEventListener("loadedmetadata", onMeta);
+      a.removeEventListener("durationchange", onMeta);
       a.removeEventListener("timeupdate", onTime);
       a.removeEventListener("ended", onEnded);
       audioRef.current = null;
@@ -167,9 +171,17 @@ export function AudioTrimmer({ url, start: startProp, end: endProp, onChange }: 
       setPlayhead(null);
       return;
     }
-    a.currentTime = start;
+    syncSegment(a);
+    try {
+      a.currentTime = start;
+    } catch {
+      // bindSegment will seek once ready
+    }
     a.play()
-      .then(() => setPlaying(true))
+      .then(() => {
+        syncSegment(a);
+        setPlaying(true);
+      })
       .catch(() => setPlaying(false));
   };
 
@@ -185,7 +197,7 @@ export function AudioTrimmer({ url, start: startProp, end: endProp, onChange }: 
     <div className="rounded-2xl border border-[#b8924a]/30 bg-gradient-to-b from-[#fbf7f0] to-white p-3 sm:p-4 space-y-3 shadow-2xs">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <p className="text-xs sm:text-sm font-bold text-gray-900 flex items-center gap-1.5">
-          <Scissors size={14} className="text-[#8f6f33]" /> Partie du morceau jouée sur l&apos;invitation
+          <Scissors size={14} className="text-[#8f6f33]" /> Partie de l&apos;audio jouée sur l&apos;invitation
         </p>
         {!isWhole && (
           <button
@@ -193,7 +205,7 @@ export function AudioTrimmer({ url, start: startProp, end: endProp, onChange }: 
             onClick={() => onChange(0, 0)}
             className="text-[11px] font-semibold text-[#8f6f33] hover:text-black flex items-center gap-1 transition-colors"
           >
-            <RotateCcw size={12} /> Tout le morceau
+            <RotateCcw size={12} /> Tout l&apos;audio
           </button>
         )}
       </div>
@@ -211,7 +223,7 @@ export function AudioTrimmer({ url, start: startProp, end: endProp, onChange }: 
         <div className="absolute inset-0 flex items-center gap-[2px] px-1">
           {loadingWave && !peaks ? (
             <div className="w-full flex items-center justify-center text-[11px] text-gray-400 gap-1.5">
-              <Loader2 size={13} className="animate-spin" /> Analyse du morceau…
+              <Loader2 size={13} className="animate-spin" /> Analyse de l&apos;audio…
             </div>
           ) : (
             (peaks ?? Array.from({ length: BARS }, (_, i) => 0.35 + 0.25 * Math.abs(Math.sin(i * 0.7)))).map((p, i) => {

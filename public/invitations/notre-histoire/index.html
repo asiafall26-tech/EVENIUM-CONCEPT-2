@@ -892,9 +892,11 @@ body.editing .music{left:auto;right:16px}
     if(ctx.state==='suspended')ctx.resume();nextT=ctx.currentTime+.1;clearInterval(timer);timer=setInterval(sched,150);sched();boxOn=true;paintMusic()}catch(e){}}
   function boxStop(){clearInterval(timer);boxOn=false;paintMusic()}
   const isPlaying=()=>curAudio?!bgm.paused:boxOn;
-  function paintMusic(){const p=isPlaying();mb.classList.toggle('playing',p);mb.setAttribute('aria-pressed',p);mb.setAttribute('aria-label',p?'Musique : pause':'Musique : lecture')}
+  function paintMusic(){const p=isPlaying();mb.classList.toggle('playing',p);mb.setAttribute('aria-pressed',p);mb.setAttribute('aria-label',p?'Audio : pause':'Audio : lecture')}
   bgm.addEventListener('play',paintMusic);bgm.addEventListener('pause',paintMusic);
-  function playMusic(){if(curAudio){if(!startedOnce){startedOnce=true;try{bgm.currentTime=D.audioStart||0}catch(e){}}bgm.play().catch(()=>{})}else boxStart()}
+  function syncBgmStart(){const s=Math.max(0,+D.audioStart||0);if(s>0&&(bgm.currentTime||0)<s-0.3){try{bgm.currentTime=s}catch(e){}}}
+  ['loadedmetadata','durationchange','loadeddata','canplay','playing','timeupdate'].forEach(ev=>bgm.addEventListener(ev,()=>{if(ev==='timeupdate'&&bgm.paused)return;syncBgmStart()}));
+  function playMusic(){if(curAudio){if(!startedOnce){startedOnce=true;syncBgmStart()}bgm.play().then(syncBgmStart).catch(()=>{})}else boxStart()}
   function pauseMusic(){if(curAudio)bgm.pause();boxStop()}
   mb.addEventListener('click',()=>{if(isPlaying()){userPaused=true;pauseMusic()}else{userPaused=false;playMusic()}});
   const idb=(()=>{let dbp;const open=()=>dbp||(dbp=new Promise((ok,ko)=>{const r=indexedDB.open('evenium-scenes',1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}));
@@ -992,10 +994,10 @@ body.editing .music{left:auto;right:16px}
     test.onclick=()=>{if(bgm.paused)playFrom();else bgm.pause()};
     bgm.addEventListener('play',()=>test.textContent='❚❚ Pause');bgm.addEventListener('pause',()=>test.textContent='▶ Écouter depuis le début choisi');
     (function t(){if(dur&&!bgm.paused){head.style.left=(bgm.currentTime/dur*100)+'%';head.hidden=false}else head.hidden=true;requestAnimationFrame(t)})();
-    body2.append(h('div',{class:'ed-f'},h('span',{},'Musique de fond'),name,h('div',{class:'row'},
-      fileBtn('Ajouter une musique','audio/*',false,async fs=>{if(fs[0].size>15e6){toast('Fichier trop lourd : 15 Mo maximum');return}await setAudio(fs[0],fs[0].name);toast('Musique ajoutée')}),
+    body2.append(h('div',{class:'ed-f'},h('span',{},'Audio de fond'),name,h('div',{class:'row'},
+      fileBtn('Ajouter un audio','audio/*',false,async fs=>{if(fs[0].size>15e6){toast('Fichier trop lourd : 15 Mo maximum');return}await setAudio(fs[0],fs[0].name);toast('Audio ajouté')}),
       h('button',{type:'button',class:'pbtn danger',onclick:()=>setAudio(null)},'Revenir à la boîte à musique'))),box,
-      h('p',{class:'ed-sub'},"Touchez ou faites glisser sur l'onde pour choisir le début. La musique démarre à l'ouverture de l'invitation."));
+      h('p',{class:'ed-sub'},"Touchez ou faites glisser sur l'onde pour choisir le début. L'audio démarre à l'ouverture de l'invitation."));
     requestAnimationFrame(load)}
 
   function sceneEditor(b,i){const s=D.scenes[i],sec=()=>$('scene-'+(i+1)),re=()=>renderScenes();
@@ -1022,7 +1024,7 @@ body.editing .music{left:auto;right:16px}
       h('button',{type:'button',class:'pbtn',onclick:()=>{D.holo=null;$('hphoto').src='holo.jpg';save()}},"Photo d'origine"))))],
     ['Couverture',b=>b.append(tf('mast','Grand titre'),tf('mastL','Mention gauche'),tf('mastR','Mention droite'))],
     ['Couple',b=>b.append(tf('n1','Prénom de la mariée'),tf('n2','Prénom du marié'),tf('intro','Introduction',1),tf('pT1','Famille 1 — titre'),tf('p1','Famille 1 — noms',1),tf('pT2','Famille 2 — titre'),tf('p2','Famille 2 — noms',1))],
-    ['Musique',b=>audioEditor(b)],
+    ['Audio',b=>audioEditor(b)],
     ...D.scenes.map((s,i)=>[`Scène ${i+1} · ${s.t}`,b=>sceneEditor(b,i)]),
     ['Le grand jour',b=>{const i=h('input',{type:'datetime-local'});i.value=D.date;i.onchange=()=>{if(i.value){D.date=i.value.slice(0,16);applyDate();tick();save()}};i.onfocus=()=>showEl($('grandjour'));
       b.append(tf('gdT','Titre'),h('label',{class:'ed-f'},h('span',{},'Date et heure (compte à rebours)'),i),h('p',{class:'ed-sub'},'Met à jour le calendrier, le compte à rebours et les liens d’agenda.'))}],

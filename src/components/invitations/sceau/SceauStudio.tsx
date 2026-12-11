@@ -272,7 +272,7 @@ export default function SceauStudio({ value, onChange, onViewFullScreen, onFinal
     { id: "dresscode" as const, label: "5. Dress Code & Couleurs", shortLabel: "Dress Code", icon: Palette, desc: "Thème vestimentaire et palette de couleurs", muted: isHidden("dress") },
     { id: "gifts" as const, label: "6. Cadeaux & Attentions", shortLabel: "Cadeaux", icon: Gift, desc: "Message pour la liste de mariage ou cagnotte" },
     { id: "rsvp" as const, label: "7. Fiche Invité & Fin", shortLabel: "RSVP & Boissons", icon: Camera, desc: "Boissons proposées et mot de clôture", muted: isHidden("rsvp") },
-    ...(!isStatic ? [{ id: "music" as const, label: "8. Musique d'ambiance", shortLabel: "Musique", icon: Music, desc: "Bande sonore d'ouverture" }] : []),
+    ...(!isStatic ? [{ id: "music" as const, label: "8. Audio d'ambiance", shortLabel: "Audio", icon: Music, desc: "Bande sonore d'ouverture" }] : []),
   ];
 
   return (
@@ -539,8 +539,8 @@ export default function SceauStudio({ value, onChange, onViewFullScreen, onFinal
         <StudioSectionCard
           num={8}
           icon={Music}
-          title={isStatic ? "Section 8 : Mode Carte Statique" : "Section 8 : Musique d'Ambiance"}
-          desc={isStatic ? "Format visuel pur sans musique" : "Piste sonore jouée à l'ouverture avec découpe et gestion"}
+          title={isStatic ? "Section 8 : Mode Carte Statique" : "Section 8 : Audio d'Ambiance"}
+          desc={isStatic ? "Format visuel pur sans audio" : "Piste audio jouée à l'ouverture avec découpe et gestion"}
         >
           {isStatic ? (
             <div className="p-4 bg-amber-50/90 rounded-2xl border border-amber-200 text-xs text-amber-950 flex items-start gap-2.5">
@@ -554,8 +554,8 @@ export default function SceauStudio({ value, onChange, onViewFullScreen, onFinal
             </div>
           ) : (
             <AudioField
-              label="Musique de l'invitation"
-              emptyHint="Choisissez un morceau dans la bibliothèque Evenium ou importez le vôtre."
+              label="Audio de l'invitation"
+              emptyHint="Choisissez un audio dans la bibliothèque Evenium ou importez le vôtre."
               value={{ url: value.audioUrl ?? "", title: value.audioTitle ?? "", start: value.audioStart ?? 0, end: value.audioEnd ?? 0 }}
               onChange={(a) => onChange({ ...value, audioUrl: a.url, audioTitle: a.title, audioStart: a.start, audioEnd: a.end })}
             />

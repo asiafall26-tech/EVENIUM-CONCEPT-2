@@ -5,7 +5,7 @@ import { X, Play, Pause, Music, UploadCloud, Loader2, Sparkles, Check, Search } 
 import { getActiveTracks } from "@/app/actions/musicLibrary";
 import { MUSIC_CATEGORIES, trackEvents, trackFits, type LibraryTrack } from "@/data/musicLibrary";
 import { uploadMedia } from "@/utils/uploadMedia";
-import { formatTime } from "@/utils/audioSegment";
+import { bindSegment, cleanRange, formatTime, syncSegment, withAudioFragment } from "@/utils/audioSegment";
 
 interface AudioPickerModalProps {
   isOpen: boolean;
@@ -28,6 +28,7 @@ export function AudioPickerModal({ isOpen, onClose, onSelect, currentUrl, defaul
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const unbindRef = useRef<(() => void) | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Load the bank the first time the picker opens
@@ -48,6 +49,8 @@ export function AudioPickerModal({ isOpen, onClose, onSelect, currentUrl, defaul
   useEffect(() => {
     if (isOpen) return;
     audioRef.current?.pause();
+    unbindRef.current?.();
+    unbindRef.current = null;
     audioRef.current = null;
   }, [isOpen]);
 
@@ -70,20 +73,30 @@ export function AudioPickerModal({ isOpen, onClose, onSelect, currentUrl, defaul
 
   const stopPreview = () => {
     audioRef.current?.pause();
+    unbindRef.current?.();
+    unbindRef.current = null;
     setPlayingId(null);
   };
 
   const togglePreview = (t: LibraryTrack) => {
     if (playingId === t.id) return stopPreview();
-    audioRef.current?.pause();
-    const a = new Audio(t.audio_url);
-    a.currentTime = t.excerpt_start || 0;
-    a.ontimeupdate = () => {
-      if (t.excerpt_end > t.excerpt_start && a.currentTime >= t.excerpt_end) stopPreview();
-    };
-    a.onended = () => setPlayingId(null);
+    stopPreview();
+    const range = cleanRange(t.excerpt_start, t.excerpt_end);
+    const a = new Audio(withAudioFragment(t.audio_url, range.start, range.end));
+    a.preload = "auto";
+    unbindRef.current = bindSegment(a, () => range, {
+      loop: false,
+      onSegmentEnd: () => stopPreview(),
+    });
+    a.onended = () => stopPreview();
     audioRef.current = a;
-    a.play().then(() => setPlayingId(t.id)).catch(() => setPlayingId(null));
+    syncSegment(a);
+    a.play()
+      .then(() => {
+        syncSegment(a);
+        setPlayingId(t.id);
+      })
+      .catch(() => setPlayingId(null));
   };
 
   const handleCustomUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -117,9 +130,9 @@ export function AudioPickerModal({ isOpen, onClose, onSelect, currentUrl, defaul
           <div>
             <h3 className="font-serif text-xl sm:text-2xl font-bold text-gray-900 flex items-center gap-2">
               <Sparkles size={20} className="text-[#b8924a]" />
-              <span>Choisir une musique d&apos;ambiance</span>
+              <span>Choisir un audio d&apos;ambiance</span>
             </h3>
-            <p className="text-xs text-gray-500 mt-0.5">Piochez dans la banque de sons Evenium ou importez votre propre fichier.</p>
+            <p className="text-xs text-gray-500 mt-0.5">Piochez dans la banque audio Evenium ou importez votre propre fichier.</p>
           </div>
           <button
             type="button"
@@ -184,7 +197,7 @@ export function AudioPickerModal({ isOpen, onClose, onSelect, currentUrl, defaul
             <div className="text-center py-10 px-4">
               <Music size={30} className="mx-auto mb-3 text-gray-300" />
               <p className="text-sm text-gray-600 font-medium">
-                {tracks.length === 0 ? "La banque de sons sera bientôt disponible." : "Aucun morceau ne correspond à votre recherche."}
+                {tracks.length === 0 ? "La banque audio sera bientôt disponible." : "Aucun audio ne correspond à votre recherche."}
               </p>
               <p className="text-xs text-gray-400 mt-1">Vous pouvez importer votre propre son avec le bouton ci-dessus.</p>
             </div>
@@ -250,7 +263,7 @@ export function AudioPickerModal({ isOpen, onClose, onSelect, currentUrl, defaul
         <div className="px-6 py-3.5 border-t border-gray-100 flex items-center justify-between shrink-0 bg-gray-50/50 text-xs text-gray-500">
           <span className="flex items-center gap-1.5">
             <Music size={14} className="text-[#b8924a]" />
-            <span>Vous pourrez ensuite choisir la partie du morceau jouée.</span>
+            <span>Vous pourrez ensuite choisir la partie de l&apos;audio jouée.</span>
           </span>
           <button type="button" onClick={onClose} className="px-4 py-1.5 rounded-xl text-gray-600 hover:text-black hover:bg-gray-200 transition-colors font-medium">
             Fermer

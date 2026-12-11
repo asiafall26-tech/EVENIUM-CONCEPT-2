@@ -55,7 +55,7 @@ export default function AnniversaireStudio({ value, onChange, onViewFullScreen, 
     { id: "when" as const, label: "Date & lieu", icon: CalendarDays },
     { id: "programme" as const, label: "Programme", icon: ListChecks, badge: value.programme.length },
     { id: "end" as const, label: "Fin & confirmation", icon: Heart },
-    { id: "music" as const, label: isStatic ? "Musique (désactivée)" : "Musique", icon: Music },
+    { id: "music" as const, label: isStatic ? "Audio (désactivé)" : "Audio", icon: Music },
   ];
   const show = (k: MenuKey) => active === k || active === "all";
 
@@ -216,14 +216,14 @@ export default function AnniversaireStudio({ value, onChange, onViewFullScreen, 
           )}
 
           {show("music") && (
-            <Section n={6} title="Musique d'ambiance" desc={isStatic ? "Option désactivée sur les cartes statiques." : "Facultative : jouée quand l'invité ouvre l'invitation."}>
+            <Section n={6} title="Audio d'ambiance" desc={isStatic ? "Option désactivée sur les cartes statiques." : "Facultatif : joué quand l'invité ouvre l'invitation."}>
               <div className={box}>
                 {isStatic ? (
-                  <p className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-3">Votre événement est au format carte statique : l&apos;invitation ne comporte pas de musique.</p>
+                  <p className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-3">Votre événement est au format carte statique : l&apos;invitation ne comporte pas d&apos;audio.</p>
                 ) : (
                   <AudioField
-                    label="Musique de l'invitation"
-                    emptyHint="Sans musique choisie, l'invitation reste silencieuse."
+                    label="Audio de l'invitation"
+                    emptyHint="Sans audio choisi, l'invitation reste silencieuse."
                     value={{ url: value.audioUrl ?? "", title: value.audioTitle ?? "", start: value.audioStart ?? 0, end: value.audioEnd ?? 0 }}
                     onChange={(a) => onChange({ ...value, audioUrl: a.url, audioTitle: a.title, audioStart: a.start, audioEnd: a.end })}
                   />

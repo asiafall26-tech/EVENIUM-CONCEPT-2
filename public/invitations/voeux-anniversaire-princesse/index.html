@@ -445,7 +445,7 @@ if (EVS.EDIT) {
       { title: "La lettre", fold: true, fields: [F('lettre', 'La lettre (une ligne vide entre les paragraphes)', 'area', 8)] },
     ] },
     { title: "Photos & vidéos", lead: "Remplacez les photos et les vidéos par les vôtres.", groups: [{ title: '', fields: MEDIA.fields() }] },
-    { title: "Musique", lead: "Par défaut, « Joyeux anniversaire » en boîte à musique. Choisissez un morceau pour le remplacer.", groups: [{ title: '', fields: [{ type: 'music', get: () => cfg.music, set: x => { cfg.music = x; } }] }] },
+    { title: "Audio", lead: "Par défaut, « Joyeux anniversaire » en boîte à musique. Choisissez un audio pour la remplacer.", groups: [{ title: '', fields: [{ type: 'music', get: () => cfg.music, set: x => { cfg.music = x; } }] }] },
   ], { onChange });
 }
 })();

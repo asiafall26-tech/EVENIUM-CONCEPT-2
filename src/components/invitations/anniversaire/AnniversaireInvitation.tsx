@@ -24,7 +24,7 @@ import InvitationEndCta from "../InvitationEndCta";
 import InvitationStyleTag, { modelSelectors } from "../InvitationStyleTag";
 import InvitationSections from "../InvitationSections";
 import { cls } from "@/lib/invitationStyle";
-import { bindSegment, cleanRange } from "@/utils/audioSegment";
+import { bindSegment, cleanRange, syncSegment, withAudioFragment } from "@/utils/audioSegment";
 import type { RsvpPayload } from "../velours/VeloursInvitation";
 import { anniversaireFontVars } from "./fonts";
 import s from "./anniversaire.module.css";
@@ -82,19 +82,26 @@ function useCountdownDays(target: Date | null) {
   return days;
 }
 
-/** Musique facultative : l'extrait choisi tourne en boucle après la première interaction. */
+/** Audio facultatif : l'extrait choisi tourne en boucle après la première interaction. */
 function useMusic(c: AnniversaireContent) {
   const audio = useRef<HTMLAudioElement | null>(null);
+  const rangeRef = useRef(cleanRange(c.audioStart, c.audioEnd));
   const [playing, setPlaying] = useState(false);
   const state: "off" | "on" | "none" = !c.audioUrl ? "none" : playing ? "on" : "off";
 
   useEffect(() => {
+    rangeRef.current = cleanRange(c.audioStart, c.audioEnd);
+    syncSegment(audio.current);
+  }, [c.audioStart, c.audioEnd]);
+
+  useEffect(() => {
     if (!c.audioUrl) return;
-    const a = new Audio(c.audioUrl);
+    const initialRange = cleanRange(c.audioStart, c.audioEnd);
+    rangeRef.current = initialRange;
+    const a = new Audio(withAudioFragment(c.audioUrl, initialRange.start, initialRange.end));
     a.preload = "auto";
-    const range = cleanRange(c.audioStart, c.audioEnd);
     // Placer le début avant le chargement ne marche pas : bindSegment le replace une fois le fichier prêt
-    const unbind = bindSegment(a, () => range);
+    const unbind = bindSegment(a, () => rangeRef.current);
     audio.current = a;
     return () => {
       a.pause();
@@ -102,10 +109,12 @@ function useMusic(c: AnniversaireContent) {
       unbind();
       audio.current = null;
     };
-  }, [c.audioUrl, c.audioStart, c.audioEnd]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [c.audioUrl]);
 
   const play = () => {
     if (!audio.current) return;
+    syncSegment(audio.current);
     audio.current.play().then(() => setPlaying(true)).catch(() => {});
   };
   const toggle = () => {
@@ -247,7 +256,7 @@ export default function AnniversaireInvitation({ content, onRsvp, preview, onBac
       <InvitationStyleTag style={c.style} selectors={STYLE_SELECTORS} />
       <InvitationSections hidden={c.__hidden} rubriques={c.__rubriques} />
       {music.state !== "none" && (
-        <button type="button" className={s.music} onClick={music.toggle} aria-label={music.state === "on" ? "Couper la musique" : "Activer la musique"}>
+        <button type="button" className={s.music} onClick={music.toggle} aria-label={music.state === "on" ? "Couper l'audio" : "Activer l'audio"}>
           {music.state === "on" ? <Volume2 size={18} /> : <VolumeX size={18} />}
         </button>
       )}
