@@ -141,8 +141,8 @@ export default function EmailOtpModal({ isOpen, email, onClose, onVerified }: Em
 
         <form onSubmit={handleVerify} className="p-6 space-y-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
           <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
-            Nous avons envoyé un <strong>code de vérification à 6 chiffres</strong> (ou un lien de confirmation) à{" "}
-            <strong className="text-gray-900 break-all">{cleanEmail}</strong>.
+            Nous avons envoyé un <strong>code de vérification à 6 chiffres</strong> à{" "}
+            <strong className="text-gray-900 break-all">{cleanEmail}</strong>. Saisissez-le ci-dessous pour activer votre accès.
           </p>
 
           <div>
