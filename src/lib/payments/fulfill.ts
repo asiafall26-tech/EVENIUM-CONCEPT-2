@@ -50,14 +50,16 @@ export async function markFailed(id: string, reason: string) {
 
 export async function fulfill(p: PaiementRow) {
   const admin = getSupabaseAdmin();
-  const via = `Bictorys · ${PAYMENT_METHOD_LABEL[p.method || ""] || "Paiement en ligne"} · paiement ${p.id}`;
+  const isDirect = (p.meta as Record<string, unknown> | null)?.flow === "direct";
+  const providerLabel = isDirect ? "Paiement direct" : "Bictorys";
+  const via = `${providerLabel} · ${PAYMENT_METHOD_LABEL[p.method || ""] || "Mobile Money"} · paiement ${p.id}`;
 
   // Livraison : une erreur ici fait échouer le webhook → Bictorys le renverra
   if (p.purpose === "invitation") {
     const { error } = await admin.from("events").update({ status: "active" }).eq("id", p.target_id);
     if (error) throw error;
     await recordRevenue({ event_id: p.target_id, libelle: p.label || "Achat invitation", categorie: "Invitation", montant: p.amount, description: via });
-    safeRevalidate(["/admin", "/admin/budget", "/admin/evenements", `/admin/evenements/${p.target_id}`, "/dashboard", `/dashboard/events/${p.target_id}`]);
+    safeRevalidate(["/admin", "/admin/paiements", "/admin/budget", "/admin/evenements", `/admin/evenements/${p.target_id}`, "/dashboard", `/dashboard/events/${p.target_id}`]);
     return;
   }
 
@@ -65,7 +67,7 @@ export async function fulfill(p: PaiementRow) {
     const { error } = await admin.from("cartes_virtuelles").update({ payment_status: "paid" }).eq("id", p.target_id);
     if (error) throw error;
     await recordRevenue({ libelle: p.label || "Vente carte virtuelle", categorie: "Carte virtuelle", montant: p.amount, description: via });
-    safeRevalidate(["/admin", "/admin/budget"]);
+    safeRevalidate(["/admin", "/admin/paiements", "/admin/budget"]);
     return;
   }
 
@@ -73,7 +75,7 @@ export async function fulfill(p: PaiementRow) {
     const plan = String((p.meta || {}).plan || "boost_7j") as CampaignPlanType;
     await activateCampaignAction(p.target_id, plan);
     await recordRevenue({ libelle: p.label || "Boost prestataire", categorie: "Boost prestataire", montant: p.amount, description: via });
-    safeRevalidate(["/admin", "/admin/promotions", "/prestataire/publicite"]);
+    safeRevalidate(["/admin", "/admin/paiements", "/admin/promotions", "/prestataire/publicite"]);
   }
 }
 

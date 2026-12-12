@@ -1230,11 +1230,12 @@ function CreateExpressStudioContent({
         throw new Error("Votre invitation n'a pas pu être enregistrée. Vérifiez votre connexion puis réessayez.");
       }
 
-      // 3. Paiement Bictorys : montant fixé côté serveur, page de paiement sécurisée (Mobile Money ou carte)
+      // 3. Paiement : montant fixé côté serveur (Paiement direct Wave / Orange Money ou partenaire en ligne)
       const checkout = await startCheckoutAction({
         purpose: "invitation",
         targetId: newEvent.id,
         mode: paymentMethod === 'card' ? 'card' : 'mobile_money',
+        channel: paymentMethod === 'om' ? 'orange_money' : 'wave',
         customerName: fullName?.trim() || user.user_metadata?.full_name || undefined,
         customerEmail: email ? email.trim().toLowerCase() : user.email || undefined,
         customerPhone: phoneNumber.trim() || undefined,
@@ -2084,8 +2085,8 @@ function CreateExpressStudioContent({
                     )}
                     <p className="text-[11px] text-gray-500 leading-snug">
                       {paymentMethod === 'card'
-                        ? "Vous saisirez votre carte sur la page sécurisée de notre partenaire Bictorys."
-                        : "Vous validerez le paiement sur la page sécurisée Bictorys, puis sur votre téléphone."}
+                        ? "Paiement par carte en ligne (ou transférez depuis votre carte vers notre numéro Wave / OM via Sendwave ou TapTap Send)."
+                        : "Vous obtiendrez notre numéro Wave / Orange Money ainsi que votre référence pour finaliser le transfert en quelques secondes."}
                     </p>
                   </div>
 
@@ -2101,14 +2102,14 @@ function CreateExpressStudioContent({
                     {isSubmitting ? (
                       <>
                         <div className="w-4 h-4 border-2 border-[#f0d999] border-t-transparent rounded-full animate-spin shrink-0" />
-                        <span>Redirection vers le paiement…</span>
+                        <span>Préparation du paiement…</span>
                       </>
                     ) : (
                       <span>Payer {currentActualPrice.toLocaleString('fr-FR')} FCFA</span>
                     )}
                   </button>
                   <p className="text-[11px] text-gray-400 text-center flex items-center justify-center gap-1">
-                    <Lock size={11} className="shrink-0" /> Paiement sécurisé par Bictorys · Wave, Orange Money, Free Money, carte
+                    <Lock size={11} className="shrink-0" /> Paiement sécurisé Evenium · Wave &amp; Orange Money
                   </p>
                 </div>
               </form>

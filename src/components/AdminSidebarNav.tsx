@@ -14,9 +14,11 @@ import {
   Bell,
   Music,
   Brush,
+  CreditCard,
 } from "lucide-react";
 import { SidebarHeading, sidebarIconClass, sidebarLinkClass } from "./layout/DashboardFrame";
 import { getAdminAlertsAndAutoTerminate } from "@/app/admin/admin-actions";
+import { getPendingDirectPaymentsCountAction } from "@/app/actions/paymentActions";
 import { badgeLabel, useBadgeStore } from "@/store/BadgeStore";
 
 type NavItem = {
@@ -32,12 +34,17 @@ export function AdminSidebarNav({ dark = true }: { dark?: boolean }) {
   const unreadCount = useBadgeStore((s) => s.unreadMessages);
   const pendingSupport = useBadgeStore((s) => s.pendingSupport);
   const [alertsCount, setAlertsCount] = useState(0);
+  const [pendingPayments, setPendingPayments] = useState(0);
 
   useEffect(() => {
     async function loadData() {
       try {
-        const res = await getAdminAlertsAndAutoTerminate();
+        const [res, payCount] = await Promise.all([
+          getAdminAlertsAndAutoTerminate(),
+          getPendingDirectPaymentsCountAction().catch(() => 0),
+        ]);
         if (res.stats) setAlertsCount(res.stats.urgentReminders);
+        setPendingPayments(payCount);
       } catch { }
     }
     loadData();
@@ -51,6 +58,7 @@ export function AdminSidebarNav({ dark = true }: { dark?: boolean }) {
   ];
 
   const managementLinks: NavItem[] = [
+    { name: "Paiements", href: "/admin/paiements", icon: CreditCard, badge: badgeLabel(pendingPayments), urgent: true },
     { name: "Utilisateurs", href: "/admin/utilisateurs", icon: Users },
     { name: "Revenus", href: "/admin/budget", icon: Wallet },
     { name: "Support", href: "/admin/support", icon: FileText, badge: badgeLabel(pendingSupport), urgent: true },

@@ -170,7 +170,7 @@ function Retour() {
       )}
       {retrying && <p className="text-xs text-gray-400 mt-3 flex items-center justify-center gap-1"><Loader2 size={12} className="animate-spin" /> Redirection vers le paiement…</p>}
       {retryError && <p className="mt-3 p-3 bg-red-50 text-red-700 border border-red-200 rounded-xl text-xs">{retryError}</p>}
-      <p className="text-[11px] text-gray-400 mt-6 flex items-center justify-center gap-1"><Lock size={11} /> Paiement sécurisé par Bictorys</p>
+      <p className="text-[11px] text-gray-400 mt-6 flex items-center justify-center gap-1"><Lock size={11} /> Paiement sécurisé Evenium</p>
     </Card>
   );
 }

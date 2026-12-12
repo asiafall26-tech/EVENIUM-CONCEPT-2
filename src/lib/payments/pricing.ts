@@ -25,5 +25,7 @@ export function campaignPrice(plan: string): { plan: CampaignPlanType; price: nu
 
 export const PAYMENT_METHOD_LABEL: Record<string, string> = {
   mobile_money: "Mobile Money",
+  wave: "Wave",
+  orange_money: "Orange Money",
   card: "Carte bancaire",
 };

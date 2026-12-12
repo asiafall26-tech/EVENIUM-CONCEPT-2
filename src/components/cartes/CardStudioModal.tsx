@@ -216,11 +216,12 @@ export function CardStudioModal({ isOpen, onClose, cardConfig }: CardStudioModal
       if (!created.ok) throw new Error(created.error);
       saveToLocalVault({ ...newCard, id: created.id });
 
-      // 2. Paiement Bictorys (Mobile Money ou carte) sur la page sécurisée, retour sur /paiement/retour
+      // 2. Paiement (Paiement direct Wave / Orange Money ou partenaire en ligne)
       const checkout = await startCheckoutAction({
         purpose: "carte",
         targetId: created.id,
         mode: paymentMethod === "card" ? "card" : "mobile_money",
+        channel: paymentMethod === "om" ? "orange_money" : "wave",
         customerName: buyerName.trim(),
         customerEmail: buyerEmail.trim(),
         customerPhone: buyerPhone.trim(),
@@ -474,8 +475,8 @@ export function CardStudioModal({ isOpen, onClose, cardConfig }: CardStudioModal
                 <p className="pt-3 text-[11px] text-[#665140] leading-snug flex items-start gap-1.5">
                   <Lock size={12} className="mt-0.5 shrink-0" />
                   {paymentMethod === "card"
-                    ? "Vous saisirez votre carte sur la page sécurisée de notre partenaire Bictorys."
-                    : "Vous validerez le paiement sur la page sécurisée Bictorys, puis sur votre téléphone."}
+                    ? "Paiement par carte en ligne (ou transférez depuis votre carte vers Wave / Orange Money via Sendwave ou TapTap Send)."
+                    : "Vous obtiendrez notre numéro Wave / Orange Money et votre référence pour finaliser le paiement immédiatement."}
                 </p>
               </div>
 

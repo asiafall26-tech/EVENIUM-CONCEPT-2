@@ -504,12 +504,13 @@ export default function PrestatairePublicitePage() {
         activeCampaignId = created.id;
       }
 
-      // Paiement Bictorys (Mobile Money ou carte) : le boost est activé par le webhook une fois le paiement confirmé
+      // Paiement (Paiement direct Wave / Orange Money ou partenaire en ligne)
       const checkout = await startCheckoutAction({
         purpose: "campagne",
         targetId: activeCampaignId!,
         plan: selectedPlan,
         mode: paymentMethod === "card" ? "card" : "mobile_money",
+        channel: paymentMethod === "orange_money" ? "orange_money" : "wave",
         customerName: providerName,
       });
       if (!checkout.ok) throw new Error(checkout.error);
@@ -1882,8 +1883,8 @@ export default function PrestatairePublicitePage() {
 
                   <p className="pt-3 text-[11px] text-gray-500 leading-snug">
                     {paymentMethod === "card"
-                      ? "Vous saisirez votre carte sur la page sécurisée de notre partenaire Bictorys."
-                      : "Vous validerez le paiement sur la page sécurisée Bictorys, puis sur votre téléphone."}
+                      ? "Paiement par carte en ligne (ou choisissez Wave / Orange Money pour un transfert direct rapide)."
+                      : "Vous obtiendrez notre numéro Wave / Orange Money et votre référence pour activer votre boost rapidement."}
                   </p>
                 </div>
 
