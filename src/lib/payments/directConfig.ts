@@ -19,8 +19,10 @@ export interface DirectPaymentSettings {
   waveLink: string;
   /** Numéro Orange Money (ex. « +221 77 123 45 67 ») */
   omNumber: string;
-  /** Numéro WhatsApp pour recevoir les captures / alertes de paiement */
+  /** Numéro WhatsApp d'assistance facultatif */
   whatsappNumber: string;
+  /** Délai estimé affiché au client pendant la vérification (en minutes, ex. 5) */
+  waitMinutes: number;
   /** Consigne facultative affichée sur la page de paiement */
   instructions: string;
 }
@@ -32,6 +34,7 @@ export const DEFAULT_DIRECT_SETTINGS: DirectPaymentSettings = {
   waveLink: process.env.DIRECT_WAVE_LINK || "",
   omNumber: process.env.DIRECT_OM_NUMBER || "",
   whatsappNumber: process.env.DIRECT_WHATSAPP_NUMBER || "",
+  waitMinutes: 5,
   instructions: "",
 };
 
@@ -45,6 +48,8 @@ const cleanUrl = (v: unknown) => {
 
 export function normalizeDirectSettings(raw?: Partial<DirectPaymentSettings> | null): DirectPaymentSettings {
   const merged = { ...DEFAULT_DIRECT_SETTINGS, ...(raw || {}) };
+  const rawWait = Number(merged.waitMinutes);
+  const waitMinutes = Number.isFinite(rawWait) && rawWait >= 1 ? Math.min(180, Math.round(rawWait)) : 5;
   return {
     enabled: merged.enabled !== false,
     holderName: cleanText(merged.holderName, 80) || "Evenium",
@@ -52,6 +57,7 @@ export function normalizeDirectSettings(raw?: Partial<DirectPaymentSettings> | n
     waveLink: cleanUrl(merged.waveLink),
     omNumber: cleanText(merged.omNumber, 32),
     whatsappNumber: cleanText(merged.whatsappNumber, 32),
+    waitMinutes,
     instructions: cleanText(merged.instructions, 280),
   };
 }

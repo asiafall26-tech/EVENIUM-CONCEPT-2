@@ -60,6 +60,7 @@ export default function AdminPaiementsPage() {
     waveLink: "",
     omNumber: "",
     whatsappNumber: "",
+    waitMinutes: 5,
     instructions: "",
   });
   const [savingSettings, setSavingSettings] = useState(false);
@@ -83,6 +84,12 @@ export default function AdminPaiementsPage() {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     loadAll();
+    const timer = setInterval(() => {
+      getAdminPaymentsListAction().then((r) => {
+        if (r.ok) setItems(r.items);
+      }).catch(() => {});
+    }, 20000);
+    return () => clearInterval(timer);
   }, [loadAll]);
 
   const toValidate = useMemo(
@@ -476,18 +483,6 @@ export default function AdminPaiementsPage() {
                     className="w-full bg-white border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm font-mono focus:ring-2 focus:ring-[#1DA1F2] outline-none"
                   />
                 </div>
-                <div>
-                  <label className="block text-[11px] font-semibold text-gray-600 mb-1">
-                    Lien Wave Business <span className="text-gray-400 font-normal">(facultatif)</span>
-                  </label>
-                  <input
-                    type="url"
-                    value={settings.waveLink}
-                    onChange={(e) => setSettings((s) => ({ ...s, waveLink: e.target.value }))}
-                    placeholder="https://pay.wave.com/m/..."
-                    className="w-full bg-white border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs focus:ring-2 focus:ring-[#1DA1F2] outline-none"
-                  />
-                </div>
               </div>
 
               <div className="p-4 rounded-2xl border border-[#FF6600]/30 bg-[#fff9f5] space-y-3">
@@ -507,17 +502,35 @@ export default function AdminPaiementsPage() {
               </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-bold text-gray-700 mb-1.5">
-                Numéro WhatsApp pour recevoir les captures de paiement
-              </label>
-              <input
-                type="tel"
-                value={settings.whatsappNumber}
-                onChange={(e) => setSettings((s) => ({ ...s, whatsappNumber: e.target.value }))}
-                placeholder="+221 77 123 45 67 (si vide, utilise votre numéro Wave / OM)"
-                className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm font-mono focus:ring-2 focus:ring-[#b8924a] focus:bg-white outline-none"
-              />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                  Délai de vérification affiché au client (minutes)
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={180}
+                  value={settings.waitMinutes}
+                  onChange={(e) => setSettings((s) => ({ ...s, waitMinutes: Math.max(1, Number(e.target.value) || 5) }))}
+                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm font-mono focus:ring-2 focus:ring-[#b8924a] focus:bg-white outline-none"
+                />
+                <p className="text-[11px] text-gray-400 mt-1">Ex. 5 minutes (affiché dès que le client clique sur « J&apos;ai payé »).</p>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                  Numéro WhatsApp d&apos;assistance <span className="text-gray-400 font-normal">(facultatif)</span>
+                </label>
+                <input
+                  type="tel"
+                  value={settings.whatsappNumber}
+                  onChange={(e) => setSettings((s) => ({ ...s, whatsappNumber: e.target.value }))}
+                  placeholder="+221 77 123 45 67"
+                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm font-mono focus:ring-2 focus:ring-[#b8924a] focus:bg-white outline-none"
+                />
+                <p className="text-[11px] text-gray-400 mt-1">Uniquement si le client a besoin d&apos;aide (aucune capture demandée).</p>
+              </div>
             </div>
 
             <div>

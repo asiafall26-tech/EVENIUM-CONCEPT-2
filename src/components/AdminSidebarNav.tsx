@@ -48,6 +48,10 @@ export function AdminSidebarNav({ dark = true }: { dark?: boolean }) {
       } catch { }
     }
     loadData();
+    const timer = setInterval(() => {
+      getPendingDirectPaymentsCountAction().then(setPendingPayments).catch(() => {});
+    }, 25000);
+    return () => clearInterval(timer);
   }, []);
 
   const primaryLinks: NavItem[] = [

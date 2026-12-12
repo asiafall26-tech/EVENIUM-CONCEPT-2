@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { Bell, CheckCircle, MessageSquare, Clock, AlertTriangle, ArrowRight, LifeBuoy, Inbox, Star, FileText, Users, Store, Heart, Sparkles, UserPlus } from "lucide-react";
+import { Bell, CheckCircle, MessageSquare, Clock, AlertTriangle, ArrowRight, LifeBuoy, Inbox, Star, FileText, Users, Store, Heart, Sparkles, UserPlus, CreditCard } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getAdminAlertsAndAutoTerminate } from "@/app/admin/admin-actions";
+import { getPendingDirectPaymentsCountAction } from "@/app/actions/paymentActions";
 import { messagesHref, totalNewRsvps, totalPending, useBadgeStore } from "@/store/BadgeStore";
 import { getClientNotifications, getProviderNotifications } from "@/lib/notifications";
 import { createClient } from "@/utils/supabase/client";
@@ -20,6 +21,7 @@ export function NotificationBell({ role }: NotificationBellProps) {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const [notifications, setNotifications] = useState<any[]>([]);
+  const [pendingPayments, setPendingPayments] = useState(0);
   const counts = useBadgeStore();
   const { unreadMessages, pendingSupport, newPrestataires, pendingDemandes, unansweredReviews, pendingDevis, newRsvps } = counts;
   const rsvpTotal = totalNewRsvps(newRsvps);
@@ -27,6 +29,15 @@ export function NotificationBell({ role }: NotificationBellProps) {
 
   // Live counters first: they stay until the items are handled (message read, complaint resolved…)
   const pending = [
+    role === "admin" && pendingPayments > 0 && {
+      id: "pending-payments",
+      title: `${pendingPayments} paiement${s(pendingPayments)} Wave / OM à valider`,
+      desc: "Un client vient d'effectuer un transfert. Cliquez pour valider en 1 clic.",
+      time: "Urgent",
+      link: "/admin/paiements",
+      bg: "bg-amber-100 text-amber-800",
+      icon: <CreditCard size={18} />,
+    },
     role === "admin" && pendingSupport > 0 && {
       id: "pending-support",
       title: `${pendingSupport} réclamation${s(pendingSupport)} en attente`,
@@ -92,7 +103,7 @@ export function NotificationBell({ role }: NotificationBellProps) {
     },
   ].filter(Boolean) as any[];
   const allNotifications = [...pending, ...notifications];
-  const total = totalPending(counts) + notifications.length;
+  const total = totalPending(counts) + notifications.length + (role === "admin" ? pendingPayments : 0);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -108,7 +119,11 @@ export function NotificationBell({ role }: NotificationBellProps) {
     async function loadNotifications() {
       if (role === "admin") {
         try {
-          const res = await getAdminAlertsAndAutoTerminate();
+          const [res, payCount] = await Promise.all([
+            getAdminAlertsAndAutoTerminate(),
+            getPendingDirectPaymentsCountAction().catch(() => 0),
+          ]);
+          setPendingPayments(payCount);
           if (res.alerts && res.alerts.length > 0) {
             const mapped = res.alerts.slice(0, 10).map((a) => {
               const isReminder = a.type === "pending_reminder";

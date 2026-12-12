@@ -14,6 +14,7 @@ import {
 } from "@/lib/payments/directConfig";
 import { CARD_PRICE_FCFA, campaignPrice, invitationPrice, type PaymentPurpose } from "@/lib/payments/pricing";
 import { fulfill, markCompleted, markFailed } from "@/lib/payments/fulfill";
+import { sendPushToUser } from "@/lib/notifications/serverPush";
 import type { VirtualCard } from "@/lib/cartesService";
 
 const PROD_URL = "https://evenium-concept-2.vercel.app";
@@ -270,6 +271,7 @@ export interface DirectCheckoutData {
     waveLink: string;
     omNumber: string;
     whatsappNumber: string;
+    waitMinutes: number;
     instructions: string;
   };
 }
@@ -307,6 +309,7 @@ export async function getDirectPaymentCheckoutAction(id: string): Promise<Direct
       waveLink: cfg.waveLink,
       omNumber: cfg.omNumber,
       whatsappNumber: cfg.whatsappNumber || cfg.waveNumber || cfg.omNumber,
+      waitMinutes: cfg.waitMinutes || 5,
       instructions: cfg.instructions,
     },
   };
@@ -329,18 +332,23 @@ export async function submitDirectPaymentProofAction(input: {
     const channel: DirectChannel = input.channel === "orange_money" ? "orange_money" : "wave";
 
     const admin = getSupabaseAdmin();
-    const { data: row } = await admin.from("paiements").select("id, status, meta").eq("id", input.id).maybeSingle();
+    const { data: row } = await admin
+      .from("paiements")
+      .select("id, status, amount, label, customer_name, meta")
+      .eq("id", input.id)
+      .maybeSingle();
     if (!row) return { ok: false, error: "Paiement introuvable." };
     if (row.status === "completed") return { ok: true, submittedAt: new Date().toISOString() };
     if (row.status === "failed") return { ok: false, error: "Ce paiement a été annulé. Veuillez relancer un nouveau paiement." };
 
     const now = new Date().toISOString();
     const prevMeta = (row.meta || {}) as Record<string, unknown>;
+    const referenceCode = String(prevMeta.referenceCode || makeReferenceCode(row.id));
     const nextMeta = {
       ...prevMeta,
       flow: "direct",
       channel,
-      referenceCode: String(prevMeta.referenceCode || makeReferenceCode(row.id)),
+      referenceCode,
       sender_phone: phone,
       tx_ref: txRef || undefined,
       submitted_at: now,
@@ -359,6 +367,25 @@ export async function submitDirectPaymentProofAction(input: {
       .eq("status", "pending");
 
     if (error) return { ok: false, error: "Impossible d'enregistrer votre confirmation. Réessayez." };
+
+    // Alerte Push instantanée aux administrateurs (non bloquante)
+    try {
+      const { data: admins } = await admin.from("profiles").select("id").eq("role", "admin").limit(10);
+      const channelLabel = channel === "orange_money" ? "Orange Money" : "Wave";
+      const amountFmt = Number(row.amount || 0).toLocaleString("fr-FR");
+      await Promise.all(
+        (admins || []).map((a) =>
+          sendPushToUser(a.id, {
+            title: `Nouveau paiement ${channelLabel} · ${amountFmt} FCFA`,
+            body: `${row.customer_name || "Un client"} (${phone}) · Réf ${referenceCode}. Cliquez pour valider en 1 clic.`,
+            url: "/admin/paiements",
+            tag: `direct-pay-${row.id}`,
+          }).catch(() => {}),
+        ),
+      );
+    } catch {
+      /* ne bloque jamais le client */
+    }
 
     try {
       revalidatePath("/admin/paiements");

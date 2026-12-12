@@ -244,18 +244,18 @@ function DirectCheckoutContent() {
   const channelLabel = channel === "wave" ? "Wave" : "Orange Money";
   const waMessage = [
     `Bonjour ${data.merchant.holderName || "Evenium"} 👋`,
-    `Je viens d'effectuer mon paiement ${channelLabel} :`,
+    `J'ai une question concernant mon paiement ${channelLabel} :`,
     `• Référence : ${data.referenceCode}`,
     `• Commande : ${data.label}`,
     `• Montant : ${data.amount.toLocaleString("fr-FR")} FCFA`,
     senderPhone ? `• Mon numéro : ${senderPhone}` : "",
-    txRef ? `• Réf. SMS : ${txRef}` : "",
   ]
     .filter(Boolean)
     .join("\n");
   const waHref = waTarget ? `https://wa.me/${waTarget}?text=${encodeURIComponent(waMessage)}` : "";
+  const waitMinutes = data.merchant.waitMinutes || 5;
 
-  // 3. PAIEMENT SIGNALÉ PAR LE CLIENT — EN ATTENTE DE VALIDATION 1 CLIC ADMIN
+  // 3. PAIEMENT SIGNALÉ PAR LE CLIENT — ATTENTE RASSURANTE (ZÉRO CAPTURE DEMANDÉE)
   if (data.submittedAt) {
     return (
       <main className="flex-1 flex items-center justify-center px-4 py-24 bg-[#faf7f2]">
@@ -267,14 +267,17 @@ function DirectCheckoutContent() {
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-800 uppercase tracking-wider">
               <Loader2 size={11} className="animate-spin" /> Vérification en cours
             </span>
-            <h1 className="font-serif text-2xl sm:text-3xl text-gray-900 mt-3">Merci ! Paiement signalé</h1>
-            <p className="text-sm text-gray-600 mt-2 leading-relaxed">
-              Nous vérifions votre transfert <strong>{channelLabel}</strong> de{" "}
-              <strong>{data.amount.toLocaleString("fr-FR")} FCFA</strong>. Dès validation, cette page débloquera votre espace automatiquement.
+            <h1 className="font-serif text-2xl sm:text-3xl text-gray-900 mt-3">Merci ! Votre paiement est bien enregistré</h1>
+            <p className="text-sm text-gray-700 mt-2.5 leading-relaxed">
+              Merci de patienter environ <strong>{waitMinutes} minute{waitMinutes > 1 ? "s" : ""}</strong> le temps que notre équipe vérifie la réception de votre transfert{" "}
+              <strong>{channelLabel}</strong> de <strong>{data.amount.toLocaleString("fr-FR")} FCFA</strong>.
+            </p>
+            <p className="text-xs text-gray-500 mt-2.5 leading-relaxed bg-[#faf7f2] border border-[#eadfca]/80 rounded-2xl p-3.5">
+              <strong>Aucune capture d&apos;écran n&apos;est nécessaire.</strong> Vous pouvez rester sur cette page — elle débloquera votre invitation toute seule dès validation — ou accéder dès maintenant à votre tableau de bord.
             </p>
           </div>
 
-          <div className="rounded-2xl bg-[#faf7f2] border border-[#eadfca] p-4 text-left space-y-2 text-xs">
+          <div className="rounded-2xl bg-gray-50 border border-gray-200/80 p-4 text-left space-y-2 text-xs">
             <div className="flex justify-between gap-2">
               <span className="text-gray-500">Référence</span>
               <span className="font-mono font-bold text-gray-900">{data.referenceCode}</span>
@@ -287,37 +290,35 @@ function DirectCheckoutContent() {
               <span className="text-gray-500">Numéro utilisé</span>
               <span className="font-mono font-semibold text-gray-900">{data.senderPhone}</span>
             </div>
-            {data.txRef && (
-              <div className="flex justify-between gap-2">
-                <span className="text-gray-500">Réf. SMS</span>
-                <span className="font-mono text-gray-900">{data.txRef}</span>
-              </div>
-            )}
           </div>
 
-          {waHref && (
-            <a
-              href={waHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold text-sm shadow-sm transition-colors"
+          <div className="space-y-2.5">
+            <Link
+              href={data.purpose === "invitation" ? `/dashboard/events/${data.targetId}` : "/dashboard"}
+              className="w-full inline-flex items-center justify-center py-3.5 px-4 rounded-2xl bg-black hover:bg-neutral-800 text-[#f0d999] font-bold text-sm transition-colors"
             >
-              <MessageCircle size={18} />
-              Envoyer la capture sur WhatsApp (activation rapide)
-            </a>
-          )}
-
-          <div className="flex items-center justify-between pt-2 border-t border-gray-100 text-xs">
-            <button
-              type="button"
-              onClick={() => load()}
-              className="font-semibold text-[#8a6a2f] hover:underline cursor-pointer"
-            >
-              Actualiser le statut
-            </button>
-            <Link href={data.purpose === "invitation" ? `/dashboard/events/${data.targetId}` : "/dashboard"} className="text-gray-500 hover:text-black">
-              Aller au tableau de bord →
+              Aller sur mon tableau de bord
             </Link>
+
+            <div className="flex items-center justify-between pt-2 text-xs">
+              <button
+                type="button"
+                onClick={() => load()}
+                className="font-semibold text-[#8a6a2f] hover:underline cursor-pointer"
+              >
+                Actualiser le statut
+              </button>
+              {waHref && (
+                <a
+                  href={waHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:underline"
+                >
+                  <MessageCircle size={13} /> Besoin d&apos;aide sur WhatsApp
+                </a>
+              )}
+            </div>
           </div>
         </div>
       </main>
@@ -457,10 +458,10 @@ function DirectCheckoutContent() {
             </p>
           </div>
 
-          {/* Formulaire de confirmation */}
+          {/* Formulaire de confirmation (zéro capture demandée) */}
           <form onSubmit={handleSubmitProof} className="space-y-3.5">
             <p className="text-xs font-bold uppercase tracking-wider text-gray-500">
-              3. Confirmez votre transfert
+              3. Confirmez en 1 clic (aucune capture demandée)
             </p>
             <div>
               <label className="block text-xs font-semibold text-gray-700 mb-1">
@@ -474,19 +475,9 @@ function DirectCheckoutContent() {
                 placeholder="Ex. +221 77 123 45 67"
                 className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#b8924a] focus:bg-white outline-none"
               />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-gray-700 mb-1">
-                Référence SMS / ID de transaction <span className="text-gray-400 font-normal">(facultatif)</span>
-              </label>
-              <input
-                type="text"
-                value={txRef}
-                onChange={(e) => setTxRef(e.target.value)}
-                placeholder="Ex. T240912... ou les 4 derniers chiffres"
-                className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#b8924a] focus:bg-white outline-none"
-              />
+              <p className="text-[11px] text-gray-400 mt-1">
+                Ce numéro nous permet d&apos;identifier immédiatement votre transfert sans vous demander de capture d&apos;écran.
+              </p>
             </div>
 
             {submitError && (
@@ -514,7 +505,7 @@ function DirectCheckoutContent() {
 
           <p className="text-[11px] text-gray-400 text-center flex items-center justify-center gap-1.5">
             <ShieldCheck size={13} className="text-[#8a6a2f]" />
-            Activation rapide dès réception de votre transfert
+            Vérification rapide en environ {waitMinutes} minute{waitMinutes > 1 ? "s" : ""} · aucune capture requise
           </p>
         </div>
       </div>
