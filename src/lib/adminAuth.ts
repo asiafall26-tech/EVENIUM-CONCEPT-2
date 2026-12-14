@@ -6,7 +6,6 @@ export const PRIMARY_ADMIN_EMAIL = "saasevenium@gmail.com";
 
 export const SUPER_ADMIN_EMAILS = [
   "saasevenium@gmail.com",
-  "asiafall26@gmail.com",
 ] as const;
 
 export function isSuperAdminEmail(email?: string | null): boolean {

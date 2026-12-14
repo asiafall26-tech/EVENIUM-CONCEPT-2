@@ -379,7 +379,7 @@ export async function submitDirectPaymentProofAction(input: {
       const { data: admins } = await admin
         .from("profiles")
         .select("id")
-        .or("role.eq.admin,email.eq.saasevenium@gmail.com,email.eq.asiafall26@gmail.com")
+        .or("role.eq.admin,email.eq.saasevenium@gmail.com")
         .limit(10);
       const channelLabel = channel === "orange_money" ? "Orange Money" : "Wave";
       const amountFmt = Number(row.amount || 0).toLocaleString("fr-FR");
