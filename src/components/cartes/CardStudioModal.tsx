@@ -442,7 +442,7 @@ export function CardStudioModal({ isOpen, onClose, cardConfig }: CardStudioModal
                   Sélectionnez votre moyen de paiement
                 </p>
 
-                <div className="grid grid-cols-3 gap-2 sm:gap-3">
+                <div className="grid grid-cols-2 gap-2.5">
                   {/* WAVE */}
                   <button
                     type="button"
@@ -490,9 +490,7 @@ export function CardStudioModal({ isOpen, onClose, cardConfig }: CardStudioModal
 
                 <p className="pt-3 text-[11px] text-[#665140] leading-snug flex items-start gap-1.5">
                   <Lock size={12} className="mt-0.5 shrink-0" />
-                  {paymentMethod === "card"
-                    ? "Paiement par carte en ligne (ou transférez depuis votre carte vers Wave / Orange Money via Sendwave ou TapTap Send)."
-                    : "Vous obtiendrez notre numéro Wave / Orange Money et votre référence pour finaliser le paiement immédiatement."}
+                  Vous obtiendrez notre numéro Wave / Orange Money et renseignerez votre numéro de validation à l&apos;étape suivante.
                 </p>
               </div>
 

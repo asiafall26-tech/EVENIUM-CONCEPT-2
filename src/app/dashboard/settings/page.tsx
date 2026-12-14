@@ -9,6 +9,8 @@ import { createClient } from "@/utils/supabase/client";
 import { DeleteAccountSection } from "@/components/ui/DeleteAccountSection";
 import { NotificationSoundSettings } from "@/components/settings/NotificationSoundSettings";
 import { useImageEditor } from "@/components/media/ImageEditorModal";
+import { fetchAdminModelNamesMap, resolveModelNameFromMap } from "@/lib/payments/modelLabel";
+import { invitationPrice } from "@/lib/payments/pricing";
 
 // Helper pour calculer les initiales de manière consistante avec la navbar
 const getInitials = (name?: string) => {
@@ -47,25 +49,34 @@ export default function GlobalSettingsPage() {
           });
         }
 
-        // Load real events for this client ONLY
-        const { data: userEventsData } = await supabase
-          .from('events')
-          .select('id, name, plan, format, status, date, created_at')
-          .eq('client_id', user.id)
-          .order('created_at', { ascending: false });
+        // Load real events for this client ONLY + noms publics des modèles paramétrés côté admin
+        const [{ data: userEventsData }, modelNamesMap] = await Promise.all([
+          supabase
+            .from('events')
+            .select('id, name, plan, format, status, date, created_at, invitation_model_id')
+            .eq('client_id', user.id)
+            .order('created_at', { ascending: false }),
+          fetchAdminModelNamesMap(supabase),
+        ]);
 
         if (userEventsData && userEventsData.length > 0) {
-          setUserEvents(userEventsData);
-          const realInvoices = userEventsData
-            .filter((e: any) => e.status !== 'pending_payment' && (e.plan === 'Gold' || e.plan === 'Premium' || e.plan === 'Standard'))
+          const enriched = userEventsData.map((e: any) => ({
+            ...e,
+            modelPublicName: resolveModelNameFromMap(modelNamesMap, e.invitation_model_id),
+          }));
+          setUserEvents(enriched);
+          const realInvoices = enriched
+            .filter((e: any) => e.status !== 'pending_payment')
             .map((e: any) => {
-              const isCard = e.format === 'Carte' || e.format === 'Statique';
-              const amount = isCard ? '7 500 FCFA' : '10 000 FCFA';
+              const priceFcfa = invitationPrice({ plan: e.plan, format: e.format });
+              const amount = `${priceFcfa.toLocaleString('fr-FR')} FCFA`;
+              const formatLabel = e.format === 'Carte' || e.format === 'Statique' ? 'Carte' : 'Animée';
               return {
                 id: `INV-${e.id.substring(0, 8).toUpperCase()}`,
                 date: e.created_at ? new Date(e.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Récent',
-                desc: `Invitation ${isCard ? 'Carte' : 'Animée'} - ${e.name}`,
-                amount: amount
+                modelName: e.modelPublicName,
+                desc: `${e.modelPublicName} (${formatLabel}) — ${e.name}`,
+                amount,
               };
             });
           setInvoices(realInvoices);
@@ -741,7 +752,7 @@ export default function GlobalSettingsPage() {
                     Formule Actuelle
                   </div>
                   <h3 className="text-xl sm:text-2xl font-serif font-bold text-white mb-1">
-                    Formule {userEvents[0].plan || "Standard"}
+                    {userEvents[0].modelPublicName || `Formule ${userEvents[0].plan || "Standard"}`}
                   </h3>
                   <p className="text-stone-300 text-xs sm:text-sm">
                     Événement lié : <span className="text-white font-bold">{userEvents[0].name}</span>
@@ -771,76 +782,23 @@ export default function GlobalSettingsPage() {
               </div>
             )}
 
-            {/* Cartes et moyens de paiement */}
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200/90 shadow-xs space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="font-serif text-lg font-bold text-stone-900">
-                    Moyens de paiement
-                  </h3>
-                  <p className="text-xs text-stone-500 mt-0.5">
-                    Cartes bancaires enregistrées pour le règlement sécurisé de vos formules Evenium.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setIsAddCardModalOpen(true)}
-                  className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#faf6ee] text-[#8f6f33] text-xs font-bold hover:bg-[#efe6d6] transition-colors"
-                >
-                  <Plus size={14} /> Ajouter une carte
-                </button>
+            {/* Moyens de paiement acceptés (Wave & Orange Money) */}
+            <div className="bg-white rounded-3xl p-6 sm:p-7 border border-stone-200/90 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h3 className="font-serif text-lg font-bold text-stone-900">
+                  Moyens de paiement acceptés
+                </h3>
+                <p className="text-xs text-stone-500 mt-0.5">
+                  Règlement simple et direct par transfert mobile lors de chaque commande.
+                </p>
               </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
-                {paymentMethods.length === 0 ? (
-                  <div className="md:col-span-2 border border-dashed border-stone-200 rounded-2xl p-6 text-center text-xs text-stone-500">
-                    Aucun moyen de paiement enregistré pour le moment.
-                  </div>
-                ) : (
-                  paymentMethods.map((pm) => (
-                    <div
-                      key={pm.id}
-                      className={`p-4 rounded-2xl border transition-all ${
-                        pm.isDefault ? "bg-[#fcfaf6] border-[#b8924a]" : "bg-white border-stone-200"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between mb-2">
-                        <div className="flex items-center gap-2.5">
-                          <CardIcon size={20} className={pm.isDefault ? "text-[#8f6f33]" : "text-stone-400"} />
-                          <span className="text-xs font-bold text-stone-900">
-                            {pm.type} •••• {pm.last4}
-                          </span>
-                        </div>
-                        {pm.isDefault && (
-                          <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-                            Par défaut
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex items-center justify-between text-xs text-stone-500 pt-2 border-t border-stone-100">
-                        <span>Exp : {pm.expiry}</span>
-                        <div className="flex items-center gap-2">
-                          {!pm.isDefault && (
-                            <button
-                              type="button"
-                              onClick={() => handleSetDefault(pm.id)}
-                              className="text-stone-700 hover:text-black font-semibold"
-                            >
-                              Définir par défaut
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteCard(pm.id)}
-                            className="text-rose-500 hover:text-rose-700"
-                          >
-                            <Trash2 size={13} />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  ))
-                )}
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#E8F5FD] border border-[#1DA1F2]/30 text-[#0b6ea9] text-xs font-bold">
+                  <Smartphone size={14} /> Wave
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FFF2E8] border border-[#FF6600]/30 text-[#c74f00] text-xs font-bold">
+                  <Smartphone size={14} /> Orange Money
+                </span>
               </div>
             </div>
 

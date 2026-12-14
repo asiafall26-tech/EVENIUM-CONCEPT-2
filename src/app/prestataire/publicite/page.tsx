@@ -1868,23 +1868,10 @@ export default function PrestatairePublicitePage() {
                     >
                       <Smartphone size={16} /> <span>Orange Money</span>
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => setPaymentMethod("card")}
-                      className={`p-3 rounded-xl border flex flex-col items-center gap-1.5 text-xs font-bold transition ${
-                        paymentMethod === "card"
-                          ? "bg-[#281a10] border-[#281a10] text-[#f7e7b4]"
-                          : "bg-white border-gray-200 text-gray-600"
-                      }`}
-                    >
-                      <CreditCard size={16} /> <span>Carte Bancaire</span>
-                    </button>
                   </div>
 
                   <p className="pt-3 text-[11px] text-gray-500 leading-snug">
-                    {paymentMethod === "card"
-                      ? "Paiement par carte en ligne (ou choisissez Wave / Orange Money pour un transfert direct rapide)."
-                      : "Vous obtiendrez notre numéro Wave / Orange Money et votre référence pour activer votre boost rapidement."}
+                    Vous obtiendrez notre numéro Wave / Orange Money et saisirez votre numéro de validation à l&apos;étape suivante.
                   </p>
                 </div>
 

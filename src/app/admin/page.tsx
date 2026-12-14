@@ -1,5 +1,6 @@
 import { createClient } from "@/utils/supabase/server";
-import { getInvitationModelName, getInvitationModelThumbnail } from "@/data/mock/invitations";
+import { getInvitationModelThumbnail } from "@/data/mock/invitations";
+import { fetchAdminModelNamesMap, resolveModelNameFromMap } from "@/lib/payments/modelLabel";
 import { computeEventDates } from "@/utils/date-helpers";
 import AdminPurchasesDashboard, {
   ClientPurchase,
@@ -47,12 +48,13 @@ export default async function AdminDashboardPage() {
     .order("created_at", { ascending: false });
 
   const eventMap = new Map((dbEvents || []).map((e: any) => [e.id, e]));
+  const modelNamesMap = await fetchAdminModelNamesMap(supabase);
 
   // Transform Client Purchases strictly from real events
   const clientPurchases: ClientPurchase[] = (dbEvents || []).map((e: any) => {
     const profile = profileMap.get(e.client_id);
     const modelId = e.invitation_model_id || e.invitationModelId;
-    const modelName = getInvitationModelName(modelId);
+    const modelName = resolveModelNameFromMap(modelNamesMap, modelId);
     const thumbnail = getInvitationModelThumbnail(modelId);
     const isAnim = e.format?.toLowerCase().includes("anim") ?? true;
     const isGold = (e.plan || "").toLowerCase() === "gold";

@@ -2080,38 +2080,25 @@ function CreateExpressStudioContent({
                     </div>
                   )}
 
-                  {/* Paiement */}
+                  {/* Paiement Wave & Orange Money (numéro de validation demandé une seule fois à l'étape suivante) */}
                   <div className="space-y-2.5">
-                    <div className={`grid gap-2 ${cardOnlineAvailable ? 'grid-cols-3' : 'grid-cols-2'}`}>
+                    <div className="grid grid-cols-2 gap-2">
                       {([
                         { id: 'wave', label: 'Wave', on: 'border-[#1DA1F2] bg-[#E8F5FD] text-[#0d7fc4]' },
                         { id: 'om', label: 'Orange Money', on: 'border-[#FF6600] bg-[#FFF2E8] text-[#d45500]' },
-                        ...(cardOnlineAvailable ? [{ id: 'card' as const, label: 'Carte', on: 'border-black bg-gray-50 text-black' }] : []),
                       ] as const).map((m) => (
                         <button
                           key={m.id}
                           type="button"
                           onClick={() => setPaymentMethod(m.id)}
-                          className={`py-2.5 px-1 rounded-xl border-2 text-[11px] sm:text-xs font-bold transition-all truncate cursor-pointer ${paymentMethod === m.id ? m.on : 'border-gray-200 text-gray-600 bg-white hover:border-gray-300'}`}
+                          className={`py-3 px-2 rounded-xl border-2 text-xs font-bold transition-all truncate cursor-pointer ${paymentMethod === m.id ? m.on : 'border-gray-200 text-gray-600 bg-white hover:border-gray-300'}`}
                         >
                           {m.label}
                         </button>
                       ))}
                     </div>
-                    {(paymentMethod === 'wave' || paymentMethod === 'om') && (
-                      <input
-                        type="tel"
-                        value={phoneNumber}
-                        onChange={(e) => setPhoneNumber(e.target.value)}
-                        placeholder="Numéro Mobile Money (facultatif)"
-                        autoComplete="tel"
-                        className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#b8924a] focus:bg-white outline-none"
-                      />
-                    )}
                     <p className="text-[11px] text-gray-500 leading-snug">
-                      {paymentMethod === 'card'
-                        ? "Paiement par carte en ligne (ou transférez depuis votre carte vers notre numéro Wave / OM via Sendwave ou TapTap Send)."
-                        : "Vous obtiendrez notre numéro Wave / Orange Money ainsi que votre référence pour finaliser le transfert en quelques secondes."}
+                      À l&apos;étape suivante, vous obtiendrez notre numéro {paymentMethod === 'om' ? 'Orange Money' : 'Wave'} puis saisirez votre numéro de validation en 1 clic.
                     </p>
                   </div>
 

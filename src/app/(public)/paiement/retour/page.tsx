@@ -92,10 +92,10 @@ function Retour() {
     return () => { stop = true; clearTimeout(timer); };
   }, [id, poll, round]);
 
-  const retry = async (mode?: "mobile_money" | "card") => {
+  const retry = async (channel: "wave" | "orange_money") => {
     setRetrying(true);
     setRetryError("");
-    const r = await retryPaymentAction(id, mode);
+    const r = await retryPaymentAction(id, "mobile_money", channel);
     if (r.ok) { window.location.href = r.checkoutUrl; return; }
     setRetrying(false);
     setRetryError(r.error);
@@ -150,16 +150,16 @@ function Retour() {
       <h1 className="font-serif text-2xl text-gray-900 mt-4">{stillPending ? "Paiement toujours en attente" : "Le paiement n'a pas abouti"}</h1>
       <p className="text-sm text-gray-500 mt-2">
         {stillPending
-          ? "L'opérateur n'a pas encore confirmé votre paiement. Si vous avez validé, il sera pris en compte automatiquement : revenez sur cette page dans quelques minutes."
-          : "Aucun montant n'a été prélevé. Vous pouvez réessayer avec Mobile Money ou par carte."}
+          ? "Votre paiement est en cours de vérification. Revenez sur cette page dans quelques minutes."
+          : "Aucun montant n'a été prélevé. Vous pouvez réessayer avec Wave ou Orange Money."}
       </p>
       {!stillPending && (
         <div className="grid grid-cols-2 gap-2 mt-6">
-          <button disabled={retrying} onClick={() => retry("mobile_money")} className="py-3 rounded-xl border-2 border-[#1DA1F2] bg-[#E8F5FD] text-[#0d7fc4] text-sm font-bold disabled:opacity-60 cursor-pointer">
-            Mobile Money
+          <button disabled={retrying} onClick={() => retry("wave")} className="py-3 rounded-xl border-2 border-[#1DA1F2] bg-[#E8F5FD] text-[#0d7fc4] text-sm font-bold disabled:opacity-60 cursor-pointer">
+            Wave
           </button>
-          <button disabled={retrying} onClick={() => retry("card")} className="py-3 rounded-xl border-2 border-black bg-gray-50 text-black text-sm font-bold disabled:opacity-60 cursor-pointer">
-            Carte bancaire
+          <button disabled={retrying} onClick={() => retry("orange_money")} className="py-3 rounded-xl border-2 border-[#FF6600] bg-[#FFF2E8] text-[#c74f00] text-sm font-bold disabled:opacity-60 cursor-pointer">
+            Orange Money
           </button>
         </div>
       )}

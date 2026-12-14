@@ -13,6 +13,7 @@ import {
   type DirectPaymentSettings,
 } from "@/lib/payments/directConfig";
 import { CARD_PRICE_FCFA, campaignPrice, invitationPrice, type PaymentPurpose } from "@/lib/payments/pricing";
+import { resolveSingleAdminModelName } from "@/lib/payments/modelLabel";
 import { fulfill, markCompleted, markFailed } from "@/lib/payments/fulfill";
 import { sendPushToUser } from "@/lib/notifications/serverPush";
 import type { VirtualCard } from "@/lib/cartesService";
@@ -103,12 +104,17 @@ export async function startCheckoutAction(p: StartParams): Promise<StartResult> 
 
     if (p.purpose === "invitation") {
       if (!user) return { ok: false, error: "Veuillez vous connecter pour finaliser le paiement." };
-      const { data: ev } = await admin.from("events").select("id, client_id, name, plan, format, status").eq("id", p.targetId).maybeSingle();
+      const { data: ev } = await admin
+        .from("events")
+        .select("id, client_id, name, plan, format, status, invitation_model_id")
+        .eq("id", p.targetId)
+        .maybeSingle();
       if (!ev) return { ok: false, error: "Événement introuvable." };
       if (ev.client_id && ev.client_id !== user.id) return { ok: false, error: "Cet événement n'appartient pas à votre compte." };
       if (ev.status === "active") return { ok: false, error: "Cette invitation est déjà payée." };
       amount = invitationPrice(ev);
-      label = `Invitation ${ev.format === "Carte" ? "carte" : "animée"} - ${ev.name || "Événement"}`;
+      const modelPublicName = await resolveSingleAdminModelName(admin, ev.invitation_model_id);
+      label = `${modelPublicName} — ${ev.name || "Événement"}`;
     } else if (p.purpose === "carte") {
       const { data: card } = await admin.from("cartes_virtuelles").select("id, type, title, payment_status").eq("id", p.targetId).maybeSingle();
       if (!card) return { ok: false, error: "Carte introuvable." };
@@ -176,13 +182,12 @@ export async function startCheckoutAction(p: StartParams): Promise<StartResult> 
       return { ok: true, checkoutUrl: `/paiement/direct?id=${row.id}`, paymentId: row.id };
     }
 
-    // 2. Carte bancaire demandée alors qu'aucun prestataire carte en ligne n'est configuré
+    // 2. Carte bancaire non activée pour le moment
     if (p.mode === "card" && !bictorysReady && !simulate) {
       if (directReady) {
         return {
           ok: false,
-          error:
-            "Le paiement direct par carte bancaire sera bientôt disponible. Choisissez Wave ou Orange Money (vous pouvez aussi transférer depuis votre carte via Sendwave / TapTap Send vers notre numéro).",
+          error: "Veuillez sélectionner Wave ou Orange Money pour finaliser votre paiement.",
         };
       }
       return { ok: false, error: "Le paiement en ligne est momentanément indisponible. Contactez-nous pour finaliser votre achat." };
