@@ -1,9 +1,9 @@
 import {
   LayoutDashboard as TabHome,
-  CalendarHeart as TabEvents,
+  CreditCard as TabPayments,
+  Users as TabUsers,
   Brush as TabModels,
-  Music as TabSounds,
-  LifeBuoy as TabSupport,
+  Settings as TabSettings,
 } from "lucide-react";
 import { DashboardFrame } from "@/components/layout/DashboardFrame";
 import { AdminSidebarNav } from "@/components/AdminSidebarNav";
@@ -65,10 +65,10 @@ export default async function AdminLayout({
     <DashboardFrame
       mobileTabs={[
         { href: "/admin", label: "Accueil", icon: <TabHome size={20} />, exact: true },
-        { href: "/admin/evenements", label: "Événements", icon: <TabEvents size={20} /> },
+        { href: "/admin/paiements", label: "Paiements", icon: <TabPayments size={20} /> },
+        { href: "/admin/utilisateurs", label: "Clients", icon: <TabUsers size={20} /> },
         { href: "/admin/modeles", label: "Modèles", icon: <TabModels size={20} /> },
-        { href: "/admin/sons", label: "Sons", icon: <TabSounds size={20} /> },
-        { href: "/admin/support", label: "Support", icon: <TabSupport size={20} />, badge: "pendingSupport" },
+        { href: "/admin/settings", label: "Réglages", icon: <TabSettings size={20} /> },
       ]}
       variant="light"
       sidebarVariant="dark"

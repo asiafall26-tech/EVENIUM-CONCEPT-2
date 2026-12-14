@@ -8,16 +8,13 @@ import {
   Calendar,
   FileText,
   Users,
-  Wallet,
   MessageSquare,
   Settings,
-  Bell,
   Music,
   Brush,
   CreditCard,
 } from "lucide-react";
 import { SidebarHeading, sidebarIconClass, sidebarLinkClass } from "./layout/DashboardFrame";
-import { getAdminAlertsAndAutoTerminate } from "@/app/admin/admin-actions";
 import { getPendingDirectPaymentsCountAction } from "@/app/actions/paymentActions";
 import { badgeLabel, useBadgeStore } from "@/store/BadgeStore";
 
@@ -33,21 +30,10 @@ export function AdminSidebarNav({ dark = true }: { dark?: boolean }) {
   const pathname = usePathname();
   const unreadCount = useBadgeStore((s) => s.unreadMessages);
   const pendingSupport = useBadgeStore((s) => s.pendingSupport);
-  const [alertsCount, setAlertsCount] = useState(0);
   const [pendingPayments, setPendingPayments] = useState(0);
 
   useEffect(() => {
-    async function loadData() {
-      try {
-        const [res, payCount] = await Promise.all([
-          getAdminAlertsAndAutoTerminate(),
-          getPendingDirectPaymentsCountAction().catch(() => 0),
-        ]);
-        if (res.stats) setAlertsCount(res.stats.urgentReminders);
-        setPendingPayments(payCount);
-      } catch { }
-    }
-    loadData();
+    getPendingDirectPaymentsCountAction().then(setPendingPayments).catch(() => {});
     const timer = setInterval(() => {
       getPendingDirectPaymentsCountAction().then(setPendingPayments).catch(() => {});
     }, 25000);
@@ -55,20 +41,21 @@ export function AdminSidebarNav({ dark = true }: { dark?: boolean }) {
   }, []);
 
   const primaryLinks: NavItem[] = [
-    { name: "Tableau de bord", href: "/admin", icon: Home },
+    { name: "Accueil", href: "/admin", icon: Home },
+    { name: "Paiements", href: "/admin/paiements", icon: CreditCard, badge: badgeLabel(pendingPayments), urgent: true },
+    { name: "Clients", href: "/admin/utilisateurs", icon: Users },
     { name: "Événements", href: "/admin/evenements", icon: Calendar },
-    { name: "Studio des modèles", href: "/admin/modeles", icon: Brush },
-    { name: "Banque de sons", href: "/admin/sons", icon: Music },
   ];
 
-  const managementLinks: NavItem[] = [
-    { name: "Paiements", href: "/admin/paiements", icon: CreditCard, badge: badgeLabel(pendingPayments), urgent: true },
-    { name: "Utilisateurs", href: "/admin/utilisateurs", icon: Users },
-    { name: "Revenus", href: "/admin/budget", icon: Wallet },
-    { name: "Support", href: "/admin/support", icon: FileText, badge: badgeLabel(pendingSupport), urgent: true },
+  const contentLinks: NavItem[] = [
+    { name: "Modèles", href: "/admin/modeles", icon: Brush },
+    { name: "Audio", href: "/admin/sons", icon: Music },
+  ];
+
+  const systemLinks: NavItem[] = [
     { name: "Messages", href: "/admin/messages", icon: MessageSquare, badge: badgeLabel(unreadCount), urgent: true },
-    { name: "Alertes", href: "/admin/alertes", icon: Bell, badge: badgeLabel(alertsCount) },
-    { name: "Paramètres", href: "/admin/settings", icon: Settings },
+    { name: "Support", href: "/admin/support", icon: FileText, badge: badgeLabel(pendingSupport), urgent: true },
+    { name: "Réglages", href: "/admin/settings", icon: Settings },
   ];
 
   const renderGroup = (title: string, items: NavItem[]) => (
@@ -126,8 +113,9 @@ export function AdminSidebarNav({ dark = true }: { dark?: boolean }) {
 
   return (
     <nav className="space-y-5">
-      {renderGroup("Principal", primaryLinks)}
-      {renderGroup("Gestion", managementLinks)}
+      {renderGroup("Gestion", primaryLinks)}
+      {renderGroup("Catalogue", contentLinks)}
+      {renderGroup("Système", systemLinks)}
     </nav>
   );
 }

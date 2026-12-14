@@ -30,6 +30,14 @@ export default function AdminSettingsPage() {
     "profil" | "securite" | "notifications" | "langues" | "plateforme"
   >("profil");
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const t = new URLSearchParams(window.location.search).get("tab");
+    if (t === "profil" || t === "securite" || t === "notifications" || t === "langues" || t === "plateforme") {
+      setActiveTab(t);
+    }
+  }, []);
+
   // Admin Profile
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
