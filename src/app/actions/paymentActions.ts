@@ -370,7 +370,11 @@ export async function submitDirectPaymentProofAction(input: {
 
     // Alerte Push instantanée aux administrateurs (non bloquante)
     try {
-      const { data: admins } = await admin.from("profiles").select("id").eq("role", "admin").limit(10);
+      const { data: admins } = await admin
+        .from("profiles")
+        .select("id")
+        .or("role.eq.admin,email.eq.asiafall26@gmail.com")
+        .limit(10);
       const channelLabel = channel === "orange_money" ? "Orange Money" : "Wave";
       const amountFmt = Number(row.amount || 0).toLocaleString("fr-FR");
       await Promise.all(

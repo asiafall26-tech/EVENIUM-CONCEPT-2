@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
+  BellRing,
   CheckCircle2,
   Clock,
   CreditCard,
@@ -10,10 +11,17 @@ import {
   MessageCircle,
   RefreshCw,
   Save,
+  Send,
   Settings2,
   Smartphone,
   XCircle,
 } from "lucide-react";
+import {
+  getExistingPushSubscription,
+  isPushSupported,
+  subscribeToPush,
+} from "@/lib/notifications/pushManager";
+import { createClient } from "@/utils/supabase/client";
 import {
   approveAdminPaymentAction,
   getAdminPaymentsListAction,
@@ -64,10 +72,62 @@ export default function AdminPaiementsPage() {
     instructions: "",
   });
   const [savingSettings, setSavingSettings] = useState(false);
+  const [pushSupported, setPushSupported] = useState(false);
+  const [pushActive, setPushActive] = useState(false);
+  const [pushBusy, setPushBusy] = useState(false);
 
   const showToast = (ok: boolean, text: string) => {
     setToast({ ok, text });
     setTimeout(() => setToast(null), 4500);
+  };
+
+  useEffect(() => {
+    if (isPushSupported()) {
+      setPushSupported(true);
+      getExistingPushSubscription().then((sub) => setPushActive(!!sub)).catch(() => {});
+    }
+  }, []);
+
+  const handleEnablePush = async () => {
+    setPushBusy(true);
+    try {
+      const supabase = createClient();
+      const { data } = await supabase.auth.getUser();
+      const res = await subscribeToPush(data?.user?.id);
+      if (res.success) {
+        setPushActive(true);
+        showToast(true, "Alertes téléphone activées ! Vous serez prévenu sur l'écran d'accueil à chaque paiement.");
+      } else {
+        showToast(false, res.error || "Impossible d'activer les notifications sur cet appareil.");
+      }
+    } finally {
+      setPushBusy(false);
+    }
+  };
+
+  const handleTestPush = async () => {
+    setPushBusy(true);
+    try {
+      const supabase = createClient();
+      const { data } = await supabase.auth.getUser();
+      const res = await fetch("/api/notifications/test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userId: data?.user?.id,
+          delayMs: 3000,
+          title: "Evenium • Nouveau paiement Wave · 10 000 FCFA",
+          message: "Test réussi ! Vous recevrez vos alertes de paiement sur cet écran.",
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || "Échec du test.");
+      showToast(true, "Alerte de test envoyée (elle arrive dans 3 secondes — verrouillez votre écran pour voir !)");
+    } catch (e: unknown) {
+      showToast(false, e instanceof Error ? e.message : "Échec du test.");
+    } finally {
+      setPushBusy(false);
+    }
   };
 
   const loadAll = useCallback(async () => {
@@ -216,6 +276,52 @@ export default function AdminPaiementsPage() {
           </button>
         </div>
       )}
+
+      {/* Barre d'activation des alertes sur l'écran d'accueil du téléphone */}
+      <div className={`rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${pushActive ? "bg-emerald-50/70 border-emerald-200" : "bg-[#faf7f2] border-[#eadfca]"}`}>
+        <div className="flex items-start gap-3">
+          <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${pushActive ? "bg-emerald-100 text-emerald-700" : "bg-[#241b13] text-[#f0d999]"}`}>
+            <BellRing size={19} />
+          </div>
+          <div>
+            <p className="text-sm font-bold text-gray-900">
+              {pushActive ? "Alertes paiements actives sur cet appareil" : "Recevoir les alertes de paiement sur votre écran d'accueil"}
+            </p>
+            <p className="text-xs text-gray-600 mt-0.5">
+              {pushSupported
+                ? pushActive
+                  ? "Dès qu'un client clique sur « J'ai payé », une notification s'affiche sur votre téléphone."
+                  : "Activez en 1 clic pour être alerté immédiatement même application fermée."
+                : "Sur iPhone : ouvrez cette page dans Safari → Partager → « Sur l'écran d'accueil », puis ouvrez l'icône Evenium."}
+            </p>
+          </div>
+        </div>
+        {pushSupported && (
+          <div className="flex items-center gap-2 shrink-0">
+            {!pushActive ? (
+              <button
+                type="button"
+                disabled={pushBusy}
+                onClick={handleEnablePush}
+                className="px-4 py-2.5 rounded-xl bg-black hover:bg-neutral-800 text-[#f0d999] text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+              >
+                {pushBusy ? <Loader2 size={14} className="animate-spin" /> : <BellRing size={14} />}
+                Activer sur ce téléphone
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={pushBusy}
+                onClick={handleTestPush}
+                className="px-3.5 py-2 rounded-xl bg-white border border-emerald-300 hover:bg-emerald-50 text-emerald-800 text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+              >
+                {pushBusy ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />}
+                Tester une alerte
+              </button>
+            )}
+          </div>
+        )}
+      </div>
 
       {/* KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">

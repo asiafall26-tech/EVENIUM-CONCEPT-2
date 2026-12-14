@@ -56,11 +56,22 @@ export async function subscribeToPush(customUserId?: string): Promise<{ success:
     };
   }
 
-  const vapidKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+  let vapidKey = (process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || "").trim();
+  if (!vapidKey) {
+    try {
+      const keyRes = await fetch("/api/notifications/vapid-key", { cache: "no-store" });
+      if (keyRes.ok) {
+        const keyData = await keyRes.json().catch(() => ({}));
+        vapidKey = String(keyData?.publicKey || "").trim();
+      }
+    } catch {
+      // ignore network error and show message below
+    }
+  }
   if (!vapidKey) {
     return {
       success: false,
-      error: "Clé VAPID publique manquante dans la configuration.",
+      error: "Clé VAPID publique absente sur ce projet Vercel (ajoutez NEXT_PUBLIC_VAPID_PUBLIC_KEY en Production).",
     };
   }
 
