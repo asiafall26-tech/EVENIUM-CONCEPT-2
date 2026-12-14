@@ -36,6 +36,7 @@ import {
   MessageCircle
 } from 'lucide-react';
 import { createClient } from '@/utils/supabase/client';
+import { isSuperAdminEmail } from '@/lib/adminAuth';
 import { validateEmailAction } from '@/app/actions/validateEmail';
 import EmailOtpModal from '@/components/auth/EmailOtpModal';
 import ModelCard from '@/components/landing/ModelCard';
@@ -1174,7 +1175,7 @@ function CreateExpressStudioContent({
             .eq('id', user.id)
             .maybeSingle();
 
-          const currentRole = existingProfile?.role === 'admin' || user.email === 'asiafall26@gmail.com' ? 'admin' : 'client';
+          const currentRole = existingProfile?.role === 'admin' || isSuperAdminEmail(user.email) ? 'admin' : 'client';
 
           await supabase
             .from('profiles')

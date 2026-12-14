@@ -2,6 +2,7 @@
 
 import { createClient } from "@/utils/supabase/server";
 import { getSupabaseAdmin } from "@/utils/supabase/admin";
+import { isSuperAdminEmail } from "@/lib/adminAuth";
 import { revalidatePath } from "next/cache";
 
 export interface RecordClientPurchaseParams {
@@ -23,7 +24,7 @@ export async function recordClientPurchaseAction(params: RecordClientPurchasePar
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { success: false, error: "Authentification requise." };
     const admin = getSupabaseAdmin();
-    if (user.email !== "asiafall26@gmail.com") {
+    if (!isSuperAdminEmail(user.email)) {
       const { data: callerProfile } = await admin.from("profiles").select("role").eq("id", user.id).maybeSingle();
       if (callerProfile?.role !== "admin") {
         return { success: false, error: "Action réservée à l'administrateur." };
@@ -42,7 +43,7 @@ export async function recordClientPurchaseAction(params: RecordClientPurchasePar
       .eq("id", userId)
       .maybeSingle();
 
-    const roleToSet = existingProfile?.role === "admin" || cleanEmail === "asiafall26@gmail.com" ? "admin" : "client";
+    const roleToSet = existingProfile?.role === "admin" || isSuperAdminEmail(cleanEmail) ? "admin" : "client";
 
     await admin.from("profiles").upsert(
       {

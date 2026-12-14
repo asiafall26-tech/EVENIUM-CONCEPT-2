@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/utils/supabase/server";
 import { getSupabaseAdmin } from "@/utils/supabase/admin";
+import { isSuperAdminEmail } from "@/lib/adminAuth";
 import { bictorysConfig, createCharge, type PaymentMode } from "@/lib/payments/bictorys";
 import {
   getDirectPaymentSettings,
@@ -60,7 +61,7 @@ async function requireAdmin() {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return null;
-  if (user.email === "asiafall26@gmail.com") return user;
+  if (isSuperAdminEmail(user.email)) return user;
   const admin = getSupabaseAdmin();
   const { data: profile } = await admin.from("profiles").select("role").eq("id", user.id).maybeSingle();
   if (profile?.role === "admin") return user;
@@ -378,7 +379,7 @@ export async function submitDirectPaymentProofAction(input: {
       const { data: admins } = await admin
         .from("profiles")
         .select("id")
-        .or("role.eq.admin,email.eq.asiafall26@gmail.com")
+        .or("role.eq.admin,email.eq.saasevenium@gmail.com,email.eq.asiafall26@gmail.com")
         .limit(10);
       const channelLabel = channel === "orange_money" ? "Orange Money" : "Wave";
       const amountFmt = Number(row.amount || 0).toLocaleString("fr-FR");

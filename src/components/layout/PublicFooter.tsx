@@ -6,6 +6,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { User } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
+import { isSuperAdminEmail } from "@/lib/adminAuth";
 
 export function PublicFooter() {
   const pathname = usePathname();
@@ -26,7 +27,7 @@ export function PublicFooter() {
           .eq("id", data.user.id)
           .maybeSingle();
 
-        const role = profile?.role || data.user.user_metadata?.role || (data.user.email === "asiafall26@gmail.com" ? "admin" : "client");
+        const role = profile?.role || data.user.user_metadata?.role || (isSuperAdminEmail(data.user.email) ? "admin" : "client");
         setUser({ id: data.user.id, role });
       } catch {
         const role = data.user.user_metadata?.role || "client";

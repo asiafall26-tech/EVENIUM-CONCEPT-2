@@ -5,6 +5,7 @@ import { Bell, Plus, ChevronDown } from "lucide-react";
 import { NotificationBell } from "@/components/ui/NotificationBell";
 import { UserMenu } from "@/components/ui/UserMenu";
 import { createClient } from "@/utils/supabase/server";
+import { isSuperAdminEmail } from "@/lib/adminAuth";
 import { redirect } from "next/navigation";
 
 export default async function DashboardLayout({
@@ -25,7 +26,7 @@ export default async function DashboardLayout({
     .eq('id', user.id)
     .maybeSingle();
 
-  const userRole = profile?.role || user.user_metadata?.role || (user.email === 'asiafall26@gmail.com' ? 'admin' : null);
+  const userRole = profile?.role || user.user_metadata?.role || (isSuperAdminEmail(user.email) ? 'admin' : null);
 
   if (userRole === 'prestataire') {
     redirect('/prestataire');

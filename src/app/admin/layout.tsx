@@ -10,6 +10,7 @@ import { AdminSidebarNav } from "@/components/AdminSidebarNav";
 import { UserMenu } from "@/components/ui/UserMenu";
 import { NotificationBell } from "@/components/ui/NotificationBell";
 import { createClient } from "@/utils/supabase/server";
+import { isSuperAdminEmail } from "@/lib/adminAuth";
 import { redirect } from "next/navigation";
 
 export default async function AdminLayout({
@@ -34,10 +35,9 @@ export default async function AdminLayout({
 
   // user_metadata est modifiable par l'utilisateur lui-même : il ne peut jamais donner le rôle admin
   const metaRole = user.user_metadata?.role === "admin" ? null : user.user_metadata?.role;
-  const userRole =
-    user.email === "asiafall26@gmail.com"
-      ? "admin"
-      : profile?.role || metaRole;
+  const userRole = isSuperAdminEmail(user.email)
+    ? "admin"
+    : profile?.role || metaRole;
 
   if (userRole === "client") {
     redirect("/dashboard");

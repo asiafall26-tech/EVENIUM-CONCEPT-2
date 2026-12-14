@@ -6,6 +6,7 @@ import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { X, ArrowRight, Menu, ChevronRight, LayoutDashboard, User } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
+import { isSuperAdminEmail } from "@/lib/adminAuth";
 
 const MENU_LINKS = [
   {
@@ -48,7 +49,7 @@ export function PublicHeader() {
       const u = session.user;
       const role =
         u.user_metadata?.role ||
-        (u.email === "asiafall26@gmail.com" ? "admin" : "client");
+        (isSuperAdminEmail(u.email) ? "admin" : "client");
       const name = u.user_metadata?.full_name || u.email?.split("@")[0] || "";
       setUser({ id: u.id, role, name });
     };
@@ -62,7 +63,7 @@ export function PublicHeader() {
         const u = session.user;
         const role =
           u.user_metadata?.role ||
-          (u.email === "asiafall26@gmail.com" ? "admin" : "client");
+          (isSuperAdminEmail(u.email) ? "admin" : "client");
         const name = u.user_metadata?.full_name || u.email?.split("@")[0] || "";
         setUser({ id: u.id, role, name });
       } else {
