@@ -431,6 +431,10 @@ export interface AdminPaymentItem {
   submittedAt: string | null;
   senderPhone: string | null;
   txRef: string | null;
+  trashed: boolean;
+  trashedAt: string | null;
+  trashedReason: string | null;
+  trashedBy: string | null;
 }
 
 export async function getDirectPaymentSettingsAdminAction(): Promise<{ ok: true; settings: DirectPaymentSettings } | { ok: false; error: string }> {
@@ -464,7 +468,7 @@ export async function getAdminPaymentsListAction(): Promise<{ ok: true; items: A
     .from("paiements")
     .select("id, purpose, target_id, label, amount, method, status, customer_name, customer_email, customer_phone, provider_tx_id, failure_reason, created_at, paid_at, meta")
     .order("created_at", { ascending: false })
-    .limit(150);
+    .limit(500);
   if (error) return { ok: false, error: error.message };
 
   const items: AdminPaymentItem[] = (data || []).map((row) => {
@@ -489,20 +493,24 @@ export async function getAdminPaymentsListAction(): Promise<{ ok: true; items: A
       submittedAt: typeof meta.submitted_at === "string" ? meta.submitted_at : null,
       senderPhone: typeof meta.sender_phone === "string" ? meta.sender_phone : row.customer_phone || null,
       txRef: typeof meta.tx_ref === "string" ? meta.tx_ref : row.provider_tx_id || null,
+      trashed: Boolean(meta.trashed),
+      trashedAt: typeof meta.trashed_at === "string" ? meta.trashed_at : null,
+      trashedReason: typeof meta.trashed_reason === "string" ? meta.trashed_reason : null,
+      trashedBy: typeof meta.trashed_by === "string" ? meta.trashed_by : null,
     };
   });
   return { ok: true, items };
 }
 
-/** Nombre de paiements directs en attente de validation (pour la pastille du menu Admin). */
+/** Nombre de paiements directs en attente de validation (hors corbeille, pour la pastille du menu Admin). */
 export async function getPendingDirectPaymentsCountAction(): Promise<number> {
   const user = await requireAdmin();
   if (!user) return 0;
   const admin = getSupabaseAdmin();
-  const { data } = await admin.from("paiements").select("id, meta").eq("status", "pending").limit(200);
+  const { data } = await admin.from("paiements").select("id, meta").eq("status", "pending").limit(500);
   return (data || []).filter((r) => {
     const meta = (r.meta || {}) as Record<string, unknown>;
-    return meta.flow === "direct" && Boolean(meta.submitted_at);
+    return !meta.trashed && meta.flow === "direct" && Boolean(meta.submitted_at);
   }).length;
 }
 
@@ -516,6 +524,8 @@ export async function approveAdminPaymentAction(id: string): Promise<{ ok: true 
     if (!done) return { ok: false, error: "Ce paiement est déjà validé ou annulé." };
     await fulfill(done);
     revalidatePath("/admin/paiements");
+    revalidatePath("/admin/budget");
+    revalidatePath("/admin");
     return { ok: true };
   } catch (err) {
     console.error("[admin/paiements] approve", err);
@@ -531,10 +541,141 @@ export async function rejectAdminPaymentAction(id: string, reason = "Paiement no
   try {
     await markFailed(id, reason.trim() || "Paiement non reçu");
     revalidatePath("/admin/paiements");
+    revalidatePath("/admin/budget");
+    revalidatePath("/admin");
     return { ok: true };
   } catch (err) {
     console.error("[admin/paiements] reject", err);
     return { ok: false, error: "Impossible de refuser ce paiement." };
+  }
+}
+
+/** Déplace un paiement dans la corbeille (exclu de la comptabilité, conservé pour transparence et restaurable). */
+export async function trashAdminPaymentAction(
+  id: string,
+  reason = "Test interne",
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const user = await requireAdmin();
+  if (!user) return { ok: false, error: "Accès réservé à l'administrateur." };
+  if (!/^[0-9a-f-]{36}$/i.test(id || "")) return { ok: false, error: "Identifiant de paiement invalide." };
+  try {
+    const admin = getSupabaseAdmin();
+    const { data: row, error: fetchErr } = await admin.from("paiements").select("id, meta").eq("id", id).maybeSingle();
+    if (fetchErr || !row) return { ok: false, error: "Paiement introuvable." };
+
+    const meta = (row.meta || {}) as Record<string, unknown>;
+    const now = new Date().toISOString();
+    const { error } = await admin
+      .from("paiements")
+      .update({
+        meta: {
+          ...meta,
+          trashed: true,
+          trashed_at: now,
+          trashed_reason: reason.trim().slice(0, 140) || "Test interne",
+          trashed_by: user.email || user.id,
+        },
+        updated_at: now,
+      })
+      .eq("id", id);
+
+    if (error) return { ok: false, error: error.message };
+    revalidatePath("/admin/paiements");
+    revalidatePath("/admin/budget");
+    revalidatePath("/admin");
+    return { ok: true };
+  } catch (err) {
+    console.error("[admin/paiements] trash", err);
+    return { ok: false, error: "Impossible de déplacer ce paiement dans la corbeille." };
+  }
+}
+
+/** Restaure un paiement depuis la corbeille vers la comptabilité active. */
+export async function restoreAdminPaymentAction(id: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  const user = await requireAdmin();
+  if (!user) return { ok: false, error: "Accès réservé à l'administrateur." };
+  if (!/^[0-9a-f-]{36}$/i.test(id || "")) return { ok: false, error: "Identifiant de paiement invalide." };
+  try {
+    const admin = getSupabaseAdmin();
+    const { data: row, error: fetchErr } = await admin.from("paiements").select("id, meta").eq("id", id).maybeSingle();
+    if (fetchErr || !row) return { ok: false, error: "Paiement introuvable." };
+
+    const meta = { ...((row.meta || {}) as Record<string, unknown>) };
+    delete meta.trashed;
+    delete meta.trashed_at;
+    delete meta.trashed_reason;
+    delete meta.trashed_by;
+
+    const { error } = await admin
+      .from("paiements")
+      .update({ meta, updated_at: new Date().toISOString() })
+      .eq("id", id);
+
+    if (error) return { ok: false, error: error.message };
+    revalidatePath("/admin/paiements");
+    revalidatePath("/admin/budget");
+    revalidatePath("/admin");
+    return { ok: true };
+  } catch (err) {
+    console.error("[admin/paiements] restore", err);
+    return { ok: false, error: "Impossible de restaurer ce paiement." };
+  }
+}
+
+/** Supprime définitivement un paiement déjà présent dans la corbeille. */
+export async function permanentlyDeleteAdminPaymentAction(id: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  const user = await requireAdmin();
+  if (!user) return { ok: false, error: "Accès réservé à l'administrateur." };
+  if (!/^[0-9a-f-]{36}$/i.test(id || "")) return { ok: false, error: "Identifiant de paiement invalide." };
+  try {
+    const admin = getSupabaseAdmin();
+    const { data: row, error: fetchErr } = await admin.from("paiements").select("id, meta").eq("id", id).maybeSingle();
+    if (fetchErr || !row) return { ok: false, error: "Paiement introuvable." };
+
+    const meta = (row.meta || {}) as Record<string, unknown>;
+    if (!meta.trashed) {
+      return { ok: false, error: "Placez d'abord ce paiement dans la corbeille avant une suppression définitive." };
+    }
+
+    const { error } = await admin.from("paiements").delete().eq("id", id);
+    if (error) return { ok: false, error: error.message };
+    revalidatePath("/admin/paiements");
+    revalidatePath("/admin/budget");
+    revalidatePath("/admin");
+    return { ok: true };
+  } catch (err) {
+    console.error("[admin/paiements] permanent delete", err);
+    return { ok: false, error: "Impossible de supprimer définitivement ce paiement." };
+  }
+}
+
+/** Vide entièrement la corbeille des paiements supprimés. */
+export async function emptyAdminPaymentTrashAction(): Promise<{ ok: true; deletedCount: number } | { ok: false; error: string }> {
+  const user = await requireAdmin();
+  if (!user) return { ok: false, error: "Accès réservé à l'administrateur." };
+  try {
+    const admin = getSupabaseAdmin();
+    const { data, error: fetchErr } = await admin.from("paiements").select("id, meta").limit(500);
+    if (fetchErr) return { ok: false, error: fetchErr.message };
+
+    const trashedIds = (data || [])
+      .filter((r) => Boolean(((r.meta || {}) as Record<string, unknown>).trashed))
+      .map((r) => r.id);
+
+    if (trashedIds.length === 0) {
+      return { ok: true, deletedCount: 0 };
+    }
+
+    const { error } = await admin.from("paiements").delete().in("id", trashedIds);
+    if (error) return { ok: false, error: error.message };
+
+    revalidatePath("/admin/paiements");
+    revalidatePath("/admin/budget");
+    revalidatePath("/admin");
+    return { ok: true, deletedCount: trashedIds.length };
+  } catch (err) {
+    console.error("[admin/paiements] empty trash", err);
+    return { ok: false, error: "Impossible de vider la corbeille." };
   }
 }
 

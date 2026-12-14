@@ -1,5 +1,7 @@
+import Link from "next/link";
 import { Wallet, TrendingUp, PieChart, Activity, Sparkles, ArrowRight, ShieldCheck, CreditCard, CheckCircle, ShoppingBag, Users } from "lucide-react";
 import { createClient } from "@/utils/supabase/server";
+import { getSupabaseAdmin } from "@/utils/supabase/admin";
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -24,6 +26,26 @@ export default async function AdminFinancesPage() {
     .from('profiles')
     .select('id, full_name, role, is_evenium_certified, created_at')
     .eq('role', 'prestataire');
+
+  // 4. Vrais paiements Wave / Orange Money validés (hors corbeille) pour rapprochement exact
+  const adminDb = getSupabaseAdmin();
+  const { data: directPayments } = await adminDb
+    .from("paiements")
+    .select("id, amount, method, status, label, created_at, paid_at, meta")
+    .order("created_at", { ascending: false })
+    .limit(500);
+
+  const activeValidatedPayments = (directPayments || []).filter((p) => {
+    const meta = (p.meta || {}) as Record<string, unknown>;
+    return p.status === "completed" && !meta.trashed;
+  });
+  const waveValidatedFcfa = activeValidatedPayments
+    .filter((p) => p.method === "wave")
+    .reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+  const omValidatedFcfa = activeValidatedPayments
+    .filter((p) => p.method === "orange_money")
+    .reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+  const totalDirectValidatedFcfa = activeValidatedPayments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
 
   const certifiedPrestataires = (prestataires || []).filter(p => p.is_evenium_certified);
   const externalPrestataires = (prestataires || []).filter(p => !p.is_evenium_certified);
@@ -185,6 +207,33 @@ export default async function AdminFinancesPage() {
             <p className="text-[11px] text-gray-500 mt-1">Événements en ligne</p>
           </div>
         </div>
+      </div>
+
+      {/* Rapprochement réel Wave & Orange Money (synchronisé avec /admin/paiements, hors corbeille) */}
+      <div className="mb-8 rounded-3xl border border-[#c9a45e]/35 bg-[#faf7f2] p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#8f6f33]">
+            Rapprochement réel Wave &amp; Orange Money (hors corbeille)
+          </p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-gray-800">
+            <span>
+              Total validé : <strong className="font-serif text-base text-gray-950">{totalDirectValidatedFcfa.toLocaleString("fr-FR")} FCFA</strong>
+            </span>
+            <span className="text-[#0b6ea9] font-semibold">
+              Wave : <strong>{waveValidatedFcfa.toLocaleString("fr-FR")} FCFA</strong>
+            </span>
+            <span className="text-[#c74f00] font-semibold">
+              Orange Money : <strong>{omValidatedFcfa.toLocaleString("fr-FR")} FCFA</strong>
+            </span>
+            <span className="text-xs text-gray-500">({activeValidatedPayments.length} facture(s) validée(s))</span>
+          </div>
+        </div>
+        <Link
+          href="/admin/paiements"
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-black hover:bg-neutral-800 text-[#f0d999] text-xs font-bold shrink-0"
+        >
+          Ouvrir la comptabilité &amp; corbeille <ArrowRight size={14} />
+        </Link>
       </div>
 
       {/* Tableau chronologique des Transactions Réelles (Sans commission) */}
