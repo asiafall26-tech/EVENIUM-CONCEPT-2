@@ -45,8 +45,8 @@ export function PublicFooter() {
     };
   }, []);
 
-  // Hide the marketing footer during the creation funnel and on private virtual cards
-  if (pathname.startsWith('/create') || pathname.startsWith('/carte/')) {
+  // Hide the marketing footer during the creation funnel, private cards, and payment pages
+  if (pathname.startsWith('/create') || pathname.startsWith('/carte/') || pathname.startsWith('/paiement')) {
     return null;
   }
 
