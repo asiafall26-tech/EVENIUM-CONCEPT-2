@@ -2,7 +2,8 @@ import webpush from "web-push";
 import { getSupabaseAdmin } from "@/utils/supabase/admin";
 import { MODEL_DEFAULTS_TABLE } from "@/lib/modelDefaults";
 
-const VAPID_KEY = "__evenium_vapid_keys_v2__";
+const VAPID_KEY = "__evenium_vapid_keys_v3__";
+const OLD_VAPID_KEY = "__evenium_vapid_keys_v2__";
 const SUBS_KEY = "__evenium_push_subs_v2__";
 
 export interface VapidKeys {
@@ -48,7 +49,7 @@ export async function getVapidKeys(forceRefresh = false): Promise<VapidKeys> {
     return cachedKeys;
   }
 
-  // Première initialisation propre : on génère une nouvelle paire VAPID dédiée et on la sauvegarde en base
+  // Première initialisation propre : on génère une nouvelle paire VAPID dédiée, on purge l'ancienne et on sauvegarde en base
   const fresh = webpush.generateVAPIDKeys();
   const next: VapidKeys = {
     publicKey: fresh.publicKey,
@@ -63,6 +64,7 @@ export async function getVapidKeys(forceRefresh = false): Promise<VapidKeys> {
     },
     { onConflict: "model_id" },
   );
+  await admin.from(MODEL_DEFAULTS_TABLE).delete().eq("model_id", OLD_VAPID_KEY);
   cachedKeys = next;
   return next;
 }

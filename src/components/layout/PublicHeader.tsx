@@ -75,7 +75,7 @@ export function PublicHeader() {
     };
   }, []);
 
-  if (pathname.startsWith("/create")) {
+  if (pathname.startsWith("/create") || pathname.startsWith("/carte/")) {
     return null;
   }
 

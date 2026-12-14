@@ -22,7 +22,7 @@ const daysUntil = (d: Date) => {
 
 /** Accueil du client : ses événements, rien d'autre. */
 export default function DashboardPage() {
-  const { events } = useEvents();
+  const { events, isLoaded } = useEvents();
   const [firstName, setFirstName] = useState("");
 
   useEffect(() => {
@@ -54,7 +54,19 @@ export default function DashboardPage() {
         </Link>
       </div>
 
-      {sorted.length === 0 ? (
+      {!isLoaded ? (
+        <div className="space-y-3">
+          {[0, 1].map((i) => (
+            <div key={i} className="bg-white rounded-3xl border border-gray-200/80 p-5 flex items-center gap-4 animate-pulse">
+              <div className="w-16 h-16 rounded-2xl bg-gray-100 shrink-0" />
+              <div className="flex-1 space-y-2">
+                <div className="h-5 w-48 bg-gray-100 rounded-lg" />
+                <div className="h-3.5 w-32 bg-gray-100 rounded-lg" />
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : sorted.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-[#b8924a]/40 bg-white/70 p-10 text-center">
           <p className="text-gray-600">Aucune invitation pour le moment.</p>
           <Link href="/dashboard/new" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#8f6f33]">
@@ -66,9 +78,10 @@ export default function DashboardPage() {
           {sorted.map((event) => {
             const d = parseDate(event.date);
             const inDays = d ? daysUntil(d) : null;
+            const isPendingPayment = String(event.status) === "pending_payment";
             return (
               <Link key={event.id} href={`/dashboard/events/${event.id}`} className="group block">
-                <article className="bg-white rounded-3xl border border-gray-200/80 shadow-sm p-4 sm:p-5 flex items-center gap-4 hover:border-[#b8924a]/50 transition-colors">
+                <article className={`bg-white rounded-3xl border shadow-sm p-4 sm:p-5 flex items-center gap-4 hover:border-[#b8924a]/50 transition-colors ${isPendingPayment ? "border-amber-300/90" : "border-gray-200/80"}`}>
                   <div className="shrink-0 w-16 h-16 rounded-2xl bg-[#f5eee1] border border-[#e4d8c4] flex flex-col items-center justify-center text-[#7a5e2b]">
                     {d ? (
                       <>
@@ -80,7 +93,14 @@ export default function DashboardPage() {
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h2 className="font-serif text-lg sm:text-xl text-gray-900 leading-snug truncate group-hover:text-[#8f6f33]">{event.name}</h2>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h2 className="font-serif text-lg sm:text-xl text-gray-900 leading-snug truncate group-hover:text-[#8f6f33]">{event.name}</h2>
+                      {isPendingPayment && (
+                        <span className="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-[10px] font-bold text-amber-800 shrink-0">
+                          Paiement en attente
+                        </span>
+                      )}
+                    </div>
                     <p className="text-xs text-gray-500 mt-1">
                       <strong className="text-gray-800">{event.guests?.confirmed || 0}</strong> présent{(event.guests?.confirmed || 0) > 1 ? "s" : ""}
                       {inDays !== null && inDays >= 0 && <span> · {inDays === 0 ? "Aujourd'hui" : `J-${inDays}`}</span>}

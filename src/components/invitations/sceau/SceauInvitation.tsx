@@ -823,7 +823,7 @@ export default function SceauInvitation({ content, onRsvp, preview, onBackToEdit
         {!hideCta && (
           <InvitationEndCta
             theme="sceau"
-            modelId="invit-9"
+            modelId="invit-8"
             onBackToEdit={onBackToEdit}
             onFinalize={onFinalize}
             hideCta={hideCta}

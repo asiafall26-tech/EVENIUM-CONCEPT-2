@@ -73,7 +73,7 @@ export async function login(formData: FormData) {
       destination = redirectTo
     } else if (role === 'prestataire' && redirectTo.startsWith('/prestataire')) {
       destination = redirectTo
-    } else if (role === 'client' && (redirectTo.startsWith('/dashboard') || redirectTo.startsWith('/events'))) {
+    } else if (role === 'client' && (redirectTo.startsWith('/dashboard') || redirectTo.startsWith('/events') || redirectTo.startsWith('/create') || redirectTo.startsWith('/paiement'))) {
       destination = redirectTo
     }
   }
@@ -156,7 +156,7 @@ export async function signup(formData: FormData) {
   if (redirectTo && redirectTo.startsWith('/') && !redirectTo.startsWith('//')) {
     if (role === 'prestataire' && redirectTo.startsWith('/prestataire')) {
       destination = redirectTo
-    } else if (role === 'client' && (redirectTo.startsWith('/dashboard') || redirectTo.startsWith('/events'))) {
+    } else if (role === 'client' && (redirectTo.startsWith('/dashboard') || redirectTo.startsWith('/events') || redirectTo.startsWith('/create') || redirectTo.startsWith('/paiement'))) {
       destination = redirectTo
     }
   }

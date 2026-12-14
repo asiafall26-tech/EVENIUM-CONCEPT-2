@@ -34,7 +34,7 @@ export default function RetrouverCartesPage() {
 
   const handleCopy = (cardId: string) => {
     const url = `${window.location.origin}/carte/${cardId}`;
-    navigator.clipboard.writeText(url);
+    navigator.clipboard?.writeText(url).catch(() => {});
     setCopiedId(cardId);
     setTimeout(() => setCopiedId(null), 2500);
   };

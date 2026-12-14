@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useState, useEffect } from "react";
+import { Suspense, use, useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import { notFound } from "next/navigation";
@@ -37,7 +37,7 @@ const FadeInScroll = ({ children, delay = 0 }: { children: React.ReactNode, dela
   </motion.div>
 );
 
-export default function InvitePage({ params }: { params: Promise<{ id: string }> }) {
+function InvitePageContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const searchParams = useSearchParams();
   const guestId = searchParams.get("guest");
@@ -526,5 +526,19 @@ export default function InvitePage({ params }: { params: Promise<{ id: string }>
 
       </div>
     </div>
+  );
+}
+
+export default function InvitePage({ params }: { params: Promise<{ id: string }> }) {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-dvh bg-[#111] flex items-center justify-center">
+          <Loader2 className="w-10 h-10 animate-spin text-[#D4AF37]" />
+        </div>
+      }
+    >
+      <InvitePageContent params={params} />
+    </Suspense>
   );
 }

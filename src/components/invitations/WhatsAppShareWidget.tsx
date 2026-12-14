@@ -161,13 +161,13 @@ export default function WhatsAppShareWidget({
   const activeMessageText = isEditing ? customText : generatedMessage;
 
   const handleCopyFullMessage = () => {
-    navigator.clipboard.writeText(activeMessageText);
+    navigator.clipboard?.writeText(activeMessageText).catch(() => {});
     setCopiedMessage(true);
     setTimeout(() => setCopiedMessage(false), 2500);
   };
 
   const handleCopyLinkOnly = () => {
-    navigator.clipboard.writeText(shareUrl);
+    navigator.clipboard?.writeText(shareUrl).catch(() => {});
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 2000);
   };
@@ -292,7 +292,7 @@ export default function WhatsAppShareWidget({
 
             {/* Heure et coches bleues WhatsApp */}
             <div className="flex items-center justify-end gap-1 text-[10px] text-[#8696a0] pt-0.5 px-1 font-sans">
-              <span>{new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</span>
+              <span suppressHydrationWarning>{new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</span>
               <CheckCheck size={14} className="text-[#53bdeb]" />
             </div>
           </div>

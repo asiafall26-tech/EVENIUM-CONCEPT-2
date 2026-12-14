@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, Suspense } from "react";
+import { useState, useEffect, Suspense } from "react";
+import { useFormStatus } from "react-dom";
 import { ArrowRight, Eye, EyeOff, CalendarHeart, MailCheck, KeyRound, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -12,9 +13,28 @@ import EmailOtpModal from "@/components/auth/EmailOtpModal";
 const inputCls =
   "w-full bg-[#fffdf9] border border-[#e4d8c4] text-gray-900 rounded-xl px-4 py-3.5 focus:ring-2 focus:ring-[#b8924a]/25 focus:border-[#b8924a] outline-none transition-all placeholder:text-gray-400 text-sm";
 
+function LoginSubmitButton() {
+  const { pending } = useFormStatus();
+  return (
+    <button
+      type="submit"
+      disabled={pending}
+      className="btn-lux w-full py-3.5 sm:py-4 text-xs sm:text-[13px] font-bold tracking-wide mt-2 disabled:opacity-60"
+    >
+      {pending ? (
+        <div className="w-5 h-5 border-2 border-[#f5eee1] border-t-transparent rounded-full animate-spin" />
+      ) : (
+        <>
+          <span>Se connecter</span>
+          <ArrowRight size={16} strokeWidth={2} className="text-[#f0d999]" />
+        </>
+      )}
+    </button>
+  );
+}
+
 function LoginForm() {
   const router = useRouter();
-  const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const searchParams = useSearchParams();
   const errorMsg = searchParams.get("error");
@@ -30,6 +50,10 @@ function LoginForm() {
   const [forgotEmail, setForgotEmail] = useState(emailFromParams);
   const [forgotBusy, setForgotBusy] = useState(false);
   const [forgotFeedback, setForgotFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+
+  useEffect(() => {
+    if (emailFromParams) setForgotEmail(emailFromParams);
+  }, [emailFromParams]);
 
   // Espace prestataires en pause : connexion réservée aux organisateurs et à l'administrateur.
   // Sans redirection explicite, le serveur oriente selon le rôle (organisateur → /dashboard, admin → /admin).
@@ -157,7 +181,7 @@ function LoginForm() {
             </button>
           </form>
         ) : (
-        <form action={login} onSubmit={() => setIsLoading(true)} className="space-y-4 relative z-10">
+        <form action={login} className="space-y-4 relative z-10">
           {explicitRedirect && <input type="hidden" name="redirectTo" value={explicitRedirect} />}
 
           <label className="block">
@@ -206,20 +230,7 @@ function LoginForm() {
             </span>
           </label>
 
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="btn-lux w-full py-3.5 sm:py-4 text-xs sm:text-[13px] font-bold tracking-wide mt-2"
-          >
-            {isLoading ? (
-              <div className="w-5 h-5 border-2 border-[#f5eee1] border-t-transparent rounded-full animate-spin" />
-            ) : (
-              <>
-                <span>Se connecter</span>
-                <ArrowRight size={16} strokeWidth={2} className="text-[#f0d999]" />
-              </>
-            )}
-          </button>
+          <LoginSubmitButton />
         </form>
         )}
 

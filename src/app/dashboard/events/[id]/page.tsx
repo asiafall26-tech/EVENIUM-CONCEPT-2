@@ -180,27 +180,35 @@ export default function EventDashboardPage({ params }: { params: Promise<{ id: s
             </p>
           )}
         </div>
-        <a
-          href={shareUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-5 inline-flex items-center gap-2 rounded-full bg-black px-5 py-2.5 text-xs font-bold text-[#f0d999] hover:bg-neutral-800"
-        >
-          <Eye size={15} /> Voir l&apos;invitation
-        </a>
+        {event.status === "pending_payment" ? (
+          <p className="mt-5 inline-flex items-center gap-2 rounded-2xl bg-gray-100 border border-gray-200 px-4 py-2.5 text-xs font-medium text-gray-600">
+            L&apos;aperçu et le partage invités se débloqueront automatiquement dès validation de votre paiement.
+          </p>
+        ) : (
+          <a
+            href={shareUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-5 inline-flex items-center gap-2 rounded-full bg-black px-5 py-2.5 text-xs font-bold text-[#f0d999] hover:bg-neutral-800"
+          >
+            <Eye size={15} /> Voir l&apos;invitation
+          </a>
+        )}
       </section>
 
-      {/* Partage */}
-      <WhatsAppShareWidget
-        eventId={event.id}
-        eventName={event.name}
-        eventType={event.type}
-        date={event.date}
-        time={event.time}
-        location={event.location}
-        modelId={event.invitationModelId}
-        shareUrl={shareUrl}
-      />
+      {/* Partage (affiché uniquement une fois l'invitation payée et active) */}
+      {event.status !== "pending_payment" && (
+        <WhatsAppShareWidget
+          eventId={event.id}
+          eventName={event.name}
+          eventType={event.type}
+          date={event.date}
+          time={event.time}
+          location={event.location}
+          modelId={event.invitationModelId}
+          shareUrl={shareUrl}
+        />
+      )}
 
       {/* Réponses & Messages */}
       <section className="bg-white rounded-3xl border border-gray-200/80 shadow-sm p-5 sm:p-7 space-y-4">

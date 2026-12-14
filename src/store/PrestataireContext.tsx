@@ -101,7 +101,8 @@ export function PrestataireProvider({ children }: { children: ReactNode }) {
     const initData = async () => {
       if (typeof window !== 'undefined') {
         const p = window.location.pathname;
-        if (!p.startsWith('/prestataire') && !p.startsWith('/dashboard') && !p.startsWith('/admin')) {
+        // Éviter 4 requêtes inutiles sur les espaces clients et pages publiques (espace prestataire en pause)
+        if (!p.startsWith('/prestataire') && !p.startsWith('/admin')) {
           setIsLoaded(true);
           return;
         }

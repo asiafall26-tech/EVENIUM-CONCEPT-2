@@ -25,7 +25,7 @@ import {
   ExternalLink
 } from "lucide-react";
 import { saveToLocalVault, type VirtualCard, type CardCategoryType } from "@/lib/cartesService";
-import { createPendingCardAction, startCheckoutAction } from "@/app/actions/paymentActions";
+import { createPendingCardAction, getAvailablePaymentModesAction, startCheckoutAction } from "@/app/actions/paymentActions";
 import { CartesStudio, type CartesStudioValue } from "./CartesStudio";
 import type { CreditCardData } from "@/components/ui/CreditCardFields";
 
@@ -61,6 +61,15 @@ export function CardStudioModal({ isOpen, onClose, cardConfig }: CardStudioModal
 
   // Étape du tunnel : 1 = Personnalisation, 2 = Coordonnées & Paiement, 3 = Confirmation
   const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [cardOnlineAvailable, setCardOnlineAvailable] = useState(false);
+  const [pendingCardId, setPendingCardId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    getAvailablePaymentModesAction()
+      .then((m) => setCardOnlineAvailable(Boolean(m.cardOnline)))
+      .catch(() => {});
+  }, [isOpen]);
 
   // Formulaire de personnalisation
   const [recipient, setRecipient] = useState("");
@@ -211,15 +220,19 @@ export function CardStudioModal({ isOpen, onClose, cardConfig }: CardStudioModal
         createdAt: new Date().toISOString(),
       };
 
-      // 1. Carte enregistrée côté serveur, scellée tant que le paiement n'est pas confirmé
-      const created = await createPendingCardAction(newCard);
-      if (!created.ok) throw new Error(created.error);
-      saveToLocalVault({ ...newCard, id: created.id });
+      // 1. Carte enregistrée côté serveur (réutilisée en cas de relance pour éviter tout doublon)
+      let activeCardId = pendingCardId;
+      if (!activeCardId) {
+        const created = await createPendingCardAction(newCard);
+        if (!created.ok) throw new Error(created.error);
+        activeCardId = created.id;
+        setPendingCardId(activeCardId);
+      }
 
       // 2. Paiement (Paiement direct Wave / Orange Money ou partenaire en ligne)
       const checkout = await startCheckoutAction({
         purpose: "carte",
-        targetId: created.id,
+        targetId: activeCardId,
         mode: paymentMethod === "card" ? "card" : "mobile_money",
         channel: paymentMethod === "om" ? "orange_money" : "wave",
         customerName: buyerName.trim(),
@@ -227,6 +240,7 @@ export function CardStudioModal({ isOpen, onClose, cardConfig }: CardStudioModal
         customerPhone: buyerPhone.trim(),
       });
       if (!checkout.ok) throw new Error(checkout.error);
+      saveToLocalVault({ ...newCard, id: activeCardId });
       window.location.href = checkout.checkoutUrl;
 
     } catch (err: any) {
@@ -237,7 +251,7 @@ export function CardStudioModal({ isOpen, onClose, cardConfig }: CardStudioModal
 
   const handleCopyLink = () => {
     if (!fullCardUrl) return;
-    navigator.clipboard.writeText(fullCardUrl);
+    navigator.clipboard?.writeText(fullCardUrl).catch(() => {});
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
   };
@@ -457,19 +471,21 @@ export function CardStudioModal({ isOpen, onClose, cardConfig }: CardStudioModal
                     <span className="text-xs">Orange Money</span>
                   </button>
 
-                  {/* CARTE BANCAIRE */}
-                  <button
-                    type="button"
-                    onClick={() => setPaymentMethod("card")}
-                    className={`p-3 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1 ${
-                      paymentMethod === "card"
-                        ? "bg-[#b8924a]/15 border-[#b8924a] text-[#8f6f33] font-bold shadow-sm"
-                        : "bg-white border-gray-200 text-gray-600 hover:border-gray-300"
-                    }`}
-                  >
-                    <CreditCard size={18} />
-                    <span className="text-xs">Carte Bancaire</span>
-                  </button>
+                  {/* CARTE BANCAIRE (uniquement si prestataire carte en ligne actif) */}
+                  {cardOnlineAvailable && (
+                    <button
+                      type="button"
+                      onClick={() => setPaymentMethod("card")}
+                      className={`p-3 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1 ${
+                        paymentMethod === "card"
+                          ? "bg-[#b8924a]/15 border-[#b8924a] text-[#8f6f33] font-bold shadow-sm"
+                          : "bg-white border-gray-200 text-gray-600 hover:border-gray-300"
+                      }`}
+                    >
+                      <CreditCard size={18} />
+                      <span className="text-xs">Carte Bancaire</span>
+                    </button>
+                  )}
                 </div>
 
                 <p className="pt-3 text-[11px] text-[#665140] leading-snug flex items-start gap-1.5">

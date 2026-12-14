@@ -78,7 +78,7 @@ const WATCHED: Watched[] = [
     value: (c) => totalNewRsvps(c.newRsvps),
     href: (c) => {
       const eventId = Object.keys(c.newRsvps)[0];
-      return eventId ? `/dashboard/events/${eventId}/participants` : '/dashboard';
+      return eventId ? `/dashboard/events/${eventId}/invitations` : '/dashboard';
     },
     title: (n) => (n > 1 ? `${n} nouvelles réponses d'invités` : "Nouvelle réponse d'un invité"),
     detail: (t) => `${plural(t, 'réponse')} RSVP à consulter.`,
@@ -128,16 +128,17 @@ export function NotificationProvider() {
   }, [supabase, refresh, isPrivate]);
 
   useEffect(() => {
-    if (!userId) return;
+    if (!userId || !isPrivate) return;
     const timer = setInterval(() => {
       if (document.visibilityState === 'visible') refresh();
     }, POLL_MS);
     return () => clearInterval(timer);
-  }, [userId, refresh]);
+  }, [userId, isPrivate, refresh]);
 
-  // Pending count in the browser tab, so it is visible even from another tab
+  // Pending count in the browser tab, only on private dashboards (never on public guest invitations)
   const total = totalPending(store);
   useEffect(() => {
+    if (!isPrivate) return;
     const apply = () => {
       const base = document.title.replace(TITLE_PREFIX, '');
       const next = total > 0 ? `(${total > 99 ? '99+' : total}) ${base}` : base;
@@ -147,7 +148,7 @@ export function NotificationProvider() {
     // Next.js rewrites the title on navigation: re-apply right after
     const t = setTimeout(apply, 300);
     return () => clearTimeout(t);
-  }, [total, pathname]);
+  }, [total, pathname, isPrivate]);
 
   // Synchronisation automatique de l'abonnement push en arrière-plan
   useEffect(() => {

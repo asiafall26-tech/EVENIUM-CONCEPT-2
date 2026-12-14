@@ -125,6 +125,7 @@ export default function CardViewPage({ params }: { params: Promise<{ id: string 
     if (card.paperTheme === "dark_velvet") return "bg-[#160f0c] text-[#fbf7ee] border-[#b8924a]/50";
     return "bg-[#fcf9f2] text-[#24170e] border-[#d9c08c]";
   };
+  const isDarkPaper = card.paperTheme === "dark_velvet";
   const paperClasses = getPaperClasses();
 
   return (
@@ -143,14 +144,15 @@ export default function CardViewPage({ params }: { params: Promise<{ id: string 
         <span className="absolute bottom-16 left-[20%] text-amber-200 text-xs animate-pulse opacity-50">✦</span>
       </div>
 
-      {/* CONTRÔLE DU SON */}
-      {isOpened && card.music && (
+      {/* CONTRÔLE DU SON : affiché uniquement si une vraie piste audio est associée */}
+      {isOpened && card.music && /^(https?:\/\/|\/)/i.test(card.music) && (
         <button
+          type="button"
           onClick={() => setSoundEnabled(!soundEnabled)}
           className="fixed top-4 right-4 z-40 px-3 py-1.5 rounded-full bg-black/60 backdrop-blur-md border border-[#b8924a]/40 text-[#d4af37] text-[11px] font-medium flex items-center gap-1.5 shadow-lg transition-transform hover:scale-105 cursor-pointer"
         >
           {soundEnabled ? <Volume2 size={13} /> : <VolumeX size={13} />}
-          <span>{card.music}</span>
+          <span>Audio</span>
         </button>
       )}
 
@@ -235,17 +237,17 @@ export default function CardViewPage({ params }: { params: Promise<{ id: string 
 
               {/* EN-TÊTE DÉLICAT */}
               <div>
-                <p className="text-[11px] uppercase tracking-[0.25em] text-[#8f6f33] font-bold mb-1">
+                <p className={`text-[11px] uppercase tracking-[0.25em] font-bold mb-1 ${isDarkPaper ? "text-[#d9c08c]" : "text-[#8f6f33]"}`}>
                   {card.kicker || "Pour toi"}
                 </p>
-                <h1 className="font-serif text-2xl sm:text-3xl text-[#1a0f07] leading-tight font-medium">
+                <h1 className={`font-serif text-2xl sm:text-3xl leading-tight font-medium ${isDarkPaper ? "text-[#fbf7ee]" : "text-[#1a0f07]"}`}>
                   {card.title}
                 </h1>
               </div>
 
               {/* CORPS DU MESSAGE */}
               <div className="py-2 px-2 sm:px-6">
-                <p className="font-serif text-base sm:text-lg text-[#3d2919] leading-relaxed whitespace-pre-line italic">
+                <p className={`font-serif text-base sm:text-lg leading-relaxed whitespace-pre-line italic ${isDarkPaper ? "text-[#f2e6d0]" : "text-[#3d2919]"}`}>
                   "{card.message}"
                 </p>
               </div>
@@ -316,10 +318,10 @@ export default function CardViewPage({ params }: { params: Promise<{ id: string 
 
               {/* SIGNATURE DE L'EXPÉDITEUR */}
               <div className="pt-4 border-t border-[#d4af37]/30 flex flex-col items-center">
-                <span className="text-[11px] uppercase tracking-widest text-gray-500">
+                <span className={`text-[11px] uppercase tracking-widest ${isDarkPaper ? "text-[#c9b79c]" : "text-gray-500"}`}>
                   Avec toute la tendresse de
                 </span>
-                <span className="font-serif text-xl text-[#1a0f07] font-semibold mt-0.5">
+                <span className={`font-serif text-xl font-semibold mt-0.5 ${isDarkPaper ? "text-[#fbf7ee]" : "text-[#1a0f07]"}`}>
                   {card.senderName}
                 </span>
               </div>

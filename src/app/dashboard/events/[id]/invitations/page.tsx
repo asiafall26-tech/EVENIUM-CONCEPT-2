@@ -288,7 +288,11 @@ function InvitationsDashboardInner({ id }: { id: string }) {
       link: personalInviteUrl(guest.id),
       tone: "chaleureux",
     });
-    const phone = (guest.telephone || "").replace(/\D/g, "");
+    const rawDigits = (guest.telephone || "").replace(/\D/g, "");
+    const phone =
+      rawDigits.length === 9 && /^(70|75|76|77|78)/.test(rawDigits)
+        ? `221${rawDigits}`
+        : rawDigits;
     return phone
       ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}`
       : `https://wa.me/?text=${encodeURIComponent(text)}`;
@@ -313,7 +317,7 @@ function InvitationsDashboardInner({ id }: { id: string }) {
   };
 
   const handleCopyPersonalLink = (guestId: string) => {
-    navigator.clipboard.writeText(personalInviteUrl(guestId));
+    navigator.clipboard?.writeText(personalInviteUrl(guestId)).catch(() => {});
     setCopiedPersonalLinkId(guestId);
     setTimeout(() => setCopiedPersonalLinkId(null), 2200);
   };
@@ -325,7 +329,7 @@ function InvitationsDashboardInner({ id }: { id: string }) {
 
   const handleCopyCollective = () => {
     if (!collectiveText.trim()) return;
-    navigator.clipboard.writeText(collectiveText.trim());
+    navigator.clipboard?.writeText(collectiveText.trim()).catch(() => {});
     setCopiedCollective(true);
     setTimeout(() => setCopiedCollective(false), 2200);
   };

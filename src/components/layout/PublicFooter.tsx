@@ -45,8 +45,8 @@ export function PublicFooter() {
     };
   }, []);
 
-  // Hide the marketing footer during the creation funnel
-  if (pathname.startsWith('/create')) {
+  // Hide the marketing footer during the creation funnel and on private virtual cards
+  if (pathname.startsWith('/create') || pathname.startsWith('/carte/')) {
     return null;
   }
 

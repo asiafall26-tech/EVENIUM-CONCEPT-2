@@ -79,10 +79,12 @@ function DirectCheckoutContent() {
     };
   }, [load]);
 
-  // Rafraîchissement automatique tant que le paiement est en attente de validation admin
+  // Rafraîchissement automatique UNIQUEMENT après que le client a signalé son transfert (et en pause si onglet masqué)
+  const shouldPoll = Boolean(id && data?.status === "pending" && data?.submittedAt);
   useEffect(() => {
-    if (!id || !data || data.status !== "pending") return;
+    if (!shouldPoll) return;
     const timer = setInterval(async () => {
+      if (typeof document !== "undefined" && document.hidden) return;
       const next = await getDirectPaymentCheckoutAction(id).catch(() => null);
       if (!next) return;
       setData(next);
@@ -92,7 +94,7 @@ function DirectCheckoutContent() {
       }
     }, 5000);
     return () => clearInterval(timer);
-  }, [id, data]);
+  }, [id, shouldPoll]);
 
   const copyText = (text: string, key: "phone" | "amount" | "ref" | "cardUrl") => {
     if (!text) return;
@@ -232,6 +234,11 @@ function DirectCheckoutContent() {
             {retrying && <Loader2 size={15} className="animate-spin" />}
             Réessayer le paiement
           </button>
+          {submitError && (
+            <p className="mt-3 p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
+              {submitError}
+            </p>
+          )}
         </div>
       </main>
     );
@@ -294,10 +301,16 @@ function DirectCheckoutContent() {
 
           <div className="space-y-2.5">
             <Link
-              href={data.purpose === "invitation" ? `/dashboard/events/${data.targetId}` : "/dashboard"}
+              href={
+                data.purpose === "invitation"
+                  ? `/dashboard/events/${data.targetId}`
+                  : data.purpose === "campagne"
+                    ? "/prestataire/publicite"
+                    : "/cartes/retrouver"
+              }
               className="w-full inline-flex items-center justify-center py-3.5 px-4 rounded-2xl bg-black hover:bg-neutral-800 text-[#f0d999] font-bold text-sm transition-colors"
             >
-              Aller sur mon tableau de bord
+              {data.purpose === "carte" ? "Retrouver ma carte" : data.purpose === "campagne" ? "Aller sur mes campagnes" : "Aller sur mon tableau de bord"}
             </Link>
 
             <div className="flex items-center justify-between pt-2 text-xs">

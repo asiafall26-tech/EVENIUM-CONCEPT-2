@@ -752,7 +752,7 @@ export default function IvoireInvitation({ content, onRsvp, preview, onBackToEdi
         {!hideCta && (
           <InvitationEndCta
             theme="ivoire"
-            modelId="invit-8"
+            modelId="invit-9"
             onBackToEdit={onBackToEdit}
             onFinalize={onFinalize}
             hideCta={hideCta}

@@ -50,20 +50,21 @@ export default function GlobalSettingsPage() {
         // Load real events for this client ONLY
         const { data: userEventsData } = await supabase
           .from('events')
-          .select('id, name, plan, format, date, created_at')
+          .select('id, name, plan, format, status, date, created_at')
           .eq('client_id', user.id)
           .order('created_at', { ascending: false });
 
         if (userEventsData && userEventsData.length > 0) {
           setUserEvents(userEventsData);
           const realInvoices = userEventsData
-            .filter((e: any) => e.plan === 'Gold' || e.plan === 'Premium' || e.plan === 'Standard')
+            .filter((e: any) => e.status !== 'pending_payment' && (e.plan === 'Gold' || e.plan === 'Premium' || e.plan === 'Standard'))
             .map((e: any) => {
-              const amount = e.plan === 'Gold' ? '20 000 FCFA' : e.plan === 'Premium' ? '10 000 FCFA' : '5 000 FCFA';
+              const isCard = e.format === 'Carte' || e.format === 'Statique';
+              const amount = isCard ? '7 500 FCFA' : '10 000 FCFA';
               return {
                 id: `INV-${e.id.substring(0, 8).toUpperCase()}`,
                 date: e.created_at ? new Date(e.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Récent',
-                desc: `Formule ${e.plan} - ${e.name}`,
+                desc: `Invitation ${isCard ? 'Carte' : 'Animée'} - ${e.name}`,
                 amount: amount
               };
             });
@@ -79,7 +80,33 @@ export default function GlobalSettingsPage() {
 
   const [userEvents, setUserEvents] = useState<any[]>([]);
   const [invoices, setInvoices] = useState<any[]>([]);
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordBusy, setPasswordBusy] = useState(false);
+  const [passwordFeedback, setPasswordFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+
+  const handleUpdatePassword = async () => {
+    setPasswordFeedback(null);
+    if (newPassword.length < 6) {
+      setPasswordFeedback({ ok: false, text: "Le nouveau mot de passe doit contenir au moins 6 caractères." });
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPasswordFeedback({ ok: false, text: "Les deux mots de passe ne correspondent pas." });
+      return;
+    }
+    setPasswordBusy(true);
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    setPasswordBusy(false);
+    if (error) {
+      setPasswordFeedback({ ok: false, text: error.message || "Impossible de mettre à jour le mot de passe." });
+      return;
+    }
+    setNewPassword("");
+    setConfirmPassword("");
+    setPasswordFeedback({ ok: true, text: "Mot de passe mis à jour avec succès !" });
+  };
   const { editImage, editorElement } = useImageEditor();
   const [clientNotifs, setClientNotifs] = useState({
     rsvp: true,
@@ -651,67 +678,51 @@ export default function GlobalSettingsPage() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">
-                    Mot de passe actuel
+                    Nouveau mot de passe (6 caractères min.)
                   </label>
                   <input
                     type="password"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    autoComplete="new-password"
                     placeholder="••••••••"
                     className="w-full px-3.5 py-2.5 bg-[#faf8f5] border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#b8924a]/40"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">
-                    Nouveau mot de passe
+                    Confirmer le mot de passe
                   </label>
                   <input
                     type="password"
-                    placeholder="••••••••"
-                    className="w-full px-3.5 py-2.5 bg-[#faf8f5] border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#b8924a]/40"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">
-                    Confirmer
-                  </label>
-                  <input
-                    type="password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    autoComplete="new-password"
                     placeholder="••••••••"
                     className="w-full px-3.5 py-2.5 bg-[#faf8f5] border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#b8924a]/40"
                   />
                 </div>
               </div>
+
+              {passwordFeedback && (
+                <p className={`text-xs font-medium rounded-xl px-3.5 py-2.5 border ${passwordFeedback.ok ? "bg-emerald-50 border-emerald-200 text-emerald-800" : "bg-red-50 border-red-200 text-red-700"}`}>
+                  {passwordFeedback.text}
+                </p>
+              )}
 
               <div className="flex justify-end pt-2">
                 <button
                   type="button"
-                  onClick={() => alert("Pour mettre à jour votre mot de passe, utilisez l'email de réinitialisation sécurisé ou contactez le support.")}
-                  className="px-5 py-2.5 rounded-xl bg-stone-900 text-white text-xs font-bold hover:bg-black transition-colors"
+                  disabled={passwordBusy}
+                  onClick={handleUpdatePassword}
+                  className="px-5 py-2.5 rounded-xl bg-stone-900 text-white text-xs font-bold hover:bg-black transition-colors disabled:opacity-50 cursor-pointer"
                 >
-                  Mettre à jour le mot de passe
+                  {passwordBusy ? "Mise à jour…" : "Mettre à jour le mot de passe"}
                 </button>
               </div>
-            </div>
-
-            {/* Authentification 2FA */}
-            <div className="bg-white rounded-3xl p-6 border border-stone-200/90 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <h4 className="font-bold text-sm text-stone-900 mb-1">
-                  Authentification à deux facteurs (2FA)
-                </h4>
-                <p className="text-xs text-stone-500">
-                  Renforcez la protection de vos paiements et contrats d'événements.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => alert("L'authentification 2FA est gérée automatiquement avec les sessions sécurisées Supabase.")}
-                className="px-4 py-2 rounded-xl bg-[#faf6ee] text-[#8f6f33] text-xs font-bold hover:bg-[#efe6d6] transition-colors shrink-0"
-              >
-                Activer 2FA
-              </button>
             </div>
 
             {/* Suppression du compte */}

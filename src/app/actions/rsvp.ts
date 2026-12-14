@@ -18,6 +18,22 @@ export interface GuestRsvpInput {
 export async function submitGuestRsvpAction(input: GuestRsvpInput) {
   try {
     const admin = getSupabaseAdmin();
+    if (!input.eventId || !input.nom?.trim()) {
+      return { success: false, error: "Informations RSVP incomplètes." };
+    }
+    // Vérifier que l'événement existe et n'est pas verrouillé (non payé)
+    const { data: evCheck } = await admin
+      .from("events")
+      .select("id, status, client_id, name")
+      .eq("id", input.eventId)
+      .maybeSingle();
+    if (!evCheck) {
+      return { success: false, error: "Événement introuvable." };
+    }
+    if (evCheck.status === "pending_payment") {
+      return { success: false, error: "Cette invitation n'est pas encore activée." };
+    }
+
     const row: Record<string, unknown> = {
       nom: input.nom.trim(),
       statut_rsvp: input.statut_rsvp,
@@ -48,6 +64,7 @@ export async function submitGuestRsvpAction(input: GuestRsvpInput) {
           .from("guests")
           .select("message")
           .eq("id", input.guestId)
+          .eq("event_id", input.eventId)
           .maybeSingle();
 
         if (existingGuest?.message && existingGuest.message.startsWith("[Groupe:")) {
@@ -68,6 +85,7 @@ export async function submitGuestRsvpAction(input: GuestRsvpInput) {
         .from("guests")
         .update(row)
         .eq("id", input.guestId)
+        .eq("event_id", input.eventId)
         .select()
         .single();
 

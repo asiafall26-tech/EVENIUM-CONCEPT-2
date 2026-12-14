@@ -16,6 +16,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { getLocalVaultCards, type VirtualCard } from "@/lib/cartesService";
+import { createClient } from "@/utils/supabase/client";
 
 const VELVET =
   "radial-gradient(120% 90% at 100% 0%, rgba(201,164,94,0.22) 0%, transparent 55%), linear-gradient(150deg, #2a1c10 0%, #1a110a 55%, #120b06 100%)";
@@ -32,14 +33,67 @@ export default function DashboardCartesPage() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   useEffect(() => {
-    // Charger les cartes de l'utilisateur
-    const local = getLocalVaultCards();
-    setCards(local);
+    let active = true;
+    const loadCards = async () => {
+      const byId = new Map<string, VirtualCard>();
+      // 1. Cartes locales déjà validées uniquement (jamais les cartes impayées)
+      for (const c of getLocalVaultCards()) {
+        if (c.paymentStatus === "paid") byId.set(c.id, c);
+      }
+      // 2. Cartes payées enregistrées dans Supabase pour l'utilisateur connecté (synchronisées multi-appareils)
+      try {
+        const supabase = createClient();
+        const { data: auth } = await supabase.auth.getUser();
+        if (auth?.user) {
+          const { data: rows } = await supabase
+            .from("cartes_virtuelles")
+            .select("*")
+            .eq("user_id", auth.user.id)
+            .eq("payment_status", "paid")
+            .order("created_at", { ascending: false });
+          for (const r of rows || []) {
+            byId.set(r.id, {
+              id: r.id,
+              type: r.type,
+              occasionId: r.occasion_id || "",
+              occasionName: r.occasion_name || "",
+              templateId: r.template_id || "",
+              senderName: r.sender_name || "",
+              recipientName: r.recipient_name || "",
+              kicker: r.kicker || "",
+              title: r.title || "",
+              message: r.message || "",
+              music: r.music || undefined,
+              photoUrl: r.photo_url || undefined,
+              rendezVousDate: r.rendez_vous_date || undefined,
+              rendezVousTime: r.rendez_vous_time || undefined,
+              rendezVousPlace: r.rendez_vous_place || undefined,
+              dressCode: r.dress_code || undefined,
+              partnerResponse: r.partner_response || "pending",
+              buyerName: r.buyer_name || "",
+              buyerEmail: r.buyer_email || "",
+              buyerPhone: r.buyer_phone || "",
+              amount: Number(r.amount) || 0,
+              paymentMethod: r.payment_method || "mobile_money",
+              paymentStatus: "paid",
+              createdAt: r.created_at || new Date().toISOString(),
+            });
+          }
+        }
+      } catch {
+        /* ignore */
+      }
+      if (active) setCards(Array.from(byId.values()));
+    };
+    loadCards();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleCopy = (cardId: string) => {
     const url = `${window.location.origin}/carte/${cardId}`;
-    navigator.clipboard.writeText(url);
+    navigator.clipboard?.writeText(url).catch(() => {});
     setCopiedId(cardId);
     setTimeout(() => setCopiedId(null), 2500);
   };

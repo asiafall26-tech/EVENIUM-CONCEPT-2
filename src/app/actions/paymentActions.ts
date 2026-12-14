@@ -191,7 +191,7 @@ export async function startCheckoutAction(p: StartParams): Promise<StartResult> 
     if (!bictorysReady && !simulate) {
       return {
         ok: false,
-        error: "Aucun numéro Wave ou Orange Money n'est encore configuré. Configurez vos numéros dans Admin → Paiements.",
+        error: "Le paiement en ligne est momentanément indisponible. Contactez notre équipe sur WhatsApp pour finaliser votre commande.",
       };
     }
 
@@ -590,6 +590,45 @@ export type PaymentStatus = {
   method: string | null;
   plan?: string;
 };
+
+/** Retourne le dernier paiement en attente pour un événement du client connecté (évite les doubles paiements). */
+export async function getEventPendingPaymentAction(eventId: string): Promise<{
+  paymentId: string;
+  referenceCode: string;
+  method: string;
+  amount: number;
+  submittedAt: string | null;
+} | null> {
+  if (!eventId) return null;
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return null;
+  const admin = getSupabaseAdmin();
+  const { data: ev } = await admin.from("events").select("id, client_id").eq("id", eventId).maybeSingle();
+  if (!ev || (ev.client_id && ev.client_id !== user.id)) return null;
+
+  const { data } = await admin
+    .from("paiements")
+    .select("id, method, amount, meta")
+    .eq("purpose", "invitation")
+    .eq("target_id", eventId)
+    .eq("status", "pending")
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (!data) return null;
+  const meta = (data.meta || {}) as Record<string, unknown>;
+  return {
+    paymentId: data.id,
+    referenceCode: String(meta.referenceCode || makeReferenceCode(data.id)),
+    method: data.method || "wave",
+    amount: Number(data.amount) || 0,
+    submittedAt: typeof meta.submitted_at === "string" ? meta.submitted_at : null,
+  };
+}
 
 /** Lu par la page de retour (identifiant UUID non devinable ; aucune donnée personnelle renvoyée). */
 export async function getPaymentStatusAction(id: string): Promise<PaymentStatus | null> {

@@ -96,26 +96,10 @@ export function DashboardFrame({
   const router = useRouter();
   const parentRoute = getParentRoute(pathname);
 
-  // Le menu mobile se referme quand on change de page
-  const [openedOn, setOpenedOn] = useState(pathname);
-  if (mobileOpen && openedOn !== pathname) {
-    setMobileOpen(false);
-    setOpenedOn(pathname);
-  }
-
-  // Échappement universel au clavier avec la touche Échap
+  // Le menu mobile se referme proprement quand on change de page
   useEffect(() => {
-    if (!parentRoute) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      const activeTag = document.activeElement?.tagName?.toLowerCase();
-      if (activeTag === "input" || activeTag === "textarea" || activeTag === "select") return;
-      if (e.key === "Escape") {
-        router.push(parentRoute.href);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [parentRoute, router]);
+    setMobileOpen(false);
+  }, [pathname]);
   // Pas de défilement de la page derrière le menu ouvert
   useEffect(() => {
     if (!mobileOpen) return;
@@ -260,10 +244,7 @@ export function DashboardFrame({
             {/* Mobile open drawer button */}
             <button
               type="button"
-              onClick={() => {
-                setOpenedOn(pathname);
-                setMobileOpen(true);
-              }}
+              onClick={() => setMobileOpen(true)}
               aria-label="Ouvrir le menu"
               aria-expanded={mobileOpen}
               className={`lg:hidden p-2 rounded-xl transition-colors ${

@@ -46,7 +46,7 @@ import { subscribeToSync, broadcastChange } from '@/lib/syncService';
 import { EventDetailsFields } from '@/components/events/EventDetailsFields';
 import { EMPTY_EVENT_DETAILS, eventDetailsToRow, missingEventDetails, requiresEventDetails, type EventDetails } from '@/lib/eventDetails';
 import { generateAccompanimentMessage, getAccompanimentSuggestions } from '@/lib/accompanimentMessages';
-import { startCheckoutAction } from '@/app/actions/paymentActions';
+import { getAvailablePaymentModesAction, startCheckoutAction } from '@/app/actions/paymentActions';
 import type { CreditCardData } from '@/components/ui/CreditCardFields';
 
 // Model defaults & read-only invitations
@@ -364,9 +364,9 @@ function CreateExpressStudioContent({
     let foundId: string | null = null;
     if (p === 'invit-1' || p === 'velours' || p === 'velours-bordeaux') {
       foundId = VELOURS_MODEL_ID;
-    } else if (p === 'invit-9' || p === 'sceau' || p === 'sceau-dor' || p === 'sceau-d-or') {
+    } else if (p === 'invit-8' || p === 'sceau' || p === 'sceau-dor' || p === 'sceau-d-or') {
       foundId = SCEAU_MODEL_ID;
-    } else if (p === 'invit-8' || p === 'ivoire' || p === 'ivoire-couture') {
+    } else if (p === 'invit-9' || p === 'ivoire' || p === 'ivoire-couture') {
       foundId = IVOIRE_MODEL_ID;
     } else if (p === 'invit-10' || p === 'rose-or' || p === 'rose-poudree') {
       foundId = ROSE_OR_MODEL_ID;
@@ -427,8 +427,17 @@ function CreateExpressStudioContent({
   const [ivoireContent, setIvoireContent] = useState<IvoireContent>(DEFAULT_IVOIRE);
   const [roseOrContent, setRoseOrContent] = useState<RoseOrContent>(DEFAULT_ROSE_OR);
   const [anniversaireContent, setAnniversaireContent] = useState<AnniversaireContent>(DEFAULT_ANNIVERSAIRE);
+  const defaultsHydratedRef = useRef(false);
+  const pendingEventIdRef = useRef<string | null>(null);
+  const [cardOnlineAvailable, setCardOnlineAvailable] = useState(false);
 
-  // Modèles ajustés par l'admin (studio des modèles) : ils servent de point de départ à la personnalisation
+  useEffect(() => {
+    getAvailablePaymentModesAction()
+      .then((m) => setCardOnlineAvailable(Boolean(m.cardOnline)))
+      .catch(() => {});
+  }, []);
+
+  // Modèles ajustés par l'admin (studio des modèles) : chargés au montage sans jamais écraser les saisies en cours du client
   useEffect(() => {
     let cancelled = false;
     const supabase = createClient();
@@ -442,11 +451,14 @@ function CreateExpressStudioContent({
       fetchModelDefaults(supabase, force).then((rows) => {
         if (cancelled) return;
         setPublishedModels(rows);
-        if (rows[VELOURS_MODEL_ID]?.content) setVeloursContent(veloursDefaults(rows[VELOURS_MODEL_ID].content as any));
-        if (rows[SCEAU_MODEL_ID]?.content) setSceauContent(sceauDefaults(rows[SCEAU_MODEL_ID].content as any));
-        if (rows[IVOIRE_MODEL_ID]?.content) setIvoireContent(ivoireDefaults(rows[IVOIRE_MODEL_ID].content as any));
-        if (rows[ROSE_OR_MODEL_ID]?.content) setRoseOrContent(roseOrDefaults(rows[ROSE_OR_MODEL_ID].content as any));
-        if (rows[ANNIVERSAIRE_MODEL_ID]?.content) setAnniversaireContent(anniversaireDefaults(rows[ANNIVERSAIRE_MODEL_ID].content as any));
+        if (!defaultsHydratedRef.current) {
+          defaultsHydratedRef.current = true;
+          if (rows[VELOURS_MODEL_ID]?.content) setVeloursContent(veloursDefaults(rows[VELOURS_MODEL_ID].content as any));
+          if (rows[SCEAU_MODEL_ID]?.content) setSceauContent(sceauDefaults(rows[SCEAU_MODEL_ID].content as any));
+          if (rows[IVOIRE_MODEL_ID]?.content) setIvoireContent(ivoireDefaults(rows[IVOIRE_MODEL_ID].content as any));
+          if (rows[ROSE_OR_MODEL_ID]?.content) setRoseOrContent(roseOrDefaults(rows[ROSE_OR_MODEL_ID].content as any));
+          if (rows[ANNIVERSAIRE_MODEL_ID]?.content) setAnniversaireContent(anniversaireDefaults(rows[ANNIVERSAIRE_MODEL_ID].content as any));
+        }
       });
     };
 
@@ -454,13 +466,17 @@ function CreateExpressStudioContent({
 
     const unsubSync = subscribeToSync("models", () => reload(true));
 
-    // Abonnement Supabase Realtime : actualisation automatique instantanée sur les deux tables
+    // Abonnement Supabase Realtime : ignorer les clés internes système (__evenium_*)
     const channel = supabase
       .channel("create_studio_models_realtime")
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "invitation_model_defaults" },
-        () => reload(true)
+        (payload) => {
+          const id = String((payload.new as { model_id?: string } | null)?.model_id || (payload.old as { model_id?: string } | null)?.model_id || "");
+          if (id.startsWith("__")) return;
+          reload(true);
+        }
       )
       .on(
         "postgres_changes",
@@ -1204,31 +1220,46 @@ function CreateExpressStudioContent({
         ...(!isMicroService && requiresEventDetails(selectedPlan) ? eventDetailsToRow(detailsWithInvitation) : {})
       };
 
-      let { data: newEvent, error: eventError } = await supabase
-        .from('events')
-        .insert([eventPayload])
-        .select()
-        .single();
+      // Réutiliser l'événement déjà créé si le client relance le paiement après une erreur (évite les doublons)
+      let newEvent: { id: string } | null = null;
+      let eventError: any = null;
 
-      // Colonne event_details absente tant que le script SQL n'a pas été exécuté
-      if (eventError && eventPayload.event_details && eventError.message?.includes('event_details')) {
-        delete eventPayload.event_details;
-        const retry = await supabase.from('events').insert([eventPayload]).select().single();
-        newEvent = retry.data;
-        eventError = retry.error;
+      if (pendingEventIdRef.current) {
+        const upd = await supabase
+          .from('events')
+          .update(eventPayload)
+          .eq('id', pendingEventIdRef.current)
+          .eq('status', 'pending_payment')
+          .select('id')
+          .maybeSingle();
+        if (!upd.error && upd.data) {
+          newEvent = upd.data;
+        }
       }
 
-      if (eventError && eventPayload.invitation_content && eventError.message?.includes('invitation_content')) {
-        delete eventPayload.invitation_content;
-        const retry = await supabase.from('events').insert([eventPayload]).select().single();
-        newEvent = retry.data;
-        eventError = retry.error;
+      if (!newEvent) {
+        const ins = await supabase
+          .from('events')
+          .insert([eventPayload])
+          .select('id')
+          .single();
+        newEvent = ins.data;
+        eventError = ins.error;
+
+        // Colonne event_details absente tant que le script SQL n'a pas été exécuté
+        if (eventError && eventPayload.event_details && eventError.message?.includes('event_details')) {
+          delete eventPayload.event_details;
+          const retry = await supabase.from('events').insert([eventPayload]).select('id').single();
+          newEvent = retry.data;
+          eventError = retry.error;
+        }
       }
 
       if (eventError || !newEvent) {
         console.warn("Création de l'événement impossible :", eventError);
         throw new Error("Votre invitation n'a pas pu être enregistrée. Vérifiez votre connexion puis réessayez.");
       }
+      pendingEventIdRef.current = newEvent.id;
 
       // 3. Paiement : montant fixé côté serveur (Paiement direct Wave / Orange Money ou partenaire en ligne)
       const checkout = await startCheckoutAction({
@@ -1242,7 +1273,7 @@ function CreateExpressStudioContent({
       });
       if (!checkout.ok) throw new Error(checkout.error);
 
-      // 4. Mémoriser les coordonnées puis partir vers la page de paiement
+      // 4. Mémoriser les coordonnées non sensibles puis partir vers la page de paiement
       try {
         localStorage.setItem('evenium_client_saved_info', JSON.stringify({
           fullName: fullName?.trim() || user.user_metadata?.full_name || '',
@@ -1250,14 +1281,7 @@ function CreateExpressStudioContent({
           phoneNumber: phoneNumber.trim(),
           cardHolder: cardData.cardHolder.trim()
         }));
-        if (password) {
-          localStorage.setItem('evenium_last_generated_access', JSON.stringify({
-            email: email.trim().toLowerCase(),
-            password: password,
-            fullName: fullName.trim(),
-            savedAt: new Date().toISOString()
-          }));
-        }
+        localStorage.removeItem('evenium_last_generated_access');
       } catch { }
 
       broadcastChange("events");
@@ -1789,6 +1813,7 @@ function CreateExpressStudioContent({
                 <AnniversaireInvitation
                   content={forInvitationKind(anniversaireContent, isStaticCard)}
                   preview
+                  hideCta
                   onBackToEdit={() => setIsPreviewFullScreenOpen(false)}
                   onFinalize={() => {
                     setIsPreviewFullScreenOpen(false);
@@ -2057,11 +2082,11 @@ function CreateExpressStudioContent({
 
                   {/* Paiement */}
                   <div className="space-y-2.5">
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className={`grid gap-2 ${cardOnlineAvailable ? 'grid-cols-3' : 'grid-cols-2'}`}>
                       {([
                         { id: 'wave', label: 'Wave', on: 'border-[#1DA1F2] bg-[#E8F5FD] text-[#0d7fc4]' },
                         { id: 'om', label: 'Orange Money', on: 'border-[#FF6600] bg-[#FFF2E8] text-[#d45500]' },
-                        { id: 'card', label: 'Carte', on: 'border-black bg-gray-50 text-black' },
+                        ...(cardOnlineAvailable ? [{ id: 'card' as const, label: 'Carte', on: 'border-black bg-gray-50 text-black' }] : []),
                       ] as const).map((m) => (
                         <button
                           key={m.id}

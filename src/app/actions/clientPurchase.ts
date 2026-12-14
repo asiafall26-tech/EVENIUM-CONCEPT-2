@@ -1,5 +1,6 @@
 "use server";
 
+import { createClient } from "@/utils/supabase/server";
 import { getSupabaseAdmin } from "@/utils/supabase/admin";
 import { revalidatePath } from "next/cache";
 
@@ -17,7 +18,17 @@ export interface RecordClientPurchaseParams {
 
 export async function recordClientPurchaseAction(params: RecordClientPurchaseParams) {
   try {
+    // Action réservée strictement aux administrateurs (les clients passent uniquement par paymentActions + validation)
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return { success: false, error: "Authentification requise." };
     const admin = getSupabaseAdmin();
+    if (user.email !== "asiafall26@gmail.com") {
+      const { data: callerProfile } = await admin.from("profiles").select("role").eq("id", user.id).maybeSingle();
+      if (callerProfile?.role !== "admin") {
+        return { success: false, error: "Action réservée à l'administrateur." };
+      }
+    }
     const { eventId, userId, fullName, email, phone, plan, format, modelName, amount } = params;
 
     // 1. S'assurer que le profil client existe et est à jour

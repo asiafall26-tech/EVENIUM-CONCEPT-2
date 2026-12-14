@@ -19,11 +19,11 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     const admin = getSupabaseAdmin();
     const { data: event } = await admin
       .from("events")
-      .select("id, name, type, date, time, location, invitation_model_id, invitation_title, format, invitation_content")
+      .select("id, name, type, date, time, location, status, invitation_model_id, invitation_title, format, invitation_content")
       .eq("id", id)
       .maybeSingle();
 
-    if (!event) {
+    if (!event || event.status === "pending_payment") {
       return {
         title: "Invitation Officielle",
         description: "Découvrez votre invitation officielle et confirmez votre présence.",
@@ -52,7 +52,10 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     let dateStr = "";
     if (event.date && event.date !== "À définir") {
       try {
-        const d = new Date(event.date);
+        const rawDate = /^\d{4}-\d{2}-\d{2}$/.test(String(event.date).trim())
+          ? `${String(event.date).trim()}T12:00:00`
+          : event.date;
+        const d = new Date(rawDate);
         if (!isNaN(d.getTime())) {
           dateStr = d.toLocaleDateString("fr-FR", {
             weekday: "long",
