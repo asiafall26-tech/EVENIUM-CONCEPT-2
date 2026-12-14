@@ -59,6 +59,15 @@ export const SOUND_OPTIONS: SoundOption[] = [
   },
 ];
 
+export type PushVibrationPreset = "urgent" | "double" | "soft" | "off";
+
+export const VIBRATION_PATTERNS: Record<PushVibrationPreset, number[]> = {
+  urgent: [250, 100, 250, 100, 350],
+  double: [180, 90, 180],
+  soft: [120],
+  off: [],
+};
+
 export interface NotificationSoundConfig {
   enabled: boolean;
   volume: number; // 0 à 100
@@ -66,6 +75,11 @@ export interface NotificationSoundConfig {
   messageSound: string;
   devisSound: string;
   rsvpSound: string;
+  paymentSound: string;
+  /** Désactive le son système des notifications Push sur la barre d'accueil */
+  pushSilent: boolean;
+  /** Intensité de vibration des notifications Push sur la barre d'accueil */
+  pushVibration: PushVibrationPreset;
 }
 
 export const DEFAULT_SOUND_CONFIG: NotificationSoundConfig = {
@@ -75,6 +89,9 @@ export const DEFAULT_SOUND_CONFIG: NotificationSoundConfig = {
   messageSound: "crystal-harp",
   devisSound: "celestial-bell",
   rsvpSound: "warm-marimba",
+  paymentSound: "celestial-bell",
+  pushSilent: false,
+  pushVibration: "urgent",
 };
 
 const STORAGE_KEY = "evenium_notification_sound_config";
@@ -94,8 +111,43 @@ export function saveNotificationSoundConfig(config: NotificationSoundConfig): vo
   if (typeof window === "undefined") return;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+    syncPushPrefsToServiceWorker(config);
   } catch (e) {
     console.warn("Impossible de sauvegarder la configuration sonore:", e);
+  }
+}
+
+/**
+ * Transmet les réglages de sonnerie/vibration de la barre d'accueil au Service Worker
+ * (stockés aussi dans le Cache API pour fonctionner même quand l'application est fermée).
+ */
+export function syncPushPrefsToServiceWorker(config: NotificationSoundConfig): void {
+  if (typeof window === "undefined") return;
+  const prefs = {
+    silent: !config.enabled || Boolean(config.pushSilent),
+    vibrate: !config.enabled || config.pushSilent ? [] : VIBRATION_PATTERNS[config.pushVibration || "urgent"] ?? VIBRATION_PATTERNS.urgent,
+  };
+  try {
+    if ("caches" in window) {
+      caches
+        .open("evenium-push-prefs")
+        .then((cache) =>
+          cache.put(
+            "/__ev_push_prefs__",
+            new Response(JSON.stringify(prefs), { headers: { "Content-Type": "application/json" } }),
+          ),
+        )
+        .catch(() => {});
+    }
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.ready
+        .then((reg) => {
+          reg.active?.postMessage({ type: "EV_SET_PUSH_PREFS", prefs });
+        })
+        .catch(() => {});
+    }
+  } catch {
+    /* ignore */
   }
 }
 

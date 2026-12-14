@@ -21,8 +21,10 @@ import {
   DEFAULT_SOUND_CONFIG,
   getNotificationSoundConfig,
   saveNotificationSoundConfig,
+  syncPushPrefsToServiceWorker,
   playNotificationSound,
   type NotificationSoundConfig,
+  type PushVibrationPreset,
 } from "@/lib/notifications/soundManager";
 import {
   isPushSupported,
@@ -50,7 +52,9 @@ export function NotificationSoundSettings({ role = "client" }: Props) {
   const [pushError, setPushError] = useState<string | null>(null);
 
   useEffect(() => {
-    setConfig(getNotificationSoundConfig());
+    const loaded = getNotificationSoundConfig();
+    setConfig(loaded);
+    syncPushPrefsToServiceWorker(loaded);
     if (isPushSupported()) {
       setPushSupported(true);
       getExistingPushSubscription().then((sub) => {
@@ -313,8 +317,100 @@ export function NotificationSoundSettings({ role = "client" }: Props) {
             </div>
           </div>
 
+          {/* Réglages de la barre d'accueil du téléphone (Push) */}
+          <div className="p-4 bg-white border border-[#b8924a]/30 rounded-xl space-y-3 shadow-2xs">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#8f6f33]">
+                  📲 Messages en barre d&apos;accueil (écran verrouillé)
+                </p>
+                <p className="text-[11px] text-stone-500 mt-0.5">
+                  Activez le son système et choisissez la vibration des alertes reçues quand l&apos;application est fermée.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => updateConfig({ pushSilent: !config.pushSilent })}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors shrink-0 cursor-pointer ${
+                  config.pushSilent
+                    ? "bg-stone-100 border-stone-300 text-stone-600"
+                    : "bg-emerald-50 border-emerald-300 text-emerald-800"
+                }`}
+              >
+                {config.pushSilent ? "🔇 Silencieux" : "🔔 Son actif"}
+              </button>
+            </div>
+
+            {!config.pushSilent && (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {(
+                  [
+                    { id: "urgent", label: "Urgent (3×)" },
+                    { id: "double", label: "Double" },
+                    { id: "soft", label: "Discret" },
+                    { id: "off", label: "Sans vibration" },
+                  ] as { id: PushVibrationPreset; label: string }[]
+                ).map((v) => (
+                  <button
+                    key={v.id}
+                    type="button"
+                    onClick={() => updateConfig({ pushVibration: v.id })}
+                    className={`py-2 px-2.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                      config.pushVibration === v.id
+                        ? "bg-[#241b13] text-[#f0d999] border-[#241b13]"
+                        : "bg-[#faf8f5] text-stone-600 border-stone-200 hover:border-stone-300"
+                    }`}
+                  >
+                    {v.label}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <p className="text-[11px] text-stone-500 bg-[#fbf7f0] border border-stone-200/80 rounded-lg px-3 py-2 leading-relaxed">
+              <strong>Astuce sonnerie système :</strong> sur écran verrouillé, iPhone et Android jouent la sonnerie réglée dans votre téléphone (
+              <strong>iPhone</strong> : <em>Réglages → Sons et vibrations → Alertes par défaut</em> · <strong>Android</strong> : <em>Paramètres → Applications → Evenium / Chrome → Notifications → Son</em>). Dès que l&apos;app est ouverte, vos carillons ci-dessous prennent le relais !
+            </p>
+          </div>
+
           {/* Grille de sélection des sonneries */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* 0. Paiements Wave / OM (Admin) */}
+            {role === "admin" && (
+              <div className="p-4 bg-white border border-[#b8924a]/40 rounded-xl space-y-2 shadow-2xs md:col-span-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#8f6f33]">
+                    💳 Paiements Wave &amp; Orange Money (à valider)
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleTestSound(config.paymentSound)}
+                    className="p-1 rounded-md text-stone-500 hover:text-[#b8924a] hover:bg-stone-50 transition-colors"
+                    title="Écouter un extrait"
+                  >
+                    <Play
+                      size={14}
+                      className={playingId === config.paymentSound ? "text-[#b8924a] fill-current" : ""}
+                    />
+                  </button>
+                </div>
+                <select
+                  value={config.paymentSound}
+                  onChange={(e) => {
+                    updateConfig({ paymentSound: e.target.value });
+                    handleTestSound(e.target.value);
+                  }}
+                  className="w-full text-xs font-semibold px-3 py-2 bg-[#fbf7f0] border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#b8924a]/40"
+                >
+                  {SOUND_OPTIONS.map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.name} {opt.duration && opt.duration !== "-" ? `• ${opt.duration}` : ""}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
             {/* 1. Nouveaux Messages */}
             <div className="p-4 bg-white border border-stone-200 rounded-xl space-y-2 shadow-2xs">
               <div className="flex items-center justify-between">

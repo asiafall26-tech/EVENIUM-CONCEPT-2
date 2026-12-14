@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Menu, X, ArrowLeft } from "lucide-react";
 import { EveniumLogo } from "@/components/ui/EveniumLogo";
 import { MobileTabBar, type MobileTab } from "./MobileTabBar";
+import { getNotificationSoundConfig, playNotificationSound, syncPushPrefsToServiceWorker } from "@/lib/notifications/soundManager";
 
 function getParentRoute(path: string): { href: string; label: string } | null {
   if (!path) return null;
@@ -129,6 +130,32 @@ export function DashboardFrame({
     const handleOpen = () => setMobileOpen(true);
     window.addEventListener("evenium:open-sidebar", handleOpen);
     return () => window.removeEventListener("evenium:open-sidebar", handleOpen);
+  }, []);
+
+  // Joue la sonnerie personnalisée dès qu'une notification Push arrive (et synchronise les réglages SW)
+  useEffect(() => {
+    const cfg = getNotificationSoundConfig();
+    syncPushPrefsToServiceWorker(cfg);
+    if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
+    const onSwMessage = (event: MessageEvent) => {
+      if (event.data?.type !== "EV_PUSH_RECEIVED") return;
+      const cur = getNotificationSoundConfig();
+      if (!cur.enabled || cur.volume <= 0) return;
+      const kind = event.data.kind;
+      const soundId =
+        kind === "payment"
+          ? cur.paymentSound
+          : kind === "message"
+            ? cur.messageSound
+            : kind === "devis"
+              ? cur.devisSound
+              : kind === "rsvp"
+                ? cur.rsvpSound
+                : cur.defaultSound;
+      playNotificationSound(soundId, cur.volume);
+    };
+    navigator.serviceWorker.addEventListener("message", onSwMessage);
+    return () => navigator.serviceWorker.removeEventListener("message", onSwMessage);
   }, []);
 
   const isDark = variant === "dark";

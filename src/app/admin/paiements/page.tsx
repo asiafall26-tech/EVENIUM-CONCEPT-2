@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   BellRing,
@@ -9,11 +9,13 @@ import {
   CreditCard,
   Loader2,
   MessageCircle,
+  Play,
   RefreshCw,
   Save,
   Send,
   Settings2,
   Smartphone,
+  Volume2,
   XCircle,
 } from "lucide-react";
 import {
@@ -21,6 +23,14 @@ import {
   isPushSupported,
   resetAndSubscribeToPush,
 } from "@/lib/notifications/pushManager";
+import {
+  DEFAULT_SOUND_CONFIG,
+  SOUND_OPTIONS,
+  getNotificationSoundConfig,
+  playNotificationSound,
+  saveNotificationSoundConfig,
+  type NotificationSoundConfig,
+} from "@/lib/notifications/soundManager";
 import { createClient } from "@/utils/supabase/client";
 import {
   approveAdminPaymentAction,
@@ -75,6 +85,8 @@ export default function AdminPaiementsPage() {
   const [pushSupported, setPushSupported] = useState(false);
   const [pushActive, setPushActive] = useState(false);
   const [pushBusy, setPushBusy] = useState(false);
+  const [soundCfg, setSoundCfg] = useState<NotificationSoundConfig>(DEFAULT_SOUND_CONFIG);
+  const knownSubmittedIdsRef = useRef<Set<string> | null>(null);
 
   const showToast = (ok: boolean, text: string) => {
     setToast({ ok, text });
@@ -82,11 +94,18 @@ export default function AdminPaiementsPage() {
   };
 
   useEffect(() => {
+    setSoundCfg(getNotificationSoundConfig());
     if (isPushSupported()) {
       setPushSupported(true);
       getExistingPushSubscription().then((sub) => setPushActive(!!sub)).catch(() => {});
     }
   }, []);
+
+  const updateSoundCfg = (patch: Partial<NotificationSoundConfig>) => {
+    const next = { ...soundCfg, ...patch };
+    setSoundCfg(next);
+    saveNotificationSoundConfig(next);
+  };
 
   const handleEnablePush = async () => {
     setPushBusy(true);
@@ -147,7 +166,19 @@ export default function AdminPaiementsPage() {
     loadAll();
     const timer = setInterval(() => {
       getAdminPaymentsListAction().then((r) => {
-        if (r.ok) setItems(r.items);
+        if (!r.ok) return;
+        const submittedNow = r.items.filter((i) => i.status === "pending" && Boolean(i.submittedAt));
+        if (knownSubmittedIdsRef.current) {
+          const hasNew = submittedNow.some((i) => !knownSubmittedIdsRef.current!.has(i.id));
+          if (hasNew) {
+            const cur = getNotificationSoundConfig();
+            if (cur.enabled && cur.volume > 0) {
+              playNotificationSound(cur.paymentSound || cur.defaultSound, cur.volume);
+            }
+          }
+        }
+        knownSubmittedIdsRef.current = new Set(submittedNow.map((i) => i.id));
+        setItems(r.items);
       }).catch(() => {});
     }, 20000);
     return () => clearInterval(timer);
@@ -295,6 +326,44 @@ export default function AdminPaiementsPage() {
                   : "Activez en 1 clic pour être alerté immédiatement même application fermée."
                 : "Sur iPhone : ouvrez cette page dans Safari → Partager → « Sur l'écran d'accueil », puis ouvrez l'icône Evenium."}
             </p>
+            <div className="flex flex-wrap items-center gap-2 mt-2.5">
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-gray-600">
+                <Volume2 size={13} className="text-[#8f6f33]" /> Sonnerie :
+              </span>
+              <select
+                value={soundCfg.paymentSound}
+                onChange={(e) => {
+                  updateSoundCfg({ paymentSound: e.target.value, enabled: true });
+                  playNotificationSound(e.target.value, soundCfg.volume || 75);
+                }}
+                className="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-white border border-gray-200 text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#b8924a]/40"
+              >
+                {SOUND_OPTIONS.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.name}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={() => playNotificationSound(soundCfg.paymentSound, soundCfg.volume || 75)}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-gray-200 hover:bg-gray-50 text-[11px] font-bold text-gray-700 cursor-pointer"
+                title="Écouter la sonnerie"
+              >
+                <Play size={11} /> Écouter
+              </button>
+              <button
+                type="button"
+                onClick={() => updateSoundCfg({ pushSilent: !soundCfg.pushSilent })}
+                className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border cursor-pointer ${
+                  soundCfg.pushSilent
+                    ? "bg-gray-100 border-gray-200 text-gray-600"
+                    : "bg-emerald-50 border-emerald-200 text-emerald-800"
+                }`}
+              >
+                {soundCfg.pushSilent ? "🔇 Barre d'accueil muette" : "🔔 Son barre d'accueil actif"}
+              </button>
+            </div>
           </div>
         </div>
         {pushSupported && (
