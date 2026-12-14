@@ -19,6 +19,7 @@ import {
   XCircle,
 } from "lucide-react";
 import {
+  autoSyncPushSubscription,
   getExistingPushSubscription,
   isPushSupported,
   resetAndSubscribeToPush,
@@ -97,7 +98,18 @@ export default function AdminPaiementsPage() {
     setSoundCfg(getNotificationSoundConfig());
     if (isPushSupported()) {
       setPushSupported(true);
-      getExistingPushSubscription().then((sub) => setPushActive(!!sub)).catch(() => {});
+      (async () => {
+        let sub = await getExistingPushSubscription();
+        if (!sub && typeof Notification !== "undefined" && Notification.permission === "granted") {
+          const supabase = createClient();
+          const { data } = await supabase.auth.getUser();
+          if (data?.user?.id) {
+            await autoSyncPushSubscription(data.user.id);
+            sub = await getExistingPushSubscription();
+          }
+        }
+        setPushActive(!!sub);
+      })().catch(() => {});
     }
   }, []);
 
@@ -126,6 +138,7 @@ export default function AdminPaiementsPage() {
 
   const handleTestPush = async () => {
     setPushBusy(true);
+    showToast(true, "Verrouillez votre écran maintenant ! L'alerte arrive dans 5 secondes…");
     try {
       const supabase = createClient();
       const { data } = await supabase.auth.getUser();
@@ -134,15 +147,18 @@ export default function AdminPaiementsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           userId: data?.user?.id,
-          delayMs: 3000,
+          delayMs: 5000,
           url: "/admin/paiements",
           title: "Evenium • Nouveau paiement Wave · 10 000 FCFA",
-          message: "Test réussi ! Vous recevrez vos alertes de paiement sur cet écran.",
+          message: "Test en veille réussi ! Vous recevrez vos alertes sur l'écran verrouillé.",
         }),
       });
       const json = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(json.error || "Échec du test.");
-      showToast(true, "Alerte de test envoyée (elle arrive dans 3 secondes — verrouillez votre écran pour voir !)");
+      if (!res.ok) {
+        if (json.needsResubscribe) setPushActive(false);
+        throw new Error(json.error || "Échec du test.");
+      }
+      showToast(true, json.message || "Notification de test délivrée avec succès !");
     } catch (e: unknown) {
       showToast(false, e instanceof Error ? e.message : "Échec du test.");
     } finally {
@@ -387,7 +403,7 @@ export default function AdminPaiementsPage() {
                   className="px-3.5 py-2 rounded-xl bg-white border border-emerald-300 hover:bg-emerald-50 text-emerald-800 text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
                 >
                   {pushBusy ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />}
-                  Tester une alerte
+                  Tester en veille (5s)
                 </button>
                 <button
                   type="button"

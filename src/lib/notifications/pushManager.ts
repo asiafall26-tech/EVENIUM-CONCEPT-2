@@ -18,6 +18,23 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array {
   return outputArray;
 }
 
+/** Vérifie octet par octet si un PushSubscription du navigateur correspond à la clé VAPID active. */
+function subscriptionMatchesVapidKey(sub: PushSubscription, publicKeyBase64Url: string): boolean {
+  try {
+    const rawKey = sub.options?.applicationServerKey;
+    if (!rawKey) return false;
+    const currentBytes = new Uint8Array(rawKey);
+    const expectedBytes = urlBase64ToUint8Array(publicKeyBase64Url);
+    if (currentBytes.length !== expectedBytes.length) return false;
+    for (let i = 0; i < currentBytes.length; i++) {
+      if (currentBytes[i] !== expectedBytes[i]) return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function isPushSupported(): boolean {
   if (typeof window === "undefined") return false;
   return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
@@ -27,6 +44,8 @@ export async function registerServiceWorker(): Promise<ServiceWorkerRegistration
   if (!isPushSupported()) return null;
   try {
     const reg = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+    // Force la recherche de mise à jour du SW (important sur iOS PWA)
+    reg.update().catch(() => {});
     return reg;
   } catch (err) {
     console.error("Échec de l'enregistrement du Service Worker:", err);
@@ -39,7 +58,16 @@ export async function getExistingPushSubscription(): Promise<PushSubscription | 
   try {
     const reg = await navigator.serviceWorker.getRegistration("/");
     if (!reg) return null;
-    return await reg.pushManager.getSubscription();
+    const sub = await reg.pushManager.getSubscription();
+    if (!sub) return null;
+
+    // Vérifier que l'abonnement local utilise bien la clé VAPID active du serveur
+    // (sinon APNs renvoie 400 VapidPkHashMismatch et les notifs en veille n'arrivent jamais)
+    const { publicKey } = await fetchActiveVapidPublicKey();
+    if (publicKey && !subscriptionMatchesVapidKey(sub, publicKey)) {
+      return null;
+    }
+    return sub;
   } catch {
     return null;
   }
@@ -152,17 +180,44 @@ export async function resetAndSubscribeToPush(
 /**
  * Synchronise silencieusement l'abonnement Push actif avec le compte utilisateur,
  * si la permission a déjà été accordée.
+ * Si l'abonnement local utilise une ancienne clé VAPID (ou a expiré), il est
+ * automatiquement régénéré avec la clé active du serveur pour éviter tout rejet APNs.
  */
 export async function autoSyncPushSubscription(customUserId?: string): Promise<void> {
   if (!isPushSupported()) return;
   if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
 
   try {
+    const { publicKey } = await fetchActiveVapidPublicKey();
+    if (!publicKey) return;
+
     const reg = await registerServiceWorker();
     if (!reg) return;
     const readyReg = await navigator.serviceWorker.ready;
-    const subscription = await readyReg.pushManager.getSubscription();
-    if (!subscription) return;
+    let subscription = await readyReg.pushManager.getSubscription();
+    let recreated = false;
+
+    if (subscription && !subscriptionMatchesVapidKey(subscription, publicKey)) {
+      // Ancienne clé VAPID détectée : on désabonne proprement pour recréer avec la clé active
+      await fetch("/api/notifications/subscribe", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ endpoint: subscription.endpoint }),
+      }).catch(() => {});
+      await subscription.unsubscribe().catch(() => {});
+      subscription = null;
+      recreated = true;
+    }
+
+    if (!subscription) {
+      // Permission déjà accordée par l'utilisateur → on recrée automatiquement un abonnement sain
+      const convertedVapidKey = urlBase64ToUint8Array(publicKey);
+      subscription = await readyReg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: convertedVapidKey as unknown as BufferSource,
+      });
+      recreated = true;
+    }
 
     const subJson = subscription.toJSON();
     await fetch("/api/notifications/subscribe", {
@@ -171,6 +226,7 @@ export async function autoSyncPushSubscription(customUserId?: string): Promise<v
       body: JSON.stringify({
         ...subJson,
         userId: customUserId,
+        resetFirst: recreated,
       }),
     });
   } catch (err) {

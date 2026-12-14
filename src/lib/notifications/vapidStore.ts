@@ -49,7 +49,7 @@ export async function getVapidKeys(forceRefresh = false): Promise<VapidKeys> {
     return cachedKeys;
   }
 
-  // Première initialisation propre : on génère une nouvelle paire VAPID dédiée, on purge l'ancienne et on sauvegarde en base
+  // Première initialisation propre : insertion sans écraser en cas de requêtes concurrentes, puis relecture canonique
   const fresh = webpush.generateVAPIDKeys();
   const next: VapidKeys = {
     publicKey: fresh.publicKey,
@@ -62,9 +62,25 @@ export async function getVapidKeys(forceRefresh = false): Promise<VapidKeys> {
       content: next,
       updated_at: new Date().toISOString(),
     },
-    { onConflict: "model_id" },
+    { onConflict: "model_id", ignoreDuplicates: true },
   );
   await admin.from(MODEL_DEFAULTS_TABLE).delete().eq("model_id", OLD_VAPID_KEY);
+
+  const { data: canonical } = await admin
+    .from(MODEL_DEFAULTS_TABLE)
+    .select("content")
+    .eq("model_id", VAPID_KEY)
+    .maybeSingle();
+  const canonicalSaved = canonical?.content as Partial<VapidKeys> | null | undefined;
+  if (canonicalSaved?.publicKey && canonicalSaved?.privateKey) {
+    cachedKeys = {
+      publicKey: String(canonicalSaved.publicKey).trim(),
+      privateKey: String(canonicalSaved.privateKey).trim(),
+      subject: String(canonicalSaved.subject || "mailto:contact@evenium.com").trim(),
+    };
+    return cachedKeys;
+  }
+
   cachedKeys = next;
   return next;
 }

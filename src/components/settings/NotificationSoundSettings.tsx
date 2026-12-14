@@ -27,6 +27,7 @@ import {
   type PushVibrationPreset,
 } from "@/lib/notifications/soundManager";
 import {
+  autoSyncPushSubscription,
   isPushSupported,
   getExistingPushSubscription,
   subscribeToPush,
@@ -55,16 +56,19 @@ export function NotificationSoundSettings({ role = "client" }: Props) {
     const loaded = getNotificationSoundConfig();
     setConfig(loaded);
     syncPushPrefsToServiceWorker(loaded);
-    if (isPushSupported()) {
-      setPushSupported(true);
-      getExistingPushSubscription().then((sub) => {
-        setPushActive(!!sub);
-      });
-    }
-
     const supabase = createClient();
-    supabase.auth.getUser().then(({ data }) => {
-      if (data?.user?.id) setUserId(data.user.id);
+    supabase.auth.getUser().then(async ({ data }) => {
+      const uid = data?.user?.id || null;
+      if (uid) setUserId(uid);
+      if (isPushSupported()) {
+        setPushSupported(true);
+        let sub = await getExistingPushSubscription();
+        if (!sub && uid && typeof Notification !== "undefined" && Notification.permission === "granted") {
+          await autoSyncPushSubscription(uid);
+          sub = await getExistingPushSubscription();
+        }
+        setPushActive(!!sub);
+      }
     });
   }, []);
 
@@ -138,6 +142,7 @@ export function NotificationSoundSettings({ role = "client" }: Props) {
 
       const data = await res.json();
       if (!res.ok) {
+        if (data.needsResubscribe) setPushActive(false);
         throw new Error(data.error || "Erreur lors de l'envoi du test.");
       }
 

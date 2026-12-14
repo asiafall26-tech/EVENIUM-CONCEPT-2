@@ -1,4 +1,5 @@
-// Service Worker Evenium pour les notifications Push en arrière-plan (même application fermée)
+// Service Worker Evenium pour les notifications Push en arrière-plan (iOS & Android en veille)
+// sw-version: 2026-12-14-ios-standby-v3
 
 const PREFS_CACHE = "evenium-push-prefs";
 const PREFS_KEY = "/__ev_push_prefs__";
@@ -85,29 +86,41 @@ self.addEventListener("push", (event) => {
       const prefs = await readPushPrefs();
 
       const options = {
-        body: data.body,
+        body: data.body || "Nouvelle notification Evenium.",
         icon: data.icon || "/icon.png",
         badge: data.badge || "/apple-icon.png",
         tag: data.tag || `evenium-${Date.now()}`,
-        renotify: !prefs.silent,
-        silent: prefs.silent,
-        vibrate: prefs.silent ? [] : prefs.vibrate,
         data: {
           url: data.url || "/dashboard",
           kind,
         },
-        actions: [
-          { action: "open", title: "Ouvrir" },
-          { action: "close", title: "Fermer" },
-        ],
       };
 
-      await self.registration.showNotification(data.title, options);
+      // Sur iOS Safari, n'ajouter `silent: true` que si explicitement muet (omettre sinon pour le son natif)
+      if (prefs.silent) {
+        options.silent = true;
+      } else if (Array.isArray(prefs.vibrate) && prefs.vibrate.length > 0) {
+        options.vibrate = prefs.vibrate;
+      }
 
-      // Si une fenêtre Evenium est déjà ouverte, jouer aussi la sonnerie personnalisée choisie
-      const windowClients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-      for (const client of windowClients) {
-        client.postMessage({ type: "EV_PUSH_RECEIVED", kind, title: data.title, body: data.body });
+      try {
+        await self.registration.showNotification(data.title || "Evenium", options);
+      } catch {
+        // Repli minimal garanti pour éviter qu'iOS ne révoque les permissions push
+        await self.registration.showNotification(data.title || "Evenium", {
+          body: data.body || "Nouvelle notification Evenium.",
+          data: { url: data.url || "/dashboard", kind },
+        });
+      }
+
+      // Si une fenêtre Evenium est déjà ouverte au premier plan, jouer aussi la sonnerie personnalisée
+      try {
+        const windowClients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+        for (const client of windowClients) {
+          client.postMessage({ type: "EV_PUSH_RECEIVED", kind, title: data.title, body: data.body });
+        }
+      } catch {
+        // Ignorer en veille / app fermée
       }
     })(),
   );
