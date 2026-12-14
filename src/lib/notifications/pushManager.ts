@@ -2,8 +2,8 @@
 
 /**
  * Gestionnaire client des notifications Web Push (Application fermée).
- * Déclare le Service Worker, demande l'autorisation du système (iOS/Android/Desktop),
- * et synchronise l'abonnement auprès de l'API Evenium.
+ * Lit toujours la clé VAPID publique directement depuis le serveur (/api/notifications/vapid-key),
+ * sans aucune dépendance aux variables Vercel côté navigateur.
  */
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
@@ -20,11 +20,7 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array {
 
 export function isPushSupported(): boolean {
   if (typeof window === "undefined") return false;
-  return (
-    "serviceWorker" in navigator &&
-    "PushManager" in window &&
-    "Notification" in window
-  );
+  return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 }
 
 export async function registerServiceWorker(): Promise<ServiceWorkerRegistration | null> {
@@ -41,51 +37,64 @@ export async function registerServiceWorker(): Promise<ServiceWorkerRegistration
 export async function getExistingPushSubscription(): Promise<PushSubscription | null> {
   if (!isPushSupported()) return null;
   try {
-    const reg = await navigator.serviceWorker.ready;
+    const reg = await navigator.serviceWorker.getRegistration("/");
+    if (!reg) return null;
     return await reg.pushManager.getSubscription();
   } catch {
     return null;
   }
 }
 
-export async function subscribeToPush(customUserId?: string): Promise<{ success: boolean; error?: string; subscription?: PushSubscription }> {
+async function fetchActiveVapidPublicKey(): Promise<{ publicKey: string; error?: string }> {
+  try {
+    const res = await fetch(`/api/notifications/vapid-key?t=${Date.now()}`, { cache: "no-store" });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data?.publicKey) {
+      return { publicKey: "", error: data?.error || "Impossible de récupérer la clé de notification du serveur." };
+    }
+    return { publicKey: String(data.publicKey).trim() };
+  } catch {
+    return { publicKey: "", error: "Connexion au serveur impossible. Réessayez dans un instant." };
+  }
+}
+
+export async function subscribeToPush(
+  customUserId?: string,
+  options: { resetFirst?: boolean } = {},
+): Promise<{ success: boolean; error?: string; subscription?: PushSubscription }> {
   if (!isPushSupported()) {
     return {
       success: false,
-      error: "Votre appareil ou navigateur ne supporte pas les notifications push web.",
-    };
-  }
-
-  let vapidKey = (process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || "").trim();
-  if (!vapidKey) {
-    try {
-      const keyRes = await fetch("/api/notifications/vapid-key", { cache: "no-store" });
-      if (keyRes.ok) {
-        const keyData = await keyRes.json().catch(() => ({}));
-        vapidKey = String(keyData?.publicKey || "").trim();
-      }
-    } catch {
-      // ignore network error and show message below
-    }
-  }
-  if (!vapidKey) {
-    return {
-      success: false,
-      error: "Clé VAPID publique absente sur ce projet Vercel (ajoutez NEXT_PUBLIC_VAPID_PUBLIC_KEY en Production).",
+      error: "Sur iPhone, ouvrez d'abord le site dans Safari → Partager → « Sur l'écran d'accueil », puis ouvrez cette icône Evenium.",
     };
   }
 
   try {
-    // 1. Demande de permission
+    // 1. Clé publique fraîche depuis le serveur (stockée en base Supabase)
+    const { publicKey, error: keyErr } = await fetchActiveVapidPublicKey();
+    if (!publicKey) {
+      return { success: false, error: keyErr || "Clé de notification indisponible." };
+    }
+
+    // 2. Permission système
     const permission = await Notification.requestPermission();
     if (permission !== "granted") {
       return {
         success: false,
-        error: "L'autorisation des notifications a été refusée sur cet appareil.",
+        error: "Notifications refusées. Autorisez-les dans Réglages → Notifications → Evenium sur votre téléphone.",
       };
     }
 
-    // 2. Service Worker ready
+    // 3. Nettoyage d'éventuels anciens abonnements / service workers périmés
+    if (options.resetFirst) {
+      const regs = await navigator.serviceWorker.getRegistrations().catch(() => []);
+      for (const r of regs) {
+        const oldSub = await r.pushManager.getSubscription().catch(() => null);
+        if (oldSub) await oldSub.unsubscribe().catch(() => {});
+        await r.unregister().catch(() => {});
+      }
+    }
+
     const reg = await registerServiceWorker();
     if (!reg) {
       return { success: false, error: "Impossible d'initialiser le service d'arrière-plan." };
@@ -93,14 +102,20 @@ export async function subscribeToPush(customUserId?: string): Promise<{ success:
 
     const readyReg = await navigator.serviceWorker.ready;
 
-    // 3. Souscription auprès d'APNs/FCM via PushManager
-    const convertedVapidKey = urlBase64ToUint8Array(vapidKey);
+    // Toujours supprimer un éventuel ancien abonnement local qui utiliserait une ancienne clé VAPID
+    const existing = await readyReg.pushManager.getSubscription().catch(() => null);
+    if (existing) {
+      await existing.unsubscribe().catch(() => {});
+    }
+
+    // 4. Nouvel abonnement tout propre avec la clé active
+    const convertedVapidKey = urlBase64ToUint8Array(publicKey);
     const subscription = await readyReg.pushManager.subscribe({
       userVisibleOnly: true,
       applicationServerKey: convertedVapidKey as unknown as BufferSource,
     });
 
-    // 4. Envoi au serveur Evenium
+    // 5. Enregistrement côté serveur Evenium
     const subJson = subscription.toJSON();
     const res = await fetch("/api/notifications/subscribe", {
       method: "POST",
@@ -108,6 +123,7 @@ export async function subscribeToPush(customUserId?: string): Promise<{ success:
       body: JSON.stringify({
         ...subJson,
         userId: customUserId,
+        resetFirst: Boolean(options.resetFirst),
       }),
     });
 
@@ -115,15 +131,22 @@ export async function subscribeToPush(customUserId?: string): Promise<{ success:
       const errData = await res.json().catch(() => ({}));
       return {
         success: false,
-        error: errData.error || "Erreur lors de l'enregistrement de l'abonnement sur le serveur.",
+        error: errData.error || "Erreur lors de l'enregistrement sur le serveur.",
       };
     }
 
     return { success: true, subscription };
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error("Erreur d'abonnement push:", err);
-    return { success: false, error: err.message || "Erreur inconnue lors de l'activation." };
+    return { success: false, error: err instanceof Error ? err.message : "Erreur inconnue lors de l'activation." };
   }
+}
+
+/** Supprime les anciens réglages sur cet appareil et en base, puis réactive proprement à neuf. */
+export async function resetAndSubscribeToPush(
+  customUserId?: string,
+): Promise<{ success: boolean; error?: string; subscription?: PushSubscription }> {
+  return subscribeToPush(customUserId, { resetFirst: true });
 }
 
 /**
@@ -158,8 +181,8 @@ export async function autoSyncPushSubscription(customUserId?: string): Promise<v
 export async function unsubscribeFromPush(): Promise<{ success: boolean; error?: string }> {
   if (!isPushSupported()) return { success: false };
   try {
-    const reg = await navigator.serviceWorker.ready;
-    const subscription = await reg.pushManager.getSubscription();
+    const reg = await navigator.serviceWorker.getRegistration("/");
+    const subscription = reg ? await reg.pushManager.getSubscription() : null;
     if (subscription) {
       await fetch("/api/notifications/subscribe", {
         method: "DELETE",
@@ -169,7 +192,7 @@ export async function unsubscribeFromPush(): Promise<{ success: boolean; error?:
       await subscription.unsubscribe();
     }
     return { success: true };
-  } catch (err: any) {
-    return { success: false, error: err.message };
+  } catch (err: unknown) {
+    return { success: false, error: err instanceof Error ? err.message : "Erreur désactivation" };
   }
 }

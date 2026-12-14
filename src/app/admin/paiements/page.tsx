@@ -19,7 +19,7 @@ import {
 import {
   getExistingPushSubscription,
   isPushSupported,
-  subscribeToPush,
+  resetAndSubscribeToPush,
 } from "@/lib/notifications/pushManager";
 import { createClient } from "@/utils/supabase/client";
 import {
@@ -93,10 +93,10 @@ export default function AdminPaiementsPage() {
     try {
       const supabase = createClient();
       const { data } = await supabase.auth.getUser();
-      const res = await subscribeToPush(data?.user?.id);
+      const res = await resetAndSubscribeToPush(data?.user?.id);
       if (res.success) {
         setPushActive(true);
-        showToast(true, "Alertes téléphone activées ! Vous serez prévenu sur l'écran d'accueil à chaque paiement.");
+        showToast(true, "Alertes téléphone réinitialisées et activées ! Cliquez sur « Tester une alerte » pour vérifier.");
       } else {
         showToast(false, res.error || "Impossible d'activer les notifications sur cet appareil.");
       }
@@ -116,6 +116,7 @@ export default function AdminPaiementsPage() {
         body: JSON.stringify({
           userId: data?.user?.id,
           delayMs: 3000,
+          url: "/admin/paiements",
           title: "Evenium • Nouveau paiement Wave · 10 000 FCFA",
           message: "Test réussi ! Vous recevrez vos alertes de paiement sur cet écran.",
         }),
@@ -309,15 +310,26 @@ export default function AdminPaiementsPage() {
                 Activer sur ce téléphone
               </button>
             ) : (
-              <button
-                type="button"
-                disabled={pushBusy}
-                onClick={handleTestPush}
-                className="px-3.5 py-2 rounded-xl bg-white border border-emerald-300 hover:bg-emerald-50 text-emerald-800 text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
-              >
-                {pushBusy ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />}
-                Tester une alerte
-              </button>
+              <>
+                <button
+                  type="button"
+                  disabled={pushBusy}
+                  onClick={handleTestPush}
+                  className="px-3.5 py-2 rounded-xl bg-white border border-emerald-300 hover:bg-emerald-50 text-emerald-800 text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                >
+                  {pushBusy ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />}
+                  Tester une alerte
+                </button>
+                <button
+                  type="button"
+                  disabled={pushBusy}
+                  onClick={handleEnablePush}
+                  className="px-3 py-2 rounded-xl bg-white border border-gray-200 hover:bg-gray-50 text-gray-600 text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                  title="Supprimer les anciens réglages et réactiver à neuf"
+                >
+                  Réinitialiser
+                </button>
+              </>
             )}
           </div>
         )}

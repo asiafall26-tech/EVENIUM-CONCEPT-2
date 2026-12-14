@@ -25,8 +25,8 @@ export async function POST(req: NextRequest) {
     const result = await sendPushToUser(targetUserId, {
       title,
       body: message,
-      url: "/dashboard",
-      tag: "test-notification",
+      url: typeof body.url === "string" && body.url.startsWith("/") ? body.url : "/admin/paiements",
+      tag: `test-notification-${Date.now()}`,
     });
 
     if (!result.success) {

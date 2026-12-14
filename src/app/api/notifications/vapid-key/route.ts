@@ -1,16 +1,23 @@
 import { NextResponse } from "next/server";
+import { getVapidKeys } from "@/lib/notifications/vapidStore";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Retourne la clé VAPID publique à l'exécution (runtime serveur),
- * ce qui évite les soucis de cache de build sur les variables NEXT_PUBLIC_*.
+ * Retourne la clé VAPID publique active (stockée en base Supabase, auto-générée si besoin).
+ * Fonctionne sur tous les environnements sans configuration manuelle de variables Vercel.
  */
 export async function GET() {
-  const publicKey = (process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || process.env.VAPID_PUBLIC_KEY || "").trim();
-  const hasPrivateKey = Boolean((process.env.VAPID_PRIVATE_KEY || "").trim());
-  return NextResponse.json(
-    { publicKey, hasPrivateKey },
-    { headers: { "Cache-Control": "no-store, max-age=0" } },
-  );
+  try {
+    const keys = await getVapidKeys();
+    return NextResponse.json(
+      { publicKey: keys.publicKey, hasPrivateKey: Boolean(keys.privateKey) },
+      { headers: { "Cache-Control": "no-store, max-age=0" } },
+    );
+  } catch (err: unknown) {
+    return NextResponse.json(
+      { publicKey: "", hasPrivateKey: false, error: err instanceof Error ? err.message : "Erreur VAPID" },
+      { status: 500, headers: { "Cache-Control": "no-store, max-age=0" } },
+    );
+  }
 }
