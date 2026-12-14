@@ -525,6 +525,7 @@ export async function approveAdminPaymentAction(id: string): Promise<{ ok: true 
     await fulfill(done);
     revalidatePath("/admin/paiements");
     revalidatePath("/admin/budget");
+    revalidatePath("/admin/utilisateurs");
     revalidatePath("/admin");
     return { ok: true };
   } catch (err) {
@@ -542,6 +543,7 @@ export async function rejectAdminPaymentAction(id: string, reason = "Paiement no
     await markFailed(id, reason.trim() || "Paiement non reçu");
     revalidatePath("/admin/paiements");
     revalidatePath("/admin/budget");
+    revalidatePath("/admin/utilisateurs");
     revalidatePath("/admin");
     return { ok: true };
   } catch (err) {
@@ -582,6 +584,7 @@ export async function trashAdminPaymentAction(
     if (error) return { ok: false, error: error.message };
     revalidatePath("/admin/paiements");
     revalidatePath("/admin/budget");
+    revalidatePath("/admin/utilisateurs");
     revalidatePath("/admin");
     return { ok: true };
   } catch (err) {
@@ -614,6 +617,7 @@ export async function restoreAdminPaymentAction(id: string): Promise<{ ok: true 
     if (error) return { ok: false, error: error.message };
     revalidatePath("/admin/paiements");
     revalidatePath("/admin/budget");
+    revalidatePath("/admin/utilisateurs");
     revalidatePath("/admin");
     return { ok: true };
   } catch (err) {
@@ -641,6 +645,7 @@ export async function permanentlyDeleteAdminPaymentAction(id: string): Promise<{
     if (error) return { ok: false, error: error.message };
     revalidatePath("/admin/paiements");
     revalidatePath("/admin/budget");
+    revalidatePath("/admin/utilisateurs");
     revalidatePath("/admin");
     return { ok: true };
   } catch (err) {
@@ -671,6 +676,7 @@ export async function emptyAdminPaymentTrashAction(): Promise<{ ok: true; delete
 
     revalidatePath("/admin/paiements");
     revalidatePath("/admin/budget");
+    revalidatePath("/admin/utilisateurs");
     revalidatePath("/admin");
     return { ok: true, deletedCount: trashedIds.length };
   } catch (err) {

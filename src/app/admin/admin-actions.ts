@@ -210,85 +210,316 @@ export async function deleteUserAccount(userId: string) {
   return { success: true };
 }
 
-export async function getClientsWithStats() {
+export interface ClientInvoiceSummary {
+  id: string;
+  referenceCode: string;
+  amount: number;
+  method: string;
+  status: "pending" | "completed" | "failed";
+  label: string;
+  targetId: string;
+  purpose: string;
+  createdAt: string;
+  paidAt: string | null;
+  submittedAt: string | null;
+  senderPhone: string | null;
+}
+
+export interface AdminClientRow {
+  id: string;
+  full_name: string;
+  email: string;
+  phone: string;
+  role: string;
+  is_active: boolean;
+  is_suspended: boolean;
+  created_at: string;
+  events_count: number;
+  total_budget: number;
+  latest_event_id: string | null;
+  latest_event_name: string;
+  plan: string;
+  format: string;
+  model_id: string | null;
+  model_name: string;
+  model_thumbnail: string | null;
+  models_used: string[];
+  purchase_amount: number;
+  pending_amount: number;
+  purchase_status: "Payé" | "En attente" | "Refusé" | "Aucun achat";
+  payment_method: string | null;
+  latest_invoice_ref: string | null;
+  invoice_refs: string[];
+  invoices: ClientInvoiceSummary[];
+  events: Array<{
+    id: string;
+    name: string;
+    type?: string;
+    date?: string;
+    plan?: string;
+    format?: string;
+    invitation_model_id?: string | null;
+    model_name: string;
+    created_at?: string;
+  }>;
+}
+
+export async function getClientsWithStats(): Promise<{ data: AdminClientRow[]; error: string | null }> {
   noStore();
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
   const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
-  
+
   if (!supabaseServiceKey) return { data: [], error: "Configuration serveur manquante." };
 
   const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey, {
-    auth: { autoRefreshToken: false, persistSession: false }
+    auth: { autoRefreshToken: false, persistSession: false },
   });
 
-  const { data: allProfiles, error: clientsError } = await supabaseAdmin
-    .from('profiles')
-    .select('*')
-    .order('created_at', { ascending: false });
+  const [
+    profilesRes,
+    eventsRes,
+    paymentsRes,
+    authUsersRes,
+    modelNamesMap,
+  ] = await Promise.all([
+    supabaseAdmin.from("profiles").select("*").order("created_at", { ascending: false }),
+    supabaseAdmin.from("events").select("*").order("created_at", { ascending: false }),
+    supabaseAdmin
+      .from("paiements")
+      .select("id, user_id, purpose, target_id, label, amount, method, status, customer_name, customer_email, customer_phone, created_at, paid_at, meta")
+      .order("created_at", { ascending: false })
+      .limit(1000),
+    supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 500 }).catch(() => ({ data: { users: [] }, error: null })),
+    import("@/lib/payments/modelLabel").then((m) => m.fetchAdminModelNamesMap(supabaseAdmin)),
+  ]);
 
-  if (clientsError && !allProfiles) return { data: [], error: clientsError?.message };
-
-  const { data: events, error: eventsError } = await supabaseAdmin
-    .from('events')
-    .select('*')
-    .order('created_at', { ascending: false });
-
-  if (eventsError) {
-    console.error("Error fetching events in getClientsWithStats:", eventsError);
+  if (profilesRes.error && !profilesRes.data) {
+    return { data: [], error: profilesRes.error.message };
   }
 
-  // Filtrer les profils clients (exclure uniquement prestataires et admins stricts)
-  const clientsList = (allProfiles || []).filter(p => p.role !== 'prestataire' && p.role !== 'admin');
-  const clientIdsSet = new Set(clientsList.map(c => c.id));
+  const allProfiles = profilesRes.data || [];
+  const events = eventsRes.data || [];
+  const authUsers = authUsersRes?.data?.users || [];
+  const authById = new Map(authUsers.map((u) => [u.id, u]));
+
+  // Exclure strictement les paiements mis à la corbeille
+  const activePayments = (paymentsRes.data || []).filter((p: any) => {
+    const meta = (p.meta || {}) as Record<string, unknown>;
+    return !meta.trashed;
+  });
+
+  const [{ getInvitationModelThumbnail }, { resolveModelNameFromMap }, { PAYMENT_METHOD_LABEL }] = await Promise.all([
+    import("@/data/mock/invitations"),
+    import("@/lib/payments/modelLabel"),
+    import("@/lib/payments/pricing"),
+  ]);
+
+  const makeRef = (id: string) => `EV-${id.replace(/-/g, "").slice(0, 6).toUpperCase()}`;
+
+  // Liste unifiée des clients (profiles + auth users non-admin/non-prestataire + éventuels client_id d'événements)
+  const clientsMap = new Map<string, any>();
+
+  for (const p of allProfiles) {
+    if (p.role === "prestataire" || p.role === "admin") continue;
+    const authUser = authById.get(p.id);
+    const bannedUntil = (authUser as { banned_until?: string | null } | undefined)?.banned_until;
+    const isSuspended =
+      p.is_active === false ||
+      Boolean(bannedUntil && new Date(bannedUntil).getTime() > Date.now());
+
+    clientsMap.set(p.id, {
+      ...p,
+      email: p.email || authUser?.email || "",
+      full_name: p.full_name || authUser?.user_metadata?.full_name || p.email?.split("@")[0] || "Client Organisateur",
+      phone: p.phone || (authUser?.user_metadata?.phone as string) || "",
+      is_suspended: isSuspended,
+    });
+  }
+
+  // Ajouter les utilisateurs Auth récents qui n'auraient pas encore de ligne dans profiles
+  for (const u of authUsers) {
+    const role = String(u.user_metadata?.role || "client").toLowerCase();
+    if (role === "admin" || role === "prestataire") continue;
+    if (u.email?.toLowerCase() === "saasevenium@gmail.com") continue;
+    if (!clientsMap.has(u.id)) {
+      const bannedUntil = (u as { banned_until?: string | null }).banned_until;
+      clientsMap.set(u.id, {
+        id: u.id,
+        full_name: (u.user_metadata?.full_name as string) || u.email?.split("@")[0] || "Client Organisateur",
+        email: u.email || "",
+        phone: (u.user_metadata?.phone as string) || u.phone || "",
+        role: "client",
+        is_active: true,
+        is_suspended: Boolean(bannedUntil && new Date(bannedUntil).getTime() > Date.now()),
+        created_at: u.created_at || new Date().toISOString(),
+      });
+    }
+  }
 
   // S'assurer qu'aucun client ayant créé un événement n'est omis
-  (events || []).forEach(e => {
-    if (e.client_id && !clientIdsSet.has(e.client_id)) {
-      clientIdsSet.add(e.client_id);
-      clientsList.push({
+  for (const e of events) {
+    if (e.client_id && !clientsMap.has(e.client_id)) {
+      // Vérifier si cet ID appartient à un admin ou prestataire
+      const existingRole = allProfiles.find((p) => p.id === e.client_id)?.role;
+      if (existingRole === "admin" || existingRole === "prestataire") continue;
+      clientsMap.set(e.client_id, {
         id: e.client_id,
-        full_name: (e as any).client_name || `Client #${e.client_id.slice(0, 6)}`,
-        email: (e as any).client_email || "Client Organisateur",
+        full_name: (e as any).client_name || `Client #${String(e.client_id).slice(0, 6)}`,
+        email: (e as any).client_email || "",
         phone: (e as any).client_phone || "",
         role: "client",
         is_active: true,
-        created_at: e.created_at || new Date().toISOString()
+        is_suspended: false,
+        created_at: e.created_at || new Date().toISOString(),
       });
     }
-  });
+  }
 
-  const { getInvitationModelName, getInvitationModelThumbnail } = await import("@/data/mock/invitations");
+  const enrichedClients: AdminClientRow[] = Array.from(clientsMap.values()).map((client) => {
+    const clientEvents = events.filter((e) => e.client_id === client.id);
+    const clientEventIds = new Set(clientEvents.map((e) => e.id));
+    const clientEmailLower = String(client.email || "").trim().toLowerCase();
 
-  const enrichedClients = clientsList.map(client => {
-    const clientEvents = (events || []).filter(e => e.client_id === client.id);
+    // Factures réelles (hors corbeille) rattachées au client par user_id, target_id ou email
+    const clientPaymentsRaw = activePayments.filter((p: any) => {
+      if (p.user_id && p.user_id === client.id) return true;
+      if (p.target_id && clientEventIds.has(p.target_id)) return true;
+      if (clientEmailLower && String(p.customer_email || "").trim().toLowerCase() === clientEmailLower) return true;
+      return false;
+    });
+
+    const invoices: ClientInvoiceSummary[] = clientPaymentsRaw.map((p: any) => {
+      const meta = (p.meta || {}) as Record<string, unknown>;
+      return {
+        id: p.id,
+        referenceCode: String(meta.referenceCode || makeRef(p.id)),
+        amount: Number(p.amount) || 0,
+        method: p.method || "wave",
+        status: p.status,
+        label: p.label || "Commande Evenium",
+        targetId: p.target_id || "",
+        purpose: p.purpose || "invitation",
+        createdAt: p.created_at,
+        paidAt: p.paid_at || null,
+        submittedAt: typeof meta.submitted_at === "string" ? meta.submitted_at : null,
+        senderPhone: typeof meta.sender_phone === "string" ? meta.sender_phone : p.customer_phone || null,
+      };
+    });
+
+    const completedInvoices = invoices.filter((inv) => inv.status === "completed");
+    const pendingInvoices = invoices.filter((inv) => inv.status === "pending");
+    const failedInvoices = invoices.filter((inv) => inv.status === "failed");
+
     const totalBudget = clientEvents.reduce((sum, e) => sum + Number(e.budget_total || e.budget?.total || 0), 0);
     const latestEvent = clientEvents[0];
 
-    const hasPurchased = clientEvents.length > 0;
+    // Résolution des VRAIS noms de modèles paramétrés sur le site / dashboard admin
+    const enrichedEvents = clientEvents.map((e: any) => {
+      const mId = e.invitation_model_id || e.invitationModelId || null;
+      return {
+        id: e.id,
+        name: e.name || "Événement sans titre",
+        type: e.type,
+        date: e.date,
+        plan: e.plan,
+        format: e.format,
+        invitation_model_id: mId,
+        model_name: mId ? resolveModelNameFromMap(modelNamesMap, mId) : "Aucun modèle",
+        created_at: e.created_at,
+      };
+    });
+
+    const modelsUsedSet = new Set<string>();
+    for (const ev of enrichedEvents) {
+      if (ev.invitation_model_id && ev.model_name && ev.model_name !== "Aucun modèle") {
+        modelsUsedSet.add(ev.model_name);
+      }
+    }
+
+    const latestModelId = latestEvent?.invitation_model_id || latestEvent?.invitationModelId || null;
+    const latestModelName = latestModelId
+      ? resolveModelNameFromMap(modelNamesMap, latestModelId)
+      : invoices[0]?.label || "Aucun modèle";
+    const modelThumbnail = latestModelId ? getInvitationModelThumbnail(latestModelId) : null;
+
     const isGold = (latestEvent?.plan || "").toLowerCase() === "gold";
-    const isAnim = (latestEvent?.format || "").toLowerCase().includes("anim") ?? true;
-    const plan = isGold ? "Gold" : "Premium";
-    const format = isAnim ? "Animée" : "Carte";
-    const modelId = latestEvent?.invitation_model_id;
-    const modelName = hasPurchased ? getInvitationModelName(modelId) : "Aucun modèle";
-    const modelThumbnail = hasPurchased ? getInvitationModelThumbnail(modelId) : "/invit-velours-cover.jpg";
-    const purchaseAmount = hasPurchased 
-      ? (isGold ? (isAnim ? 20000 : 15000) : (isAnim ? 10000 : 7500))
-      : 0;
+    const isAnim = (latestEvent?.format || "").toLowerCase().includes("anim") || !latestEvent?.format;
+    const plan = latestEvent ? (isGold ? "Gold" : "Premium") : "—";
+    const format = latestEvent ? (isAnim ? "Animée" : "Carte") : "—";
+
+    const paidFromInvoices = completedInvoices.reduce((s, inv) => s + inv.amount, 0);
+    const pendingAmount = pendingInvoices.reduce((s, inv) => s + inv.amount, 0);
+
+    // Si aucun paiement dans la table `paiements` mais événement marqué payé/historique
+    const legacyPaidEvents =
+      invoices.length === 0
+        ? clientEvents.filter((e: any) => {
+            const st = String(e.payment_status || "").toLowerCase();
+            return st === "paid" || st === "completed" || st === "payé";
+          })
+        : [];
+    const legacyAmount = legacyPaidEvents.reduce((sum, e: any) => {
+      const g = (e.plan || "").toLowerCase() === "gold";
+      const a = (e.format || "").toLowerCase().includes("anim") || !e.format;
+      return sum + (g ? (a ? 20000 : 15000) : (a ? 10000 : 7500));
+    }, 0);
+
+    const purchaseAmount = paidFromInvoices > 0 ? paidFromInvoices : legacyAmount;
+
+    let purchaseStatus: AdminClientRow["purchase_status"] = "Aucun achat";
+    if (completedInvoices.length > 0 || legacyPaidEvents.length > 0) {
+      purchaseStatus = "Payé";
+    } else if (pendingInvoices.length > 0) {
+      purchaseStatus = "En attente";
+    } else if (failedInvoices.length > 0) {
+      purchaseStatus = "Refusé";
+    }
+
+    const primaryInvoice = completedInvoices[0] || pendingInvoices[0] || invoices[0] || null;
+    const paymentMethod = primaryInvoice
+      ? PAYMENT_METHOD_LABEL[primaryInvoice.method] || primaryInvoice.method
+      : null;
+
+    const bestPhone =
+      client.phone ||
+      primaryInvoice?.senderPhone ||
+      "";
 
     return {
-      ...client,
+      id: client.id,
+      full_name: client.full_name || "Client Organisateur",
+      email: client.email || "Non renseigné",
+      phone: bestPhone,
+      role: client.role || "client",
+      is_active: client.is_active !== false,
+      is_suspended: Boolean(client.is_suspended),
+      created_at: client.created_at || new Date().toISOString(),
       events_count: clientEvents.length,
       total_budget: totalBudget,
+      latest_event_id: latestEvent?.id || null,
       latest_event_name: latestEvent?.name || "Aucun événement",
       plan,
       format,
-      model_name: modelName,
+      model_id: latestModelId,
+      model_name: latestModelName,
       model_thumbnail: modelThumbnail,
+      models_used: Array.from(modelsUsedSet),
       purchase_amount: purchaseAmount,
-      purchase_status: hasPurchased ? "Payé" : "Non acheté",
-      events: clientEvents
+      pending_amount: pendingAmount,
+      purchase_status: purchaseStatus,
+      payment_method: paymentMethod,
+      latest_invoice_ref: primaryInvoice?.referenceCode || null,
+      invoice_refs: invoices.map((i) => i.referenceCode),
+      invoices,
+      events: enrichedEvents,
     };
+  });
+
+  // Trier par activité la plus récente (dernier paiement ou dernière inscription)
+  enrichedClients.sort((a, b) => {
+    const dateA = a.invoices[0]?.createdAt || a.events[0]?.created_at || a.created_at;
+    const dateB = b.invoices[0]?.createdAt || b.events[0]?.created_at || b.created_at;
+    return new Date(dateB).getTime() - new Date(dateA).getTime();
   });
 
   return { data: enrichedClients, error: null };
