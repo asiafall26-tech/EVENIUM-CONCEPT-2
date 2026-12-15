@@ -122,11 +122,11 @@ export default function WhatsAppShareWidget({
     () => resolveModelThumbnail(modelId, coverImage || customCover || undefined),
     [modelId, coverImage, customCover],
   );
+  const usesSmartOg = !imgFallback && /^[0-9a-f-]{36}$|^c_/i.test(eventId);
   const thumbnail = useMemo(() => {
-    if (imgFallback) return fallbackThumb;
-    if (/^[0-9a-f-]{36}$/i.test(eventId)) return `/api/og/${eventId}`;
+    if (usesSmartOg) return `/api/og/${eventId}?v=2`;
     return fallbackThumb;
-  }, [eventId, fallbackThumb, imgFallback]);
+  }, [eventId, fallbackThumb, usesSmartOg]);
 
   const previewTitle = useMemo(() => {
     if (personalKind === "mot_doux") return eventName || "Un mot doux pour toi";
@@ -332,30 +332,49 @@ export default function WhatsAppShareWidget({
       {/* APERÇU LUMINEUX & ÉLÉGANT (CARTE + MESSAGE D'ACCOMPAGNEMENT) */}
       <div className="p-4 sm:p-5 bg-[#f4efe6] space-y-3">
         <div className="max-w-md mx-auto bg-white rounded-2xl border border-[#e4d8c4] shadow-sm overflow-hidden">
-          {/* 1. Vraie couverture de l'invitation bien cadrée */}
+          {/* 1. Couverture au ratio exact OpenGraph 1200×630 (aucune découpe arbitraire) */}
           <a
             href={shareUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="block relative h-44 sm:h-52 w-full bg-[#1c140e] overflow-hidden group"
+            className="block relative w-full aspect-[1200/630] bg-[#1c140e] overflow-hidden group"
           >
-            <img
-              src={thumbnail}
-              alt={previewTitle}
-              onError={() => setImgFallback(true)}
-              className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-300"
-            />
-            <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/75 via-black/35 to-transparent pointer-events-none" />
-            <div className="absolute bottom-2.5 inset-x-3.5 text-white">
-              <p className="font-serif text-base sm:text-lg font-bold leading-snug line-clamp-1 drop-shadow">
-                {previewTitle}
-              </p>
-              <p className="text-[11px] text-white/85 truncate">{previewSubtitle}</p>
-            </div>
-            <span className="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-sm text-[10px] font-bold text-[#f0d999]">
+            {usesSmartOg ? (
+              <img
+                src={thumbnail}
+                alt={previewTitle}
+                onError={() => setImgFallback(true)}
+                className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-300"
+              />
+            ) : (
+              <>
+                <img
+                  src={thumbnail}
+                  alt=""
+                  aria-hidden
+                  className="absolute inset-0 w-full h-full object-cover scale-110 blur-xl brightness-50"
+                />
+                <div className="relative z-10 w-full h-full p-3 flex items-center justify-center">
+                  <img
+                    src={thumbnail}
+                    alt={previewTitle}
+                    className="max-h-full max-w-full rounded-xl object-contain shadow-xl ring-1 ring-[#d4af37]/60"
+                  />
+                </div>
+              </>
+            )}
+            <span className="absolute top-2.5 right-2.5 z-20 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-sm text-[10px] font-bold text-[#f0d999]">
               {domain}
             </span>
           </a>
+
+          {/* Bandeau titre / sous-titre sous l'image (comme la carte de lien WhatsApp, sans masquer le bas de la photo) */}
+          <div className="px-3.5 py-2.5 bg-[#faf7f2] border-b border-[#ece1ce]">
+            <p className="font-serif text-sm sm:text-base font-bold text-gray-950 leading-snug line-clamp-1">
+              {previewTitle}
+            </p>
+            <p className="text-[11px] text-gray-500 truncate mt-0.5">{previewSubtitle}</p>
+          </div>
 
           {/* 2. Corps du message d'accompagnement (lisible OU directement en édition) */}
           <div className="p-3.5 sm:p-4 space-y-2.5 bg-[#fffdf9]">

@@ -32,10 +32,19 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
     const eventName = event.invitation_title || event.name || "notre célébration";
     const eventType = (event.type || "").toLowerCase();
+    const isMotDoux = eventType.includes("mot doux") || eventType.includes("mots doux") || eventType.includes("mot_doux");
+    const isCouple = eventType.includes("couple");
+    const isVoeu = eventType.includes("vœu") || eventType.includes("voeu");
 
     // Formatter le titre personnalisé sans mettre Evenium en avant
     let title = `Vous êtes invités : ${eventName}`;
-    if (eventType.includes("mariage")) {
+    if (isMotDoux) {
+      title = eventName || "Un mot doux pour toi";
+    } else if (isCouple) {
+      title = eventName || "Une invitation secrète pour nous deux";
+    } else if (isVoeu) {
+      title = eventName || "Un vœu spécial pour toi";
+    } else if (eventType.includes("mariage")) {
       const cleanName = eventName.replace(/^mariage\s*[·:\-]?\s*(de\s*)?/i, "").trim();
       title = `Vous êtes invités au mariage de ${cleanName || eventName}`;
     } else if (eventType.includes("anniversaire")) {
@@ -69,16 +78,23 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
       } catch { }
     }
 
-    // Description élégante : Lieu · Date · Action
+    // Description élégante adaptée au type
     const descParts: string[] = [];
-    if (event.location && event.location !== "À définir") descParts.push(event.location);
-    if (dateStr) descParts.push(dateStr);
-    descParts.push("Ouvrez votre invitation officielle et confirmez votre présence.");
+    if (isMotDoux) {
+      descParts.push("Touchez pour ouvrir votre mot doux.");
+    } else if (isCouple) {
+      descParts.push("Touchez pour découvrir votre invitation secrète.");
+    } else if (isVoeu) {
+      descParts.push("Touchez pour découvrir cette attention préparée pour vous.");
+    } else {
+      if (event.location && event.location !== "À définir") descParts.push(event.location);
+      if (dateStr) descParts.push(dateStr);
+      descParts.push("Ouvrez votre invitation officielle et confirmez votre présence.");
+    }
     const description = descParts.join(" · ");
 
-    // Image de prévisualisation : couverture du modèle acheté (ou photo des hôtes), recadrée et allégée
-    // par /api/og/[id] — WhatsApp ignore les images lourdes et afficherait sinon le logo du site.
-    const imageUrl = `${baseUrl}/api/og/${id}`;
+    // Image de prévisualisation : cadrage intelligent 1200×630 sans couper les portraits
+    const imageUrl = `${baseUrl}/api/og/${id}?v=2`;
 
     const shareUrl = `${baseUrl}/invite/${id}`;
     const cleanSiteName = eventName.replace(/^mariage\s*[·:\-]?\s*(de\s*)?/i, "").trim() || eventName;
