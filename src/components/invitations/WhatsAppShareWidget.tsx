@@ -1,11 +1,24 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
-import Image from "next/image";
-import { MessageCircle, MessageSquare, Copy, Check, ExternalLink, Edit2, Sparkles, CheckCheck } from "lucide-react";
-import { generateAccompanimentMessage, AccompanimentTone } from "@/lib/accompanimentMessages";
+import {
+  MessageCircle,
+  MessageSquare,
+  Copy,
+  Check,
+  ExternalLink,
+  Edit3,
+  CheckCheck,
+  RotateCcw,
+  Save,
+  Loader2,
+  Eye,
+} from "lucide-react";
+import { generateAccompanimentMessage, type AccompanimentTone } from "@/lib/accompanimentMessages";
 import { createClient } from "@/utils/supabase/client";
 import { BUILTIN_CUSTOM_MODELS, fetchCustomModel, isCustomModelId, slugOfModelId } from "@/lib/customModels";
+import { saveEventAccompanimentMessageAction } from "@/app/actions/personalTrackingActions";
+import { detectPersonalKind, personalKindLabel } from "@/lib/personalCardMode";
 
 interface WhatsAppShareWidgetProps {
   eventId: string;
@@ -17,19 +30,16 @@ interface WhatsAppShareWidgetProps {
   modelId?: string;
   coverImage?: string;
   shareUrl: string;
+  initialMessage?: string | null;
   defaultTone?: AccompanimentTone;
   className?: string;
 }
 
-/**
- * Résout la photo de couverture appropriée pour le modèle
- */
 export function resolveModelThumbnail(modelId?: string, coverImage?: string): string {
   if (coverImage && (coverImage.startsWith("http") || coverImage.startsWith("/"))) {
     return coverImage;
   }
   const mid = (modelId || "").toLowerCase();
-  // Modèle importé (ex. Loy) : sa propre couverture
   if (modelId && isCustomModelId(modelId)) {
     const builtin = BUILTIN_CUSTOM_MODELS.find((m) => m.slug === slugOfModelId(modelId));
     if (builtin?.cover_url) return builtin.cover_url;
@@ -41,14 +51,11 @@ export function resolveModelThumbnail(modelId?: string, coverImage?: string): st
   return "/invit-velours-cover.jpg";
 }
 
-/**
- * Formate la date pour l'affichage élégant
- */
 function formatEventDate(dateStr?: string): string {
   if (!dateStr || dateStr === "À définir") return "";
   try {
-    const parsed = new Date(dateStr);
-    if (!isNaN(parsed.getTime())) {
+    const parsed = new Date(/^\d{4}-\d{2}-\d{2}$/.test(dateStr) ? `${dateStr}T12:00:00` : dateStr);
+    if (!Number.isNaN(parsed.getTime())) {
       const formatted = parsed.toLocaleDateString("fr-FR", {
         weekday: "long",
         day: "numeric",
@@ -61,6 +68,13 @@ function formatEventDate(dateStr?: string): string {
   return dateStr;
 }
 
+function withShareLink(text: string, shareUrl: string): string {
+  const clean = text.trim();
+  if (!clean) return shareUrl;
+  if (clean.includes(shareUrl) || /https?:\/\/\S+/i.test(clean)) return clean;
+  return `${clean}\n\n${shareUrl}`;
+}
+
 export default function WhatsAppShareWidget({
   eventId,
   eventName,
@@ -71,20 +85,27 @@ export default function WhatsAppShareWidget({
   modelId,
   coverImage,
   shareUrl,
+  initialMessage,
   defaultTone,
   className = "",
 }: WhatsAppShareWidgetProps) {
+  const personalKind = detectPersonalKind({ type: eventType, invitationModelId: modelId });
   const isMarriage = (eventType || "").toLowerCase().includes("mariage");
   const initialTone: AccompanimentTone = defaultTone || (isMarriage ? "religieux" : "chaleureux");
 
   const [tone, setTone] = useState<AccompanimentTone>(initialTone);
   const [isEditing, setIsEditing] = useState(false);
-  const [customText, setCustomText] = useState("");
+  const [hasCustomSaved, setHasCustomSaved] = useState<boolean>(Boolean(initialMessage && initialMessage.trim()));
+  const [messageText, setMessageText] = useState<string>(() => (initialMessage || "").trim());
+  const [draftText, setDraftText] = useState<string>(() => (initialMessage || "").trim());
+  const [savingMsg, setSavingMsg] = useState(false);
+  const [saveFeedback, setSaveFeedback] = useState<string | null>(null);
   const [copiedMessage, setCopiedMessage] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [imgFallback, setImgFallback] = useState(false);
 
   const formattedDate = useMemo(() => formatEventDate(date), [date]);
-  // Couverture d'un modèle importé telle que réglée dans l'admin (la même que l'aperçu du lien WhatsApp)
+
   const [customCover, setCustomCover] = useState<string | null>(null);
   useEffect(() => {
     if (coverImage || !modelId || !isCustomModelId(modelId)) return;
@@ -96,74 +117,146 @@ export default function WhatsAppShareWidget({
       cancelled = true;
     };
   }, [modelId, coverImage]);
-  const thumbnail = useMemo(
-    // Même vignette que celle reçue sur WhatsApp (/api/og/[id]) pour un événement enregistré
-    () => (/^[0-9a-f-]{36}$/i.test(eventId) ? `/api/og/${eventId}` : resolveModelThumbnail(modelId, coverImage || customCover || undefined)),
-    [eventId, modelId, coverImage, customCover]
-  );
 
-  // Clean event title for the preview card header
+  const fallbackThumb = useMemo(
+    () => resolveModelThumbnail(modelId, coverImage || customCover || undefined),
+    [modelId, coverImage, customCover],
+  );
+  const thumbnail = useMemo(() => {
+    if (imgFallback) return fallbackThumb;
+    if (/^[0-9a-f-]{36}$/i.test(eventId)) return `/api/og/${eventId}`;
+    return fallbackThumb;
+  }, [eventId, fallbackThumb, imgFallback]);
+
   const previewTitle = useMemo(() => {
-    // « Mariage de A & B » / « Baptême de Nour » / « Baptême · Fatou & Ibrahima » → noms seuls
+    if (personalKind === "mot_doux") return eventName || "Un mot doux pour toi";
+    if (personalKind === "couple") return eventName || "Une invitation secrète pour nous deux";
+    if (personalKind === "voeu") return eventName || "Un vœu spécial pour toi";
+
     const cleanName = eventName.replace(/^(mariage|baptême|bapteme|anniversaire)\s*[·:\-]?\s*(de\s+|d['’]\s*)?/i, "").trim();
     if (eventType.toLowerCase().includes("mariage")) {
-      return `Vous êtes invités au mariage de ${cleanName || eventName}`;
+      return `Mariage de ${cleanName || eventName}`;
     }
     if (eventType.toLowerCase().includes("anniversaire")) {
-      return `Vous êtes invités à l'anniversaire de ${cleanName || eventName}`;
+      return `Anniversaire de ${cleanName || eventName}`;
     }
     if (eventType.toLowerCase().includes("bapt")) {
-      return `Vous êtes invités au baptême de ${cleanName || eventName}`;
+      return `Baptême de ${cleanName || eventName}`;
     }
-    return `Vous êtes invités : ${eventName}`;
-  }, [eventName, eventType]);
+    return eventName;
+  }, [eventName, eventType, personalKind]);
 
-  // Subtitle in link preview card
   const previewSubtitle = useMemo(() => {
+    if (personalKind === "mot_doux") return "Touchez pour ouvrir votre mot doux";
+    if (personalKind === "couple") return "Touchez pour découvrir l'invitation";
+    if (personalKind === "voeu") return "Touchez pour découvrir cette attention";
     const loc = location && location !== "À définir" ? location : "";
-    if (loc && formattedDate) {
-      return `${loc} · ${formattedDate}`;
-    }
-    if (loc) return `${loc} · Ouvrez votre invitation...`;
-    if (formattedDate) return `${formattedDate} · Ouvrez votre invitation...`;
-    return "Ouvrez votre invitation officielle...";
-  }, [location, formattedDate]);
+    if (loc && formattedDate) return `${formattedDate} · ${loc}`;
+    if (formattedDate) return formattedDate;
+    if (loc) return loc;
+    return "Touchez pour ouvrir l'invitation";
+  }, [location, formattedDate, personalKind]);
 
-  // Clean domain for link preview
   const domain = useMemo(() => {
     try {
-      if (typeof window !== "undefined") {
-        return window.location.host;
-      }
+      if (typeof window !== "undefined") return window.location.host;
     } catch {}
     return "evenium.app";
   }, []);
 
-  // Génération du texte selon le ton
   const generatedMessage = useMemo(() => {
+    if (personalKind === "mot_doux") {
+      if (tone === "court") return `Un petit mot doux rien que pour toi ✨\n${shareUrl}`;
+      if (tone === "prestige") return `J'ai pris le temps d'écrire quelques mots qui me tiennent à cœur… Ouvre ta lettre ici ✨\n\n${shareUrl}`;
+      return `J'ai écrit un petit mot doux pour toi ❤️\nDécouvre-le ici :\n${shareUrl}`;
+    }
+    if (personalKind === "couple") {
+      if (tone === "court") return `Une surprise pour nous deux ❤️\n${shareUrl}`;
+      if (tone === "prestige") return `Une invitation rien que pour nous deux… Ouvre-la vite ✨\n\n${shareUrl}`;
+      return `J'ai préparé une petite invitation secrète pour nous deux ❤️\nDécouvre-la ici :\n${shareUrl}`;
+    }
+    if (personalKind === "voeu") {
+      if (tone === "court") return `Une petite attention pour toi ✨\n${shareUrl}`;
+      if (tone === "prestige") return `Tous mes plus beaux vœux dans cette carte préparée spécialement pour toi ✨\n\n${shareUrl}`;
+      return `J'ai une petite surprise pour toi ✨\nDécouvre mon vœu ici :\n${shareUrl}`;
+    }
     return generateAccompanimentMessage({
       serviceType: eventType,
-      eventType: eventType,
-      eventName: eventName,
+      eventType,
+      eventName,
       dateFormatted: formattedDate,
       time: time && time !== "À définir" ? time : undefined,
       location: location && location !== "À définir" ? location : undefined,
       link: shareUrl,
-      tone: tone,
+      tone,
     });
-  }, [eventType, eventName, formattedDate, time, location, shareUrl, tone]);
+  }, [personalKind, eventType, eventName, formattedDate, time, location, shareUrl, tone]);
 
-  // Synchroniser avec le texte modifiable
+  // Initialiser le message si aucun message personnalisé n'était sauvegardé
   useEffect(() => {
-    setCustomText(generatedMessage);
-  }, [generatedMessage]);
+    if (!hasCustomSaved) {
+      setMessageText(generatedMessage);
+      if (!isEditing) setDraftText(generatedMessage);
+    }
+  }, [generatedMessage, hasCustomSaved, isEditing]);
 
-  const activeMessageText = isEditing ? customText : generatedMessage;
+  // Synchroniser si initialMessage arrive après coup
+  useEffect(() => {
+    if (initialMessage && initialMessage.trim()) {
+      const normalized = withShareLink(initialMessage, shareUrl);
+      setHasCustomSaved(true);
+      setMessageText(normalized);
+      if (!isEditing) setDraftText(normalized);
+    }
+  }, [initialMessage, shareUrl, isEditing]);
+
+  const activeMessageText = isEditing ? draftText : withShareLink(messageText || generatedMessage, shareUrl);
+
+  const handleSelectTone = (nextTone: AccompanimentTone) => {
+    setTone(nextTone);
+    setHasCustomSaved(false);
+    setIsEditing(false);
+    setSaveFeedback(null);
+  };
+
+  const handleStartEdit = () => {
+    setDraftText(activeMessageText);
+    setIsEditing(true);
+    setSaveFeedback(null);
+  };
+
+  const handleSaveCustomMessage = async () => {
+    const cleaned = withShareLink(draftText, shareUrl);
+    setMessageText(cleaned);
+    setDraftText(cleaned);
+    setHasCustomSaved(true);
+    setIsEditing(false);
+
+    if (/^[0-9a-f-]{36}$/i.test(eventId)) {
+      setSavingMsg(true);
+      const res = await saveEventAccompanimentMessageAction(eventId, cleaned);
+      setSavingMsg(false);
+      setSaveFeedback(res.ok ? "Message enregistré ✓" : res.error || "Erreur sauvegarde");
+      setTimeout(() => setSaveFeedback(null), 3000);
+    }
+  };
+
+  const handleResetMessage = async () => {
+    setHasCustomSaved(false);
+    setMessageText(generatedMessage);
+    setDraftText(generatedMessage);
+    setIsEditing(false);
+    if (/^[0-9a-f-]{36}$/i.test(eventId)) {
+      await saveEventAccompanimentMessageAction(eventId, generatedMessage).catch(() => {});
+    }
+    setSaveFeedback("Message réinitialisé");
+    setTimeout(() => setSaveFeedback(null), 2500);
+  };
 
   const handleCopyFullMessage = () => {
     navigator.clipboard?.writeText(activeMessageText).catch(() => {});
     setCopiedMessage(true);
-    setTimeout(() => setCopiedMessage(false), 2500);
+    setTimeout(() => setCopiedMessage(false), 2200);
   };
 
   const handleCopyLinkOnly = () => {
@@ -172,213 +265,228 @@ export default function WhatsAppShareWidget({
     setTimeout(() => setCopiedLink(false), 2000);
   };
 
-  const whatsappHref = useMemo(() => {
-    return `https://api.whatsapp.com/send?text=${encodeURIComponent(activeMessageText)}`;
-  }, [activeMessageText]);
+  const whatsappHref = useMemo(
+    () => `https://api.whatsapp.com/send?text=${encodeURIComponent(activeMessageText)}`,
+    [activeMessageText],
+  );
+
+  const toneButtons: Array<{ id: AccompanimentTone; label: string }> = personalKind
+    ? [
+        { id: "chaleureux", label: "Tendre" },
+        { id: "prestige", label: "Élégant" },
+        { id: "court", label: "Court" },
+      ]
+    : [
+        ...(isMarriage ? [{ id: "religieux" as AccompanimentTone, label: "Bénédiction" }] : []),
+        { id: "chaleureux", label: "Chaleureux" },
+        { id: "prestige", label: "Prestige" },
+        { id: "court", label: "Court" },
+      ];
+
+  const widgetHeading = personalKind
+    ? `Partager mon ${personalKindLabel(personalKind).toLowerCase()}`
+    : "Partager l'invitation";
 
   return (
-    <div className={`bg-white rounded-3xl border border-neutral-200/90 shadow-sm overflow-hidden ${className}`}>
-      {/* En-tête Widget */}
-      <div className="p-4 sm:p-6 border-b border-neutral-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-neutral-50/70 to-white">
-        <h3 className="font-serif text-xl sm:text-2xl text-neutral-900">Partager l&apos;invitation</h3>
+    <div className={`bg-white rounded-3xl border border-gray-200/90 shadow-sm overflow-hidden ${className}`}>
+      {/* EN-TÊTE + STYLES RAPIDES */}
+      <div className="p-4 sm:p-5 border-b border-gray-100 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="font-serif text-xl sm:text-2xl text-gray-950">{widgetHeading}</h3>
+          <a
+            href={shareUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#faf7f2] border border-[#eadfca] text-[#7a5e2b] text-xs font-bold hover:bg-[#f2e8d5] shrink-0"
+          >
+            <Eye size={13} /> Voir
+          </a>
+        </div>
 
-        {/* Sélecteur de style / ton */}
-        <div className="flex items-center gap-1 bg-neutral-100/80 p-1 rounded-xl self-start sm:self-auto overflow-x-auto no-scrollbar max-w-full">
-          {isMarriage && (
-            <button
-              type="button"
-              onClick={() => {
-                setTone("religieux");
-                setIsEditing(false);
-              }}
-              className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1 ${
-                tone === "religieux"
-                  ? "bg-neutral-900 text-[#f5dfaa] shadow-xs"
-                  : "text-neutral-600 hover:text-neutral-900"
-              }`}
-            >
-              <span>🕌</span>
-              <span>Bénédiction</span>
-            </button>
+        {/* Sélecteur de ton compact */}
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          {toneButtons.map((b) => {
+            const active = !hasCustomSaved && tone === b.id;
+            return (
+              <button
+                key={b.id}
+                type="button"
+                onClick={() => handleSelectTone(b.id)}
+                style={active ? { backgroundColor: "#1c140e", color: "#f0d999", borderColor: "#1c140e" } : undefined}
+                className={`px-3 py-1.5 rounded-full text-xs font-bold border whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  active ? "" : "bg-gray-50 border-gray-200 text-gray-600 hover:text-gray-900"
+                }`}
+              >
+                {b.label}
+              </button>
+            );
+          })}
+          {hasCustomSaved && (
+            <span className="px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-50 border border-emerald-200 text-emerald-800 whitespace-nowrap shrink-0">
+              Personnalisé
+            </span>
           )}
-
-          <button
-            type="button"
-            onClick={() => {
-              setTone("chaleureux");
-              setIsEditing(false);
-            }}
-            className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1 ${
-              tone === "chaleureux"
-                ? "bg-neutral-900 text-[#f5dfaa] shadow-xs"
-                : "text-neutral-600 hover:text-neutral-900"
-            }`}
-          >
-            <span>✨</span>
-            <span>Chaleureux</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setTone("prestige");
-              setIsEditing(false);
-            }}
-            className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1 ${
-              tone === "prestige"
-                ? "bg-neutral-900 text-[#f5dfaa] shadow-xs"
-                : "text-neutral-600 hover:text-neutral-900"
-            }`}
-          >
-            <span>⚜️</span>
-            <span>Prestige</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setTone("court");
-              setIsEditing(false);
-            }}
-            className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1 ${
-              tone === "court"
-                ? "bg-neutral-900 text-[#f5dfaa] shadow-xs"
-                : "text-neutral-600 hover:text-neutral-900"
-            }`}
-          >
-            <span>⚡</span>
-            <span>Express</span>
-          </button>
         </div>
       </div>
 
-      {/* Cadre de simulation WhatsApp réaliste (Dark Mode comme dans la capture) */}
-      <div className="p-4 sm:p-6 bg-[#0b141a] flex justify-center items-center">
-        <div className="w-full max-w-lg">
-          {/* Bulle de message WhatsApp */}
-          <div className="bg-[#1f2c34] text-[#e9edef] rounded-2xl rounded-tl-sm p-2 sm:p-3 shadow-xl border border-white/5 space-y-2.5 relative">
-            {/* 1. Carte de prévisualisation du lien (OpenGraph) en haut du message */}
-            <div className="bg-[#182229] rounded-xl overflow-hidden border border-white/5 flex items-stretch cursor-pointer hover:bg-[#1b2730] transition-colors">
-              {/* Image miniature du modèle */}
-              <div className="relative w-20 sm:w-24 shrink-0 bg-neutral-900 aspect-square overflow-hidden">
-                <Image
-                  src={thumbnail}
-                  alt={previewTitle}
-                  fill
-                  sizes="96px"
-                  className="object-cover"
-                />
-              </div>
-
-              {/* Texte de la prévisualisation */}
-              <div className="p-2 sm:p-2.5 flex-1 min-w-0 flex flex-col justify-center">
-                <p className="font-semibold text-xs sm:text-[13px] text-[#e9edef] leading-tight line-clamp-2">
-                  {previewTitle}
-                </p>
-                <p className="text-[11px] text-[#8696a0] leading-tight mt-0.5 truncate">
-                  {previewSubtitle}
-                </p>
-                <p className="text-[10px] text-[#8696a0] mt-1.5 flex items-center gap-1 font-mono">
-                  <span>🔗</span>
-                  <span className="truncate">{domain}</span>
-                </p>
-              </div>
-            </div>
-
-            {/* 2. Corps du message texte */}
-            <div className="px-1 text-xs sm:text-[13px] text-[#e9edef] leading-relaxed whitespace-pre-wrap font-sans selection:bg-[#00a884] selection:text-white">
-              {activeMessageText}
-            </div>
-
-            {/* Heure et coches bleues WhatsApp */}
-            <div className="flex items-center justify-end gap-1 text-[10px] text-[#8696a0] pt-0.5 px-1 font-sans">
-              <span suppressHydrationWarning>{new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</span>
-              <CheckCheck size={14} className="text-[#53bdeb]" />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Barre d'édition libre & actions rapides */}
-      <div className="p-4 sm:p-6 bg-white space-y-4">
-        {/* Toggle d'édition */}
-        <div className="flex items-center justify-between">
-          <button
-            type="button"
-            onClick={() => setIsEditing(!isEditing)}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8f6f33] hover:text-[#735824] transition-colors cursor-pointer"
+      {/* APERÇU LUMINEUX & ÉLÉGANT (CARTE + MESSAGE D'ACCOMPAGNEMENT) */}
+      <div className="p-4 sm:p-5 bg-[#f4efe6] space-y-3">
+        <div className="max-w-md mx-auto bg-white rounded-2xl border border-[#e4d8c4] shadow-sm overflow-hidden">
+          {/* 1. Vraie couverture de l'invitation bien cadrée */}
+          <a
+            href={shareUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block relative h-44 sm:h-52 w-full bg-[#1c140e] overflow-hidden group"
           >
-            <Edit2 size={13} />
-            <span>{isEditing ? "Terminer" : "Modifier le message"}</span>
-          </button>
-        </div>
-
-        {/* Zone de saisie si mode édition */}
-        {isEditing && (
-          <div className="space-y-1.5 animate-in fade-in duration-200">
-            <textarea
-              rows={5}
-              value={customText}
-              onChange={(e) => setCustomText(e.target.value)}
-              placeholder="Personnalisez le message WhatsApp..."
-              className="w-full p-3 bg-neutral-50 border border-neutral-200 rounded-xl text-xs text-neutral-800 leading-relaxed outline-none focus:bg-white focus:ring-2 focus:ring-[#25D366] focus:border-transparent transition-all"
+            <img
+              src={thumbnail}
+              alt={previewTitle}
+              onError={() => setImgFallback(true)}
+              className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-300"
             />
-          </div>
-        )}
+            <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/75 via-black/35 to-transparent pointer-events-none" />
+            <div className="absolute bottom-2.5 inset-x-3.5 text-white">
+              <p className="font-serif text-base sm:text-lg font-bold leading-snug line-clamp-1 drop-shadow">
+                {previewTitle}
+              </p>
+              <p className="text-[11px] text-white/85 truncate">{previewSubtitle}</p>
+            </div>
+            <span className="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-sm text-[10px] font-bold text-[#f0d999]">
+              {domain}
+            </span>
+          </a>
 
-        {/* Boutons d'action principaux : WhatsApp · SMS · Copier */}
-        <div className="grid grid-cols-3 gap-2 pt-1">
-          {/* Bouton Partager sur WhatsApp */}
+          {/* 2. Corps du message d'accompagnement (lisible OU directement en édition) */}
+          <div className="p-3.5 sm:p-4 space-y-2.5 bg-[#fffdf9]">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#8f6f33]">
+                Message d&apos;accompagnement
+              </span>
+              {!isEditing ? (
+                <button
+                  type="button"
+                  onClick={handleStartEdit}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#faf7f2] border border-[#eadfca] hover:bg-[#f2e8d5] text-[#7a5e2b] text-[11px] font-bold cursor-pointer"
+                >
+                  <Edit3 size={11} /> Modifier
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleResetMessage}
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-gray-500 hover:text-gray-900 cursor-pointer"
+                >
+                  <RotateCcw size={11} /> Réinitialiser
+                </button>
+              )}
+            </div>
+
+            {isEditing ? (
+              <div className="space-y-2.5">
+                <textarea
+                  rows={5}
+                  value={draftText}
+                  onChange={(e) => setDraftText(e.target.value)}
+                  placeholder="Écrivez le message qui accompagnera votre lien sur WhatsApp ou SMS..."
+                  className="w-full p-3 rounded-xl bg-white border border-[#c9a45e]/60 text-xs sm:text-sm text-gray-900 leading-relaxed outline-none focus:ring-2 focus:ring-[#b8924a]/35"
+                />
+                <div className="flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDraftText(activeMessageText);
+                      setIsEditing(false);
+                    }}
+                    className="px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-xs font-bold text-gray-600 cursor-pointer"
+                  >
+                    Annuler
+                  </button>
+                  <button
+                    type="button"
+                    disabled={savingMsg}
+                    onClick={handleSaveCustomMessage}
+                    style={{ backgroundColor: "#1c140e", color: "#f0d999" }}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold disabled:opacity-60 cursor-pointer"
+                  >
+                    {savingMsg ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />}
+                    Enregistrer le message
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <>
+                <p className="text-xs sm:text-[13px] text-gray-800 leading-relaxed whitespace-pre-wrap break-words">
+                  {activeMessageText}
+                </p>
+                <div className="flex items-center justify-between pt-1 text-[10px] text-gray-400">
+                  <span>{saveFeedback ? <strong className="text-emerald-700">{saveFeedback}</strong> : "Prêt à envoyer"}</span>
+                  <span className="inline-flex items-center gap-1">
+                    <span suppressHydrationWarning>
+                      {new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
+                    </span>
+                    <CheckCheck size={13} className="text-[#34B7F1]" />
+                  </span>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* ACTIONS D'ENVOI : WHATSAPP · SMS · COPIER */}
+      <div className="p-4 sm:p-5 bg-white space-y-3">
+        <div className="grid grid-cols-3 gap-2">
           <a
             href={whatsappHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full py-3.5 px-2 rounded-2xl bg-[#25D366] hover:bg-[#20ba5a] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-md transition-all active:scale-[0.99] cursor-pointer"
+            className="w-full py-3 px-2 rounded-2xl bg-[#25D366] hover:bg-[#20ba5a] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-xs transition-all cursor-pointer"
           >
-            <MessageCircle size={17} />
+            <MessageCircle size={16} />
             <span>WhatsApp</span>
           </a>
 
           <a
             href={`sms:?&body=${encodeURIComponent(activeMessageText)}`}
-            className="w-full py-3.5 px-2 rounded-2xl bg-neutral-900 hover:bg-black text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-md transition-all active:scale-[0.99] cursor-pointer"
+            style={{ backgroundColor: "#1c140e", color: "#f0d999" }}
+            className="w-full py-3 px-2 rounded-2xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-xs transition-all cursor-pointer"
           >
-            <MessageSquare size={17} />
+            <MessageSquare size={15} />
             <span>SMS</span>
           </a>
 
           <button
             type="button"
             onClick={handleCopyFullMessage}
-            className={`w-full py-3.5 px-2 rounded-2xl border font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all active:scale-[0.99] cursor-pointer ${
+            className={`w-full py-3 px-2 rounded-2xl border font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
               copiedMessage
                 ? "bg-emerald-600 text-white border-emerald-600"
-                : "bg-white text-neutral-800 border-neutral-300 hover:bg-neutral-50"
+                : "bg-white text-gray-800 border-gray-300 hover:bg-gray-50"
             }`}
           >
-            {copiedMessage ? <Check size={16} /> : <Copy size={16} />}
+            {copiedMessage ? <Check size={15} /> : <Copy size={15} />}
             <span>{copiedMessage ? "Copié" : "Copier"}</span>
           </button>
         </div>
 
-        {/* Lien seul */}
-        <div className="pt-3 flex items-center justify-between gap-3 text-xs border-t border-neutral-100">
+        <div className="pt-2.5 flex items-center justify-between gap-3 text-xs border-t border-gray-100">
           <button
             type="button"
             onClick={handleCopyLinkOnly}
-            className="font-semibold text-[#8f6f33] hover:underline flex items-center gap-1 cursor-pointer"
+            className="font-semibold text-[#8f6f33] hover:underline inline-flex items-center gap-1 cursor-pointer"
           >
             {copiedLink ? <Check size={12} className="text-emerald-600" /> : <Copy size={12} />}
-            <span>{copiedLink ? "Lien copié" : "Copier le lien"}</span>
+            <span>{copiedLink ? "Lien copié ✓" : "Copier uniquement le lien"}</span>
           </button>
           <a
             href={shareUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-semibold text-neutral-700 hover:underline flex items-center gap-1 cursor-pointer"
+            className="font-semibold text-gray-700 hover:underline inline-flex items-center gap-1"
           >
             <ExternalLink size={12} />
-            <span>Voir l&apos;invitation</span>
+            <span>Ouvrir la carte</span>
           </a>
         </div>
       </div>

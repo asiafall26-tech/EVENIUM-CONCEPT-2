@@ -2,7 +2,7 @@
 
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Calendar, MapPin, Eye, ChevronRight, Heart, Wallet, CalendarDays, Sparkles, Check, Copy, MessageCircle, Clock, Plus, RefreshCw } from "lucide-react";
+import { Calendar, MapPin, Eye, ChevronRight, Heart, Wallet, CalendarDays, Sparkles, Check, Clock, Plus, RefreshCw } from "lucide-react";
 import { use, useState, useEffect } from "react";
 import { useEvents } from "@/store/EventsContext";
 import { createClient } from "@/utils/supabase/client";
@@ -57,7 +57,6 @@ export default function EventDashboardPage({ params }: { params: Promise<{ id: s
     nextAgendaTitle: string;
   }>({ budgetTotal: 0, budgetSpent: 0, agendaCount: 0, agendaDone: 0, nextAgendaTitle: "" });
   const [personalTracking, setPersonalTracking] = useState<PersonalTrackingState | null>(null);
-  const [copiedLink, setCopiedLink] = useState(false);
   const [refreshingPersonal, setRefreshingPersonal] = useState(false);
 
   const event = eventFromContext || directEvent;
@@ -180,26 +179,20 @@ export default function EventDashboardPage({ params }: { params: Promise<{ id: s
   const shareUrl = typeof window !== "undefined" ? `${window.location.origin}/invite/${event.id}` : `/invite/${event.id}`;
   const when = [longDate(event.date), shortTime(event.time)].filter(Boolean).join(" · ");
   const where = event.location && event.location !== "À définir" ? event.location : "";
+  const savedAccompanimentMessage =
+    ((event as any).invitationContent?.accompanimentMessage as string | undefined) ||
+    ((event as any).invitation_content?.accompanimentMessage as string | undefined) ||
+    ((event as any).invitation_message as string | undefined) ||
+    null;
 
   /* ───────────────────────────────────────────────────────────────────────────
    * MODE LÉGER AUTOMATIQUE POUR VŒUX, MOTS DOUX & INVITATIONS COUPLE (1-À-1)
-   * Aucun onglet Invités, Budget, Agenda ou Présents/Absents : juste l'essentiel.
+   * Aucun onglet Invités, Budget, Agenda ou Présents/Absents : juste partage
+   * (aperçu + message d'accompagnement modifiable) et suivi Ouvert / Réponse.
    * ─────────────────────────────────────────────────────────────────────────── */
   if (personalKind) {
     const label = personalKindLabel(personalKind);
     const isPendingPayment = event.status === "pending_payment";
-    const waIntro =
-      personalKind === "mot_doux"
-        ? `J'ai écrit un petit mot doux pour toi ✨\nOuvre-le ici : ${shareUrl}`
-        : personalKind === "couple"
-          ? `J'ai une invitation secrète pour nous deux ❤️\nDécouvre-la ici : ${shareUrl}`
-          : `J'ai une petite surprise pour toi ✨\nDécouvre mon vœu ici : ${shareUrl}`;
-
-    const handleCopyPersonal = () => {
-      navigator.clipboard?.writeText(shareUrl).catch(() => {});
-      setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 2200);
-    };
 
     const handleRefreshPersonal = async () => {
       setRefreshingPersonal(true);
@@ -221,60 +214,38 @@ export default function EventDashboardPage({ params }: { params: Promise<{ id: s
       <div className="max-w-2xl mx-auto w-full space-y-5 animate-in fade-in duration-300">
         {isPendingPayment && <PendingPaymentBanner eventId={event.id} />}
 
-        {/* Carte principale + Partage direct 1-à-1 */}
-        <section className="bg-white rounded-3xl border border-gray-200/80 shadow-sm p-5 sm:p-7 space-y-5">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#8f6f33] bg-[#faf7f2] border border-[#eadfca] px-2.5 py-1 rounded-full">
-                <Heart size={11} className="fill-[#b8924a] text-[#b8924a]" />
-                {label}
-              </span>
-              <h1 className="font-serif text-2xl sm:text-3xl text-gray-900 mt-2 leading-tight break-words">
-                {event.name}
-              </h1>
-            </div>
-          </div>
-
-          {isPendingPayment ? (
-            <p className="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs font-medium text-amber-900">
+        {/* En-tête sobre */}
+        <section className="bg-white rounded-3xl border border-gray-200/80 shadow-sm p-5 sm:p-6">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#8f6f33] bg-[#faf7f2] border border-[#eadfca] px-2.5 py-1 rounded-full">
+            <Heart size={11} className="fill-[#b8924a] text-[#b8924a]" />
+            {label}
+          </span>
+          <h1 className="font-serif text-2xl sm:text-3xl text-gray-900 mt-2 leading-tight break-words">
+            {event.name}
+          </h1>
+          {isPendingPayment && (
+            <p className="mt-4 rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs font-medium text-amber-900">
               Votre lien privé s&apos;activera automatiquement dès validation de votre paiement.
             </p>
-          ) : (
-            <div className="space-y-2.5">
-              <a
-                href={`https://wa.me/?text=${encodeURIComponent(waIntro)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full py-3.5 px-5 rounded-2xl bg-[#25D366] hover:bg-[#1fb858] text-white text-sm font-bold inline-flex items-center justify-center gap-2 shadow-sm transition-colors"
-              >
-                <MessageCircle size={17} />
-                Envoyer sur WhatsApp
-              </a>
-
-              <div className="grid grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  onClick={handleCopyPersonal}
-                  className="py-3 px-4 rounded-2xl bg-[#faf7f2] border border-[#eadfca] hover:bg-[#f2e8d5] text-[#2b1f14] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  {copiedLink ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} className="text-[#8f6f33]" />}
-                  {copiedLink ? "Lien copié ✓" : "Copier le lien"}
-                </button>
-                <a
-                  href={shareUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ backgroundColor: "#1c140e", color: "#f0d999" }}
-                  className="py-3 px-4 rounded-2xl text-xs font-bold inline-flex items-center justify-center gap-1.5"
-                >
-                  <Eye size={14} /> Voir ma carte
-                </a>
-              </div>
-            </div>
           )}
         </section>
 
-        {/* Suivi simple 1-à-1 : Ouvert / Lu + Réaction + Petit mot */}
+        {/* Aperçu visuel + Message d'accompagnement modifiable + WhatsApp / SMS / Copier */}
+        {!isPendingPayment && (
+          <WhatsAppShareWidget
+            eventId={event.id}
+            eventName={event.name}
+            eventType={event.type}
+            date={event.date}
+            time={event.time}
+            location={event.location}
+            modelId={event.invitationModelId}
+            shareUrl={shareUrl}
+            initialMessage={savedAccompanimentMessage}
+          />
+        )}
+
+        {/* Suivi simple 1-à-1 : Ouvert / Lu + Réponse native du modèle */}
         {!isPendingPayment && (
           <section className="bg-white rounded-3xl border border-gray-200/80 shadow-sm p-5 sm:p-6 space-y-4">
             <div className="flex items-center justify-between gap-2">
@@ -291,7 +262,6 @@ export default function EventDashboardPage({ params }: { params: Promise<{ id: s
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {/* Statut d'ouverture */}
               <div
                 className={`rounded-2xl border p-4 ${
                   openedFormatted ? "bg-emerald-50/70 border-emerald-200" : "bg-gray-50 border-gray-200"
@@ -316,22 +286,20 @@ export default function EventDashboardPage({ params }: { params: Promise<{ id: s
                 )}
               </div>
 
-              {/* Réaction 1 clic */}
               <div
                 className={`rounded-2xl border p-4 ${
                   personalTracking?.reaction ? "bg-[#faf7f2] border-[#d9c08c]" : "bg-gray-50 border-gray-200"
                 }`}
               >
-                <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">Réaction</p>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">Réponse</p>
                 {personalTracking?.reaction ? (
                   <p className="text-sm font-bold text-gray-950 mt-1.5">{personalTracking.reaction}</p>
                 ) : (
-                  <p className="text-sm text-gray-500 mt-1.5">Pas encore de réaction</p>
+                  <p className="text-sm text-gray-500 mt-1.5">Pas encore de réponse</p>
                 )}
               </div>
             </div>
 
-            {/* Petit mot de retour si laissé par le destinataire */}
             {personalTracking?.replyNote && (
               <div className="rounded-2xl border border-[#d9c08c]/60 bg-[#fbf7f0] p-4 space-y-1">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[#8f6f33]">Petit mot reçu</p>
@@ -341,7 +309,6 @@ export default function EventDashboardPage({ params }: { params: Promise<{ id: s
           </section>
         )}
 
-        {/* Bouton créer une autre carte */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1 pb-4">
           <Link
             href="/dashboard/new"
@@ -409,6 +376,7 @@ export default function EventDashboardPage({ params }: { params: Promise<{ id: s
           location={event.location}
           modelId={event.invitationModelId}
           shareUrl={shareUrl}
+          initialMessage={savedAccompanimentMessage}
         />
       )}
 

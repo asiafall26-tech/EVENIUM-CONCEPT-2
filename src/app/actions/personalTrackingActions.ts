@@ -151,6 +151,49 @@ export async function getPersonalEventTrackingAction(eventId: string): Promise<P
   }
 }
 
+/** Enregistre le message d'accompagnement personnalisé d'une invitation / vœu / mot doux / couple. */
+export async function saveEventAccompanimentMessageAction(
+  eventId: string,
+  message: string,
+): Promise<{ ok: boolean; error?: string }> {
+  if (!UUID_RE.test(eventId || "")) return { ok: false, error: "Identifiant invalide." };
+  try {
+    const { createClient } = await import("@/utils/supabase/server");
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) return { ok: false, error: "Connectez-vous pour enregistrer." };
+
+    const admin = getSupabaseAdmin();
+    const { data: ev } = await admin
+      .from("events")
+      .select("id, client_id, invitation_content")
+      .eq("id", eventId)
+      .maybeSingle();
+
+    if (!ev || ev.client_id !== user.id) {
+      return { ok: false, error: "Accès refusé." };
+    }
+
+    const clean = String(message || "").trim().slice(0, 1500);
+    const content =
+      ev.invitation_content && typeof ev.invitation_content === "object"
+        ? { ...(ev.invitation_content as Record<string, unknown>), accompanimentMessage: clean }
+        : { accompanimentMessage: clean };
+
+    const { error } = await admin
+      .from("events")
+      .update({ invitation_message: clean, invitation_content: content })
+      .eq("id", eventId);
+
+    if (error) return { ok: false, error: error.message };
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "Erreur lors de la sauvegarde." };
+  }
+}
+
 /* ============================================================================
  * 2. SUIVI POUR LES CARTES VIRTUELLES SERVIES VIA /carte/[id] (table `cartes_virtuelles`)
  * ============================================================================ */

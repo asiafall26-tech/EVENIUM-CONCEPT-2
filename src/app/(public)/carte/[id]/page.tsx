@@ -13,7 +13,7 @@ import {
   Check, 
   Loader2 
 } from "lucide-react";
-import { getCardById, updatePartnerResponse, type VirtualCard } from "@/lib/cartesService";
+import { getCardById, type VirtualCard } from "@/lib/cartesService";
 import {
   recordVirtualCardOpenedAction,
   submitVirtualCardReactionAction,
@@ -65,7 +65,8 @@ export default function CardViewPage({ params }: { params: Promise<{ id: string 
   const handleAcceptCoupleInvitation = async () => {
     if (!card || partnerAccepted || isSubmittingResponse) return;
     setIsSubmittingResponse(true);
-    await updatePartnerResponse(card.id, "accepted");
+    const res = await submitVirtualCardReactionAction(card.id, { reaction: "❤️ J'accepte avec amour" });
+    if (res.ok && res.tracking) setTracking(res.tracking);
     setPartnerAccepted(true);
     setIsSubmittingResponse(false);
   };
@@ -341,21 +342,20 @@ export default function CardViewPage({ params }: { params: Promise<{ id: string 
                 </span>
               </div>
 
-              {/* RÉACTION 1 CLIC + PETIT MOT DE RETOUR (VŒU, MOT DOUX & COUPLE) */}
-              <PersonalReactionBar
-                kind={(isCouple ? "couple" : isMotDoux ? "mot_doux" : "voeu") as PersonalKind}
-                variant="inline"
-                dark={isDarkPaper}
-                initialTracking={tracking}
-                onSubmit={async (payload) => {
-                  const res = await submitVirtualCardReactionAction(card.id, payload);
-                  if (res.ok && res.tracking) {
-                    setTracking(res.tracking);
-                    if (isCouple) setPartnerAccepted(true);
-                  }
-                  return res;
-                }}
-              />
+              {/* RÉACTION 1 CLIC + PETIT MOT DE RETOUR (uniquement hors Couple qui a déjà son propre bouton intégré) */}
+              {!isCouple && (
+                <PersonalReactionBar
+                  kind={(isMotDoux ? "mot_doux" : "voeu") as PersonalKind}
+                  variant="inline"
+                  dark={isDarkPaper}
+                  initialTracking={tracking}
+                  onSubmit={async (payload) => {
+                    const res = await submitVirtualCardReactionAction(card.id, payload);
+                    if (res.ok && res.tracking) setTracking(res.tracking);
+                    return res;
+                  }}
+                />
+              )}
 
             </div>
 
