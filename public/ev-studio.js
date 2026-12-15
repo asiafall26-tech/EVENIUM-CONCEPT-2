@@ -511,10 +511,17 @@
   var COLOR_PRESETS = ["Blanc", "Ivoire", "Beige", "Champagne", "Doré", "Rose poudré", "Vieux rose", "Corail", "Rouge", "Bordeaux", "Lilas", "Violet",
     "Bleu ciel", "Bleu roi", "Bleu marine", "Turquoise", "Vert sauge", "Vert émeraude", "Marron", "Argent", "Gris", "Noir"];
   function hexOf(v) {
-    var s = String(v || "").trim().replace(/^#/, "");
+    var raw = String(v || "").trim(), s = raw.replace(/^#/, "");
     if (/^[0-9a-f]{3}$/i.test(s)) s = s.replace(/./g, "$&$&");
-    return /^[0-9a-f]{6}/i.test(s) ? "#" + s.slice(0, 6).toUpperCase() : "";
+    if (/^[0-9a-f]{6}/i.test(s)) return "#" + s.slice(0, 6).toUpperCase();
+    // Dégradé ou rgb() (ex. « radial-gradient(#f3dea6,#c09347,#8a6024) ») : la teinte du milieu
+    var all = [];
+    raw.replace(/#([0-9a-f]{6}|[0-9a-f]{3})\b/gi, function (h) { all.push(h); return h; });
+    raw.replace(/rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)/gi, function (m, r, g, b) { all.push("#" + [r, g, b].map(function (x) { return pad16(Number(x)); }).join("")); return m; });
+    if (!all.length) return "";
+    return hexOf(all[Math.floor((all.length - 1) / 2)]);
   }
+  function pad16(n) { return ("0" + Math.max(0, Math.min(255, n)).toString(16)).slice(-2); }
   function labOf(hex) {
     var n = parseInt(hex.slice(1), 16);
     var c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(function (x) { x /= 255; return x > 0.04045 ? Math.pow((x + 0.055) / 1.055, 2.4) : x / 12.92; });
@@ -918,6 +925,8 @@
       return { n: n, ids: Array.prototype.filter.call(document.querySelectorAll("[data-e]"), function (el) { return plainOf(el).indexOf(n.text) >= 0; }).map(function (el) { return el.getAttribute("data-e"); }) };
     }).filter(function (t) { return t.ids.length || t.n.always; });
     inline();
+    // Palettes (dress code…) : après inline(), pour reprendre les noms déjà personnalisés
+    var pals = (opts.palettes || []).map(function (p) { return palette(p); }).filter(Boolean);
     applyDates();
     applyMaps();
     musicPlayer(function () { return state.music; });
@@ -927,7 +936,7 @@
       var redrawT = null;
       var onChange = function (kind) {
         if (kind === "settings") settingsChanged();
-        if (kind === "list" || kind === "structure") lists.forEach(function (l) { l.dom.draw(); });
+        if (kind === "list" || kind === "structure") { lists.forEach(function (l) { l.dom.draw(); }); pals.forEach(function (p) { p.draw(); }); }
         clearTimeout(redrawT);
         redrawT = setTimeout(function () { changeListeners.forEach(function (fn) { try { fn(kind); } catch (e) { } }); }, 120);
         clearTimeout(saveT); saveT = setTimeout(persist, 200);
@@ -1018,7 +1027,7 @@
         ].concat(placeLinks.length ? [{ title: "Itinéraires (Google Maps)", fields: placeLinks }] : []).concat([
           { title: "Noms et titre", fields: essentials.concat(opts.essentials || []) },
         ]).concat(dataGroups("essentiel")).concat(mapsCardGroup) },
-        { title: "Textes", lead: "Touchez une rubrique pour modifier ses textes.", groups: textGroups.concat(dataGroups("textes")) },
+        { title: "Textes", lead: "Touchez une rubrique pour modifier ses textes.", groups: pals.map(function (p) { return p.group(); }).concat(textGroups).concat(dataGroups("textes")) },
         { title: "Programme", lead: "Ajoutez, retirez ou réordonnez les moments de la journée.", scroll: opts.programmeScroll || (lists[0] && lists[0].cfg.container), groups: dataGroups("programme").concat(lists.map(function (l) {
           var L = l.cfg;
           return { title: "", fields: [{ type: "list", label: "", itemLabel: L.itemLabel || "moment", addLabel: L.addLabel || "un moment",
@@ -1860,7 +1869,9 @@
         v = hexOf(v) ? hexOf(v).toLowerCase() : v;
         // Nom de la couleur à côté (ex. code vestimentaire) : rempli automatiquement tant qu'il n'a pas été personnalisé
         if (r.item) COLOR_LABEL_KEYS.forEach(function (k) {
-          if (k === r.f.key || !(k in r.item) || typeof r.item[k] !== "string" || !isAutoColorLabel(r.item[k], oldV)) return;
+          if (k === r.f.key || !(k in r.item) || typeof r.item[k] !== "string") return;
+          // Palette : le nom suit toujours la teinte, sauf s'il a été écrit à la main ; ailleurs, seulement un nom « automatique »
+          if (!(r.f.autoName && !r.item.nm) && !isAutoColorLabel(r.item[k], oldV)) return;
           r.item[k] = colorName(v);
           reg.forEach(function (o, oi) {
             if (o.item !== r.item || !o.f || o.f.key !== k) return;
@@ -1989,6 +2000,94 @@
     draw();
     return { draw: draw };
   }
+  /**
+   * Palette de couleurs d'un modèle (dress code, code couleur…) : les pastilles dessinées dans la page
+   * deviennent une liste de couleurs à choisir, ajouter, retirer, réordonner. Le nom suit la teinte
+   * automatiquement (« Rose poudré »), sauf si le client l'a écrit lui-même.
+   * cfg : { key, container, item (sélecteur des éléments), swatch (pastille dans l'élément, sinon l'élément),
+   *         nameSel (nom dans l'élément ; sinon son texte), noName, title, max, get(), set(arr) }
+   */
+  function palette(cfg) {
+    var box = document.querySelector(cfg.container);
+    if (!box) return null;
+    var isItem = function (el) { return el.nodeType === 1 && (!cfg.item || el.matches(cfg.item)); };
+    var kids = Array.prototype.filter.call(box.children, isItem);
+    if (!kids.length) return null;
+    var swOf = function (el) { return cfg.swatch ? (el.matches(cfg.swatch) ? el : el.querySelector(cfg.swatch)) : el; };
+    var nameEl = function (el) { return cfg.noName ? null : cfg.nameSel ? el.querySelector(cfg.nameSel) : el; };
+    // Couleur affichée par une pastille : style posé (--c, background), sinon le style calculé (dégradé doré…)
+    var colorOf = function (sw) {
+      var st = sw.getAttribute("style") || "";
+      var m = st.match(/--c\s*:\s*([^;]+)/i) || st.match(/background(?:-color|-image)?\s*:\s*([^;]+)/i);
+      var own = m ? m[1].trim() : "";
+      var hex = hexOf(own);
+      var keep = !hex || /gradient/i.test(own);
+      if (!hex) { var cs = getComputedStyle(sw); hex = hexOf(cs.backgroundImage !== "none" ? cs.backgroundImage : cs.backgroundColor); }
+      return { c: (hex || "#C9A15A").toLowerCase(), g: keep ? 1 : 0 };
+    };
+    var textOfName = function (el) {
+      var n = nameEl(el);
+      if (!n) return "";
+      var c = n.cloneNode(true);
+      if (cfg.swatch && !el.matches(cfg.swatch)) { var inner = c.querySelector(cfg.swatch); if (inner) inner.remove(); }
+      return plainOf(c).replace(/\s+/g, " ").trim();
+    };
+    var names = kids.map(textOfName);
+    // Noms écrits en capitales dans le modèle (« IVOIRE ») : gardés en capitales à l'affichage
+    var upper = names.length && names.every(function (n) { return !n || n === n.toUpperCase(); }) && names.some(function (n) { return /\p{L}/u.test(n); });
+    var nice = function (n) { return upper && n ? n.charAt(0) + n.slice(1).toLowerCase() : n; };
+    var tpls = kids.map(function (el) { var c = el.cloneNode(true); Array.prototype.forEach.call(c.querySelectorAll("[data-e]"), function (x) { x.removeAttribute("data-e"); }); c.removeAttribute("data-e"); return c; });
+    kids.forEach(function (el) { el.removeAttribute("data-e"); Array.prototype.forEach.call(el.querySelectorAll("[data-e]"), function (x) { x.removeAttribute("data-e"); }); });
+    var last = kids[kids.length - 1];
+    var anchor = document.createComment("evs-palette");
+    box.insertBefore(anchor, last.nextSibling);
+    var get = cfg.get || function () { state.lists = state.lists || {}; return state.lists[cfg.key]; };
+    var set = cfg.set || function (a) { state.lists = state.lists || {}; state.lists[cfg.key] = a; };
+    if (!Array.isArray(get())) set(kids.map(function (el, i) { var o = colorOf(swOf(el) || el); o.n = nice(names[i]); return o; }));
+    function draw() {
+      var items = get() || [];
+      Array.prototype.filter.call(box.children, isItem).forEach(function (el) { el.remove(); });
+      items.forEach(function (it, i) {
+        var base = tpls[Math.min(i, tpls.length - 1)];
+        // Teinte d'origine particulière (dorure, dégradé) gardée tant que la couleur n'a pas été changée
+        if (it.g && tpls[i]) base = tpls[i];
+        var el = base.cloneNode(true), sw = swOf(el) || el;
+        if (!it.g || !tpls[i]) {
+          sw.style.setProperty("--c", it.c);
+          sw.style.background = it.c;
+          sw.style.backgroundImage = "none";
+        }
+        var n = nameEl(el);
+        if (n) {
+          var label = it.n || colorName(it.c);
+          label = upper ? label.toUpperCase() : label;
+          if (cfg.nameSel) n.textContent = label;
+          else {
+            Array.prototype.slice.call(n.childNodes).forEach(function (x) { if (x.nodeType === 3) x.remove(); });
+            n.appendChild(document.createTextNode(label));
+          }
+        }
+        el.setAttribute("title", it.n || colorName(it.c));
+        box.insertBefore(el, anchor);
+      });
+      if (cfg.after) cfg.after(box);
+    }
+    draw();
+    return {
+      draw: draw,
+      group: function () {
+        return { title: cfg.title || "Couleurs du dress code", lead: "Touchez une couleur pour la changer : son nom s'écrit tout seul.", fields: [{
+          type: "list", label: "", itemLabel: "couleur", addLabel: "une couleur", min: 1, max: cfg.max || 8,
+          get: get, set: set,
+          summary: function (it) { return it.n || colorName(it.c); },
+          // Nouvelle couleur : la première teinte proposée qui n'est pas déjà dans la palette (ni par sa teinte, ni par son nom)
+          newItem: function (arr) { var used = (arr || []).map(function (x) { return colorName(x.c); }).concat((arr || []).map(function (x) { return x.n; })); var hex = "#E8D5B0"; for (var i = 0; i < COLOR_PRESETS.length; i++) { if (used.indexOf(COLOR_PRESETS[i]) < 0) { hex = presetHex(COLOR_PRESETS[i]); break; } } return { c: hex.toLowerCase(), n: colorName(hex) }; },
+          fields: [{ key: "c", type: "color", label: "Couleur", autoName: true, onSet: function (it) { it.g = 0; } }]
+            .concat(cfg.noName ? [] : [{ key: "n", label: "Nom affiché (s'écrit tout seul, modifiable)", onSet: function (it) { it.nm = 1; } }]),
+        }] };
+      },
+    };
+  }
   function normTime(t) {
     var m = String(t || "").replace(/\s/g, "").match(/^(\d{1,2})\s*[h:H.]?\s*(\d{2})?/);
     return m ? pad(Number(m[1])) + ":" + (m[2] || "00") : "";
@@ -2088,6 +2187,8 @@
     TIME_FMT: TIME_FMT,
     /** Nom français d'une couleur (« #F3CFD6 » → « Rose poudré ») */
     colorName: colorName,
+    /** Palette de couleurs (dress code) lue dans la page : { draw(), group() } pour l'éditeur */
+    palette: palette,
     segment: segment,
     musicEditor: musicEditor,
     musicPlayer: musicPlayer,

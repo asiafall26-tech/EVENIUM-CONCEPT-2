@@ -116,6 +116,7 @@ body{background:radial-gradient(circle at 15% 8%,#fff 0,transparent 35%),radial-
 .fact dt{font:400 13px Jost,sans-serif;color:var(--soft)}
 .fact dd{margin:2px 0 0;font-size:18px;font-weight:600;line-height:1.25}
 .fact small{display:block;font-weight:400;font-size:15px;color:var(--soft)}
+.pal{display:inline-flex;flex-wrap:wrap;gap:4px 12px;align-items:center}.pi{display:inline-flex;align-items:center;gap:5px}
 .sw{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;border:1px solid #e6cfd1;margin:0 2px}
 .rv.d1{transition-delay:.12s}.rv.d2{transition-delay:.24s}
 @media(max-width:440px){.facts{grid-template-columns:1fr}.fact{display:grid;grid-template-columns:48px minmax(0,1fr);text-align:left;align-items:center;gap:12px;padding:14px 16px}.fact svg{margin:0}}
@@ -127,7 +128,7 @@ body{background:radial-gradient(circle at 15% 8%,#fff 0,transparent 35%),radial-
   <dl class="facts" style="margin:0">
     <div class="fact rv"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="9" width="28" height="25" rx="4" fill="#fbecec" stroke="#8e4552"></rect><path d="M6 16h28M13 5v8M27 5v8" stroke="#8e4552"></path><path d="M20 30c-5-3-7-6-5-8.5 1.5-1.8 4-1 5 .7 1-1.7 3.5-2.5 5-.7 2 2.5 0 5.5-5 8.5z" fill="#e8b4b8"></path></svg><div><dt data-e="t16">Quand</dt><dd><span data-d="{Weekday} {day} {month} {year}">Samedi 20 février 2027</span><small data-d="dès {time}">dès 19h00</small></dd></div></div>
     <div class="fact rv d1"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 36s11-11 11-19a11 11 0 0 0-22 0c0 8 11 19 11 19z" fill="#fbecec" stroke="#8e4552"></path><circle cx="20" cy="17" r="4" fill="#e8b4b8"></circle></svg><div><dt data-e="t17">Où</dt><dd><span data-e="t18">Villa Rose</span><small data-e="t18b">Almadies, Dakar</small></dd></div></div>
-    <div class="fact rv d2"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M15 5h10l-2 6 8 23H9l8-23z" fill="#fbecec" stroke="#8e4552"></path><path d="M12 25h16" stroke="#e8b4b8" stroke-width="3"></path></svg><div><dt data-e="t19">Dress code</dt><dd><span class="sw" style="background:#e8b4b8"></span> <span data-e="t20">Rose &amp;</span> <span class="sw" style="background:#fff"></span> <span data-e="t20b">blanc</span><small data-e="t20c">la mariée en blanc</small></dd></div></div>
+    <div class="fact rv d2"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M15 5h10l-2 6 8 23H9l8-23z" fill="#fbecec" stroke="#8e4552"></path><path d="M12 25h16" stroke="#e8b4b8" stroke-width="3"></path></svg><div><dt data-e="t19">Dress code</dt><dd><span class="pal"><span class="pi"><span class="sw" style="background:#e8b4b8"></span>Rose</span><span class="pi"><span class="sw" style="background:#fff"></span>Blanc</span></span><small data-e="t20c">la mariée en blanc</small></dd></div></div>
   </dl>
 </section>
 
@@ -328,7 +329,7 @@ input:checked+.tile .hrt{animation:beat 1s ease 2}
 
 <script src="/ev-studio.js"></script>
 <script>window.__evSend=function(r){try{if(!window.EVS||EVS.STUDIO)return false;var yes=r.st==='oui';EVS.rsvp({name:r.name,attending:yes,guests:yes?(Number(r.qty)||1):0,message:[r.msg,r.diet?'Régime : '+r.diet:'',r.extra||''].filter(Boolean).join('\n'),phone:r.tel||''});return !!EVS.EMBED}catch(e){return false}};
-EVS.setupStatic((function(){var f=document.getElementById("tlfill");if(f)f.remove();return {slug:"evjf-alice",
+EVS.setupStatic((function(){var f=document.getElementById("tlfill");if(f)f.remove();return {palettes:[{key:"dress",container:".pal",item:".pi",swatch:".sw"}],slug:"evjf-alice",
  names:[{text:"Alice",label:"La future mariée"}],
  defaults:{settings:{date:"2027-02-20",time:"19:00",maps:"Almadies, Dakar"}},
  title:function(){return "EVJF de "+EVS.name("La future mariée","Alice")},

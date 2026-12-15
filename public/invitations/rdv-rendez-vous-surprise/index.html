@@ -714,19 +714,21 @@ body.pre .fab{opacity:0;pointer-events:none}
     { key: "vid", sel: "#vid", label: "Vidéo de la surprise", kind: "video" },
   ], function(){ return D.media; });
   EVS.musicPlayer(function(){ return D.music; });
+  // Couleurs de la tenue : pastilles modifiables (nom de la couleur automatique)
+  var PAL = EVS.palette({ container: ".dress", item: "i", noName: true, title: "Couleurs de la tenue", get: function(){ return D.dress; }, set: function(a){ D.dress = a; } });
   if (EVS.EDIT) {
     document.body.classList.remove("pre", "locked"); $("#intro").classList.add("go", "fade", "done");
     var F = function(k, label, type, extra){ return Object.assign({ type: type || "text", label: label, get: function(){ return D[k]; }, set: function(v){ D[k] = v; } }, extra || {}); };
-    var rt = 0; var onChange = function(){ clearTimeout(rt); rt = setTimeout(function(){ render(); drawIdeas(); if (!revealed) paint(); }, 150); EVS.save(D); };
+    var rt = 0; var onChange = function(){ clearTimeout(rt); rt = setTimeout(function(){ render(); drawIdeas(); if (PAL) PAL.draw(); if (!revealed) paint(); }, 150); EVS.save(D); };
     EVS.editor([
       { title: "L'essentiel", lead: "Pour qui, de la part de qui, et quand.", groups: [
         { title: "", fields: [F("pour", "Pour (prénom ou surnom)", "text", { half: true }), F("de", "Signature", "text", { half: true }), F("date", "Date et heure du rendez-vous", "datetime", { half: true }), F("heure", "Heure affichée (ex. 19 h 00)", "text", { half: true })] },
       ] },
-      { title: "Textes", lead: "Touchez une rubrique pour modifier ses textes.", groups: [
+      { title: "Textes", lead: "Touchez une rubrique pour modifier ses textes.", groups: (PAL ? [PAL.group()] : []).concat([
         { title: "Les mots doux", fold: true, fields: [F("intro", "Petit mot d'accueil", "area"), F("vocal", "Le petit mot du lecteur", "area"), F("pickup", "Je passe te chercher…", "area"), F("tenue", "Tenue")] },
         { title: "Les envies", fold: true, fields: [{ type: "list", label: "", itemLabel: "envie", addLabel: "une envie", get: function(){ return D.ideas; }, set: function(a){ D.ideas = a; },
           summary: function(x){ return x.title; }, newItem: function(){ return { title: "Nouvelle envie", desc: "" }; }, fields: [{ key: "title", label: "Envie" }, { key: "desc", label: "Description" }] }] },
-      ] },
+      ]) },
       { title: "Programme", lead: "Le déroulé de la soirée : ajoutez, retirez ou réordonnez.", scroll: "#steps", groups: [{ title: "", fields: [{ type: "list", itemLabel: "moment", addLabel: "un moment",
         get: function(){ return (D.programme || "").split("\n").map(function(l){ return l.trim(); }).filter(Boolean).map(function(l){ var p = l.split("|"); return { time: (p[0] || "").trim(), label: p.slice(1).join("|").trim() }; }); },
         set: function(a){ D.programme = a.map(function(x){ return x.time + " | " + x.label; }).join("\n"); },

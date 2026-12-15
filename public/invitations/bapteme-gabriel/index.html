@@ -343,7 +343,7 @@ fieldset{border:0;margin:0;padding:0}
 
 <script src="/ev-studio.js"></script>
 <script>window.__evSend=function(r){try{if(!window.EVS||EVS.STUDIO)return false;var yes=r.st==='oui';EVS.rsvp({name:r.name,attending:yes,guests:yes?(Number(r.qty)||1):0,message:[r.msg,r.diet?'Régime : '+r.diet:'',r.extra||''].filter(Boolean).join('\n'),phone:r.tel||''});return !!EVS.EMBED}catch(e){return false}};
-EVS.setupStatic({slug:"bapteme-gabriel",mapsField:false,
+EVS.setupStatic({palettes:[{key:"dress",container:".chips",item:"i",noName:true,title:"Couleurs de la tenue"}],slug:"bapteme-gabriel",mapsField:false,
  names:[{text:"Gabriel",label:"Prénom de l'enfant"},{text:"Paul & Marie",label:"Prénoms des parents"},{text:"Sarr",label:"Nom de famille"}],
  defaults:{settings:{date:"2027-03-14",time:"10:00"}},
  editCss:"#intro{display:none!important}",
