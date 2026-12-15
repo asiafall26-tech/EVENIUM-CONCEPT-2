@@ -15,6 +15,7 @@ import { useEvents } from "@/store/EventsContext";
 import { ContactSupportButton } from "../ContactSupportButton";
 import { SidebarHeading, sidebarIconClass, sidebarLinkClass } from "./DashboardFrame";
 import { badgeLabel, trackRsvpEvents, useBadgeStore } from "@/store/BadgeStore";
+import { detectPersonalKind } from "@/lib/personalCardMode";
 
 export function DashboardSidebar() {
   const pathname = usePathname();
@@ -48,6 +49,7 @@ export function DashboardSidebar() {
           <nav className="space-y-1.5">
             {events.map((event) => {
               const isEventActive = pathname.includes(`/dashboard/events/${event.id}`);
+              const isPersonal = Boolean(detectPersonalKind(event));
 
               return (
                 <div key={event.id} className="space-y-1">
@@ -68,7 +70,7 @@ export function DashboardSidebar() {
                       <span className="truncate">{event.name}</span>
                     </div>
                     <span className="flex items-center gap-1.5 shrink-0">
-                      {!isEventActive && newRsvps[event.id] > 0 && (
+                      {!isPersonal && !isEventActive && newRsvps[event.id] > 0 && (
                         <span
                           aria-label={`${newRsvps[event.id]} nouvelle(s) réponse(s)`}
                           className="min-w-[20px] text-center text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#E53935] text-white shadow-sm"
@@ -76,7 +78,9 @@ export function DashboardSidebar() {
                           {badgeLabel(newRsvps[event.id])}
                         </span>
                       )}
-                      {isEventActive ? (
+                      {isPersonal ? (
+                        <ChevronRight size={14} className="text-gray-400" />
+                      ) : isEventActive ? (
                         <ChevronDown size={14} />
                       ) : (
                         <ChevronRight size={14} className="text-gray-400" />
@@ -84,7 +88,7 @@ export function DashboardSidebar() {
                     </span>
                   </Link>
 
-                  {isEventActive && (
+                  {isEventActive && !isPersonal && (
                     <div className="pl-3 space-y-0.5 mt-1 border-l border-[#b8924a]/30 ml-5 pb-1.5">
                       <SubLink
                         href={`/dashboard/events/${event.id}`}

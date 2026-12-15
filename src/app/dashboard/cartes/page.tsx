@@ -16,6 +16,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { getLocalVaultCards, type VirtualCard } from "@/lib/cartesService";
+import { parseCardTrackingNote } from "@/lib/personalCardMode";
 import { createClient } from "@/utils/supabase/client";
 
 const VELVET =
@@ -70,6 +71,7 @@ export default function DashboardCartesPage() {
               rendezVousPlace: r.rendez_vous_place || undefined,
               dressCode: r.dress_code || undefined,
               partnerResponse: r.partner_response || "pending",
+              partnerResponseNote: r.partner_response_note || undefined,
               buyerName: r.buyer_name || "",
               buyerEmail: r.buyer_email || "",
               buyerPhone: r.buyer_phone || "",
@@ -187,6 +189,15 @@ export default function DashboardCartesPage() {
               {cards.map((card) => {
                 const isCouple = card.type === "invitation_couple";
                 const isMot = card.type === "mot_doux";
+                const trk = parseCardTrackingNote(card.partnerResponseNote, card.partnerResponse);
+                const openedStr = trk.openedAt
+                  ? new Date(trk.openedAt).toLocaleString("fr-FR", {
+                      day: "2-digit",
+                      month: "short",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })
+                  : null;
 
                 return (
                   <div
@@ -194,19 +205,25 @@ export default function DashboardCartesPage() {
                     className="p-5 sm:p-6 rounded-3xl bg-white border border-[#e6d7c3] shadow-sm hover:shadow-md transition-shadow flex flex-col md:flex-row md:items-center justify-between gap-4"
                   >
                     <div className="space-y-2">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="w-7 h-7 rounded-full bg-[#faf0dc] border border-[#d9c08c] text-xs flex items-center justify-center">
                           {isCouple ? "🕯️" : isMot ? "💌" : "🌟"}
                         </span>
                         <span className="text-[10px] uppercase font-bold tracking-widest text-[#8f6f33]">
                           {card.occasionName}
                         </span>
-                        <span className="text-[10px] text-gray-400">
-                          • {new Date(card.createdAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}
-                        </span>
-                        {isCouple && card.partnerResponse === "accepted" && (
-                          <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">
-                            ❤️ Accepté par votre partenaire
+                        {openedStr ? (
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">
+                            ✓ Ouvert le {openedStr}
+                          </span>
+                        ) : (
+                          <span className="px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 text-[10px] font-semibold">
+                            En attente d&apos;ouverture
+                          </span>
+                        )}
+                        {trk.reaction && (
+                          <span className="px-2 py-0.5 rounded-full bg-[#faf7f2] border border-[#d9c08c] text-[#7a5e2b] text-[10px] font-bold">
+                            {trk.reaction}
                           </span>
                         )}
                       </div>
@@ -216,8 +233,14 @@ export default function DashboardCartesPage() {
                       </h3>
 
                       <p className="text-xs text-[#554131] italic font-serif line-clamp-1 max-w-xl">
-                        "{card.message}"
+                        &quot;{card.message}&quot;
                       </p>
+
+                      {trk.replyNote && (
+                        <p className="text-xs font-serif italic text-[#1a0f07] bg-[#fbf7f0] border border-[#e4d8c4] rounded-xl px-3 py-2 max-w-xl">
+                          Réponse reçue : « {trk.replyNote} »
+                        </p>
+                      )}
 
                       {isCouple && card.rendezVousDate && (
                         <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#8f6f33] pt-1">

@@ -14,6 +14,12 @@ import {
   Loader2 
 } from "lucide-react";
 import { getCardById, updatePartnerResponse, type VirtualCard } from "@/lib/cartesService";
+import {
+  recordVirtualCardOpenedAction,
+  submitVirtualCardReactionAction,
+} from "@/app/actions/personalTrackingActions";
+import { parseCardTrackingNote, type PersonalKind, type PersonalTrackingState } from "@/lib/personalCardMode";
+import PersonalReactionBar from "@/components/invitations/PersonalReactionBar";
 
 export default function CardViewPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -25,15 +31,17 @@ export default function CardViewPage({ params }: { params: Promise<{ id: string 
   const [isOpened, setIsOpened] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
 
-  // État de réponse du partenaire (si invitation couple)
+  // État de réponse du partenaire (si invitation couple) & suivi 1-à-1
   const [partnerAccepted, setPartnerAccepted] = useState(false);
   const [isSubmittingResponse, setIsSubmittingResponse] = useState(false);
+  const [tracking, setTracking] = useState<PersonalTrackingState | null>(null);
 
   useEffect(() => {
     async function load() {
       const data = await getCardById(id);
       if (data) {
         setCard(data);
+        setTracking(parseCardTrackingNote(data.partnerResponseNote, data.partnerResponse));
         if (data.partnerResponse === "accepted") {
           setPartnerAccepted(true);
         }
@@ -45,6 +53,13 @@ export default function CardViewPage({ params }: { params: Promise<{ id: string 
 
   const handleOpenEnvelope = () => {
     setIsOpened(true);
+    if (card && card.paymentStatus !== "pending") {
+      recordVirtualCardOpenedAction(card.id)
+        .then((res) => {
+          if (res.ok && res.tracking) setTracking(res.tracking);
+        })
+        .catch(() => {});
+    }
   };
 
   const handleAcceptCoupleInvitation = async () => {
@@ -325,6 +340,22 @@ export default function CardViewPage({ params }: { params: Promise<{ id: string 
                   {card.senderName}
                 </span>
               </div>
+
+              {/* RÉACTION 1 CLIC + PETIT MOT DE RETOUR (VŒU, MOT DOUX & COUPLE) */}
+              <PersonalReactionBar
+                kind={(isCouple ? "couple" : isMotDoux ? "mot_doux" : "voeu") as PersonalKind}
+                variant="inline"
+                dark={isDarkPaper}
+                initialTracking={tracking}
+                onSubmit={async (payload) => {
+                  const res = await submitVirtualCardReactionAction(card.id, payload);
+                  if (res.ok && res.tracking) {
+                    setTracking(res.tracking);
+                    if (isCouple) setPartnerAccepted(true);
+                  }
+                  return res;
+                }}
+              />
 
             </div>
 

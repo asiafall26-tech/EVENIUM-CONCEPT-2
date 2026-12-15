@@ -22,6 +22,12 @@ import { isCustomModelId } from "@/lib/customModels";
 import { sendRsvpPushAction } from "@/app/actions/notify";
 import { submitGuestRsvpAction } from "@/app/actions/rsvp";
 import { markGuestOpenedAction } from "@/app/actions/guestsImport";
+import {
+  recordPersonalEventOpenedAction,
+  submitPersonalEventReactionAction,
+} from "@/app/actions/personalTrackingActions";
+import { detectPersonalKind, extractPersonalTracking } from "@/lib/personalCardMode";
+import PersonalReactionBar from "@/components/invitations/PersonalReactionBar";
 import { askRsvp } from "@/components/invitations/RsvpDialog";
 import { CheckCircle, XCircle, Users, Phone, Mail, User, Loader2, Music, MapPin, Clock, Camera, Navigation, Gift, Car, Hotel, Info } from "lucide-react";
 
@@ -79,7 +85,12 @@ function InvitePageContent({ params }: { params: Promise<{ id: string }> }) {
     const fetchEvent = async () => {
       const { data, error } = await supabase.from('events').select('*').eq('id', id).single();
       if (error || !data) setEvent(null);
-      else setEvent(data);
+      else {
+        setEvent(data);
+        if (data.status !== "pending_payment" && detectPersonalKind(data)) {
+          recordPersonalEventOpenedAction(data.id).catch(() => {});
+        }
+      }
       setLoading(false);
     };
     fetchEvent();
@@ -108,6 +119,16 @@ function InvitePageContent({ params }: { params: Promise<{ id: string }> }) {
   }
 
   const isStatic = event.format === "Carte" || event.format === "Statique";
+  const personalKind = detectPersonalKind(event);
+  const personalTracking = personalKind ? extractPersonalTracking(event.invitation_content) : null;
+  const personalOverlay = personalKind ? (
+    <PersonalReactionBar
+      kind={personalKind}
+      variant="floating"
+      initialTracking={personalTracking}
+      onSubmit={(payload) => submitPersonalEventReactionAction(event.id, payload)}
+    />
+  ) : null;
 
   // Messages de remerciement choisis par l'organisateur (tableau de bord › Réponses)
   const thanks = (event.invitation_content as any)?.thanks ?? null;
@@ -185,13 +206,25 @@ function InvitePageContent({ params }: { params: Promise<{ id: string }> }) {
         ? event.invitation_content
         : null);
     return (
-      <CustomGuestInvitation
-        modelId={event.invitation_model_id}
-        eventId={event.id}
-        values={customVals}
-        isStatic={isStatic}
-        onRsvp={saveRsvp}
-      />
+      <>
+        <CustomGuestInvitation
+          modelId={event.invitation_model_id}
+          eventId={event.id}
+          values={customVals}
+          isStatic={isStatic}
+          onRsvp={
+            personalKind
+              ? async (rsvp) => {
+                  await submitPersonalEventReactionAction(event.id, {
+                    reaction: rsvp.attending ? "❤️ Merci beaucoup" : undefined,
+                    replyNote: rsvp.message || undefined,
+                  });
+                }
+              : saveRsvp
+          }
+        />
+        {personalOverlay}
+      </>
     );
   }
 
