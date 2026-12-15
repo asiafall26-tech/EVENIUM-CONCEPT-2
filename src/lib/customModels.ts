@@ -143,6 +143,7 @@ const LOT_151226: { slug: string; name: string; cover: string; events: string[];
   { slug: "mariage-mariama-ousmane-alliances", name: "Mariage · Mariama & Ousmane · Les alliances rose doré", cover: "/invitations/mariage-mariama-ousmane-alliances/maries.jpg", events: ["Mariage"] },
   { slug: "mariage-ines-david-rose-rouge", name: "Mariage · Inès & David · La rose rouge", cover: "/invitations/mariage-ines-david-rose-rouge/mer.jpg", events: ["Mariage"] },
   { slug: "bapteme-eau-lumiere", name: "Baptême · Gabriel · L'eau et la lumière", cover: "/invitations/bapteme-eau-lumiere/bapteme.jpg", events: ["Baptême"] },
+  { slug: "bapteme-berceau-de-lune", name: "Baptême · Safiya · Le berceau de lune", cover: "/invitations/bapteme-berceau-de-lune/berceau.jpg", events: ["Baptême"] },
   { slug: "rdv-message-pour-toi", name: "Rendez-vous · Un message pour toi", cover: "/invitations/rdv-message-pour-toi/diner.jpg", events: ["Couple"], kind: "couple" },
 ];
 BUILTIN_CUSTOM_MODELS.push(
