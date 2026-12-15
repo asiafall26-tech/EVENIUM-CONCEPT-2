@@ -3,6 +3,7 @@
 import { Check } from "lucide-react";
 import { PRESTATION_TYPES } from "@/lib/devis/categories";
 import type { EventDetails } from "@/lib/eventDetails";
+import { TimeSelect } from "@/components/studio/TimeSelect";
 
 const input =
   "w-full max-w-full min-w-0 bg-white border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm outline-none focus:border-[#b8924a] focus:ring-2 focus:ring-[#b8924a]/20";
@@ -42,7 +43,7 @@ export function EventDetailsFields({ value, onChange, showErrors, compact }: Pro
         </div>
         <div>
           <label className={label}>Heure</label>
-          <input type="time" value={value.time} onChange={(e) => set("time", e.target.value)} className={input} />
+          <TimeSelect value={value.time} onChange={(v) => set("time", v)} />
         </div>
         <div className={compact ? "sm:col-span-2" : "sm:col-span-2 lg:col-span-2"}>
           <label className={label}>Lieu{req}</label>

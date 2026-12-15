@@ -7,6 +7,7 @@ import { ArrowDown, ArrowUp, BookOpen, CalendarDays, Heart, Image as ImageIcon, 
 import { AudioField, Field, inputCls, PhotoField } from "../velours/VeloursStudio";
 import { MapsField } from "../sceau/SceauStudio";
 import { DEFAULT_PHOTO, MAX_PROGRAMME, PROGRAMME_ICONS, type AnniversaireContent, type ProgrammeIcon } from "./content";
+import { TimeSelect } from "@/components/studio/TimeSelect";
 
 interface Props {
   value: AnniversaireContent;
@@ -140,7 +141,7 @@ export default function AnniversaireStudio({ value, onChange, onViewFullScreen, 
                     <input type="date" className={inputCls} value={value.date} onChange={(e) => set("date", e.target.value)} />
                   </Field>
                   <Field label="Heure">
-                    <input type="time" className={inputCls} value={value.time} onChange={(e) => set("time", e.target.value)} />
+                    <TimeSelect value={value.time} onChange={(v) => set("time", v)} />
                   </Field>
                   <Field label="Texte avant l'heure">
                     <input className={inputCls} value={value.timeLabel} placeholder="À partir de" onChange={(e) => set("timeLabel", e.target.value)} />

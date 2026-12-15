@@ -17,6 +17,8 @@ import {
   Eye,
   Sparkles
 } from "lucide-react";
+import { TimeSelect } from "@/components/studio/TimeSelect";
+import { nearestColorName } from "@/components/invitations/sceau/palette";
 import type {
   StudioFieldConfig,
   StudioSectionConfig,
@@ -339,6 +341,10 @@ const SUGGESTED_PALETTES = [
   { name: "Blanc pur", hex: "#ffffff" },
 ];
 
+/** Nom lisible d'une teinte : celui de la palette proposée, sinon la couleur nommée la plus proche */
+const colorLabel = (hex: string) =>
+  SUGGESTED_PALETTES.find((p) => p.hex.toLowerCase() === String(hex).toLowerCase())?.name ?? nearestColorName(hex);
+
 export function StudioColorField({
   label,
   value,
@@ -395,7 +401,7 @@ export function StudioColorField({
                 className="w-5 h-5 rounded-full border border-black/20 shadow-xs"
                 style={{ backgroundColor: hex }}
               />
-              <span className="font-mono text-[11px] uppercase font-bold text-gray-800">{hex}</span>
+              <span className="text-[12px] font-semibold text-gray-800">{colorLabel(hex)}</span>
               {colors.length > 1 && (
                 <button
                   type="button"
@@ -426,7 +432,7 @@ export function StudioColorField({
                   selected ? "border-[#4A0E1A] scale-110 ring-2 ring-[#4A0E1A]/20" : "border-gray-300 hover:scale-105"
                 }`}
                 style={{ backgroundColor: item.hex }}
-                title={`${item.name} (${item.hex})`}
+                title={item.name}
               >
                 {selected && <Check size={13} className={item.hex === "#ffffff" ? "text-black" : "text-white"} />}
               </button>
@@ -450,13 +456,7 @@ export function StudioColorField({
 
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <input
-              type="text"
-              value={customHex}
-              onChange={(e) => setCustomHex(e.target.value)}
-              placeholder="#D4AF37"
-              className="w-24 px-2 py-1 bg-gray-50 border border-gray-200 rounded-lg text-xs font-mono font-bold uppercase text-gray-800 outline-none focus:border-[#4A0E1A]"
-            />
+            <span className="flex-1 min-w-0 truncate text-sm font-semibold text-gray-800">{colorLabel(customHex)}</span>
             <button
               type="button"
               onClick={addCustomColor}
@@ -466,7 +466,7 @@ export function StudioColorField({
               <span>Ajouter</span>
             </button>
           </div>
-          <p className="text-[10px] text-gray-400 mt-0.5">Cliquez sur le carré pour ouvrir la roue des couleurs</p>
+          <p className="text-[11px] text-gray-500 mt-0.5">Touchez le carré pour choisir une autre teinte, puis « Ajouter »</p>
         </div>
       </div>
 
@@ -539,11 +539,11 @@ export function StudioProgrammeField({
             className="p-3 bg-white rounded-xl border border-[#DDD3C7] space-y-2 shadow-2xs hover:border-[#4A0E1A]/40 transition-colors"
           >
             <div className="flex items-center gap-2">
-              <input
-                type="time"
+              <TimeSelect
                 value={item.time}
-                onChange={(e) => updateItem(index, { time: e.target.value })}
-                className="w-24 px-2 py-1.5 bg-[#FAF7F2] border border-[#DDD3C7] focus:border-[#4A0E1A] rounded-lg text-xs font-mono font-bold text-gray-800 outline-none"
+                onChange={(v) => updateItem(index, { time: v })}
+                className="w-[150px] shrink-0"
+                selectClassName="!py-1.5 !text-sm"
               />
               <input
                 type="text"
@@ -791,13 +791,7 @@ export function StudioSectionAccordion({
                 )}
 
                 {field.type === "time" && (
-                  <input
-                    type="time"
-                    value={val || ""}
-                    onChange={(e) => onChangeField(field.id, e.target.value)}
-                    onFocus={handleFocus}
-                    className={inputBaseCls}
-                  />
+                  <TimeSelect value={val || ""} onChange={(v) => onChangeField(field.id, v)} onFocus={handleFocus} />
                 )}
 
                 {field.type === "text" && (

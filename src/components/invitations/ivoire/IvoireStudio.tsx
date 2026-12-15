@@ -9,6 +9,7 @@ import { ArrowDown, ArrowUp, Clock, HeartHandshake, MapPin, Music, Palette, Play
 import { AudioField, Field, Group, inputCls, PhotoField } from "../velours/VeloursStudio";
 import { DressCodeEditor, MapsField } from "../sceau/SceauStudio";
 import { DEFAULT_PHOTO, EMPTY_VENUE, type IvoireContent, type ProgrammeBlock, type TimeItem, type Venue } from "./content";
+import { TimeSelect } from "@/components/studio/TimeSelect";
 
 interface Props {
   value: IvoireContent;
@@ -41,7 +42,7 @@ function TimeRows({ items, onChange, placeholder }: { items: TimeItem[]; onChang
     <div className="space-y-2">
       {items.map((it, i) => (
         <div key={i} className="flex gap-2 items-center">
-          <input type="time" className={`${inputCls} !w-28 shrink-0`} value={it.time} onChange={(e) => setItem(i, { time: e.target.value })} />
+          <TimeSelect value={it.time} onChange={(v) => setItem(i, { time: v })} className="w-[150px] shrink-0" />
           <input className={inputCls} value={it.label} placeholder={placeholder} onChange={(e) => setItem(i, { label: e.target.value })} />
           <button type="button" aria-label="Supprimer" className={dangerBtn} onClick={() => onChange(items.filter((_, idx) => idx !== i))}>
             <Trash2 size={16} />
@@ -170,7 +171,7 @@ export default function IvoireStudio({ value, onChange, onViewFullScreen, onFina
               <input type="date" className={inputCls} value={value.date} onChange={(e) => set("date", e.target.value)} />
             </Field>
             <Field label="Heure (compte à rebours)">
-              <input type="time" className={inputCls} value={value.time} onChange={(e) => set("time", e.target.value)} />
+              <TimeSelect value={value.time} onChange={(v) => set("time", v)} />
             </Field>
           </div>
           <Field label="Intitulé sur l'enveloppe" hint="S'affiche élégamment sur le carton d'ouverture">

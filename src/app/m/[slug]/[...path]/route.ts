@@ -210,6 +210,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
       injection += `<style id="ev-guest-hide">.btn-validate-full, #ev-exit-btn, .evenium-cta, #ev-end-cta { display: none !important; visibility: hidden !important; pointer-events: none !important; width: 0 !important; height: 0 !important; position: absolute !important; left: -9999px !important; }</style>`;
     }
     injection += `<script src="/ev-runtime.js" defer></script>`;
+    // Éditeurs propres aux modèles : heures en listes déroulantes, couleurs nommées (jamais côté invité)
+    if (!shouldHideEdit) injection += `<script src="/ev-fields.js" defer></script>`;
 
     if (injection) {
       html = /<\/body>/i.test(html) ? html.replace(/<\/body>(?![\s\S]*<\/body>)/i, `${injection}</body>`) : html + injection;

@@ -472,6 +472,60 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
+  /* ---------- couleurs nommées en français (code vestimentaire, thème…) ---------- */
+  var COLOR_NAMES = [
+    ["Blanc", "#FFFFFF"], ["Blanc cassé", "#F5F1E8"], ["Ivoire", "#FFFDEB"], ["Crème", "#F5E9D3"], ["Écru", "#EDE3CC"],
+    ["Champagne", "#F1DDB8"], ["Beige", "#E8D5B0"], ["Sable", "#D8C3A0"], ["Nude", "#E3BC9A"], ["Taupe", "#8B7D6B"],
+    ["Caramel", "#C68E50"], ["Camel", "#C19A6B"], ["Marron", "#6B4226"], ["Chocolat", "#4B2E20"], ["Terracotta", "#C4643F"],
+    ["Rouille", "#A0522D"], ["Orange", "#F28C28"], ["Pêche", "#FFCBA4"], ["Corail", "#F88379"], ["Saumon", "#FA8072"],
+    ["Rouge", "#D32F2F"], ["Bordeaux", "#6D1A2A"], ["Grenat", "#7B1F2E"], ["Lie-de-vin", "#722F37"], ["Prune", "#5E2750"],
+    ["Aubergine", "#3D0C2C"], ["Rose poudré", "#F3CFD6"], ["Rose pâle", "#F8E1E7"], ["Rose", "#F4A6B8"], ["Vieux rose", "#C08081"],
+    ["Fuchsia", "#E6007E"], ["Framboise", "#C72C48"], ["Lilas", "#C8A2C8"], ["Lavande", "#B9A7D6"], ["Mauve", "#9A6E9E"],
+    ["Violet", "#6A3D9A"], ["Pourpre", "#7A1F5C"], ["Bleu ciel", "#A9D3EE"], ["Bleu pâle", "#D3E6F3"], ["Bleu poudré", "#B0C4DE"],
+    ["Bleu roi", "#1D3FBB"], ["Bleu", "#2F6FD0"], ["Bleu nuit", "#14213D"], ["Bleu marine", "#1B2A4A"], ["Bleu canard", "#046A72"],
+    ["Turquoise", "#30C5C0"], ["Bleu pétrole", "#1D4E5F"], ["Vert d'eau", "#B4DCC6"], ["Vert menthe", "#98D7B6"], ["Vert sauge", "#9CAF88"],
+    ["Vert olive", "#708238"], ["Kaki", "#8A8455"], ["Vert émeraude", "#0F7B55"], ["Vert bouteille", "#1E4D2B"], ["Vert sapin", "#2C4A3E"], ["Rose nude", "#E5B9B0"],["Vert pomme", "#8DC63F"],
+    ["Vert", "#3A8F3A"], ["Jaune pâle", "#FBF1B5"], ["Jaune", "#F5D02A"], ["Moutarde", "#D4A017"], ["Ocre", "#CC9933"],
+    ["Doré", "#C9A15A"], ["Or", "#D4AF37"], ["Or champagne", "#E3C99A"], ["Or rose", "#E8B4A0"], ["Cuivre", "#B87333"],
+    ["Bronze", "#8C6239"], ["Argent", "#C0C0C0"], ["Gris perle", "#DADADA"], ["Gris", "#8E8E8E"], ["Anthracite", "#3A3A3A"], ["Noir", "#111111"],
+  ];
+  /** Teintes proposées d'un toucher dans les champs couleur */
+  var COLOR_PRESETS = ["Blanc", "Ivoire", "Beige", "Champagne", "Doré", "Rose poudré", "Vieux rose", "Corail", "Rouge", "Bordeaux", "Lilas", "Violet",
+    "Bleu ciel", "Bleu roi", "Bleu marine", "Turquoise", "Vert sauge", "Vert émeraude", "Marron", "Argent", "Gris", "Noir"];
+  function hexOf(v) {
+    var s = String(v || "").trim().replace(/^#/, "");
+    if (/^[0-9a-f]{3}$/i.test(s)) s = s.replace(/./g, "$&$&");
+    return /^[0-9a-f]{6}/i.test(s) ? "#" + s.slice(0, 6).toUpperCase() : "";
+  }
+  function labOf(hex) {
+    var n = parseInt(hex.slice(1), 16);
+    var c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(function (x) { x /= 255; return x > 0.04045 ? Math.pow((x + 0.055) / 1.055, 2.4) : x / 12.92; });
+    var X = (c[0] * 0.4124 + c[1] * 0.3576 + c[2] * 0.1805) / 0.95047, Y = c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722, Z = (c[0] * 0.0193 + c[1] * 0.1192 + c[2] * 0.9505) / 1.08883;
+    var f = function (t) { return t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116; };
+    return [116 * f(Y) - 16, 500 * (f(X) - f(Y)), 200 * (f(Y) - f(Z))];
+  }
+  var COLOR_LAB = null;
+  /** Nom français le plus proche d'une couleur (« #F3CFD6 » → « Rose poudré ») */
+  function colorName(v) {
+    var hex = hexOf(v);
+    if (!hex) return "";
+    COLOR_LAB = COLOR_LAB || COLOR_NAMES.map(function (c) { return labOf(c[1]); });
+    var l = labOf(hex), best = 0, bd = Infinity;
+    COLOR_LAB.forEach(function (o, i) { var d = Math.pow(l[0] - o[0], 2) + Math.pow(l[1] - o[1], 2) + Math.pow(l[2] - o[2], 2); if (d < bd) { bd = d; best = i; } });
+    return COLOR_NAMES[best][0];
+  }
+  function presetHex(name) { for (var i = 0; i < COLOR_NAMES.length; i++) if (COLOR_NAMES[i][0] === name) return COLOR_NAMES[i][1]; return ""; }
+  /** Nom de couleur laissé automatique (vide, par défaut, code « #… » ou nom déduit de l'ancienne teinte) */
+  function isAutoColorLabel(label, oldColor) {
+    var s = String(label == null ? "" : label).trim();
+    if (!s || /^nouvelle couleur$/i.test(s) || /^couleur( \d+)?$/i.test(s) || /^#?[0-9a-f]{3,8}$/i.test(s) || s === colorName(oldColor)) return true;
+    // Simple nom de couleur (« Ivoire », « Or royal », « Vert sauge ») : il suit la teinte ; un nom personnalisé est gardé
+    var low = " " + s.toLowerCase().replace(/[^\p{L}' -]/gu, " ") + " ";
+    return s.split(/\s+/).length <= 3 && COLOR_NAMES.some(function (c) { return low.indexOf(" " + c[0].toLowerCase() + " ") >= 0; });
+  }
+  /** Libellé lisible : les codes « #F3CFD6 » deviennent des noms de couleur */
+  function humanizeColors(s) { return String(s == null ? "" : s).replace(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi, function (h) { return colorName(h) || h; }); }
+
   /** Texte d'un élément de la page, retours à la ligne compris */
   function plainOf(el) {
     var c = el.cloneNode(true);
@@ -503,6 +557,39 @@
     if (t === "P" || t === "BLOCKQUOTE") return txt.length > 70 ? "Texte" : "Phrase";
     return "Texte";
   }
+  var SECTION_HINTS = [
+    [/programme|program|timeline|deroul|planning|agenda|horaire/, "Programme"],
+    [/rsvp|repon|confirm|presence/, "Réponse des invités"],
+    [/dress|tenue|vestim|couleur|palette/, "Code vestimentaire"],
+    [/countdown|compte|rebours|timer/, "Compte à rebours"],
+    [/galer|gallery|album|photos/, "Galerie photos"],
+    [/histoire|story|rencontre/, "Notre histoire"],
+    [/cadeau|gift|registry|cagnotte/, "Cadeaux"],
+    [/verset|citation|quote|coran|bible|priere/, "Citation"],
+    [/famil|parent/, "Les familles"],
+    [/lieu|venue|location|adresse|map|itineraire|acces/, "Lieu"],
+    [/contact|telephone|whatsapp/, "Contact"],
+    [/footer|merci|remerci|fin$|outro|closing/, "Mot de la fin"],
+    [/hero|cover|couverture|intro|ouverture|accueil|welcome|header/, "Ouverture"],
+  ];
+  /** Nom d'une rubrique sans grand titre : son petit titre, sinon un nom déduit de sa nature */
+  function sectionName(sec) {
+    var small = sec.querySelector("h4,h5,h6,legend,[class*=title],[class*=titre],[class*=eyebrow],[class*=kicker],[class*=overline],[class*=label]");
+    var st = small ? plainOf(small).replace(/\s+/g, " ") : "";
+    if (st && st.length <= 36 && !/^[\d\s:h.\-–]+$/i.test(st)) {
+      if (st === st.toUpperCase()) st = st.charAt(0) + st.slice(1).toLowerCase();
+      return snip(st, 34);
+    }
+    var key = ((sec.id || "") + " " + (typeof sec.className === "string" ? sec.className : "") + " " + (sec.getAttribute("aria-label") || "") + " " + (sec.getAttribute("data-sec") || "")).toLowerCase()
+      .normalize("NFD").replace(/[̀-ͯ]/g, "");
+    for (var i = 0; i < SECTION_HINTS.length; i++) if (SECTION_HINTS[i][0].test(key)) return SECTION_HINTS[i][1];
+    var txt = plainOf(sec).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").slice(0, 400);
+    if (/\b(rsvp|confirmez|repondre|serez-vous)\b/.test(txt)) return "Réponse des invités";
+    if (/\b(dress code|tenue)\b/.test(txt)) return "Code vestimentaire";
+    if (/\b(programme|deroulement)\b/.test(txt)) return "Programme";
+    if (/\b(jours?)\b.*\b(heures?)\b.*\b(min)/.test(txt)) return "Compte à rebours";
+    return "";
+  }
   var snip = function (t, n) { t = String(t || "").replace(/\s+/g, " ").trim(); return t.length > n ? t.slice(0, n - 1).trim() + "…" : t; };
   /** Rubriques du formulaire déduites de la page : un champ par texte, une ligne par photo ou vidéo */
   function autoGroups() {
@@ -521,10 +608,24 @@
       }
       g.fields.push({ el: el.getAttribute("data-e"), label: labelOf(el), area: txt.length > 60 || txt.indexOf("\n") >= 0 });
     });
-    // Rubriques sans titre : ouverture, annonce, mot de la fin
+    // Rubriques sans titre : nommées d'après leur contenu (programme, lieu, tenue…), sinon d'après leur premier texte
     bySec.forEach(function (g, i) {
       if (g.title) return;
-      g.title = i === 0 ? "Ouverture" : i === bySec.length - 1 || g.sec.tagName === "FOOTER" ? "Mot de la fin" : i <= 2 ? "Annonce" : "Rubrique " + (i + 1);
+      g.title = sectionName(g.sec, i, bySec.length) || (i === 0 ? "Ouverture" : g.sec.tagName === "FOOTER" || i === bySec.length - 1 ? "Mot de la fin" : "");
+      if (!g.title) {
+        var first = g.fields[0] && document.querySelector('[data-e="' + g.fields[0].el + '"]');
+        g.title = first ? "« " + snip(plainOf(first), 30) + " »" : "Textes";
+      }
+    });
+    // Deux rubriques au même nom : numérotées
+    var seen = {};
+    bySec.forEach(function (g, i) {
+      seen[g.title] = (seen[g.title] || 0) + 1;
+      if (seen[g.title] < 2) return;
+      // Dernière rubrique qui reprend un titre (ex. les prénoms en bas de page) : c'est le mot de la fin
+      if ((i === bySec.length - 1 || g.sec.tagName === "FOOTER") && !seen["Mot de la fin"]) { g.title = "Mot de la fin"; seen[g.title] = 1; }
+      else if (g.title === "Ouverture") g.title = "Suite de l'ouverture";
+      else g.title += " (" + seen[g.title] + ")";
     });
     bySec.forEach(function (g) { groups.push({ title: g.title, fields: g.fields }); });
     var media = document.querySelectorAll("[data-e-src]");
@@ -1500,6 +1601,12 @@
     ".evs-ed textarea{min-height:80px;resize:vertical;white-space:pre-wrap;overflow-wrap:anywhere}" +
     ".evs-ed textarea.grow{overflow:hidden;resize:none}.evs-ed textarea.one{min-height:46px}" +
     ".evs-ed input[type=color]{padding:3px!important;width:48px!important;height:44px}" +
+    ".evs-ed .tsel{display:flex;align-items:center;gap:6px}.evs-ed .tsel select{flex:1;min-width:0!important;padding:10px 8px!important;text-align:center}.evs-ed .tsel b{font-weight:700;color:#5A4A40}" +
+    ".evs-ed .cf{display:flex;align-items:center;gap:12px}.evs-ed .cbig{position:relative;flex:none;width:52px;height:52px;border-radius:50%;box-shadow:0 0 0 1px #DCCFC3,0 0 0 4px #fff,0 0 0 5px #DCCFC3;overflow:hidden;cursor:pointer}" +
+    ".evs-ed .cbig .cdot{position:absolute;inset:0;border-radius:50%}.evs-ed .cbig input[type=color]{position:absolute;inset:0;width:100%!important;height:100%!important;min-height:0;opacity:0;cursor:pointer;border:0!important;padding:0!important}" +
+    ".evs-ed .cinfo{display:grid;gap:2px;min-width:0}.evs-ed .cinfo b{font-size:16px;font-weight:700;color:#221812}.evs-ed .cinfo small{font-size:12px!important;color:#6B5A50;line-height:1.3}" +
+    ".evs-ed .cpre{display:flex;flex-wrap:wrap;gap:8px}.evs-ed .cpre button{width:30px;height:30px;border-radius:50%;border:1px solid rgba(0,0,0,.18);padding:0;cursor:pointer}.evs-ed .cpre button.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #7d5f27}" +
+    ".evs-ed .it>summary .sw{width:20px;height:20px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.18)}" +
     ".evs-ed input:focus,.evs-ed textarea:focus,.evs-ed select:focus{outline:2px solid #b8893e!important;border-color:transparent!important}" +
     ".evs-ed .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}" +
     ".evs-ed .row2>*,.evs-ed .ef,.evs-ed input,.evs-ed select{min-width:0!important;max-width:100%}.evs-ed input[type=datetime-local],.evs-ed input[type=date],.evs-ed input[type=time]{-webkit-appearance:none;appearance:none;font-size:15px!important}" +
@@ -1568,7 +1675,11 @@
       else if (t === "text" || t === "url") html = '<textarea class="grow one" rows="1" data-f="' + id + '"' + (t === "url" ? ' inputmode="url" autocapitalize="off" spellcheck="false"' : "") + ' placeholder="' + esc(f.placeholder || "") + '">' + esc(v == null ? "" : v) + "</textarea>";
       else if (t === "select") html = '<select data-f="' + id + '">' + ((typeof f.options === "function" ? f.options() : f.options) || []).map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(v) ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") + "</select>";
       else if (t === "toggle") return '<label class="tg"><input type="checkbox" data-f="' + id + '"' + (v ? " checked" : "") + ">" + esc(f.label) + "</label>";
-      else html = '<input data-f="' + id + '" type="' + ({ datetime: "datetime-local" }[t] || t) + '" value="' + esc(v == null ? "" : v) + '" placeholder="' + esc(f.placeholder || "") + '"' + (t === "tel" ? ' inputmode="tel"' : "") + (f.min != null ? ' min="' + f.min + '"' : "") + (f.max != null ? ' max="' + f.max + '"' : "") + ">";
+      // Heure : deux listes (heures, minutes) plutôt qu'une saisie à la main
+      else if (t === "time") html = timeSelects(id, v);
+      // Couleur : pastille + nom en français + teintes proposées d'un toucher
+      else if (t === "color") html = colorField(id, v, itemColorLabel(item, f.key));
+      else html ='<input data-f="' + id + '" type="' + ({ datetime: "datetime-local" }[t] || t) + '" value="' + esc(v == null ? "" : v) + '" placeholder="' + esc(f.placeholder || "") + '"' + (t === "tel" ? ' inputmode="tel"' : "") + (f.min != null ? ' min="' + f.min + '"' : "") + (f.max != null ? ' max="' + f.max + '"' : "") + ">";
       // Libellé calculé selon l'élément (ex. « Lien Google Maps · Henné Time »)
       var lab = typeof f.label === "function" ? f.label(item) : f.label;
       return '<label class="ef"><span>' + esc(lab) + "</span>" + html + (f.help ? "<small>" + esc(f.help) + "</small>" : "") + "</label>";
@@ -1583,7 +1694,44 @@
         '<button type="button" class="b pr sm" data-pick="' + id + '">' + (url ? "Remplacer" : "Ajouter") + "</button>" +
         (url && f.removable ? '<button type="button" class="b dn sm" data-unpick="' + id + '">Retirer</button>' : "") + "</div>";
     }
-    var SHORT = { date: 1, time: 1, datetime: 1, number: 1, color: 1, select: 1, tel: 1 };
+    function timeSelects(id, v) {
+      var m = String(v || "").match(/^(\d{1,2})\s*[:hH.]\s*(\d{1,2})?/);
+      var hh = m ? pad(Math.min(23, Number(m[1]))) : "", mm = m ? pad(Math.min(59, Number(m[2] || 0))) : "";
+      var hs = hh ? "" : '<option value="" selected>--</option>';
+      for (var i = 0; i < 24; i++) hs += '<option value="' + pad(i) + '"' + (pad(i) === hh ? " selected" : "") + ">" + pad(i) + "</option>";
+      var mins = [];
+      for (var j = 0; j < 60; j += 5) mins.push(pad(j));
+      if (mm && mins.indexOf(mm) < 0) { mins.push(mm); mins.sort(); }
+      var ms = mins.map(function (x) { return '<option value="' + x + '"' + (x === (mm || "00") ? " selected" : "") + ">" + x + "</option>"; }).join("");
+      return '<div class="tsel"><select data-f="' + id + '" data-tp="h" aria-label="Heure">' + hs + '</select><b>h</b><select data-f="' + id + '" data-tp="m" aria-label="Minutes">' + ms + "</select></div>";
+    }
+    /** Nom donné à la couleur dans l'élément (ex. « Ivoire »), s'il y en a un */
+    function itemColorLabel(item, own) {
+      if (!item) return "";
+      for (var i = 0; i < COLOR_LABEL_KEYS.length; i++) {
+        var k = COLOR_LABEL_KEYS[i];
+        if (k !== own && typeof item[k] === "string" && item[k].trim() && !/^nouvelle couleur$/i.test(item[k].trim())) return item[k].trim();
+      }
+      return "";
+    }
+    function colorField(id, v, label) {
+      var hex = hexOf(v) || "#FFFFFF", name = label || colorName(hex);
+      return '<div class="cf"><span class="cbig" title="Choisir une autre teinte"><span class="cdot" style="background:' + hex + '"></span><input type="color" data-f="' + id + '" value="' + esc(hex.toLowerCase()) + '" aria-label="Teinte sur mesure"></span>' +
+        '<span class="cinfo"><b class="cname">' + esc(name) + '</b><small>Touchez une teinte ci-dessous, ou le rond pour une teinte sur mesure</small></span></div>' +
+        '<div class="cpre">' + COLOR_PRESETS.map(function (n) { var hx = presetHex(n); return '<button type="button" data-cp="' + id + '" data-v="' + hx + '" title="' + esc(n) + '" aria-label="' + esc(n) + '" style="background:' + hx + '"' + (hx === hex ? ' class="on"' : "") + "></button>"; }).join("") + "</div>";
+    }
+    /** Met à jour l'affichage d'un champ couleur (nom, pastille, teinte proposée choisie) */
+    function paintColor(inputEl, v, label) {
+      var box = inputEl.closest && inputEl.closest(".ef");
+      if (!box) return;
+      var hex = hexOf(v);
+      var dot = box.querySelector(".cdot"), nm = box.querySelector(".cname");
+      if (dot) dot.style.background = hex;
+      if (nm) nm.textContent = label || colorName(hex);
+      Array.prototype.forEach.call(box.querySelectorAll("[data-cp]"), function (b) { b.classList.toggle("on", b.getAttribute("data-v") === hex); });
+    }
+    var COLOR_LABEL_KEYS = ["n", "name", "nom", "label"];
+    var SHORT = { date: 1, time: 1, datetime: 1, number: 1, select: 1, tel: 1 };
     // Hauteur des zones de texte ajustée à leur contenu
     function grow(el) { el.style.height = "auto"; el.style.height = el.scrollHeight + 2 + "px"; }
     function growAll() { Array.prototype.forEach.call(root.querySelectorAll("textarea.grow"), function (el) { if (el.offsetParent !== null) grow(el); }); }
@@ -1610,10 +1758,14 @@
       var h = f.label ? '<p class="ct">' + esc(f.label) + "</p>" : "";
       arr.forEach(function (it, i) {
         var k = path + ":" + i;
-        var sum = function () { var s = f.summary ? f.summary(it, i) : ""; return s || (f.itemLabel || "Élément") + " " + (i + 1); };
+        // Résumé lisible : les codes « #… » deviennent des noms de couleur, avec la pastille de la teinte
+        var colorKey = (f.fields || []).filter(function (x) { return x.type === "color"; }).map(function (x) { return x.key; })[0];
+        var sum = function () { var s = f.summary ? f.summary(it, i) : ""; return humanizeColors(s) || (f.itemLabel || "Élément") + " " + (i + 1); };
+        var swatch = function () { return colorKey ? hexOf(getP(it, colorKey)) : ""; };
         var sid = "s" + lid + "-" + i;
-        h += '<details class="it"' + (openItems[k] ? " open" : "") + ' data-k="' + esc(k) + '"><summary><span class="n">' + (i + 1) + '</span><span class="s" id="' + sid + '">' + esc(sum()) + "</span></summary><div class=\"in\">" +
-          fields(f.fields, it, k, function () { var e = root.querySelector("#" + sid); if (e) e.textContent = sum(); commitList(entryObj, arr); }) +
+        h += '<details class="it"' + (openItems[k] ? " open" : "") + ' data-k="' + esc(k) + '"><summary><span class="n">' + (i + 1) + "</span>" +
+          (colorKey ? '<span class="sw" id="' + sid + 'c" style="background:' + swatch() + '"></span>' : "") + '<span class="s" id="' + sid + '">' + esc(sum()) + "</span></summary><div class=\"in\">" +
+          fields(f.fields, it, k, function () { var e = root.querySelector("#" + sid); if (e) e.textContent = sum(); var c = root.querySelector("#" + sid + "c"); if (c) c.style.background = swatch(); commitList(entryObj, arr); }) +
           '<div class="ops">' + (i > 0 ? '<button type="button" class="b sm" data-mv="' + lid + ":" + i + ':-1">↑ Monter</button>' : "") +
           (i < arr.length - 1 ? '<button type="button" class="b sm" data-mv="' + lid + ":" + i + ':1">↓ Descendre</button>' : "") +
           (arr.length > (f.min || 0) ? '<button type="button" class="b dn sm" data-rm="' + lid + ":" + i + '">Supprimer</button>' : "") + "</div></div></details>";
@@ -1675,7 +1827,39 @@
       if (t.classList && t.classList.contains("one") && /\n/.test(t.value)) t.value = t.value.replace(/\s*\n\s*/g, " ");
       if (t.classList && t.classList.contains("grow")) grow(t);
       var v = t.type === "checkbox" ? t.checked : t.type === "number" ? (t.value === "" ? "" : Number(t.value)) : t.value;
+      var tp = t.getAttribute("data-tp");
+      if (tp) {
+        // Heure : les deux listes forment « HH:MM »
+        var wrap = t.parentNode, hs = wrap.querySelector('[data-tp="h"]'), ms = wrap.querySelector('[data-tp="m"]');
+        if (tp === "m" && !hs.value) hs.value = "12";
+        v = hs.value ? hs.value + ":" + (ms.value || "00") : "";
+        var blank = hs.querySelector('option[value=""]');
+        if (blank && hs.value) blank.remove();
+      }
+      var oldV = val(r.f, r.item);
+      if (r.f.type === "color") {
+        v = hexOf(v) ? hexOf(v).toLowerCase() : v;
+        // Nom de la couleur à côté (ex. code vestimentaire) : rempli automatiquement tant qu'il n'a pas été personnalisé
+        if (r.item) COLOR_LABEL_KEYS.forEach(function (k) {
+          if (k === r.f.key || !(k in r.item) || typeof r.item[k] !== "string" || !isAutoColorLabel(r.item[k], oldV)) return;
+          r.item[k] = colorName(v);
+          reg.forEach(function (o, oi) {
+            if (o.item !== r.item || !o.f || o.f.key !== k) return;
+            var tf = root.querySelector('[data-f="' + oi + '"]');
+            if (tf && tf !== t) { tf.value = r.item[k]; if (tf.classList.contains("grow")) grow(tf); }
+          });
+        });
+        paintColor(t, v, itemColorLabel(r.item, r.f.key));
+      }
       put(r.f, r.item, v);
+      // Nom de la couleur modifié à la main : le libellé de la pastille suit
+      if (r.item && COLOR_LABEL_KEYS.indexOf(r.f.key) >= 0) {
+        reg.forEach(function (o, oi) {
+          if (o.item !== r.item || !o.f || o.f.type !== "color") return;
+          var ci = root.querySelector('input[type=color][data-f="' + oi + '"]');
+          if (ci) paintColor(ci, getP(r.item, o.f.key), itemColorLabel(r.item, o.f.key));
+        });
+      }
       if (r.f.onSet) r.f.onSet(r.item, v);
       if (r.sum) r.sum();
       changed(r.f.kind || (r.item ? "list" : "text"));
@@ -1691,6 +1875,12 @@
       var b = e.target.closest && e.target.closest("button");
       if (!b || !root.contains(b)) return;
       var a;
+      if ((a = b.getAttribute("data-cp")) != null) {
+        // Teinte proposée : appliquée comme si elle avait été choisie dans le nuancier
+        var ci = root.querySelector('input[type=color][data-f="' + a + '"]');
+        if (ci) { ci.value = String(b.getAttribute("data-v")).toLowerCase(); onField({ target: ci }); }
+        return;
+      }
       if ((a = b.getAttribute("data-step")) != null) return go(Number(a));
       if ((a = b.getAttribute("data-go")) != null) return go(cur + Number(a));
       if (b.classList.contains("reset")) {
@@ -1877,6 +2067,8 @@
     bindMedia: bindMedia,
     domList: domList,
     TIME_FMT: TIME_FMT,
+    /** Nom français d'une couleur (« #F3CFD6 » → « Rose poudré ») */
+    colorName: colorName,
     segment: segment,
     musicEditor: musicEditor,
     musicPlayer: musicPlayer,

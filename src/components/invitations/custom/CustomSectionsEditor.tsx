@@ -6,6 +6,7 @@ import StudioShell from "../StudioShell";
 import StudioSectionCard from "../StudioSectionCard";
 import { AudioField, PhotoField, inputCls } from "@/components/invitations/velours/VeloursStudio";
 import { modelAssetUrl, uploadModelFiles } from "@/lib/customModelImport";
+import { ColorChoice, colorLabel } from "@/components/studio/ColorChoice";
 import {
   HIDDEN_KEY,
   MUSIC,
@@ -31,6 +32,36 @@ interface Props {
   /** Menu « Musique » dans la liste (le studio admin a son propre onglet) */
   musicMenu?: boolean;
   onViewFullScreen?: () => void;
+}
+
+/** Libellé sans code couleur : « Couleur #f3cfd6 » → « Couleur Rose poudré » */
+const readableLabel = (label: string) => label.replace(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi, (h) => colorLabel(h) || h);
+
+const SECTION_HINTS: [RegExp, string][] = [
+  [/programme|déroulement|deroulement|planning/i, "Programme"],
+  [/rsvp|confirmez|répondre|repondre|serez-vous/i, "Réponse des invités"],
+  [/dress ?code|tenue/i, "Code vestimentaire"],
+  [/compte à rebours|jours?\s+heures?/i, "Compte à rebours"],
+  [/notre histoire|rencontre/i, "Notre histoire"],
+  [/cadeau|cagnotte/i, "Cadeaux"],
+  [/itinéraire|itineraire|adresse|lieu/i, "Lieu"],
+];
+
+/**
+ * Nom d'une rubrique dans le studio : son titre s'il en a un, sinon sa nature (programme, lieu…)
+ * ou son premier texte, jamais « Rubrique 3 » / « Section 3 ».
+ */
+function sectionLabel(list: CustomField[], sec: number, count: number) {
+  const t = (list[0]?.sectionTitle ?? "").trim();
+  if (t && !/^(section|rubrique)\s*\d+$/i.test(t)) return t;
+  const texts = list.filter((f) => f.type === "text").map((f) => f.original || "").join(" ");
+  for (const [re, name] of SECTION_HINTS) if (re.test(texts)) return name;
+  if (sec === 1) return "Ouverture";
+  if (list.some((f) => f.type === "color")) return "Couleurs";
+  if (list.every((f) => f.type === "image" || f.type === "video")) return "Photos et vidéos";
+  const first = list.find((f) => f.type === "text")?.original?.replace(/\s+/g, " ").trim();
+  if (first) return `« ${first.length > 28 ? `${first.slice(0, 27).trim()}…` : first} »`;
+  return sec === count ? "Mot de la fin" : "Textes";
 }
 
 /** Bloc musique : musique d'ambiance (banque de sons) + musiques présentes dans le modèle */
@@ -139,7 +170,7 @@ export default function CustomSectionsEditor({ model, fields, values, onChange, 
     const order = [...new Set(editable.map((f) => String(f.section ?? 1)))];
     return order.map((sec) => {
       const list = editable.filter((f) => String(f.section ?? 1) === sec);
-      return { section: sec, label: list[0]?.sectionTitle || `Rubrique ${sec}`, fields: list };
+      return { section: sec, label: sectionLabel(list, Number(sec), order.length), fields: list };
     });
   }, [editable]);
   const showMusic = musicMenu && !isStatic;
@@ -168,7 +199,7 @@ export default function CustomSectionsEditor({ model, fields, values, onChange, 
   const renderField = (f: CustomField) => {
     if (!admin && f.clientEditable === false) return null;
     return (
-      <div key={f.id} className={`space-y-1.5 ${(f.type !== "text" && f.type !== "link" && f.type !== "color") || f.multiline ? "md:col-span-2" : "col-span-1"}`}>
+      <div key={f.id} className={`space-y-1.5 ${(f.type !== "text" && f.type !== "link") || f.multiline ? "md:col-span-2" : "col-span-1"}`}>
         {admin ? (
           <div className="flex items-center justify-between gap-2 mb-1">
             <input
@@ -203,7 +234,7 @@ export default function CustomSectionsEditor({ model, fields, values, onChange, 
             </div>
           </div>
         ) : (
-          <span className="block text-xs sm:text-sm font-semibold text-gray-800 mb-1">{f.label}</span>
+          <span className="block text-xs sm:text-sm font-semibold text-gray-800 mb-1">{readableLabel(f.label)}</span>
         )}
       {f.type === "text" &&
         (f.multiline ? (
@@ -222,16 +253,7 @@ export default function CustomSectionsEditor({ model, fields, values, onChange, 
         />
       )}
       {f.type === "color" && (
-        <div className="flex items-center gap-3">
-          <input
-            type="color"
-            value={/^#[0-9a-f]{6}$/i.test(values[f.id] ?? "") ? values[f.id] : "#c6a15b"}
-            onChange={(e) => set(f.id, e.target.value)}
-            className="w-12 h-12 rounded-xl border border-gray-200 bg-white p-1 cursor-pointer"
-            aria-label={f.label}
-          />
-          <input className={`${inputCls} font-mono`} value={values[f.id] ?? ""} onChange={(e) => set(f.id, e.target.value)} />
-        </div>
+        <ColorChoice value={values[f.id] ?? ""} onChange={(v) => set(f.id, v)} label={f.label} />
       )}
       {f.type === "video" && (
         <VideoField slug={model.slug} admin={!!admin} value={values[f.id] ?? ""} preview={asset(values[f.id] ?? "")} onChange={(v) => set(f.id, v)} />

@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { useEvents } from "@/store/EventsContext";
+import { TimeSelect } from "@/components/studio/TimeSelect";
 import {
   getEventAgendaAction,
   saveEventAgendaAction,
@@ -737,13 +738,7 @@ export default function EventAgendaPage({ params }: { params: Promise<{ id: stri
                 </label>
                 <label className="block">
                   <span style={{ fontSize: 12, fontWeight: 600, color: C.brown }}>Heure</span>
-                  <input
-                    type="time"
-                    value={form.time}
-                    onChange={(e) => setForm({ ...form, time: e.target.value })}
-                    className="mt-1.5 w-full px-3 py-2.5 outline-none"
-                    style={{ borderRadius: 14, background: "#fff", border: `1px solid ${C.line}`, fontSize: 15, color: C.ink }}
-                  />
+                  <TimeSelect value={form.time} onChange={(v) => setForm({ ...form, time: v })} className="mt-1.5" allowEmpty />
                 </label>
               </div>
 

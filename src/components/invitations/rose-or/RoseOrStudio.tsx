@@ -15,6 +15,7 @@ import {
   type RoseOrContent,
   type StoryItem,
 } from "./content";
+import { TimeSelect } from "@/components/studio/TimeSelect";
 
 interface Props {
   value: RoseOrContent;
@@ -146,7 +147,7 @@ export default function RoseOrStudio({ value, onChange, onViewFullScreen, onFina
               <input type="date" className={inputCls} value={value.date} onChange={(e) => set("date", e.target.value)} />
             </Field>
             <Field label="Heure cible (compte à rebours)">
-              <input type="time" className={inputCls} value={value.time} onChange={(e) => set("time", e.target.value)} />
+              <TimeSelect value={value.time} onChange={(v) => set("time", v)} />
             </Field>
           </div>
           <Field label="Intitulé au-dessus des prénoms (Phrase d'accroche)" hint="Ex : « Nous allons nous marier »">
@@ -310,7 +311,7 @@ export default function RoseOrStudio({ value, onChange, onViewFullScreen, onFina
                 />
                 <div className="grid grid-cols-1 sm:grid-cols-[8rem_1fr] gap-3">
                   <Field label="Horaire">
-                    <input type="time" className={inputCls} value={p.time} onChange={(e) => setStep(i, { time: e.target.value })} />
+                    <TimeSelect value={p.time} onChange={(v) => setStep(i, { time: v })} />
                   </Field>
                   <Field label="Intitulé du moment">
                     <input className={inputCls} value={p.title} placeholder="Cérémonie civile" onChange={(e) => setStep(i, { title: e.target.value })} />

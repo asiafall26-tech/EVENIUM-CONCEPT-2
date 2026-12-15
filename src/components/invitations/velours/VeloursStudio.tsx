@@ -11,6 +11,7 @@ import { uploadMedia } from "@/utils/uploadMedia";
 import { AudioPickerModal } from "@/components/media/AudioPickerModal";
 import { AudioTrimmer } from "@/components/media/AudioTrimmer";
 import { bindSegment, cleanRange, syncSegment, withAudioFragment } from "@/utils/audioSegment";
+import { TimeSelect } from "@/components/studio/TimeSelect";
 
 interface Props {
   value: VeloursContent;
@@ -498,7 +499,7 @@ export default function VeloursStudio({ value, onChange, onViewFullScreen, onFin
               <input type="date" className={inputCls} value={value.date} onChange={(e) => set("date", e.target.value)} />
             </Field>
             <Field label="Heure d'accueil">
-              <input type="time" className={inputCls} value={value.time} onChange={(e) => set("time", e.target.value)} />
+              <TimeSelect value={value.time} onChange={(v) => set("time", v)} />
             </Field>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-5">
@@ -546,12 +547,7 @@ export default function VeloursStudio({ value, onChange, onViewFullScreen, onFin
             <span className="block text-xs font-semibold text-gray-700">Étapes de la journée</span>
             {value.programme.map((p, i) => (
               <div key={i} className="flex gap-2 items-center bg-gray-50/80 p-3 rounded-xl border border-gray-200 shadow-2xs">
-                <input
-                  type="time"
-                  className={`${inputCls} !w-28 shrink-0 !bg-white`}
-                  value={p.time}
-                  onChange={(e) => updateProgramme(i, { time: e.target.value })}
-                />
+                <TimeSelect value={p.time} onChange={(v) => updateProgramme(i, { time: v })} className="w-[150px] shrink-0" />
                 <input
                   className={`${inputCls} !bg-white`}
                   value={p.label}

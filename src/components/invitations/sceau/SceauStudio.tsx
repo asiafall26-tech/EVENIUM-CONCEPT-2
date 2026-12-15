@@ -8,7 +8,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Check, Gift, HeartHandshake, MapPin, Palette, Play, Plus, Trash2, Clock, Camera, Music, X, Sparkles, ExternalLink } from "lucide-react";
 import { AudioField, Field, Group, inputCls } from "../velours/VeloursStudio";
 import { EMPTY_PROGRAMME_PAGE, mapsLink, safeUrl, venueQuery, type ProgrammePage, type SceauContent } from "./content";
-import { DRESS_PALETTE, nearestColorName } from "./palette";
+import { ALL_DRESS_COLORS, DRESS_PALETTE, nearestColorName } from "./palette";
+import { TimeSelect } from "@/components/studio/TimeSelect";
 
 interface Props {
   value: SceauContent;
@@ -107,7 +108,7 @@ function ProgrammePageEditor({
       <div className="space-y-2">
         {page.items.map((it, i) => (
           <div key={i} className="flex gap-2 items-center">
-            <input type="time" className={`${inputCls} !w-28 shrink-0`} value={it.time} onChange={(e) => setItem(i, { time: e.target.value })} />
+            <TimeSelect value={it.time} onChange={(v) => setItem(i, { time: v })} className="w-[150px] shrink-0" />
             <input className={inputCls} value={it.label} placeholder="Ex : Arrivée des mariés" onChange={(e) => setItem(i, { label: e.target.value })} />
             <button
               type="button"
@@ -157,7 +158,20 @@ export function DressCodeEditor({ value, onChange }: { value: SceauContent["dres
                   type="color"
                   className="absolute inset-0 opacity-0 cursor-pointer"
                   value={c.hex}
-                  onChange={(e) => onChange(value.map((x, idx) => (idx === i ? { ...x, hex: e.target.value } : x)))}
+                  onChange={(e) =>
+                    onChange(
+                      value.map((x, idx) =>
+                        idx === i
+                          ? {
+                              ...x,
+                              hex: e.target.value,
+                              // Nom laissé automatique : il suit la nouvelle teinte (un nom personnalisé est gardé)
+                              name: !x.name.trim() || x.name === nearestColorName(x.hex) || ALL_DRESS_COLORS.some((p) => p.name === x.name) ? nearestColorName(e.target.value) : x.name,
+                            }
+                          : x,
+                      ),
+                    )
+                  }
                 />
               </label>
               <input
@@ -359,7 +373,7 @@ export default function SceauStudio({ value, onChange, onViewFullScreen, onFinal
               <input type="date" className={inputCls} value={value.date} onChange={(e) => set("date", e.target.value)} />
             </Field>
             <Field label="Heure d'accueil">
-              <input type="time" className={inputCls} value={value.time} onChange={(e) => set("time", e.target.value)} />
+              <TimeSelect value={value.time} onChange={(v) => set("time", v)} />
             </Field>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-5">
