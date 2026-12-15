@@ -107,9 +107,6 @@ export function PublicFooter() {
           <Link href="/invitations?cat=couple" className="hover:text-[#f0d999] transition-colors">
             Couple
           </Link>
-          <Link href="/admin" className="text-[#e9dcc6]/70 hover:text-[#f0d999] transition-colors">
-            Admin
-          </Link>
         </nav>
         <p className="text-xs text-[#e9dcc6]/60">© 2026 Evenium. Tous droits réservés.</p>
       </div>

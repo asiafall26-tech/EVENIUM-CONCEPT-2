@@ -53,11 +53,15 @@ export async function login(formData: FormData) {
     .from('profiles')
     .select('role')
     .eq('id', authData.user.id)
-    .single()
+    .maybeSingle()
+
+  const { isSuperAdminEmail } = await import('@/lib/adminAuth')
 
   // user_metadata est modifiable par l'utilisateur : jamais source du rôle admin
   const metaRole = authData.user.user_metadata?.role === 'admin' ? null : authData.user.user_metadata?.role
-  const role = profile?.role || metaRole || 'client'
+  const role = isSuperAdminEmail(authData.user.email)
+    ? 'admin'
+    : (profile?.role || metaRole || 'client')
 
   // Determine destination
   let destination = '/dashboard'
@@ -69,7 +73,7 @@ export async function login(formData: FormData) {
 
   // Honor redirectTo if it is a valid path appropriate for the user's role
   if (redirectTo && redirectTo.startsWith('/') && !redirectTo.startsWith('//')) {
-    if (role === 'admin') {
+    if (role === 'admin' && redirectTo !== '/dashboard') {
       destination = redirectTo
     } else if (role === 'prestataire' && redirectTo.startsWith('/prestataire')) {
       destination = redirectTo

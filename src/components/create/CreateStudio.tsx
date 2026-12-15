@@ -201,16 +201,25 @@ const buildEventCategories = (models: ModelItem[]): { id: string; label: string;
   return list.filter((item) => item.id === "Tous" || item.count > 0);
 };
 
+interface VerifiedClientUser {
+  id: string;
+  email: string;
+  fullName: string;
+  phone: string;
+}
+
 interface CreateStudioProps {
   mode?: CreateStudioMode;
   initialPublishedModels?: Record<string, ModelDefaultRow>;
   initialCustomModels?: CustomModelRow[];
+  initialVerifiedUser?: VerifiedClientUser | null;
 }
 
 function CreateExpressStudioContent({
   mode,
   initialPublishedModels = {},
   initialCustomModels = [],
+  initialVerifiedUser = null,
 }: CreateStudioProps & { mode: CreateStudioMode }) {
   const inDashboard = mode === 'dashboard';
   const router = useRouter();
@@ -756,11 +765,20 @@ function CreateExpressStudioContent({
     cardCvc: '',
   });
 
-  // Authentification de l'organisateur
-  const [currentUser, setCurrentUser] = useState<any>(null);
-  const [email, setEmail] = useState('');
+  // Authentification de l'organisateur (pré-hydratée côté serveur si déjà dans Supabase → zéro flash)
+  const [currentUser, setCurrentUser] = useState<any>(() =>
+    initialVerifiedUser
+      ? {
+          id: initialVerifiedUser.id,
+          email: initialVerifiedUser.email,
+          user_metadata: { full_name: initialVerifiedUser.fullName },
+        }
+      : null,
+  );
+  const [checkingSession, setCheckingSession] = useState<boolean>(!initialVerifiedUser);
+  const [email, setEmail] = useState(initialVerifiedUser?.email || '');
   const [password, setPassword] = useState('');
-  const [fullName, setFullName] = useState('');
+  const [fullName, setFullName] = useState(initialVerifiedUser?.fullName || '');
   const [customEventName, setCustomEventName] = useState<string>('');
 
   // États de soumission & succès standard
@@ -814,7 +832,10 @@ function CreateExpressStudioContent({
         }
         setCurrentUser(null);
       }
-    } catch { }
+    } catch {
+    } finally {
+      setCheckingSession(false);
+    }
   }, [supabase, phoneNumber]);
 
   useEffect(() => {
@@ -2103,7 +2124,12 @@ function CreateExpressStudioContent({
                   </div>
 
                   {/* Compte : déjà inscrit dans Supabase → direct vers validation sans redemander mail ni mot de passe */}
-                  {currentUser ? (
+                  {checkingSession && !currentUser ? (
+                    <div className="px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 flex items-center gap-2 text-xs text-gray-500">
+                      <div className="w-3.5 h-3.5 border-2 border-[#b8924a] border-t-transparent rounded-full animate-spin shrink-0" />
+                      <span>Vérification de votre compte…</span>
+                    </div>
+                  ) : currentUser ? (
                     <div className="px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2">
                       <p className="text-xs font-semibold text-emerald-900 flex items-center gap-1.5 min-w-0">
                         <CheckCircle2 size={14} className="text-emerald-600 shrink-0" />
@@ -2213,6 +2239,7 @@ export default function CreateStudio({
   mode = 'public',
   initialPublishedModels = {},
   initialCustomModels = [],
+  initialVerifiedUser = null,
 }: CreateStudioProps) {
   return (
     <Suspense
@@ -2226,6 +2253,7 @@ export default function CreateStudio({
         mode={mode}
         initialPublishedModels={initialPublishedModels}
         initialCustomModels={initialCustomModels}
+        initialVerifiedUser={initialVerifiedUser}
       />
     </Suspense>
   );

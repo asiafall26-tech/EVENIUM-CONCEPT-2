@@ -40,18 +40,19 @@ export function PublicHeader() {
     const supabase = createClient();
     const loadUser = async () => {
       const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      if (!session?.user) {
+        data: { user: authUser },
+      } = await supabase.auth.getUser();
+      if (!authUser) {
         setUser(null);
         return;
       }
-      const u = session.user;
-      const role =
-        u.user_metadata?.role ||
-        (isSuperAdminEmail(u.email) ? "admin" : "client");
-      const name = u.user_metadata?.full_name || u.email?.split("@")[0] || "";
-      setUser({ id: u.id, role, name });
+      const role = isSuperAdminEmail(authUser.email)
+        ? "admin"
+        : authUser.user_metadata?.role === "prestataire"
+          ? "prestataire"
+          : "client";
+      const name = authUser.user_metadata?.full_name || authUser.email?.split("@")[0] || "";
+      setUser({ id: authUser.id, role, name });
     };
 
     loadUser();
@@ -60,12 +61,7 @@ export function PublicHeader() {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       if (session?.user) {
-        const u = session.user;
-        const role =
-          u.user_metadata?.role ||
-          (isSuperAdminEmail(u.email) ? "admin" : "client");
-        const name = u.user_metadata?.full_name || u.email?.split("@")[0] || "";
-        setUser({ id: u.id, role, name });
+        loadUser();
       } else {
         setUser(null);
       }
@@ -90,9 +86,7 @@ export function PublicHeader() {
   const dashboardLabel =
     user?.role === "prestataire"
       ? "Espace Prestataire"
-      : user?.role === "admin"
-        ? "Admin"
-        : "Mon Espace";
+      : "Mon Espace";
 
   return (
     <header
@@ -228,7 +222,7 @@ export function PublicHeader() {
               }}
             >
               <User size={14} />
-              <span>Connexion</span>
+              <span>Se connecter</span>
             </Link>
           )}
 
@@ -324,8 +318,8 @@ export function PublicHeader() {
                     <p style={{ fontSize: "0.85rem", fontWeight: 700, color: "#1d120a", lineHeight: 1.2 }}>
                       {user.name || "Compte connecté"}
                     </p>
-                    <p style={{ fontSize: "0.72rem", color: "#7c6f60", textTransform: "capitalize" }}>
-                      {user.role}
+                    <p style={{ fontSize: "0.72rem", color: "#7c6f60" }}>
+                      Compte connecté
                     </p>
                   </div>
                 </div>
@@ -372,7 +366,7 @@ export function PublicHeader() {
                 }}
               >
                 <User size={14} />
-                <span>Connexion</span>
+                <span>Se connecter</span>
               </Link>
               <Link
                 href="/create"

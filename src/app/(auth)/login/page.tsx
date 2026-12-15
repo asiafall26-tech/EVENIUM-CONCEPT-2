@@ -55,9 +55,8 @@ function LoginForm() {
     if (emailFromParams) setForgotEmail(emailFromParams);
   }, [emailFromParams]);
 
-  // Espace prestataires en pause : connexion réservée aux organisateurs et à l'administrateur.
-  // Sans redirection explicite, le serveur oriente selon le rôle (organisateur → /dashboard, admin → /admin).
-  const effectiveRedirect = explicitRedirect || "/dashboard";
+  // Sans redirection explicite, le serveur oriente automatiquement selon le rôle (client → /dashboard, admin → /admin).
+  const effectiveRedirect = explicitRedirect || "";
 
   const handleForgotSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

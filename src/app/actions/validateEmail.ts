@@ -272,9 +272,19 @@ export async function verifyActiveSessionAccountAction(
 
     const { data: profile } = await admin
       .from("profiles")
-      .select("full_name, phone, is_active")
+      .select("id, full_name, phone, role, is_active")
       .eq("id", user.id)
       .maybeSingle();
+
+    const { isSuperAdminEmail } = await import("@/lib/adminAuth");
+    const isAdmin = isSuperAdminEmail(authCheck.user.email) || profile?.role === "admin";
+
+    // Si le profil a été supprimé de la base clients (et que le compte ne vient pas d'être créé à l'instant)
+    const createdAtMs = authCheck.user.created_at ? new Date(authCheck.user.created_at).getTime() : 0;
+    const isOlderThanTwoMinutes = createdAtMs > 0 && Date.now() - createdAtMs > 120_000;
+    if (!profile && !isAdmin && isOlderThanTwoMinutes) {
+      return { active: false, removed: true, user: null };
+    }
 
     const bannedUntil = (authCheck.user as { banned_until?: string | null }).banned_until;
     if (profile?.is_active === false || (bannedUntil && new Date(bannedUntil).getTime() > Date.now())) {
