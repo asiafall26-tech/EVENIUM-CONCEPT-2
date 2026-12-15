@@ -62,6 +62,8 @@ h1 span{background:var(--dore);-webkit-background-clip:text;background-clip:text
  .duo{display:grid;grid-template-columns:1fr 1fr;align-items:center;max-width:1120px;margin:auto;gap:24px}.duo .photo{width:100%;max-width:min(100%,54vh)}
  .duo:nth-of-type(even) .photo{order:2}.accueil{padding-top:24px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+#merci{display:grid;gap:14px;justify-items:center;margin-top:12px}#merci p{font-size:1.05em;line-height:1.4;max-width:24em}
 </style><script>document.documentElement.classList.add('ferme')</script></head><body>
 <main id="page">
 <section class="duo" data-ev-title="L'annonce"><div class="accueil"><h1><span data-e="n1">Awa</span><span class="et">&amp;</span><span data-e="n2">Mustapha</span></h1>
@@ -79,7 +81,9 @@ h1 span{background:var(--dore);-webkit-background-clip:text;background-clip:text
 <div id="rsvp" class="lent" data-ev-title="La réponse des invités"><h2 data-e="t3">Votre réponse</h2><form novalidate><input id="nom" name="nom" type="text" autocomplete="name" maxlength="80" placeholder="Votre prénom et nom" aria-label="Votre prénom et nom" aria-describedby="note">
   <fieldset><legend>Serez-vous présent ?</legend><label><input type="radio" name="la" id="oui" checked><span>Avec joie</span></label><label><input type="radio" name="la" id="non"><span>Hélas, non</span></label></fieldset>
   <div id="nb"><span>Nombre de personnes</span><button type="button" id="moins" aria-label="Une personne de moins">−</button><output id="n" aria-live="polite">1</output><button type="button" id="plus" aria-label="Une personne de plus">+</button></div>
-  <a class="btn plein" id="envoi" target="_blank" rel="noopener" href="https://wa.me/">Répondre sur WhatsApp</a><p id="note" role="status">Votre message s’ouvre déjà rédigé.</p></form></div>
+  <button class="btn plein" id="envoi" type="submit">Envoyer ma réponse</button>
+  <p id="note" role="status"></p></form>
+  <div id="merci" hidden><p id="merciTxt"></p><button type="button" class="btn" id="refaire">Modifier ma réponse</button></div></div>
 </main>
 <div id="porte"><canvas id="halo" width="37" height="64" aria-hidden="true"></canvas><video muted playsinline preload="auto" poster="/invitations/mariage-awa-mustapha/porte.jpg" aria-label="Deux portes dorées s'ouvrent sur les mariés face à l'océan"></video><button id="passer" type="button" aria-label="Passer l'ouverture"></button><button id="ouvrir" type="button">Vous êtes conviés</button><div id="lumiere"></div></div>
 <script src="/ev-studio.js"></script>
@@ -87,13 +91,10 @@ h1 span{background:var(--dore);-webkit-background-clip:text;background-clip:text
 /* Éditeur guidé Evenium : noms, date, cérémonies (heure, lieu, itinéraire), photos, réponses */
 EVS.setupStatic({slug:"mariage-awa-mustapha-epure",mapsField:false,
  names:[{text:"Awa",label:"La mariée",always:true},{text:"Mustapha",label:"Le marié",always:true}],
- defaults:{settings:{date:"2026-12-19",time:"15:00",wa:""}},
+ defaults:{settings:{date:"2026-12-19",time:"15:00"}},
  editCss:"#porte{display:none!important}",
  title:function(){return EVS.name("La mariée","Awa")+" & "+EVS.name("Le marié","Mustapha")},
  location:function(){var c=EVS.items("ceremonies")[0];return c?[c.lieu,c.adresse].filter(Boolean).join(", ").replace(/\s*\n\s*/g," "):""},
- essentials:[{type:"tel",kind:"settings",label:"Numéro WhatsApp qui reçoit les réponses (facultatif)",placeholder:"Ex. 221 77 123 45 67",
-  help:"Les réponses s'enregistrent déjà dans votre espace Evenium. Avec un numéro, l'invité vous les envoie aussi sur WhatsApp en un toucher.",
-  get:function(){return EVS.state.settings.wa||""},set:function(v){EVS.state.settings.wa=v}}],
  mapsCard:{list:"ceremonies",name:"titre",key:"maps",place:"lieu"},
  programmeScroll:"#cer0",
  dataLists:[{name:"ceremonies",title:"Les deux cérémonies",itemLabel:"cérémonie",min:2,max:2,
@@ -150,19 +151,23 @@ $('#ouvrir').onclick=async e=>{const b=e.currentTarget;b.disabled=true;if(doux)r
 $('#passer').onclick=entrer;
 // Studio : l'invitation s'ouvre directement, sans la porte
 if(EVS.EDIT){fini=true;porte.remove();R.classList.remove('ferme');$('#page').inert=false}
-// Réponse par WhatsApp : numéro choisi dans l'éditeur (« L'essentiel ») ; l'indicatif 221 est ajouté à un numéro sénégalais à 9 chiffres
-const waNum=()=>{let n=String(EVS.state.settings.wa||'').replace(/\D/g,'').replace(/^00/,'');if(/^7\d{8}$/.test(n))n='221'+n;return n};
-let nb=1;const nom=$('#nom'),note=$('#note'),oui=$('#oui');
-function redige(){const v=oui.checked,q=nom.value.trim(),c=couple(),j=EVS.fmt('{weekday} {day} {month} {year}');$('#n').textContent=nb;$('#moins').disabled=!v||nb<2;$('#plus').disabled=!v||nb>9;$('#nb').style.opacity=v?1:.4;
- const m=`Bonjour, ici ${q}.\n`+(v?`C’est avec joie que je confirme ma présence au mariage de ${c}${j?', '+j:''}.\nNombre de personnes : ${nb}`:`Je ne pourrai malheureusement pas assister au mariage de ${c}${j?', '+j:''}. Tous mes vœux de bonheur aux mariés.`);
- $('#envoi').href=`https://wa.me/${waNum()}?text=${encodeURIComponent(m)}`}
-const dit=(t,a)=>{note.textContent=t;note.classList.toggle('alerte',!!a)};
-$('#moins').onclick=()=>{nb--;redige()};$('#plus').onclick=()=>{nb++;redige()};
-$$('fieldset input').forEach(i=>i.onchange=redige);nom.oninput=()=>{redige();if(note.classList.contains('alerte'))dit('Votre message s’ouvre déjà rédigé.')};
-$('form').onsubmit=e=>{e.preventDefault();nom.blur()};
-$('#envoi').onclick=e=>{redige();if(!nom.value.trim()){e.preventDefault();dit('Indiquez d’abord votre nom.',1);nom.focus();return}
- // La réponse est aussi enregistrée dans l'espace de l'organisateur (jamais depuis le studio)
- if(!EVS.STUDIO)EVS.rsvp({name:nom.value.trim(),attending:oui.checked,guests:oui.checked?nb:0});
- dit('Réponse enregistrée. Il ne reste qu’à envoyer le message dans WhatsApp.')};
+// Réponse de l’invité : enregistrée par le site dans l’espace de l’organisateur (suivi des réponses)
+let nb=1;const nom=$("#nom"),note=$("#note"),oui=$("#oui"),envoi=$("#envoi");
+function redige(){const v=oui.checked;$("#n").textContent=nb;$("#moins").disabled=!v||nb<2;$("#plus").disabled=!v||nb>9;$("#nb").style.opacity=v?1:.4}
+const dit=(t,a)=>{note.textContent=t;note.classList.toggle("alerte",!!a)};
+const replace=()=>{if(typeof pose==="function")pose()};
+$("#moins").onclick=()=>{nb--;redige()};$("#plus").onclick=()=>{nb++;redige()};
+$$("fieldset input").forEach(i=>i.onchange=redige);nom.oninput=()=>{if(note.classList.contains("alerte"))dit("")};
+$("form").onsubmit=async e=>{e.preventDefault();const q=nom.value.trim().replace(/s+/g," ");
+ if(!q){dit("Indiquez d’abord votre prénom et votre nom.",1);nom.focus();return}
+ nom.blur();envoi.disabled=true;envoi.textContent="Envoi en cours…";dit("");
+ // Studio : simple aperçu, rien n’est envoyé
+ const ok=EVS.STUDIO?true:await EVS.rsvp({name:q,attending:oui.checked,guests:oui.checked?nb:0});
+ envoi.disabled=false;envoi.textContent="Envoyer ma réponse";
+ if(!ok){dit(ok===null?"Pas de confirmation reçue : vérifiez votre connexion puis réessayez.":"Votre réponse n’a pas pu être enregistrée. Réessayez dans un instant.",1);return}
+ const p=q.split(" ")[0],c=couple();
+ $("#merciTxt").textContent=oui.checked?`Merci ${p} ! Votre présence est bien notée${nb>1?` (${nb} personnes)`:""}. ${c} ont hâte de vous voir.`:`Merci ${p}, votre réponse est bien enregistrée. ${c} penseront bien à vous.`;
+ $("form").hidden=true;$("#merci").hidden=false;replace()};
+$("#refaire").onclick=()=>{$("#merci").hidden=true;$("form").hidden=false;replace()};
 dessine();redige();
 }</script></body></html>

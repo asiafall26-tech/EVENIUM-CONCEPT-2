@@ -303,10 +303,27 @@
   }
 
   /* ---------- réponses des invités ---------- */
+  /**
+   * Envoie la réponse au site, qui l'enregistre dans l'espace de l'organisateur.
+   * Renvoie une promesse : true = enregistrée, false = refusée ou page hors du site, null = pas de confirmation à temps.
+   */
   function rsvp(r) {
+    var id = "evs-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7);
+    var done = new Promise(function (resolve) {
+      if (!EMBED) return resolve(false);
+      var t = setTimeout(function () { window.removeEventListener("message", on); resolve(null); }, 15000);
+      function on(e) {
+        var m = e.data;
+        if (!m || m.type !== "ev:rsvp-result" || m.id !== id) return;
+        clearTimeout(t);
+        window.removeEventListener("message", on);
+        resolve(!!m.ok);
+      }
+      window.addEventListener("message", on);
+    });
     toParent({
       type: "ev:rsvp",
-      id: "evs-" + Date.now(),
+      id: id,
       rsvp: {
         name: String(r.name || "").slice(0, 200),
         attending: !!r.attending,
@@ -315,6 +332,7 @@
         phone: String(r.phone || "").slice(0, 40),
       },
     });
+    return done;
   }
 
   /* ---------- édition directe sur la page (modèles sans éditeur) ---------- */
