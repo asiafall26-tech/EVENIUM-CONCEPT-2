@@ -872,7 +872,8 @@
       title: "Itinéraires (Google Maps)",
       lead: "Un lien par cérémonie : chaque bouton « Itinéraire » de l'invitation mène au bon lieu.",
       fields: function () {
-        var list = items() || [];
+        // Éléments sans lieu (ex. simples messages d'une conversation) : pas de lien à proposer
+        var list = (items() || []).filter(function (it) { return !placeOf || placeOf(it) || nameOf(it); });
         return list.map(function (it, i) {
           var place = placeOf ? placeOf(it) : "";
           return mapsLinkField(function () { return it[key] || ""; }, function (v) { it[key] = v; },
@@ -1767,6 +1768,8 @@
       var h = "", row = [];
       list.forEach(function (f, fi) {
         var out;
+        // Champ utile seulement pour certains éléments (ex. un lieu n'a pas de photo) : show(item) décide
+        if (f.show && !f.show(item || {})) return;
         if (f.type === "list") out = listHtml(f, item, path + "." + fi);
         else if (f.type === "media") out = media(f, item);
         else if (f.type === "music") out = '<div class="evs-mus" data-mus="' + (reg.push({ f: f }) - 1) + '"></div>';

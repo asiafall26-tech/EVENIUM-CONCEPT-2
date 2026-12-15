@@ -132,7 +132,7 @@ BUILTIN_CUSTOM_MODELS.push(
 );
 
 /** Lot du 15/12/26 : mariage d'Awa & Mustapha, deux versions (l'épurée reprend la vidéo et les photos de la porte dorée) */
-const LOT_151226: { slug: string; name: string; cover: string; events: string[] }[] = [
+const LOT_151226: { slug: string; name: string; cover: string; events: string[]; kind?: InvitationKind }[] = [
   { slug: "mariage-awa-mustapha", name: "Mariage · Awa & Mustapha · La porte dorée", cover: "/invitations/mariage-awa-mustapha/scene1.jpg", events: ["Mariage"] },
   { slug: "mariage-awa-mustapha-epure", name: "Mariage · Awa & Mustapha · Blanc & or", cover: "/invitations/mariage-awa-mustapha/scene3.jpg", events: ["Mariage"] },
   // Lot 2 du 15/12/26
@@ -142,6 +142,8 @@ const LOT_151226: { slug: string; name: string; cover: string; events: string[] 
   { slug: "mariage-pass-blanc-beige", name: "Mariage · Grâce & Emmanuel · Le Pass blanc et beige", cover: "/invitations/mariage-pass-blanc-beige/affiche.jpg", events: ["Mariage"] },
   { slug: "mariage-mariama-ousmane-alliances", name: "Mariage · Mariama & Ousmane · Les alliances rose doré", cover: "/invitations/mariage-mariama-ousmane-alliances/maries.jpg", events: ["Mariage"] },
   { slug: "mariage-ines-david-rose-rouge", name: "Mariage · Inès & David · La rose rouge", cover: "/invitations/mariage-ines-david-rose-rouge/mer.jpg", events: ["Mariage"] },
+  { slug: "bapteme-eau-lumiere", name: "Baptême · Gabriel · L'eau et la lumière", cover: "/invitations/bapteme-eau-lumiere/bapteme.jpg", events: ["Baptême"] },
+  { slug: "rdv-message-pour-toi", name: "Rendez-vous · Un message pour toi", cover: "/invitations/rdv-message-pour-toi/diner.jpg", events: ["Couple"], kind: "couple" },
 ];
 BUILTIN_CUSTOM_MODELS.push(
   ...LOT_151226.map((m) => ({
@@ -152,7 +154,7 @@ BUILTIN_CUSTOM_MODELS.push(
     content: {},
     draft_content: null,
     cover_url: m.cover,
-    invitation_type: "animée" as InvitationKind,
+    invitation_type: (m.kind ?? "animée") as InvitationKind,
     event_types: m.events,
     status: "published" as CustomStatus,
     updated_at: "2026-12-15T12:00:00.000Z",
