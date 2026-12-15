@@ -2017,6 +2017,9 @@
     var nameEl = function (el) { return cfg.noName ? null : cfg.nameSel ? el.querySelector(cfg.nameSel) : el; };
     // Couleur affichée par une pastille : style posé (--c, background), sinon le style calculé (dégradé doré…)
     var colorOf = function (sw) {
+      // Pastille en photo (tissu, satin…) : teinte indiquée par data-c, aspect d'origine gardé tant qu'on ne la change pas
+      var dc = hexOf(sw.getAttribute("data-c") || "");
+      if (dc) return { c: dc.toLowerCase(), g: 1 };
       var st = sw.getAttribute("style") || "";
       var m = st.match(/--c\s*:\s*([^;]+)/i) || st.match(/background(?:-color|-image)?\s*:\s*([^;]+)/i);
       var own = m ? m[1].trim() : "";

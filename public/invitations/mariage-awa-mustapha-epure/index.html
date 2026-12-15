@@ -158,7 +158,7 @@ const dit=(t,a)=>{note.textContent=t;note.classList.toggle("alerte",!!a)};
 const replace=()=>{if(typeof pose==="function")pose()};
 $("#moins").onclick=()=>{nb--;redige()};$("#plus").onclick=()=>{nb++;redige()};
 $$("fieldset input").forEach(i=>i.onchange=redige);nom.oninput=()=>{if(note.classList.contains("alerte"))dit("")};
-$("form").onsubmit=async e=>{e.preventDefault();const q=nom.value.trim().replace(/s+/g," ");
+$("form").onsubmit=async e=>{e.preventDefault();const q=nom.value.trim().replace(/\s+/g," ");
  if(!q){dit("Indiquez d’abord votre prénom et votre nom.",1);nom.focus();return}
  nom.blur();envoi.disabled=true;envoi.textContent="Envoi en cours…";dit("");
  // Studio : simple aperçu, rien n’est envoyé

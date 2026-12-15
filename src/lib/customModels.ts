@@ -135,6 +135,12 @@ BUILTIN_CUSTOM_MODELS.push(
 const LOT_151226: { slug: string; name: string; cover: string; events: string[] }[] = [
   { slug: "mariage-awa-mustapha", name: "Mariage · Awa & Mustapha · La porte dorée", cover: "/invitations/mariage-awa-mustapha/scene1.jpg", events: ["Mariage"] },
   { slug: "mariage-awa-mustapha-epure", name: "Mariage · Awa & Mustapha · Blanc & or", cover: "/invitations/mariage-awa-mustapha/scene3.jpg", events: ["Mariage"] },
+  // Lot 2 du 15/12/26
+  { slug: "mariage-awa-mustapha-programme", name: "Mariage · Awa & Mustapha · Le programme", cover: "/invitations/mariage-awa-mustapha-programme/mosquee.jpg", events: ["Mariage"] },
+  { slug: "mariage-chretien-alliances", name: "Mariage chrétien · Grâce & Emmanuel · Les alliances rose doré", cover: "/invitations/mariage-chretien-alliances/maries.jpg", events: ["Mariage"] },
+  { slug: "mariage-musulman-alliances-or", name: "Mariage musulman · Khady & Cheikh · Les alliances d'or", cover: "/invitations/mariage-musulman-alliances-or/maries.jpg", events: ["Mariage"] },
+  { slug: "mariage-pass-blanc-beige", name: "Mariage · Grâce & Emmanuel · Le Pass blanc et beige", cover: "/invitations/mariage-pass-blanc-beige/affiche.jpg", events: ["Mariage"] },
+  { slug: "mariage-mariama-ousmane-alliances", name: "Mariage · Mariama & Ousmane · Les alliances rose doré", cover: "/invitations/mariage-mariama-ousmane-alliances/maries.jpg", events: ["Mariage"] },
 ];
 BUILTIN_CUSTOM_MODELS.push(
   ...LOT_151226.map((m) => ({
