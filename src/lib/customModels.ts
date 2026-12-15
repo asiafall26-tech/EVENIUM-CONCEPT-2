@@ -141,6 +141,7 @@ const LOT_151226: { slug: string; name: string; cover: string; events: string[] 
   { slug: "mariage-musulman-alliances-or", name: "Mariage musulman · Khady & Cheikh · Les alliances d'or", cover: "/invitations/mariage-musulman-alliances-or/maries.jpg", events: ["Mariage"] },
   { slug: "mariage-pass-blanc-beige", name: "Mariage · Grâce & Emmanuel · Le Pass blanc et beige", cover: "/invitations/mariage-pass-blanc-beige/affiche.jpg", events: ["Mariage"] },
   { slug: "mariage-mariama-ousmane-alliances", name: "Mariage · Mariama & Ousmane · Les alliances rose doré", cover: "/invitations/mariage-mariama-ousmane-alliances/maries.jpg", events: ["Mariage"] },
+  { slug: "mariage-ines-david-rose-rouge", name: "Mariage · Inès & David · La rose rouge", cover: "/invitations/mariage-ines-david-rose-rouge/mer.jpg", events: ["Mariage"] },
 ];
 BUILTIN_CUSTOM_MODELS.push(
   ...LOT_151226.map((m) => ({
