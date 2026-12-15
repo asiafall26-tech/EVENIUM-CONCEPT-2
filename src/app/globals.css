@@ -1,6 +1,5 @@
 @import "tailwindcss";
-/* Le build webpack de Vercel peut resservir un CSS en cache qui ignore les classes des pages récentes
-   (ex. budget, agenda) : modifier ce fichier force sa régénération. Fonds sombres critiques en styles directs. */
+/* Cache-bust Tailwind CSS build Vercel : 2026-12-14-mobile-admin-v4 */
 
 /* ==========================================================================
    CHARTE VISUELLE — faire-part haut de gamme

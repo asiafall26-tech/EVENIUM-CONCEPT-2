@@ -26,6 +26,8 @@ import {
 } from "lucide-react";
 import { saveToLocalVault, type VirtualCard, type CardCategoryType } from "@/lib/cartesService";
 import { createPendingCardAction, getAvailablePaymentModesAction, startCheckoutAction } from "@/app/actions/paymentActions";
+import { verifyActiveSessionAccountAction } from "@/app/actions/validateEmail";
+import { createClient } from "@/utils/supabase/client";
 import { CartesStudio, type CartesStudioValue } from "./CartesStudio";
 import type { CreditCardData } from "@/components/ui/CreditCardFields";
 
@@ -91,6 +93,7 @@ export function CardStudioModal({ isOpen, onClose, cardConfig }: CardStudioModal
   const [buyerName, setBuyerName] = useState("");
   const [buyerEmail, setBuyerEmail] = useState("");
   const [buyerPhone, setBuyerPhone] = useState("");
+  const [verifiedEmail, setVerifiedEmail] = useState<string | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<"wave" | "om" | "card">("wave");
   const [cardData, setCardData] = useState<CreditCardData>({
     cardHolder: "",
@@ -139,6 +142,28 @@ export function CardStudioModal({ isOpen, onClose, cardConfig }: CardStudioModal
           if (parsed.cardHolder) setCardData((prev) => ({ ...prev, cardHolder: parsed.cardHolder }));
         }
       } catch { }
+
+      // Vérifier si le client a un compte actif dans Supabase (si oui, pas besoin de redemander son email)
+      (async () => {
+        try {
+          const sb = createClient();
+          const { data: sess } = await sb.auth.getSession();
+          const check = await verifyActiveSessionAccountAction(sess?.session?.user?.id || null);
+          if (check.active && check.user) {
+            setVerifiedEmail(check.user.email);
+            setBuyerEmail(check.user.email);
+            if (check.user.fullName) setBuyerName(check.user.fullName);
+            if (check.user.phone) setBuyerPhone((prev) => prev || check.user!.phone);
+          } else {
+            setVerifiedEmail(null);
+            if (check.removed) {
+              await sb.auth.signOut().catch(() => {});
+              try { localStorage.removeItem("evenium_client_saved_info"); } catch { }
+              setBuyerEmail("");
+            }
+          }
+        } catch { }
+      })();
     }
   }, [cardConfig]);
 
@@ -395,44 +420,53 @@ export function CardStudioModal({ isOpen, onClose, cardConfig }: CardStudioModal
                   <span>Vos Coordonnées (Pour archiver et sécuriser votre lien)</span>
                 </p>
 
+                {verifiedEmail ? (
+                  <div className="px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-emerald-900 flex items-center gap-1.5 truncate">
+                      <CheckCircle2 size={14} className="text-emerald-600 shrink-0" />
+                      {verifiedEmail}
+                    </span>
+                    <span className="text-[10px] font-bold uppercase text-emerald-700 shrink-0">Compte vérifié</span>
+                  </div>
+                ) : (
+                  <>
+                    <div>
+                      <label className="block text-xs font-semibold text-[#665140] mb-1">Votre Nom & Prénom *</label>
+                      <input
+                        type="text"
+                        required
+                        value={buyerName}
+                        onChange={(e) => setBuyerName(e.target.value)}
+                        placeholder="Ex: Jean Dupont"
+                        className="w-full px-4 py-2.5 rounded-xl bg-white border border-[#d9c08c] text-sm text-[#1a0f07]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-[#665140] mb-1">Votre Adresse Email *</label>
+                      <input
+                        type="email"
+                        required
+                        value={buyerEmail}
+                        onChange={(e) => setBuyerEmail(e.target.value)}
+                        placeholder="nom@exemple.com"
+                        className="w-full px-4 py-2.5 rounded-xl bg-white border border-[#d9c08c] text-sm text-[#1a0f07]"
+                      />
+                      <span className="text-[10px] text-gray-500 mt-1 block">Le lien de secours vous sera envoyé ici.</span>
+                    </div>
+                  </>
+                )}
+
                 <div>
-                  <label className="block text-xs font-semibold text-[#665140] mb-1">Votre Nom & Prénom *</label>
+                  <label className="block text-xs font-semibold text-[#665140] mb-1">Numéro Téléphone / WhatsApp *</label>
                   <input
-                    type="text"
+                    type="tel"
                     required
-                    value={buyerName}
-                    onChange={(e) => setBuyerName(e.target.value)}
-                    placeholder="Ex: Jean Dupont"
+                    value={buyerPhone}
+                    onChange={(e) => setBuyerPhone(e.target.value)}
+                    placeholder="+221 77 000 00 00"
                     className="w-full px-4 py-2.5 rounded-xl bg-white border border-[#d9c08c] text-sm text-[#1a0f07]"
                   />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-[#665140] mb-1">Votre Adresse Email *</label>
-                    <input
-                      type="email"
-                      required
-                      value={buyerEmail}
-                      onChange={(e) => setBuyerEmail(e.target.value)}
-                      placeholder="nom@exemple.com"
-                      className="w-full px-4 py-2.5 rounded-xl bg-white border border-[#d9c08c] text-sm text-[#1a0f07]"
-                    />
-                    <span className="text-[10px] text-gray-500 mt-1 block">Le lien de secours vous sera envoyé ici.</span>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-[#665140] mb-1">Numéro Téléphone / WhatsApp *</label>
-                    <input
-                      type="tel"
-                      required
-                      value={buyerPhone}
-                      onChange={(e) => setBuyerPhone(e.target.value)}
-                      placeholder="+221 77 000 00 00"
-                      className="w-full px-4 py-2.5 rounded-xl bg-white border border-[#d9c08c] text-sm text-[#1a0f07]"
-                    />
-                    <span className="text-[10px] text-gray-500 mt-1 block">Sert à retrouver votre achat via SMS/Wave.</span>
-                  </div>
+                  <span className="text-[10px] text-gray-500 mt-1 block">Sert à retrouver votre achat via SMS/Wave.</span>
                 </div>
               </div>
 

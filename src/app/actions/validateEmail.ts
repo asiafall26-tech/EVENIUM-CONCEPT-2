@@ -224,3 +224,77 @@ export async function validateEmailAction(rawEmail: string): Promise<EmailValida
     return { valid: true, normalizedEmail };
   }
 }
+
+export interface ActiveSessionAccountResult {
+  active: boolean;
+  removed: boolean;
+  user: {
+    id: string;
+    email: string;
+    fullName: string;
+    phone: string;
+  } | null;
+}
+
+/**
+ * Vérifie côté serveur si l'utilisateur de la session existe toujours dans Supabase Auth.
+ * - Si son compte est bien présent dans Supabase : retourne `active: true` (pas besoin de redemander mail/mot de passe).
+ * - Si son compte/mail a été retiré de Supabase : retourne `active: false, removed: true` pour purger la session locale et redemander ses infos.
+ */
+export async function verifyActiveSessionAccountAction(
+  clientHintUserId?: string | null,
+): Promise<ActiveSessionAccountResult> {
+  try {
+    const [{ createClient }, { getSupabaseAdmin }] = await Promise.all([
+      import("@/utils/supabase/server"),
+      import("@/utils/supabase/admin"),
+    ]);
+
+    const supabase = await createClient();
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser();
+
+    if (error || !user) {
+      return {
+        active: false,
+        removed: Boolean(clientHintUserId),
+        user: null,
+      };
+    }
+
+    const admin = getSupabaseAdmin();
+    const { data: authCheck, error: adminErr } = await admin.auth.admin.getUserById(user.id);
+    if (adminErr || !authCheck?.user || !authCheck.user.email) {
+      return { active: false, removed: true, user: null };
+    }
+
+    const { data: profile } = await admin
+      .from("profiles")
+      .select("full_name, phone, is_active")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    const bannedUntil = (authCheck.user as { banned_until?: string | null }).banned_until;
+    if (profile?.is_active === false || (bannedUntil && new Date(bannedUntil).getTime() > Date.now())) {
+      return { active: false, removed: true, user: null };
+    }
+
+    return {
+      active: true,
+      removed: false,
+      user: {
+        id: authCheck.user.id,
+        email: authCheck.user.email,
+        fullName:
+          String(profile?.full_name || authCheck.user.user_metadata?.full_name || "").trim() ||
+          authCheck.user.email.split("@")[0] ||
+          "Client",
+        phone: String(profile?.phone || authCheck.user.user_metadata?.phone || authCheck.user.phone || "").trim(),
+      },
+    };
+  } catch {
+    return { active: false, removed: false, user: null };
+  }
+}

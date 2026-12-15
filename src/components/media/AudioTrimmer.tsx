@@ -279,29 +279,29 @@ export function AudioTrimmer({ url, start: startProp, end: endProp, onChange }: 
       </div>
 
       {/* Times + controls : 2 cards spacieuses Début / Fin pour mobile et desktop */}
-      <div className="grid grid-cols-2 gap-2 sm:gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         {(["start", "end"] as const).map((k) => (
-          <div key={k} className="bg-white rounded-xl border border-gray-200/90 p-2 sm:p-2.5 flex items-center justify-between gap-1 shadow-2xs">
-            <span className="text-[11px] sm:text-xs font-semibold text-gray-500">{k === "start" ? "Début" : "Fin"}</span>
-            <div className="flex items-center gap-1">
+          <div key={k} className="bg-white rounded-xl border border-gray-200/90 p-2.5 flex items-center justify-between gap-2 shadow-2xs">
+            <span className="text-xs font-bold text-gray-600">{k === "start" ? "Début" : "Fin"}</span>
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => nudge(k, -1)}
                 aria-label="Reculer d'une seconde"
-                className="w-7 h-7 rounded-lg bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-gray-700 flex items-center justify-center transition-colors"
+                className="w-8 h-8 rounded-lg bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-gray-800 flex items-center justify-center transition-colors cursor-pointer"
               >
-                <Minus size={12} />
+                <Minus size={14} />
               </button>
-              <span className="font-mono font-bold text-xs sm:text-sm text-gray-900 w-10 text-center">
+              <span className="font-mono font-bold text-sm text-gray-950 w-12 text-center">
                 {formatTime(k === "start" ? start : realEnd)}
               </span>
               <button
                 type="button"
                 onClick={() => nudge(k, 1)}
                 aria-label="Avancer d'une seconde"
-                className="w-7 h-7 rounded-lg bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-gray-700 flex items-center justify-center transition-colors"
+                className="w-8 h-8 rounded-lg bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-gray-800 flex items-center justify-center transition-colors cursor-pointer"
               >
-                <Plus size={12} />
+                <Plus size={14} />
               </button>
             </div>
           </div>
@@ -309,8 +309,8 @@ export function AudioTrimmer({ url, start: startProp, end: endProp, onChange }: 
       </div>
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1">
-        <span className="text-[11px] text-gray-600 flex items-center gap-1.5">
-          <span className="font-medium">Durée de l&apos;extrait :</span>
+        <span className="text-xs text-gray-600 flex items-center gap-1.5">
+          <span>Extrait :</span>
           <span className="font-mono font-bold text-gray-900 bg-amber-50 border border-amber-200/60 px-2 py-0.5 rounded-md">
             {formatTime(Math.max(0, realEnd - start))}
           </span>
@@ -320,9 +320,10 @@ export function AudioTrimmer({ url, start: startProp, end: endProp, onChange }: 
           type="button"
           onClick={togglePreview}
           disabled={!duration}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#241b13] text-[#d9c08c] text-xs font-bold hover:bg-black shadow-sm disabled:opacity-40 transition-all active:scale-98"
+          style={{ backgroundColor: "#1c140e", color: "#f0d999" }}
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold shadow-sm disabled:opacity-40 transition-all cursor-pointer"
         >
-          {playing ? <Pause size={14} /> : <Play size={14} />} {playing ? "Arrêter la lecture" : "Écouter l'extrait choisi"}
+          {playing ? <Pause size={14} /> : <Play size={14} />} {playing ? "Arrêter" : "Écouter l'extrait"}
         </button>
       </div>
 

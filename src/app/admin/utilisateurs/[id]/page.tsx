@@ -172,7 +172,10 @@ export default async function AdminUserProfilePage({ params }: { params: Promise
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-3xl border border-gray-200/90 shadow-xs">
           <div className="flex items-center gap-4 min-w-0">
-            <div className="w-15 h-15 rounded-2xl bg-[#1c140e] text-[#f0d999] border border-[#c9a45e]/40 flex items-center justify-center font-serif text-2xl font-bold uppercase shrink-0">
+            <div
+              style={{ backgroundColor: "#1c140e", color: "#f0d999" }}
+              className="w-14 h-14 rounded-2xl border border-[#c9a45e]/40 flex items-center justify-center font-serif text-2xl font-bold uppercase shrink-0"
+            >
               {(profile.full_name || "U").substring(0, 2)}
             </div>
             <div className="min-w-0">
@@ -315,7 +318,10 @@ export default async function AdminUserProfilePage({ params }: { params: Promise
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5 mb-1">
                         {purchase.invoiceRef && (
-                          <span className="font-mono text-[10px] font-extrabold px-2 py-0.5 rounded bg-[#1c140e] text-[#f0d999]">
+                          <span
+                            style={{ backgroundColor: "#1c140e", color: "#f0d999" }}
+                            className="font-mono text-[10px] font-extrabold px-2 py-0.5 rounded"
+                          >
                             {purchase.invoiceRef}
                           </span>
                         )}
@@ -399,7 +405,10 @@ export default async function AdminUserProfilePage({ params }: { params: Promise
               <div key={pay.id} className="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-extrabold px-2 py-0.5 rounded bg-[#1c140e] text-[#f0d999]">
+                    <span
+                      style={{ backgroundColor: "#1c140e", color: "#f0d999" }}
+                      className="font-mono text-xs font-extrabold px-2 py-0.5 rounded"
+                    >
                       {pay.referenceCode}
                     </span>
                     <span

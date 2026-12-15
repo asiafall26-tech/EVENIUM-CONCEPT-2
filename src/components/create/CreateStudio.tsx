@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo, useRef, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import {
@@ -37,7 +37,7 @@ import {
 } from 'lucide-react';
 import { createClient } from '@/utils/supabase/client';
 import { isSuperAdminEmail } from '@/lib/adminAuth';
-import { validateEmailAction } from '@/app/actions/validateEmail';
+import { validateEmailAction, verifyActiveSessionAccountAction } from '@/app/actions/validateEmail';
 import EmailOtpModal from '@/components/auth/EmailOtpModal';
 import ModelCard from '@/components/landing/ModelCard';
 import { modelMatchesQuery } from '@/lib/modelSearch';
@@ -786,16 +786,55 @@ function CreateExpressStudioContent({
     } catch { }
   }, []);
 
-  // Vérifier la session existante
+  // Vérifier en direct dans Supabase si le compte de la session existe toujours
+  // (si déjà inscrit dans Supabase → pas de mail/mot de passe redemandé ; si retiré de Supabase → purge et redemande)
+  const syncVerifiedSession = useCallback(async () => {
+    try {
+      const { data: sessData } = await supabase.auth.getSession();
+      const hintId = sessData?.session?.user?.id || null;
+      const check = await verifyActiveSessionAccountAction(hintId);
+
+      if (check.active && check.user) {
+        setCurrentUser({
+          id: check.user.id,
+          email: check.user.email,
+          user_metadata: { full_name: check.user.fullName },
+        });
+        setEmail(check.user.email);
+        if (check.user.fullName) setFullName(check.user.fullName);
+        if (check.user.phone && !phoneNumber) setPhoneNumber(check.user.phone);
+      } else {
+        if (check.removed || hintId) {
+          await supabase.auth.signOut().catch(() => {});
+          try {
+            localStorage.removeItem("evenium_client_saved_info");
+          } catch { }
+          setEmail('');
+          setPassword('');
+        }
+        setCurrentUser(null);
+      }
+    } catch { }
+  }, [supabase, phoneNumber]);
+
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      if (data?.session?.user) {
-        setCurrentUser(data.session.user);
-        setEmail(data.session.user.email || '');
-        setFullName(data.session.user.user_metadata?.full_name || '');
+    syncVerifiedSession();
+    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'SIGNED_OUT') {
+        syncVerifiedSession();
       }
     });
-  }, [supabase]);
+    return () => {
+      sub.subscription.unsubscribe();
+    };
+  }, [supabase, syncVerifiedSession]);
+
+  // Re-vérifier à chaque ouverture de la modale de validation (détecte immédiatement si le mail a été retiré de Supabase)
+  useEffect(() => {
+    if (isCheckoutModalOpen) {
+      syncVerifiedSession();
+    }
+  }, [isCheckoutModalOpen, syncVerifiedSession]);
 
   // URL de l'iframe du modèle sélectionné (aperçu propre sans l'ancien système d'édition superposé)
   const previewIframeSrc = useMemo(() => {
@@ -1083,6 +1122,27 @@ function CreateExpressStudioContent({
       // sont complétées directement depuis le dashboard débloqué.
 
       let user = overrideUser || currentUser;
+
+      // Si une session locale existe, revérifier côté Supabase que le compte n'a pas été retiré
+      if (user && !overrideUser) {
+        const liveCheck = await verifyActiveSessionAccountAction(user.id);
+        if (!liveCheck.active || !liveCheck.user) {
+          await supabase.auth.signOut().catch(() => {});
+          try {
+            localStorage.removeItem("evenium_client_saved_info");
+          } catch { }
+          setCurrentUser(null);
+          setEmail('');
+          setPassword('');
+          user = null;
+          throw new Error("Votre compte n'est plus actif dans notre base. Veuillez renseigner votre nom, adresse email et mot de passe.");
+        }
+        user = {
+          id: liveCheck.user.id,
+          email: liveCheck.user.email,
+          user_metadata: { full_name: liveCheck.user.fullName },
+        };
+      }
 
       // 1. Si pas connecté, créer le compte avec les éléments d'authentification ou connecter l'organisateur existant
       if (!user) {
@@ -2042,12 +2102,15 @@ function CreateExpressStudioContent({
                     </div>
                   </div>
 
-                  {/* Compte (si non connecté) */}
+                  {/* Compte : déjà inscrit dans Supabase → direct vers validation sans redemander mail ni mot de passe */}
                   {currentUser ? (
-                    <p className="text-xs text-gray-500 flex items-center gap-1.5">
-                      <CheckCircle2 size={14} className="text-emerald-600 shrink-0" />
-                      <span className="truncate">{currentUser.email}</span>
-                    </p>
+                    <div className="px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2">
+                      <p className="text-xs font-semibold text-emerald-900 flex items-center gap-1.5 min-w-0">
+                        <CheckCircle2 size={14} className="text-emerald-600 shrink-0" />
+                        <span className="truncate">{currentUser.email}</span>
+                      </p>
+                      <span className="text-[10px] font-bold uppercase text-emerald-700 shrink-0">Compte vérifié</span>
+                    </div>
                   ) : (
                     <div className="space-y-2.5">
                       <input

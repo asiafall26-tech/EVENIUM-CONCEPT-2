@@ -125,7 +125,8 @@ function matchesSearchQuery(item: AdminPaymentItem, query: string): boolean {
 
 export default function AdminPaiementsPage() {
   const [tab, setTab] = useState<"paiements" | "corbeille" | "config">("paiements");
-  const [filter, setFilter] = useState<"to_validate" | "completed" | "failed" | "all">("to_validate");
+  const [filter, setFilter] = useState<"to_validate" | "completed" | "failed" | "all">("all");
+  const didInitFilterRef = useRef(false);
   const [methodFilter, setMethodFilter] = useState<"all" | "wave" | "orange_money">("all");
   const [periodFilter, setPeriodFilter] = useState<"all" | "today" | "7d" | "month">("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -202,7 +203,16 @@ export default function AdminPaiementsPage() {
       getAdminPaymentsListAction(),
       getDirectPaymentSettingsAdminAction(),
     ]);
-    if (listRes.ok) setItems(listRes.items);
+    if (listRes.ok) {
+      setItems(listRes.items);
+      if (!didInitFilterRef.current) {
+        didInitFilterRef.current = true;
+        const hasPendingToValidate = listRes.items.some(
+          (i) => !i.trashed && i.status === "pending" && Boolean(i.submittedAt),
+        );
+        setFilter(hasPendingToValidate ? "to_validate" : "all");
+      }
+    }
     if (cfgRes.ok) setSettings(cfgRes.settings);
     setLoading(false);
   }, []);
@@ -463,7 +473,8 @@ export default function AdminPaiementsPage() {
             type="button"
             disabled={pushBusy}
             onClick={handleQuickEnablePush}
-            className="px-3 py-1.5 rounded-lg bg-[#1c140e] text-[#f0d999] text-xs font-bold shrink-0 disabled:opacity-50 cursor-pointer"
+            style={{ backgroundColor: "#1c140e", color: "#f0d999" }}
+            className="px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 disabled:opacity-50 cursor-pointer"
           >
             {pushBusy ? "…" : "Activer"}
           </button>
@@ -602,23 +613,25 @@ export default function AdminPaiementsPage() {
               </div>
 
               <div className="grid grid-cols-2 sm:flex gap-2 shrink-0">
-                <select
-                  value={methodFilter}
-                  onChange={(e) => setMethodFilter(e.target.value as "all" | "wave" | "orange_money")}
-                  aria-label="Compte"
-                  className="px-2.5 py-2 rounded-xl bg-gray-50 border border-gray-200 text-xs font-bold text-gray-800 outline-none cursor-pointer"
-                >
-                  <option value="all">Wave &amp; OM</option>
-                  <option value="wave">Wave</option>
-                  <option value="orange_money">Orange Money</option>
-                </select>
-                <div className="relative">
-                  <Calendar size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                <div className="flex items-center px-3 py-2 rounded-xl bg-gray-50 border border-gray-200">
+                  <select
+                    value={methodFilter}
+                    onChange={(e) => setMethodFilter(e.target.value as "all" | "wave" | "orange_money")}
+                    aria-label="Compte"
+                    className="w-full bg-transparent text-xs font-bold text-gray-800 outline-none cursor-pointer"
+                  >
+                    <option value="all">Wave &amp; OM</option>
+                    <option value="wave">Wave</option>
+                    <option value="orange_money">Orange Money</option>
+                  </select>
+                </div>
+                <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gray-50 border border-gray-200">
+                  <Calendar size={13} className="text-gray-400 shrink-0" />
                   <select
                     value={periodFilter}
                     onChange={(e) => setPeriodFilter(e.target.value as "all" | "today" | "7d" | "month")}
                     aria-label="Période"
-                    className="w-full pl-7 pr-2.5 py-2 rounded-xl bg-gray-50 border border-gray-200 text-xs font-bold text-gray-800 outline-none cursor-pointer"
+                    className="w-full bg-transparent text-xs font-bold text-gray-800 outline-none cursor-pointer"
                   >
                     <option value="all">Dates</option>
                     <option value="today">Aujourd&apos;hui</option>
@@ -638,18 +651,22 @@ export default function AdminPaiementsPage() {
                     { id: "failed", label: `Refusés (${failed.length})` },
                     { id: "all", label: `Tous (${activeItems.length})` },
                   ] as const
-                ).map((f) => (
-                  <button
-                    key={f.id}
-                    type="button"
-                    onClick={() => setFilter(f.id)}
-                    className={`px-3 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer ${
-                      filter === f.id ? "bg-[#1c140e] text-[#f0d999]" : "bg-gray-50 border border-gray-200 text-gray-600"
-                    }`}
-                  >
-                    {f.label}
-                  </button>
-                ))}
+                ).map((f) => {
+                  const active = filter === f.id;
+                  return (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => setFilter(f.id)}
+                      style={active ? { backgroundColor: "#1c140e", color: "#f0d999", borderColor: "#1c140e" } : undefined}
+                      className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
+                        active ? "" : "bg-gray-50 border-gray-200 text-gray-700"
+                      }`}
+                    >
+                      {f.label}
+                    </button>
+                  );
+                })}
               </div>
 
               {hasActiveFilters && (
@@ -705,7 +722,10 @@ export default function AdminPaiementsPage() {
                     {/* Ligne 1 : Badges + Montant */}
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-                        <span className="font-mono text-[11px] font-extrabold px-2 py-0.5 rounded bg-[#1c140e] text-[#f0d999]">
+                        <span
+                          style={{ backgroundColor: "#1c140e", color: "#f0d999" }}
+                          className="font-mono text-[11px] font-extrabold px-2 py-0.5 rounded"
+                        >
                           {item.referenceCode}
                         </span>
                         <span
@@ -1039,18 +1059,22 @@ export default function AdminPaiementsPage() {
 
             <div className="space-y-2">
               <div className="flex flex-wrap gap-1.5">
-                {TRASH_REASONS.map((r) => (
-                  <button
-                    key={r}
-                    type="button"
-                    onClick={() => setTrashReason(r)}
-                    className={`px-3 py-1 rounded-full text-xs font-bold border cursor-pointer ${
-                      trashReason === r ? "bg-[#1c140e] text-[#f0d999] border-[#1c140e]" : "bg-gray-50 text-gray-700 border-gray-200"
-                    }`}
-                  >
-                    {r}
-                  </button>
-                ))}
+                {TRASH_REASONS.map((r) => {
+                  const active = trashReason === r;
+                  return (
+                    <button
+                      key={r}
+                      type="button"
+                      onClick={() => setTrashReason(r)}
+                      style={active ? { backgroundColor: "#1c140e", color: "#f0d999", borderColor: "#1c140e" } : undefined}
+                      className={`px-3 py-1 rounded-full text-xs font-bold border cursor-pointer ${
+                        active ? "" : "bg-gray-50 text-gray-700 border-gray-200"
+                      }`}
+                    >
+                      {r}
+                    </button>
+                  );
+                })}
               </div>
               <input
                 type="text"

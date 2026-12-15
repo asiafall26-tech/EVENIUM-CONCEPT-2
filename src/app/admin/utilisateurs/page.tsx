@@ -296,13 +296,13 @@ export default function AdminUtilisateursPage() {
             )}
           </div>
 
-          <div className="relative shrink-0">
-            <Palette size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#8f6f33] pointer-events-none" />
+          <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-gray-50 border border-gray-200 shrink-0 sm:w-52">
+            <Palette size={14} className="text-[#8f6f33] shrink-0" />
             <select
               value={modelFilter}
               onChange={(e) => setModelFilter(e.target.value)}
               aria-label="Modèle"
-              className="w-full sm:w-48 pl-7 pr-3 py-2 rounded-xl bg-gray-50 border border-gray-200 text-xs font-bold text-gray-800 outline-none cursor-pointer"
+              className="w-full bg-transparent text-xs font-bold text-gray-800 outline-none cursor-pointer"
             >
               <option value="all">Tous les modèles</option>
               {availableModels.map((m) => (
@@ -323,18 +323,22 @@ export default function AdminUtilisateursPage() {
                 { id: "pending", label: `Attente (${stats.pending})` },
                 { id: "none", label: `Sans achat` },
               ] as const
-            ).map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setStatusFilter(f.id)}
-                className={`px-3 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer ${
-                  statusFilter === f.id ? "bg-[#1c140e] text-[#f0d999]" : "bg-gray-50 border border-gray-200 text-gray-600"
-                }`}
-              >
-                {f.label}
-              </button>
-            ))}
+            ).map((f) => {
+              const active = statusFilter === f.id;
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setStatusFilter(f.id)}
+                  style={active ? { backgroundColor: "#1c140e", color: "#f0d999", borderColor: "#1c140e" } : undefined}
+                  className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
+                    active ? "" : "bg-gray-50 border-gray-200 text-gray-700"
+                  }`}
+                >
+                  {f.label}
+                </button>
+              );
+            })}
           </div>
 
           {hasActiveFilters && (
@@ -381,7 +385,8 @@ export default function AdminUtilisateursPage() {
                   <div className="flex items-center gap-2.5 min-w-0">
                     <Link
                       href={`/admin/utilisateurs/${c.id}`}
-                      className="w-9 h-9 rounded-xl bg-[#1c140e] text-[#f0d999] flex items-center justify-center font-serif font-bold text-sm shrink-0"
+                      style={{ backgroundColor: "#1c140e", color: "#f0d999" }}
+                      className="w-9 h-9 rounded-xl flex items-center justify-center font-serif font-bold text-sm shrink-0"
                     >
                       {(c.full_name || "U").charAt(0).toUpperCase()}
                     </Link>
@@ -428,18 +433,27 @@ export default function AdminUtilisateursPage() {
                       {c.model_name}
                     </span>
                   )}
-                  {(c.invoice_refs || []).map((ref) => (
+                  {(c.invoice_refs || []).slice(0, 3).map((ref) => (
                     <button
                       key={ref}
                       type="button"
                       onClick={() => copyText(ref)}
                       title="Copier"
-                      className="inline-flex items-center gap-1 font-mono text-[10px] font-extrabold px-2 py-1 rounded-lg bg-[#1c140e] text-[#f0d999] cursor-pointer"
+                      style={{ backgroundColor: "#1c140e", color: "#f0d999" }}
+                      className="inline-flex items-center gap-1 font-mono text-[10px] font-extrabold px-2 py-1 rounded-lg cursor-pointer"
                     >
                       <Receipt size={10} />
                       {ref}
                     </button>
                   ))}
+                  {(c.invoice_refs || []).length > 3 && (
+                    <Link
+                      href={`/admin/utilisateurs/${c.id}`}
+                      className="text-[10px] font-bold px-2 py-1 rounded-lg bg-gray-100 text-gray-600"
+                    >
+                      +{c.invoice_refs.length - 3}
+                    </Link>
+                  )}
                 </div>
 
                 {/* Ligne 3 : Actions compactes */}
