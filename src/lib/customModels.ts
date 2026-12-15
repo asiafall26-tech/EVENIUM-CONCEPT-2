@@ -131,11 +131,33 @@ BUILTIN_CUSTOM_MODELS.push(
   }))
 );
 
+/** Lot du 15/12/26 : mariage d'Awa & Mustapha, deux versions (l'épurée reprend la vidéo et les photos de la porte dorée) */
+const LOT_151226: { slug: string; name: string; cover: string; events: string[] }[] = [
+  { slug: "mariage-awa-mustapha", name: "Mariage · Awa & Mustapha · La porte dorée", cover: "/invitations/mariage-awa-mustapha/scene1.jpg", events: ["Mariage"] },
+  { slug: "mariage-awa-mustapha-epure", name: "Mariage · Awa & Mustapha · Blanc & or", cover: "/invitations/mariage-awa-mustapha/scene3.jpg", events: ["Mariage"] },
+];
+BUILTIN_CUSTOM_MODELS.push(
+  ...LOT_151226.map((m) => ({
+    slug: m.slug,
+    name: m.name,
+    entry: "index.html",
+    fields: [],
+    content: {},
+    draft_content: null,
+    cover_url: m.cover,
+    invitation_type: "animée" as InvitationKind,
+    event_types: m.events,
+    status: "published" as CustomStatus,
+    updated_at: "2026-12-15T12:00:00.000Z",
+    published_at: "2026-12-15T12:00:00.000Z",
+  }))
+);
+
 /**
  * Modèles qui embarquent leur propre éditeur complet (mode ?studio=1) :
  * le studio du site n'affiche alors qu'une barre « Modifier en ligne · Aperçu · Sauvegarder ».
  */
-export const NATIVE_STUDIO_SLUGS = [LOY_SLUG, ...LOT_031226.map((m) => m.slug), ...LOT_071226.map((m) => m.slug)];
+export const NATIVE_STUDIO_SLUGS = [LOY_SLUG, ...LOT_031226.map((m) => m.slug), ...LOT_071226.map((m) => m.slug), ...LOT_151226.map((m) => m.slug)];
 export const hasNativeStudio = (slug?: string | null) => !!slug && NATIVE_STUDIO_SLUGS.includes(slug);
 /** Brouillon local du studio natif (à effacer une fois l'invitation achetée) */
 export const nativeStudioDraftKey = (slug: string) => `evenium-${slug}-draft-v1`;

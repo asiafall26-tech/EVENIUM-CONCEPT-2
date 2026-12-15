@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Awa &amp; Mustapha</title>
+<meta name="claude:search" content="Invitation de mariage animée en français pour Awa et Mustapha. Une porte dorée s'ouvre en vidéo, la caméra rejoint les mariés, puis le décor change autour d'eux au défilement : annonce, mariage religieux, réception, avec un bouton itinéraire pour chaque lieu, et réponse RSVP préparée pour WhatsApp. Faire-part digital, wedding invitation.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Pinyon+Script&display=swap">
+<style>
+:root{color-scheme:light;--ivoire:#fdf5e9;--encre:#33231a;--or:#8a5a14;--fil:#c8963e;--script:"Pinyon Script","Snell Roundhand","Apple Chancery",cursive}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--ivoire);scroll-snap-type:y mandatory;overflow-x:clip;scrollbar-width:none}
+html::-webkit-scrollbar{display:none}
+html.ferme{overflow:hidden}
+body{margin:0;color:var(--encre);font:17px/1.45 "Gilda Display",Georgia,serif}
+button,a{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--or);outline-offset:3px}
+.pas{height:100vh;height:100svh;scroll-snap-align:start;scroll-snap-stop:always}
+/* Décor */
+#decor,#porte{position:fixed;inset:0;overflow:hidden}
+#fond,#art{position:absolute;transform-origin:0 0}
+#fond{inset:0}
+#fond img{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover}
+#art img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+#fond img.perso{filter:blur(26px) saturate(1.1)}
+#petales{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+/* Textes */
+#textes{position:fixed;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);pointer-events:none}
+.mot{grid-area:1/1;align-self:center;justify-self:center;width:min(100%,430px);text-align:center;will-change:transform,opacity}
+.mot>*{pointer-events:auto}
+h1,h2{font-family:var(--script);font-weight:400;margin:0;line-height:1.08}
+h1{font-size:clamp(38px,12.4vw,62px);white-space:nowrap}h1 i{font-style:normal;color:var(--or);}
+h2{font-size:clamp(38px,10.6vw,52px)}
+p{margin:0;text-wrap:balance}
+.date{font-size:21px;color:var(--or);margin:5px 0 7px}
+.lieu{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:16px;text-align:left;margin:8px 0 14px}
+.lieu time{font-size:40px;line-height:1;color:var(--or);padding-right:16px;border-right:1px solid var(--fil);white-space:nowrap}
+.lieu b{display:block;font-weight:400;font-size:20px;line-height:1.25}
+.lieu span{font-size:15px;line-height:1.3;display:block}
+.act{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:9px;min-height:46px;padding:0 24px;border-radius:99px;background:#7b4e0f;color:#fffaf0;border:1px solid #7b4e0f;text-decoration:none;font-size:17px;cursor:pointer;transition:background .25s}
+.btn:hover{background:#5f3b08}
+.btn.clair{background:#fffaf2;color:var(--encre);border-color:var(--fil);padding:0 18px}.btn.clair:hover{background:#f7e8cd}
+.btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#annonce .btn{margin-top:12px}
+/* Fil d'or */
+nav{position:fixed;display:grid;grid-template-columns:repeat(4,1fr)}
+nav::before,nav::after{content:"";position:absolute;left:12.5%;top:13px;height:1px;width:75%;background:#e2c894}
+nav::after{height:2px;top:12.5px;background:var(--fil);transform-origin:0 0;transform:scaleX(var(--p,0))}
+nav button{position:relative;z-index:1;height:46px;background:none;border:0;padding:24px 0 0;font-size:14px;line-height:1.2;cursor:pointer;color:#6b5136}
+nav button::before{content:"";position:absolute;left:50%;top:8px;width:11px;height:11px;margin-left:-5.5px;transform:rotate(45deg);background:var(--ivoire);border:1.5px solid var(--fil);transition:background .4s,scale .4s}
+nav button.vu::before{background:var(--fil)}nav [aria-current]{color:var(--encre)}nav [aria-current]::before{scale:1.35}
+/* Réponse */
+#voile{position:fixed;left:0;right:0;bottom:0;pointer-events:none;opacity:0;background:linear-gradient(transparent,#fdf5e9e6 70px,var(--ivoire) 110px)}
+.etroit #rsvp{align-self:end}
+form{display:grid;gap:9px;margin-top:8px}
+#nom{width:100%;height:48px;border:1px solid var(--fil);border-radius:12px;background:#fffcf6;color:var(--encre);font:17px "Gilda Display",Georgia,serif;padding:0 16px;text-align:center}
+#nom::placeholder{color:#7a6148;opacity:1}
+fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+fieldset label{position:relative;cursor:pointer}fieldset input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+fieldset span{display:grid;place-items:center;height:46px;border:1px solid var(--fil);border-radius:12px;background:#fffcf6;transition:background .25s}
+fieldset input:checked+span{background:#f3dcae;border-color:var(--or);box-shadow:inset 0 0 0 1px var(--or)}
+fieldset input:focus-visible+span{outline:2px solid var(--or);outline-offset:2px}
+#nb{display:flex;align-items:center;gap:6px;transition:opacity .3s}#nb span{flex:1;text-align:left;padding-left:4px}
+#nb button{width:44px;height:44px;border-radius:50%;border:1px solid var(--fil);background:#fffcf6;font-size:22px;line-height:1;cursor:pointer;padding:0}
+#nb button:disabled{opacity:.45;cursor:default}#nb output{width:34px;text-align:center;font-size:22px;color:var(--or)}
+form .btn{justify-content:center}
+#note{font-size:14px;line-height:1.3}#note.alerte{color:#9c2a1c}
+/* Porte */
+#porte{background:#1d140f;z-index:5}
+#halo{position:absolute;inset:-5%;width:110%;height:110%;filter:blur(18px)}
+#porte video{position:absolute;object-fit:cover}
+#passer{position:absolute;inset:0;width:100%;height:100%;border:0;background:none;display:none}
+#ouvrir{position:absolute;left:50%;bottom:max(26px,env(safe-area-inset-bottom));translate:-50% 0;width:284px;height:78px;border:0;background:none;cursor:pointer;padding:0 0 2px;font:34px/1 var(--script);color:#3a2410;transition:opacity .5s,scale .4s;filter:drop-shadow(0 10px 22px #0009)}
+#ouvrir:hover{scale:1.03}#ouvrir:active{scale:.98}
+#ouvrir svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#reflet{animation:r 4.5s ease-in-out infinite}@keyframes r{0%,45%{transform:translateX(-130px)}85%,100%{transform:translateX(330px)}}
+#porte :focus-visible{outline-color:#f3d28c}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>document.documentElement.classList.add('ferme')</script>
+</head><body>
+<main id="contenu">
+<div class="pas"></div><div class="pas"></div><div class="pas"></div><div class="pas"></div>
+<div id="decor">
+ <div id="fond"><img src="flou-scene1.jpg" alt=""><img src="flou-scene3.jpg" alt=""><img src="flou-scene2.jpg" alt=""></div>
+ <div id="art"><img src="scene1.jpg" data-e-src="p1" data-label="Photo de l'annonce" alt="Les mariés, de dos, main dans la main au-dessus de la corniche au coucher du soleil"><img src="scene3.jpg" data-e-src="p2" data-label="Photo du mariage religieux" alt="Les mariés face à la mosquée au bord de l'océan"><img src="scene2.jpg" data-e-src="p3" data-label="Photo de la réception" alt="Les mariés dans l'allée fleurie et illuminée de la réception"></div>
+</div>
+<canvas id="petales" aria-hidden="true"></canvas><div id="voile"></div>
+<div id="textes">
+ <section class="mot" id="annonce" data-ev-title="L'annonce"><h1><span data-e="n1">Awa</span> <i>&amp;</i> <span data-e="n2">Mustapha</span></h1><p class="date" data-d="{Weekday} {day} {month} {year}">Samedi 19 décembre 2026</p>
+  <p data-e="t1">Les familles Diallo et Ndiaye ont la joie de vous convier au mariage de leurs enfants.</p>
+  <button class="btn" data-va="1" type="button" data-e="t2">Suivre les mariés</button></section>
+ <section class="mot cer" id="cer0"><h2 class="t">Mariage religieux</h2>
+  <div class="lieu"><time datetime="2026-12-19T15:00">15 h</time><p><b class="pl">Mosquée de la Divinité</b><span class="ad">Ouakam, Dakar</span></p></div>
+  <div class="act"><a class="btn go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=Mosqu%C3%A9e%20de%20la%20Divinit%C3%A9%2C%20Ouakam%2C%20Dakar"><svg viewBox="0 0 18 18"><path d="M16 2 2 8l6 2 2 6z"/></svg>Itinéraire</a></div></section>
+ <section class="mot cer" id="cer1"><h2 class="t">Réception</h2>
+  <div class="lieu"><time datetime="2026-12-19T20:00">20 h</time><p><b class="pl">Hôtel Terrou-Bi</b><span class="ad">Bd Martin Luther King, Corniche Ouest, Dakar</span></p></div>
+  <div class="act"><a class="btn go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=H%C3%B4tel%20Terrou-Bi%2C%20Dakar"><svg viewBox="0 0 18 18"><path d="M16 2 2 8l6 2 2 6z"/></svg>Itinéraire</a>
+  <a class="btn clair depuis" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;origin=Mosqu%C3%A9e%20de%20la%20Divinit%C3%A9%2C%20Ouakam%2C%20Dakar&amp;destination=H%C3%B4tel%20Terrou-Bi%2C%20Dakar">Depuis la mosquée</a></div></section>
+ <section class="mot" id="rsvp" data-ev-title="La réponse des invités"><h2 data-e="t3">Votre réponse</h2>
+  <form novalidate><input id="nom" name="nom" type="text" autocomplete="name" maxlength="80" placeholder="Votre prénom et nom" aria-label="Votre prénom et nom" aria-describedby="note">
+  <fieldset><legend>Serez-vous présent ?</legend><label><input type="radio" name="la" id="oui" value="oui" checked><span>Avec joie</span></label><label><input type="radio" name="la" id="non" value="non"><span>Hélas, non</span></label></fieldset>
+  <div id="nb"><span>Nombre de personnes</span><button type="button" id="moins" aria-label="Une personne de moins">−</button><output id="n" aria-live="polite">1</output><button type="button" id="plus" aria-label="Une personne de plus">+</button></div>
+  <a class="btn" id="envoi" target="_blank" rel="noopener" href="https://wa.me/">Répondre sur WhatsApp</a>
+  <p id="note" role="status">Votre message s’ouvre déjà rédigé.</p></form></section>
+</div>
+<nav aria-label="Étapes"><button data-va="0" type="button">Les mariés</button><button data-va="1" type="button" class="court">La mosquée</button><button data-va="2" type="button" class="court">La réception</button><button data-va="3" type="button">Réponse</button></nav>
+</main>
+<div id="porte"><canvas id="halo" width="37" height="64" aria-hidden="true"></canvas>
+ <video muted poster="porte.jpg" playsinline preload="auto" aria-label="Deux portes dorées s'ouvrent sur les mariés face à l'océan"></video>
+ <button id="passer" type="button" aria-label="Passer l'ouverture"></button>
+ <button id="ouvrir" type="button"><svg viewBox="0 0 284 78" aria-hidden="true"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#fffaf0"/><stop offset="1" stop-color="#f4e2c0"/></linearGradient><linearGradient id="l"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="c"><path d="M16 1H268A15 15 0 0 0 283 16V62A15 15 0 0 0 268 77H16A15 15 0 0 0 1 62V16A15 15 0 0 0 16 1Z"/></clipPath></defs>
+ <g clip-path="url(#c)"><path fill="url(#g)" d="M0 0H284V78H0z"/><path id="reflet" fill="url(#l)" d="M30 0H100L70 78H0z"/></g><path d="M16 1H268A15 15 0 0 0 283 16V62A15 15 0 0 0 268 77H16A15 15 0 0 0 1 62V16A15 15 0 0 0 16 1Z" fill="none" stroke="#c8963e" stroke-width="1.5"/><path d="M21 6H263A17 17 0 0 0 278 21V57A17 17 0 0 0 263 72H21A17 17 0 0 0 6 57V21A17 17 0 0 0 21 6Z" fill="none" stroke="#c8963e" stroke-width=".7"/></svg>Vous êtes conviés</button></div>
+<script src="/ev-studio.js"></script>
+<script>
+/* Éditeur guidé Evenium : noms, date, cérémonies (heure, lieu, itinéraire), photos, réponses */
+EVS.setupStatic({slug:"mariage-awa-mustapha",mapsField:false,
+ names:[{text:"Awa",label:"La mariée",always:true},{text:"Mustapha",label:"Le marié",always:true}],
+ defaults:{settings:{date:"2026-12-19",time:"15:00",wa:""}},
+ editCss:"#porte{display:none!important}",
+ title:function(){return EVS.name("La mariée","Awa")+" & "+EVS.name("Le marié","Mustapha")},
+ location:function(){var c=EVS.items("ceremonies")[0];return c?[c.lieu,c.adresse].filter(Boolean).join(", "):""},
+ essentials:[{type:"tel",kind:"settings",label:"Numéro WhatsApp qui reçoit les réponses (facultatif)",placeholder:"Ex. 221 77 123 45 67",
+  help:"Les réponses s'enregistrent déjà dans votre espace Evenium. Avec un numéro, l'invité vous les envoie aussi sur WhatsApp en un toucher.",
+  get:function(){return EVS.state.settings.wa||""},set:function(v){EVS.state.settings.wa=v}}],
+ mapsCard:{list:"ceremonies",name:"titre",key:"maps",place:"lieu"},
+ programmeScroll:"#contenu > .pas:nth-child(2)",
+ dataLists:[{name:"ceremonies",title:"Les deux cérémonies",itemLabel:"cérémonie",min:2,max:2,
+  items:[{titre:"Mariage religieux",court:"La mosquée",time:"15:00",lieu:"Mosquée de la Divinité",adresse:"Ouakam, Dakar",maps:""},
+         {titre:"Réception",court:"La réception",time:"20:00",lieu:"Hôtel Terrou-Bi",adresse:"Bd Martin Luther King, Corniche Ouest, Dakar",maps:""}],
+  summary:function(it){return [it.time,it.titre].filter(Boolean).join(" · ")},
+  fields:[{key:"titre",label:"Titre de la cérémonie"},{key:"time",type:"time",label:"Heure",half:true},{key:"court",label:"Nom dans la barre d'étapes",half:true},
+   {key:"lieu",label:"Lieu"},{key:"adresse",label:"Adresse (quartier, ville)"}]}]});
+</script>
+<script>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],R=document.documentElement;
+/* ---------- contenu modifiable (éditeur Evenium) ---------- */
+const enc=encodeURIComponent,heure=t=>{const m=String(t||'').match(/^(\d{1,2}):(\d{2})/);return m?Number(m[1])+' h'+(m[2]!=='00'?' '+m[2]:''):''};
+const cers=()=>EVS.items('ceremonies'),lieuQ=c=>[c.lieu,c.adresse].filter(Boolean).join(', ');
+const couple=()=>EVS.name('La mariée','Awa')+' & '+EVS.name('Le marié','Mustapha');
+function dessine(){
+ const L=cers(),d=EVS.date();
+ L.slice(0,2).forEach((c,i)=>{const s=document.getElementById('cer'+i);if(!s)return;
+  s.querySelector('.t').textContent=c.titre||'';const tm=s.querySelector('time');tm.textContent=heure(c.time);
+  if(d){const y=d.toISOString().slice(0,10);tm.setAttribute('datetime',y+'T'+(c.time||'00:00'))}
+  s.querySelector('.pl').textContent=c.lieu||'';s.querySelector('.ad').textContent=c.adresse||'';
+  const go=s.querySelector('.go');go.href=EVS.mapsHref(c.maps,lieuQ(c));go.style.display=go.href?'':'none';
+  const dp=s.querySelector('.depuis');
+  if(dp){const p=L[0]||{},court=String(p.court||p.titre||'').trim();
+   dp.href=lieuQ(p)&&lieuQ(c)?'https://www.google.com/maps/dir/?api=1&origin='+enc(lieuQ(p))+'&destination='+enc(lieuQ(c)):'';
+   dp.textContent='Depuis '+(court?court.charAt(0).toLowerCase()+court.slice(1):'la cérémonie');dp.style.display=dp.href?'':'none'}
+ });
+ $$('nav .court').forEach((b,i)=>{const c=L[i];if(c)b.textContent=c.court||c.titre||''});
+ // Photos remplacées : le fond flouté reprend la même photo
+ $$('#art img').forEach((im,i)=>{const f=$$('#fond img')[i];if(!f)return;const k='p'+(i+1),u=EVS.media(k,'');
+  if(u){if(f.getAttribute('src')!==u)f.src=u;f.classList.add('perso')}});
+ if(typeof redige==='function')redige();
+}
+// L'heure de la première cérémonie est celle de l'invitation (date et heure de « L'essentiel »)
+EVS.onChange(k=>{const s=EVS.state.settings,c=cers()[0];if(c){if(k==='settings'){if(s.time&&s.time!==c.time)c.time=s.time}else if(c.time&&c.time!==s.time)s.time=c.time}dessine();if(typeof pose==='function')pose()});
+const art=$('#art'),fond=$('#fond'),textes=$('#textes'),nav=$('nav'),porte=$('#porte'),vid=$('video'),halo=$('#halo'),pas=$$('.pas'),mots=$$('.mot'),navs=$$('nav button'),aI=$$('#art img'),fI=$$('#fond img');
+const doux=matchMedia('(prefers-reduced-motion:reduce)').matches,lim=(x,a,b)=>Math.min(b,Math.max(a,x));
+const voile=$('#voile');let W,H,A={},B={},ouvert=false,monte=0;
+const masque=(e,m,two)=>{e.style.maskImage=e.style.webkitMaskImage=m;if(two){e.style.maskComposite='intersect';e.style.webkitMaskComposite='source-in'}};
+function pose(){
+ W=R.clientWidth;H=pas[0].offsetHeight||innerHeight;
+ const large=W>H*1.1&&W>=740;document.body.classList.toggle('etroit',!large);let w,top,x;
+ if(large){w=H/1.42;top=H-1.6*w;x=Math.max(0,W*.27-w/2);
+  masque($('#decor'),'linear-gradient(90deg,#000 44%,transparent 60%)');
+  Object.assign(textes.style,{left:W*.56+'px',width:W*.4+'px',top:H*.12+'px',height:H*.62+'px'});
+  Object.assign(nav.style,{left:W*.58+'px',width:W*.36+'px',top:H*.8+'px'});
+ }else{const P=lim(H*.33,262,310);w=Math.min(W,(H-P)/1.16);top=Math.min(0,H-P-1.46*w);x=(W-w)/2;
+  const y=top+1.4*w;masque($('#decor'),`linear-gradient(#000 ${y}px,#0009 ${y+.08*w}px,transparent ${y+.2*w}px)`);
+  Object.assign(textes.style,{left:'16px',width:W-32+'px',top:H-P+'px',height:P-58+'px'});
+  const n=Math.min(W-24,420);Object.assign(nav.style,{left:(W-n)/2+'px',width:n+'px',top:H-54+'px'});
+ }
+ const h=w*1918/1080;A={x,y:top,w,h};
+ Object.assign(art.style,{left:x+'px',top:top+'px',width:w+'px',height:h+'px'});
+ masque(art,w<W-2?'linear-gradient(90deg,transparent,#0003 6%,#000 22%,#000 80%,#0003 95%,transparent)':'none');
+ // vidéo : plein écran sur téléphone, bords fondus si l'écran est plus large
+ const r=592/1024;let vw=W,vh=H;
+ if(W/H>r*1.08){vh=H;vw=H*r}
+ Object.assign(vid.style,{left:(W-vw)/2+'px',top:'0',width:vw+'px',height:vh+'px'});
+ masque(vid,vw<W-2?'linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)':'none');
+ const s=Math.max(vw/592,vh/1024);B={x:W/2-296*s,y:vh/2-512*s,w:592*s,h:1024*s};
+ const fh=$('#rsvp').offsetHeight;voile.style.height=fh+58+84+'px';voile.style.display=large?'none':'';
+ monte=large?0:lim(A.y+.295*A.h-34,0,Math.max(0,fh+58-(H-A.y-1.3*A.w)));
+ cv.width=W*dpr;cv.height=H*dpr;defile();
+}
+function defile(){
+ const p=lim(scrollY/pas[0].offsetHeight,0,3),n=Math.round(p),q=lim((p-2-.1)/.75,0,1);
+ voile.style.opacity=q;$('#decor').style.transform=q?`translateY(${-monte*q*q*(3-2*q)}px)`:'';
+ [aI,fI].forEach(L=>L.forEach((e,i)=>{if(i){const t=lim((p-i+1-.12)/.76,0,1);e.style.opacity=t*t*(3-2*t)}}));
+ mots.forEach((e,i)=>{const d=i-p;e.style.opacity=lim(1.15-Math.abs(d)*2.6,0,1);e.style.transform=doux?'':`translateY(${lim(d,-1,1)*46}px)`;e.inert=i!==n;e.style.visibility=Math.abs(d)>.5?'hidden':''});
+ nav.style.setProperty('--p',p/3);
+ navs.forEach((b,i)=>{b.classList.toggle('vu',p>i-.05);i===n?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')});
+}
+// Franchir la porte : le couple de la vidéo vient se superposer à celui de l'image
+function franchir(){
+ if(ouvert)return;ouvert=true;$('#passer').style.display='none';
+ const V={x:B.x+.4526*B.w,y:B.y+.626*B.h},S={x:A.x+.30*A.w,y:A.y+.305*A.h},k=(.388*A.h)/(.197*B.h);
+ const F={x:(S.x-k*V.x)/(1-k),y:(S.y-k*V.y)/(1-k)},t0=performance.now(),T=doux?1:2300;
+ const z=(e,x,y,s)=>{e.style.transformOrigin=`${F.x-x}px ${F.y-y}px`;e.style.transform=`scale(${s})`};
+ const vx=vid.offsetLeft,nu=e=>{const m=e.style.maskImage;return m&&m!=='none'?m:''},mA=nu(art),mV=nu(vid);
+ (function pasAPas(t){
+  const u=lim((t-t0)/T,0,1),p=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,o=lim((p-.3)/.6,0,1);
+  if(Math.abs(k-1)>.02){z(vid,vx,0,k**p);z(art,A.x,A.y,k**(p-1));
+   const f=24*(1-p),g=Math.min(14,p*60);
+   masque(art,(mA||`linear-gradient(90deg,transparent,#000 ${f}%,#000 ${100-f}%,transparent)`)+`,linear-gradient(transparent,#000 ${f}%)`,1);
+   masque(vid,(mV?mV+',':'')+`linear-gradient(#000 ${100-g}%,transparent)`,1)}
+  porte.style.opacity=1-o*o*(3-2*o);
+  const q=lim((p-.8)/.2,0,1);textes.style.opacity=nav.style.opacity=q;
+  if(u<1)return requestAnimationFrame(pasAPas);
+  vid.pause();porte.remove();masque(art,mA||'none');art.style.transform=textes.style.opacity=nav.style.opacity='';
+  R.classList.remove('ferme');$('#contenu').inert=false;if(!doux)requestAnimationFrame(vole);
+ })(t0);
+}
+const hx=halo.getContext('2d');
+function lueur(){if(ouvert)return;try{hx.drawImage(vid,0,0,37,64)}catch{}
+ if(vid.duration&&vid.currentTime>vid.duration-.7)return franchir();requestAnimationFrame(lueur)}
+// Vidéo chargée d'un bloc : lecture fiable sur iPhone
+const pret=EVS.EDIT?Promise.resolve():fetch('portes.mp4').then(q=>{if(!q.ok)throw 0;return q.blob()}).then(b=>{vid.src=URL.createObjectURL(new Blob([b],{type:'video/mp4'}))}).catch(()=>{vid.src='portes.mp4'});
+const im=new Image;im.onload=()=>{if(!vid.currentTime)hx.drawImage(im,0,0,37,64)};im.src='porte.jpg';
+$('#ouvrir').onclick=async e=>{
+ const b=e.currentTarget;b.disabled=true;
+ if(doux)return franchir();
+ const mot=b.lastChild,att=setTimeout(()=>mot.data='Un instant…',350);await pret;clearTimeout(att);mot.data='Vous êtes conviés';
+ b.style.opacity=0;b.style.pointerEvents='none';
+ setTimeout(()=>{if(!ouvert)$('#passer').style.display='block'},1800);
+ // si la vidéo ne peut pas démarrer, on entre quand même
+ let bouge=false;vid.addEventListener('timeupdate',()=>bouge=vid.currentTime>0);setTimeout(()=>{if(!bouge)franchir()},9000);
+ vid.onended=franchir;vid.onerror=franchir;
+ vid.muted=true;try{await vid.play()}catch{return franchir()}
+ lueur();
+};
+$('#passer').onclick=franchir;
+$('#contenu').inert=true;
+// Studio : l'invitation s'ouvre directement, sans la porte
+if(EVS.EDIT){ouvert=true;porte.remove();R.classList.remove('ferme');$('#contenu').inert=false;if(!doux)requestAnimationFrame(t=>vole(t))}
+const va=i=>scrollTo({top:i*pas[0].offsetHeight,behavior:doux?'auto':'smooth'});
+$$('[data-va]').forEach(b=>b.onclick=()=>va(+b.dataset.va));
+addEventListener('keydown',e=>{if(!ouvert||e.target.matches('input'))return;const n=Math.round(scrollY/pas[0].offsetHeight),d={ArrowRight:1,ArrowDown:1,PageDown:1,ArrowLeft:-1,ArrowUp:-1,PageUp:-1}[e.key];if(d){e.preventDefault();va(lim(n+d,0,3))}});
+// Réponse par WhatsApp. Indicatif + numéro, sans + ni espaces (ex. 221770000000). Vide : l'invité choisit le contact.
+// Numéro choisi dans l'éditeur (« L'essentiel ») ; l'indicatif 221 est ajouté à un numéro sénégalais à 9 chiffres
+const waNum=()=>{let n=String(EVS.state.settings.wa||'').replace(/\D/g,'').replace(/^00/,'');if(/^7\d{8}$/.test(n))n='221'+n;return n};
+let nb=1;const nom=$('#nom'),note=$('#note'),oui=$('#oui');
+function redige(){
+ const v=oui.checked,q=nom.value.trim(),c=couple(),j=EVS.fmt('{weekday} {day} {month} {year}');
+ $('#n').textContent=nb;$('#moins').disabled=!v||nb<2;$('#plus').disabled=!v||nb>9;$('#nb').style.opacity=v?1:.4;
+ const m=`Bonjour, ici ${q}.\n`+(v?`C’est avec joie que je confirme ma présence au mariage de ${c}${j?', '+j:''}.\nNombre de personnes : ${nb}`:`Je ne pourrai malheureusement pas assister au mariage de ${c}${j?', '+j:''}. Tous mes vœux de bonheur aux mariés.`);
+ $('#envoi').href=`https://wa.me/${waNum()}?text=${encodeURIComponent(m)}`;
+}
+const dit=(t,a)=>{note.textContent=t;note.classList.toggle('alerte',!!a)};
+$('#moins').onclick=()=>{nb--;redige()};$('#plus').onclick=()=>{nb++;redige()};
+$$('fieldset input').forEach(i=>i.onchange=redige);nom.oninput=()=>{redige();if(note.classList.contains('alerte'))dit('Votre message s’ouvre déjà rédigé.')};
+$('form').onsubmit=e=>{e.preventDefault();nom.blur()};
+$('#envoi').onclick=e=>{redige();if(!nom.value.trim()){e.preventDefault();dit('Indiquez d’abord votre nom.',1);nom.focus();return}
+ // La réponse est aussi enregistrée dans l'espace de l'organisateur (jamais depuis le studio)
+ if(!EVS.STUDIO)EVS.rsvp({name:nom.value.trim(),attending:oui.checked,guests:oui.checked?nb:0});
+ dit('Réponse enregistrée. Il ne reste qu’à envoyer le message dans WhatsApp.')};
+dessine();redige();
+// Pétales blancs, rares et lents
+const cv=$('#petales'),cx=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);
+const al=(a,b)=>a+Math.random()*(b-a),P=Array.from({length:13},()=>({x:Math.random(),y:al(-1,0),r:al(4,8.5),v:al(.035,.075),a:al(0,6),w:al(.4,1.1),o:al(.65,.95)}));
+let av=0;
+function vole(t){const d=Math.min(.05,(t-av)/1000||0);av=t;cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
+ for(const q of P){q.y+=q.v*d;q.a+=q.w*d;if(q.y>1.04){q.y=-.05;q.x=Math.random()}
+  cx.save();cx.translate((q.x+Math.sin(q.a*.8)*.04)*W,q.y*H);cx.rotate(q.a);cx.scale(1,.45+.4*Math.abs(Math.sin(q.a*1.3)));
+  cx.globalAlpha=q.o*lim((1-q.y)*4,0,1);cx.fillStyle='#fffaf1';cx.beginPath();cx.moveTo(0,-q.r);cx.bezierCurveTo(q.r*1.1,-q.r*.7,q.r*.8,q.r*.8,0,q.r);cx.bezierCurveTo(-q.r*.8,q.r*.8,-q.r*1.1,-q.r*.7,0,-q.r);cx.fill();
+  cx.strokeStyle='#e3b97a';cx.lineWidth=.6;cx.stroke();cx.restore()}
+ requestAnimationFrame(vole)}
+addEventListener('scroll',defile,{passive:true});addEventListener('resize',()=>{if(document.activeElement?.id==='nom'&&R.clientWidth===W)return;pose()});$('#nom').addEventListener('blur',()=>setTimeout(pose,250));pose();document.fonts?.ready.then(()=>{if(!porte.isConnected||!ouvert)pose()});
+}</script>
+</body></html>

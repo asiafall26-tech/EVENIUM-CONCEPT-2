@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Mariage d'Awa &amp; Mustapha</title>
+<meta name="claude:search" content="Invitation de mariage animée et silencieuse en français pour Awa et Mustapha, en blanc et or, très épurée. Une porte dorée s'ouvre en vidéo plein écran, la lumière envahit l'écran, puis les prénoms s'écrivent en calligraphie dorée. Suivent la date, le mariage religieux, la réception, les itinéraires et la réponse RSVP par WhatsApp.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light;--encre:#3b3026;--or:#8a5d16;--fil:#cda35a;--dore:linear-gradient(105deg,#8a5d16,#c08c36 35%,#94661c 60%,#c79a4c 85%,#8a5d16);--script:"Great Vibes","Snell Roundhand","Apple Chancery",cursive}
+*{box-sizing:border-box;min-width:0}
+html{background:#fff;overflow-x:clip;scrollbar-width:none}html::-webkit-scrollbar{display:none}html.ferme{overflow:hidden}
+body{margin:0;background:#fff;color:var(--encre);font:500 21px/1.45 "Cormorant Garamond",Garamond,"Times New Roman",serif;text-align:center}
+button,a,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--or);outline-offset:4px}
+p{margin:0;text-wrap:balance}
+h1,h2{font-family:var(--script);font-weight:400;margin:0;background:var(--dore);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{font-size:clamp(66px,20vw,112px);line-height:1.02;padding:.12em .1em .22em}
+h1 span{display:block}h1 .et{font-size:.6em;line-height:1}
+h2{font-size:clamp(46px,13vw,66px);line-height:1.15;padding:.05em .1em .18em}
+.accueil{padding:clamp(52px,10svh,110px) 24px 34px}
+.accueil p{max-width:21em;margin:auto}
+.jour{font-size:25px;font-weight:600;color:var(--or);padding:2px 0 14px}
+/* Photos entières, dont les bords se perdent dans le blanc */
+.photo{max-width:660px;margin:auto;overflow:hidden;aspect-ratio:1080/1918;-webkit-mask-image:linear-gradient(transparent,#000 15%,#000 82%,transparent 99%);mask-image:linear-gradient(transparent,#000 15%,#000 82%,transparent 99%)}
+.photo img{display:block;width:100%;height:100%;object-fit:cover}
+@media(min-width:660px){.photo img{-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}}
+.mot{padding:6px 24px 0}
+.heure{display:block;font-size:34px;font-weight:600;line-height:1.2;color:var(--or);margin-bottom:10px}
+.nom{font-size:26px;font-weight:600;line-height:1.25}
+.act{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 21px 2px;border:1px solid var(--fil);border-radius:99px;background:#fff;color:#6f480c;font-weight:600;font-size:20px;text-decoration:none;cursor:pointer;transition:background .25s,color .25s}
+.btn:hover{background:#faf3e6}.btn.plein{background:var(--or);border-color:var(--or);color:#fff}.btn.plein:hover{background:#6f480c}
+/* Un seul fil d'or relie les étapes */
+.fil{display:block;width:1px;height:104px;margin:44px auto 18px;background:var(--fil);transform-origin:50% 0}
+#rsvp{padding:0 24px 92px;max-width:468px;margin:auto}
+form{display:grid;gap:16px;margin-top:12px}
+#nom{width:100%;height:54px;border:0;border-bottom:1px solid var(--fil);border-radius:0;background:none;text-align:center;font-size:22px}#nom::placeholder{color:#76685a;opacity:1}
+fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+label{position:relative}label input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+label span{display:grid;place-items:center;height:50px;border:1px solid #e6d3ae;border-radius:99px;transition:background .25s,border-color .25s}
+input:checked+span{background:#f8eed9;border-color:var(--or);font-weight:600}input:focus-visible+span{outline:2px solid var(--or);outline-offset:3px}
+#nb{display:flex;align-items:center;gap:6px;transition:opacity .3s}#nb span{flex:1;text-align:left}
+#nb button{width:46px;height:46px;border:1px solid #e6d3ae;border-radius:50%;background:#fff;font-size:24px;line-height:1;padding:0;cursor:pointer}#nb button:disabled{opacity:.4}#nb output{width:38px;font-size:26px;font-weight:600;color:var(--or)}
+#note{font-size:18px}#note.alerte{color:#a32d1c}
+/* Apparitions */
+.anime .lent{opacity:0;transform:translateY(22px)}.anime .lent.vu{opacity:1;transform:none;transition:opacity 1.3s,transform 1.5s cubic-bezier(.2,.7,.2,1)}
+.anime .fil{transform:scaleY(0)}.anime .fil.vu{transform:none;transition:transform 1.8s cubic-bezier(.5,0,.2,1)}
+.anime h1 span{-webkit-mask:linear-gradient(100deg,#000 45%,transparent 55%) 100% 0/260% 100% no-repeat;mask:linear-gradient(100deg,#000 45%,transparent 55%) 100% 0/260% 100% no-repeat}
+.anime h1.vu span{-webkit-mask-position:0 0;mask-position:0 0;transition:-webkit-mask-position 2s cubic-bezier(.45,.1,.4,1),mask-position 2s cubic-bezier(.45,.1,.4,1)}
+.anime h1.vu .et{transition-delay:.9s}.anime h1.vu span:last-child{transition-delay:1.2s}
+h1 span{background:var(--dore);-webkit-background-clip:text;background-clip:text;margin:0 -.1em;padding:.12em .2em}h1 .et{margin-block:-.1em}
+/* Porte */
+#porte{position:fixed;inset:0;z-index:5;background:#1d140f;overflow:hidden}
+#porte video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#halo{position:absolute;inset:-5%;width:110%;height:110%;filter:blur(18px)}
+@media(min-aspect-ratio:62/100){#porte video{left:50%;margin-left:-28.9vh;width:57.8vh;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}}
+#lumiere{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#passer{position:absolute;inset:0;width:100%;height:100%;border:0;background:none;display:none}
+#ouvrir{position:absolute;left:50%;bottom:max(30px,env(safe-area-inset-bottom));translate:-50% 0;height:66px;padding:4px 36px 0;white-space:nowrap;border:0;border-radius:99px;background:#fff;color:#7d5210;font:35px/1 var(--script);cursor:pointer;box-shadow:0 10px 34px #0007;transition:opacity .5s,scale .3s}
+#ouvrir:hover{scale:1.03}
+@media(min-width:900px) and (min-aspect-ratio:1/1){
+ .duo{display:grid;grid-template-columns:1fr 1fr;align-items:center;max-width:1120px;margin:auto;gap:24px}.duo .photo{width:100%;max-width:min(100%,54vh)}
+ .duo:nth-of-type(even) .photo{order:2}.accueil{padding-top:24px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><script>document.documentElement.classList.add('ferme')</script></head><body>
+<main id="page">
+<section class="duo" data-ev-title="L'annonce"><div class="accueil"><h1><span data-e="n1">Awa</span><span class="et">&amp;</span><span data-e="n2">Mustapha</span></h1>
+ <p class="jour lent" data-d="{Weekday} {day} {month} {year}">Samedi 19 décembre 2026</p><p class="lent" data-e="t1">Les familles Diallo et Ndiaye ont la joie de vous convier au mariage de leurs enfants.</p></div>
+ <div class="photo"><img src="/invitations/mariage-awa-mustapha/scene1.jpg" data-e-src="p1" data-label="Photo de l'annonce" width="1080" height="1918" alt="Les mariés, main dans la main, au-dessus de la corniche au coucher du soleil"></div></section>
+<i class="fil"></i>
+<section class="duo"><div class="photo"><img src="/invitations/mariage-awa-mustapha/scene3.jpg" data-e-src="p2" data-label="Photo du mariage religieux" width="1080" height="1918" alt="Les mariés face à la mosquée au bord de l'océan"></div>
+ <div class="mot lent" id="cer0"><h2 class="t">Mariage religieux</h2><time class="heure" datetime="2026-12-19T15:00">15 heures</time><p class="nom pl">Mosquée de la Divinité</p><p class="ad">Ouakam, Dakar</p>
+ <div class="act"><a class="btn go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=Mosqu%C3%A9e%20de%20la%20Divinit%C3%A9%2C%20Ouakam%2C%20Dakar">Itinéraire</a></div></div></section>
+<i class="fil"></i>
+<section class="duo"><div class="photo"><img src="/invitations/mariage-awa-mustapha/scene2.jpg" data-e-src="p3" data-label="Photo de la réception" width="1080" height="1918" alt="Les mariés dans l'allée fleurie et illuminée de la réception"></div>
+ <div class="mot lent" id="cer1"><h2 class="t">Réception</h2><time class="heure" datetime="2026-12-19T20:00">20 heures</time><p class="nom pl">Hôtel Terrou-Bi</p><p class="ad">Boulevard Martin Luther King,<br>Corniche Ouest, Dakar</p>
+ <div class="act"><a class="btn go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=H%C3%B4tel%20Terrou-Bi%2C%20Dakar">Itinéraire</a><a class="btn depuis" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;origin=Mosqu%C3%A9e%20de%20la%20Divinit%C3%A9%2C%20Ouakam%2C%20Dakar&amp;destination=H%C3%B4tel%20Terrou-Bi%2C%20Dakar">Depuis la mosquée</a></div></div></section>
+<i class="fil"></i>
+<div id="rsvp" class="lent" data-ev-title="La réponse des invités"><h2 data-e="t3">Votre réponse</h2><form novalidate><input id="nom" name="nom" type="text" autocomplete="name" maxlength="80" placeholder="Votre prénom et nom" aria-label="Votre prénom et nom" aria-describedby="note">
+  <fieldset><legend>Serez-vous présent ?</legend><label><input type="radio" name="la" id="oui" checked><span>Avec joie</span></label><label><input type="radio" name="la" id="non"><span>Hélas, non</span></label></fieldset>
+  <div id="nb"><span>Nombre de personnes</span><button type="button" id="moins" aria-label="Une personne de moins">−</button><output id="n" aria-live="polite">1</output><button type="button" id="plus" aria-label="Une personne de plus">+</button></div>
+  <a class="btn plein" id="envoi" target="_blank" rel="noopener" href="https://wa.me/">Répondre sur WhatsApp</a><p id="note" role="status">Votre message s’ouvre déjà rédigé.</p></form></div>
+</main>
+<div id="porte"><canvas id="halo" width="37" height="64" aria-hidden="true"></canvas><video muted playsinline preload="auto" poster="/invitations/mariage-awa-mustapha/porte.jpg" aria-label="Deux portes dorées s'ouvrent sur les mariés face à l'océan"></video><button id="passer" type="button" aria-label="Passer l'ouverture"></button><button id="ouvrir" type="button">Vous êtes conviés</button><div id="lumiere"></div></div>
+<script src="/ev-studio.js"></script>
+<script>
+/* Éditeur guidé Evenium : noms, date, cérémonies (heure, lieu, itinéraire), photos, réponses */
+EVS.setupStatic({slug:"mariage-awa-mustapha-epure",mapsField:false,
+ names:[{text:"Awa",label:"La mariée",always:true},{text:"Mustapha",label:"Le marié",always:true}],
+ defaults:{settings:{date:"2026-12-19",time:"15:00",wa:""}},
+ editCss:"#porte{display:none!important}",
+ title:function(){return EVS.name("La mariée","Awa")+" & "+EVS.name("Le marié","Mustapha")},
+ location:function(){var c=EVS.items("ceremonies")[0];return c?[c.lieu,c.adresse].filter(Boolean).join(", ").replace(/\s*\n\s*/g," "):""},
+ essentials:[{type:"tel",kind:"settings",label:"Numéro WhatsApp qui reçoit les réponses (facultatif)",placeholder:"Ex. 221 77 123 45 67",
+  help:"Les réponses s'enregistrent déjà dans votre espace Evenium. Avec un numéro, l'invité vous les envoie aussi sur WhatsApp en un toucher.",
+  get:function(){return EVS.state.settings.wa||""},set:function(v){EVS.state.settings.wa=v}}],
+ mapsCard:{list:"ceremonies",name:"titre",key:"maps",place:"lieu"},
+ programmeScroll:"#cer0",
+ dataLists:[{name:"ceremonies",title:"Les deux cérémonies",itemLabel:"cérémonie",min:2,max:2,
+  items:[{titre:"Mariage religieux",court:"la mosquée",time:"15:00",lieu:"Mosquée de la Divinité",adresse:"Ouakam, Dakar",maps:""},
+         {titre:"Réception",court:"la réception",time:"20:00",lieu:"Hôtel Terrou-Bi",adresse:"Boulevard Martin Luther King,\nCorniche Ouest, Dakar",maps:""}],
+  summary:function(it){return [it.time,it.titre].filter(Boolean).join(" · ")},
+  fields:[{key:"titre",label:"Titre de la cérémonie"},{key:"time",type:"time",label:"Heure",half:true},{key:"court",label:"Bouton « Depuis … »",half:true},
+   {key:"lieu",label:"Lieu"},{key:"adresse",type:"area",label:"Adresse (quartier, ville)"}]}]});
+</script>
+<script>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],R=document.documentElement;
+const vid=$('video'),porte=$('#porte'),hx=$('#halo').getContext('2d'),doux=matchMedia('(prefers-reduced-motion:reduce)').matches,lim=(x,a,b)=>Math.min(b,Math.max(a,x));
+if(!doux&&!EVS.EDIT)R.classList.add('anime');
+/* ---------- contenu modifiable (éditeur Evenium) ---------- */
+const enc=encodeURIComponent,heure=t=>{const m=String(t||'').match(/^(\d{1,2}):(\d{2})/);if(!m)return'';const h=Number(m[1]);return m[2]==='00'?h+(h<2?' heure':' heures'):h+' h '+m[2]};
+const cers=()=>EVS.items('ceremonies'),lieuQ=c=>[c.lieu,c.adresse].filter(Boolean).join(', ').replace(/\s*\n\s*/g,' ');
+const couple=()=>EVS.name('La mariée','Awa')+' & '+EVS.name('Le marié','Mustapha');
+const txt=(el,v)=>{el.textContent='';String(v||'').split('\n').forEach((l,i)=>{if(i)el.appendChild(document.createElement('br'));el.appendChild(document.createTextNode(l))})};
+function dessine(){
+ const L=cers(),d=EVS.date();
+ L.slice(0,2).forEach((c,i)=>{const s=document.getElementById('cer'+i);if(!s)return;
+  s.querySelector('.t').textContent=c.titre||'';const tm=s.querySelector('time');tm.textContent=heure(c.time);
+  if(d)tm.setAttribute('datetime',d.toISOString().slice(0,10)+'T'+(c.time||'00:00'));
+  s.querySelector('.pl').textContent=c.lieu||'';txt(s.querySelector('.ad'),c.adresse);
+  const go=s.querySelector('.go');go.href=EVS.mapsHref(c.maps,lieuQ(c));go.style.display=go.href?'':'none';
+  const dp=s.querySelector('.depuis');
+  if(dp){const p=L[0]||{},court=String(p.court||p.titre||'').trim();
+   dp.href=lieuQ(p)&&lieuQ(c)?'https://www.google.com/maps/dir/?api=1&origin='+enc(lieuQ(p))+'&destination='+enc(lieuQ(c)):'';
+   dp.textContent='Depuis '+(court?court.charAt(0).toLowerCase()+court.slice(1):'la cérémonie');dp.style.display=dp.href?'':'none'}
+ });
+ if(typeof redige==='function')redige();
+}
+// L'heure de la première cérémonie est celle de l'invitation (date et heure de « L'essentiel »)
+EVS.onChange(k=>{const s=EVS.state.settings,c=cers()[0];if(c){if(k==='settings'){if(s.time&&s.time!==c.time)c.time=s.time}else if(c.time&&c.time!==s.time)s.time=c.time}dessine()});
+// Vidéo chargée d'un bloc : lecture fiable sur iPhone (fichiers partagés avec « La porte dorée »)
+const VID='/invitations/mariage-awa-mustapha/portes.mp4';
+const pret=EVS.EDIT?Promise.resolve():fetch(VID).then(q=>{if(!q.ok)throw 0;return q.blob()}).then(b=>{vid.src=URL.createObjectURL(new Blob([b],{type:'video/mp4'}))}).catch(()=>{vid.src=VID});
+const im=new Image;im.onload=()=>{if(!vid.currentTime)hx.drawImage(im,0,0,37,64)};im.src='/invitations/mariage-awa-mustapha/porte.jpg';
+let fini=false;
+// On avance vers les mariés et la lumière blanchit l'écran
+function entrer(){
+ if(fini)return;fini=true;$('#passer').style.display='none';const t0=performance.now(),T=doux?1:1900;
+ (function m(t){const u=lim((t-t0)/T,0,1),e=u*u*(3-2*u);vid.style.transformOrigin='50% 74%';vid.style.transform=`scale(${1+.55*u*u})`;$('#lumiere').style.opacity=lim(e*1.15,0,1);
+  if(u<1)return requestAnimationFrame(m);
+  vid.pause();porte.remove();R.classList.remove('ferme');$('#page').inert=false;scrollTo(0,0);
+  const o=new IntersectionObserver(L=>L.forEach(x=>{if(x.isIntersecting){x.target.classList.add('vu');o.unobserve(x.target)}}),{threshold:.12});$$('h1,.lent,.fil').forEach(x=>o.observe(x));
+ })(t0)}
+function suit(){if(fini)return;try{hx.drawImage(vid,0,0,37,64)}catch{}if(vid.duration&&vid.currentTime>vid.duration-1.5)return entrer();requestAnimationFrame(suit)}
+$('#page').inert=true;
+$('#ouvrir').onclick=async e=>{const b=e.currentTarget;b.disabled=true;if(doux)return entrer();
+ const att=setTimeout(()=>b.textContent='Un instant…',350);await pret;clearTimeout(att);b.style.opacity=0;b.style.pointerEvents='none';
+ vid.onended=vid.onerror=entrer;try{await vid.play()}catch{return entrer()}suit();
+ setTimeout(()=>{if(!fini)$('#passer').style.display='block'},1800);setTimeout(()=>{if(!vid.currentTime)entrer()},9000)};
+$('#passer').onclick=entrer;
+// Studio : l'invitation s'ouvre directement, sans la porte
+if(EVS.EDIT){fini=true;porte.remove();R.classList.remove('ferme');$('#page').inert=false}
+// Réponse par WhatsApp : numéro choisi dans l'éditeur (« L'essentiel ») ; l'indicatif 221 est ajouté à un numéro sénégalais à 9 chiffres
+const waNum=()=>{let n=String(EVS.state.settings.wa||'').replace(/\D/g,'').replace(/^00/,'');if(/^7\d{8}$/.test(n))n='221'+n;return n};
+let nb=1;const nom=$('#nom'),note=$('#note'),oui=$('#oui');
+function redige(){const v=oui.checked,q=nom.value.trim(),c=couple(),j=EVS.fmt('{weekday} {day} {month} {year}');$('#n').textContent=nb;$('#moins').disabled=!v||nb<2;$('#plus').disabled=!v||nb>9;$('#nb').style.opacity=v?1:.4;
+ const m=`Bonjour, ici ${q}.\n`+(v?`C’est avec joie que je confirme ma présence au mariage de ${c}${j?', '+j:''}.\nNombre de personnes : ${nb}`:`Je ne pourrai malheureusement pas assister au mariage de ${c}${j?', '+j:''}. Tous mes vœux de bonheur aux mariés.`);
+ $('#envoi').href=`https://wa.me/${waNum()}?text=${encodeURIComponent(m)}`}
+const dit=(t,a)=>{note.textContent=t;note.classList.toggle('alerte',!!a)};
+$('#moins').onclick=()=>{nb--;redige()};$('#plus').onclick=()=>{nb++;redige()};
+$$('fieldset input').forEach(i=>i.onchange=redige);nom.oninput=()=>{redige();if(note.classList.contains('alerte'))dit('Votre message s’ouvre déjà rédigé.')};
+$('form').onsubmit=e=>{e.preventDefault();nom.blur()};
+$('#envoi').onclick=e=>{redige();if(!nom.value.trim()){e.preventDefault();dit('Indiquez d’abord votre nom.',1);nom.focus();return}
+ // La réponse est aussi enregistrée dans l'espace de l'organisateur (jamais depuis le studio)
+ if(!EVS.STUDIO)EVS.rsvp({name:nom.value.trim(),attending:oui.checked,guests:oui.checked?nb:0});
+ dit('Réponse enregistrée. Il ne reste qu’à envoyer le message dans WhatsApp.')};
+dessine();redige();
+}</script></body></html>

@@ -601,8 +601,9 @@
       var sec = sectionOf(el), g = null;
       for (var i = 0; i < bySec.length; i++) if (bySec[i].sec === sec) g = bySec[i];
       if (!g) {
+        // data-ev-title : nom de rubrique choisi par le modèle (ex. « L'annonce » plutôt que les prénoms du titre)
         var head = sec.querySelector("h1,h2,h3");
-        var title = head ? snip(plainOf(head), 34) : "";
+        var title = sec.getAttribute("data-ev-title") || (head ? snip(plainOf(head), 34) : "");
         g = { sec: sec, title: title, fields: [] };
         bySec.push(g);
       }
