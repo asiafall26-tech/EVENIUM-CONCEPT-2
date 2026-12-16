@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { AlertTriangle, Check, Loader2, RotateCcw, Search, Sparkles, Wand2, X } from "lucide-react";
 import type { InvitationKind } from "@/lib/modelDefaults";
-import { checkModelName, NAME_MAX, suggestModelNames } from "@/lib/modelNaming";
+import { checkModelName, invitationTypeLabel, NAME_MAX, suggestModelNames } from "@/lib/modelNaming";
 
 /** Un modèle à nommer : importé (slug) ou modèle du site (id) */
 export interface NamingItem {
@@ -46,6 +46,7 @@ export default function ModelNamingPanel({ items, onSave, onDone }: Props) {
 
   const id = (it: NamingItem) => `${it.source}:${it.key}`;
   const valueOf = (it: NamingItem) => drafts[id(it)] ?? it.name;
+  const typeOf = (it: NamingItem) => invitationTypeLabel(it.kind, it.events);
   const changed = (it: NamingItem) => drafts[id(it)] !== undefined && drafts[id(it)].trim() !== it.name.trim();
 
   const suggestions = useMemo(() => {
@@ -58,19 +59,19 @@ export default function ModelNamingPanel({ items, onSave, onDone }: Props) {
   const issuesOf = useMemo(() => {
     // Doublons : seuls les modèles en ligne comptent (un modèle retiré peut garder un nom réutilisé)
     const names = items.filter((it) => !it.hidden).map((it) => ({ k: id(it), v: valueOf(it) }));
-    return (it: NamingItem) => checkModelName(valueOf(it), names.filter((n) => n.k !== id(it)).map((n) => n.v));
+    return (it: NamingItem) => checkModelName(valueOf(it), names.filter((n) => n.k !== id(it)).map((n) => n.v), typeOf(it));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items, drafts]);
 
   const pool = items.filter((it) => withHidden || !it.hidden);
   const shown = pool.filter((it) => {
-    if (filter === "revoir" && !checkModelName(it.name, []).length) return false;
+    if (filter === "revoir" && !checkModelName(it.name, [], typeOf(it)).length) return false;
     if (filter === "modifies" && !changed(it)) return false;
     const q = query.trim().toLowerCase();
     if (!q) return true;
     return [it.name, it.key, it.original || "", ...it.events].some((s) => s.toLowerCase().includes(q));
   });
-  const toReview = pool.filter((it) => checkModelName(it.name, []).length).length;
+  const toReview = pool.filter((it) => checkModelName(it.name, [], typeOf(it)).length).length;
   const dirty = items.filter(changed);
   const blocked = dirty.filter((it) => issuesOf(it).some((i) => i.level === "error"));
 
@@ -81,7 +82,7 @@ export default function ModelNamingPanel({ items, onSave, onDone }: Props) {
     const taken = new Set(pool.map((it) => valueOf(it).trim().toLowerCase()));
     const next = { ...drafts };
     for (const it of pool) {
-      if (!checkModelName(it.name, []).length || changed(it)) continue;
+      if (!checkModelName(it.name, [], typeOf(it)).length || changed(it)) continue;
       const pick = suggestions[id(it)].find((s) => !taken.has(s.toLowerCase()));
       if (pick) {
         next[id(it)] = pick;
@@ -129,8 +130,8 @@ export default function ModelNamingPanel({ items, onSave, onDone }: Props) {
           <div className="text-sm text-gray-600">
             <p className="font-semibold text-gray-900">Des noms courts et esthétiques</p>
             <p>
-              1 à 3 mots, {NAME_MAX} caractères au plus, sans prénoms ni « V1 / V2 ». Inutile d&apos;écrire « Mariage » ou « Baptême » :
-              la catégorie est déjà affichée sur le site. Touchez une proposition pour l&apos;essayer, puis enregistrez.
+              Le type d&apos;invitation en tête, puis un nom court : <strong>« Mariage · La Porte Dorée »</strong>, « Baptême · Clair de Lune »,
+              « Vœux · Cristal ». {NAME_MAX} caractères au plus, sans prénoms ni « V1 / V2 ». Touchez une proposition pour l&apos;essayer, puis enregistrez.
             </p>
           </div>
         </div>
@@ -207,6 +208,7 @@ export default function ModelNamingPanel({ items, onSave, onDone }: Props) {
                 </div>
                 <div className="min-w-0 flex-1 space-y-2">
                   <div className="flex items-center gap-1.5 flex-wrap text-[10px] font-semibold uppercase tracking-wider text-gray-400">
+                    <span className="px-2 py-0.5 rounded-full bg-[#b8924a] text-white tracking-wider">{typeOf(it)}</span>
                     <span>{KIND_LABEL[it.kind] ?? it.kind}</span>
                     {it.events.slice(0, 2).map((e) => (
                       <span key={e} className="px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-500 normal-case tracking-normal">{e}</span>

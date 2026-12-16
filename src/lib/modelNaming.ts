@@ -2,12 +2,14 @@
  * Nommage des modèles d'invitation : propositions de noms courts et esthétiques, et contrôle des noms.
  * - Propositions écrites à la main pour chaque modèle existant (clé : slug du modèle importé ou id du modèle du site)
  * - Pour un modèle inconnu (nouvel import) : propositions générées à partir de son nom, de son slug et de son événement
- * Règles d'un bon nom : 1 à 3 mots, 22 caractères au plus, pas de prénoms de démo, pas de « V1 / V2 »,
- * pas de répétition du type d'événement (déjà affiché sur le site).
+ * Forme d'un nom : le type d'invitation en tête, puis un nom court → « Mariage · La Porte Dorée »
+ * (type : Mariage, Baptême, Anniversaire, EVJF, Vœux, Mot doux, Rendez-vous).
+ * Règles : 30 caractères au plus, pas de prénoms de démo, pas de « V1 / V2 ».
  */
 import type { InvitationKind } from "@/lib/modelDefaults";
 
-export const NAME_MAX = 22;
+export const NAME_MAX = 30;
+const SEP = " · ";
 
 const CURATED: Record<string, string[]> = {
   // ── Modèles du site (React)
@@ -61,7 +63,7 @@ const CURATED: Record<string, string[]> = {
   "voeux-anniv-mamadou": ["Le Cadeau", "Gentleman", "Bougies", "L'Heure de Fête"],
   "voeux-anniv-rokhaya": ["Ballons", "Confettis", "Pétillante", "Belle Année"],
   "voeux-bapteme-inaya": ["Petit Ourson", "Bienvenue", "Premier Sourire", "Douce Naissance"],
-  "voeux-mariage-adja": ["Cristal", "Lustre", "Pluie de Vœux", "Félicitations"],
+  "voeux-mariage-adja": ["Cristal", "Lustre", "Pluie d'Étoiles", "Félicitations"],
   "evjf-alice": ["Dernière Danse", "Bride Squad", "Rideau Rouge", "Girls Night"],
 
   // ── Cartes statiques
@@ -118,13 +120,41 @@ export interface NamingSubject {
   events?: string[] | null;
 }
 
-/** Propositions de noms pour un modèle (4 à 6), sans le nom actuel. */
+/**
+ * Type d'invitation mis en avant au début du nom :
+ * vœux, mots doux et rendez-vous gardent leur format ; sinon l'événement (Mariage, Baptême…).
+ */
+export function invitationTypeLabel(kind?: InvitationKind | null, events?: string[] | null): string {
+  if (kind === "voeu") return "Vœux";
+  if (kind === "mot_doux") return "Mot doux";
+  if (kind === "couple") return "Rendez-vous";
+  const ev = fold((events || [])[0] || "");
+  if (/mariage/.test(ev)) return "Mariage";
+  if (/bapteme|aqiqah/.test(ev)) return "Baptême";
+  if (/anniv/.test(ev)) return "Anniversaire";
+  if (/jeune fille|evjf/.test(ev)) return "EVJF";
+  if (/couple|brunch/.test(ev)) return "Rendez-vous";
+  return (events || [])[0] || "Invitation";
+}
+
+/** Nom complet : « Type · nom court » (sans répéter le type s'il y est déjà) */
+export function withTypePrefix(short: string, type: string): string {
+  const s = short.trim();
+  if (!s) return s;
+  if (fold(s).startsWith(fold(type))) return s;
+  return `${type}${SEP}${s}`;
+}
+
+/** Propositions de noms pour un modèle (4 à 6), « Type · nom court », sans le nom actuel. */
 export function suggestModelNames(m: NamingSubject): string[] {
   const current = fold(m.name || "");
+  const type = invitationTypeLabel(m.kind, m.events);
   const out: string[] = [];
-  const add = (n: string) => {
-    const t = n.trim();
-    if (!t || t.length > NAME_MAX || fold(t) === current || out.some((x) => fold(x) === fold(t))) return;
+  const add = (short: string) => {
+    // Le nom court ne doit pas répéter le type (« Rendez-vous · Rendez-vous »)
+    if (!short.trim() || fold(short.trim()) === fold(type)) return;
+    const t = withTypePrefix(short, type);
+    if (t.length > NAME_MAX || fold(t) === current || out.some((x) => fold(x) === fold(t))) return;
     out.push(t);
   };
   (CURATED[m.key] || []).forEach(add);
@@ -141,21 +171,20 @@ export function suggestModelNames(m: NamingSubject): string[] {
 
 export interface NameIssue { level: "error" | "warn"; text: string }
 
-const EVENT_WORDS = /^(mariage|bapt[eê]me|anniversaire|carte|v[œo]e?ux|rendez-vous|evjf|invitation)\b/i;
-
 /**
- * Contrôle d'un nom : vide, trop long, numéro de version, type d'événement répété, doublon.
- * `others` : noms des autres modèles (pour les doublons).
+ * Contrôle d'un nom : vide, trop long, numéro de version, type d'invitation absent, doublon.
+ * `others` : noms des autres modèles (pour les doublons) ; `type` : type attendu en tête (ex. « Mariage »).
  */
-export function checkModelName(name: string, others: string[] = []): NameIssue[] {
+export function checkModelName(name: string, others: string[] = [], type?: string): NameIssue[] {
   const n = name.trim();
   const issues: NameIssue[] = [];
   if (!n) return [{ level: "error", text: "Le nom ne peut pas être vide." }];
   if (n.length > 60) issues.push({ level: "error", text: "60 caractères au maximum." });
   else if (n.length > NAME_MAX) issues.push({ level: "warn", text: `Un peu long : visez ${NAME_MAX} caractères au plus.` });
   if (/\bv\s?\d+\b/i.test(n)) issues.push({ level: "warn", text: "Évitez les numéros de version (V1, V2…)." });
-  if (EVENT_WORDS.test(n)) issues.push({ level: "warn", text: "Inutile de commencer par le type d'événement : il est déjà affiché sur le site." });
-  if ((n.match(/·/g) || []).length >= 2) issues.push({ level: "warn", text: "Trop de parties : gardez une seule idée." });
+  if (type && !fold(n).startsWith(fold(type))) issues.push({ level: "warn", text: `Mettez le type en avant : commencez par « ${type} · ».` });
+  else if (type && fold(n) === fold(type)) issues.push({ level: "warn", text: `Ajoutez un nom court après le type : « ${type} · … ».` });
+  if ((n.match(/·/g) || []).length >= 2) issues.push({ level: "warn", text: "Trop de parties : « Type · nom court » suffit." });
   const dup = others.find((o) => fold(o.trim()) === fold(n));
   if (dup) issues.push({ level: "error", text: `Déjà utilisé par un autre modèle (« ${dup} »).` });
   return issues;
