@@ -47,6 +47,13 @@ import { subscribeToSync, broadcastChange } from '@/lib/syncService';
 import { EventDetailsFields } from '@/components/events/EventDetailsFields';
 import { EMPTY_EVENT_DETAILS, eventDetailsToRow, missingEventDetails, requiresEventDetails, type EventDetails } from '@/lib/eventDetails';
 import { generateAccompanimentMessage, getAccompanimentSuggestions } from '@/lib/accompanimentMessages';
+import {
+  ANIMATED_INVITATION_PRICE_FCFA,
+  COUPLE_PRICE_FCFA,
+  MOT_DOUX_PRICE_FCFA,
+  STATIC_CARD_PRICE_FCFA,
+  VOEU_PRICE_FCFA,
+} from '@/lib/payments/pricing';
 import { getAvailablePaymentModesAction, startCheckoutAction } from '@/app/actions/paymentActions';
 import type { CreditCardData } from '@/components/ui/CreditCardFields';
 
@@ -174,31 +181,44 @@ const CATALOG_MODELS: ModelItem[] = [
   }
 ];
 
-// Types d'événements adaptatifs (uniquement ceux qui ont des modèles disponibles > 0, aligné sur la galerie)
-const buildEventCategories = (models: ModelItem[]): { id: string; label: string; icon: string; count: number }[] => {
-  const countFor = (catId: string) => {
-    if (catId === "Tous") return models.length;
-    if (catId === "Vœux") return models.filter((m) => m.kind === "voeu").length;
-    if (catId === "Couple") {
-      return models.filter((m) => m.kind === "couple" || m.kind === "mot_doux").length;
-    }
-    return models.filter((m) => (m.compatibleEvents || []).includes(catId)).length;
-  };
+type ServiceFilter = "tous" | "animée" | "carte" | "voeu" | "mot_doux" | "couple";
 
-  const list = [
-    { id: "Tous", label: "Tous les modèles", icon: "✨", count: countFor("Tous") },
-    { id: "Vœux", label: "Vœux & Célébrations", icon: "🎁", count: countFor("Vœux") },
-    { id: "Couple", label: "Mots doux & Espace Couple", icon: "💌", count: countFor("Couple") },
-    ...EVENT_TYPES.map((t) => ({
+const matchesServiceFilter = (m: ModelItem, filter: ServiceFilter): boolean => {
+  if (filter === "tous") return true;
+  const k = (m.kind || "animée").toLowerCase();
+  if (filter === "animée") return k === "animée" || k === "animee";
+  if (filter === "carte") return k === "carte" || k === "statique";
+  if (filter === "voeu") return k === "voeu";
+  if (filter === "mot_doux") return k === "mot_doux";
+  if (filter === "couple") return k === "couple";
+  return true;
+};
+
+// Types d'événements adaptatifs pour le format/service sélectionné (uniquement ceux qui ont des modèles > 0)
+const buildEventCategories = (models: ModelItem[]): { id: string; label: string; icon: string; count: number }[] => {
+  const allNames = new Set<string>(EVENT_TYPES as readonly string[]);
+  for (const m of models) {
+    for (const ev of m.compatibleEvents || []) {
+      if (ev && ev.trim()) allNames.add(ev.trim());
+    }
+  }
+
+  const list = Array.from(allNames)
+    .map((t) => ({
       id: t,
       label: t,
-      icon: EVENT_ICONS[t] || "🎉",
-      count: countFor(t),
-    })),
-  ];
+      icon: (EVENT_ICONS as Record<string, string>)[t] || "🎉",
+      count: models.filter((m) => (m.compatibleEvents || []).some((ev) => ev.toLowerCase() === t.toLowerCase())).length,
+    }))
+    .filter((item) => item.count > 0);
 
-  // Filtrage adaptatif sans boutons à zéro
-  return list.filter((item) => item.id === "Tous" || item.count > 0);
+  list.sort((a, b) => {
+    const idxA = (EVENT_TYPES as readonly string[]).indexOf(a.id);
+    const idxB = (EVENT_TYPES as readonly string[]).indexOf(b.id);
+    return (idxA >= 0 ? idxA : 999) - (idxB >= 0 ? idxB : 999);
+  });
+
+  return list;
 };
 
 interface VerifiedClientUser {
@@ -233,39 +253,60 @@ function CreateExpressStudioContent({
   // État de sélection du modèle : afficher la galerie par défaut, sauf si un modèle est spécifié dans l'URL
   const [hasChosenModel, setHasChosenModel] = useState<boolean>(() => Boolean(searchParams.get('model')));
 
-  // Événement & Modèle sélectionné
+  // Événement, format/service & Modèle sélectionné
   const categoryParam = searchParams.get('category') || searchParams.get('cat');
-  const [selectedEventCategory, setSelectedEventCategory] = useState<string>(() => {
-    // Si un modèle précis est demandé dans l'URL, ne jamais appliquer un vieux filtre de catégorie stocké en session
-    if (searchParams.get('model') && !categoryParam) return "Tous";
-    const raw = categoryParam || (typeof window !== "undefined" ? sessionStorage.getItem('evenium:last_category') : null);
-    if (raw) {
-      const lower = raw.toLowerCase().trim();
-      if (lower === "invitations" || lower === "invitation" || lower === "tous" || lower === "all") return "Tous";
-      if (lower === "couple" || lower === "mots-doux" || lower === "mot_doux") return "Couple";
-      if (lower === "voeux" || lower === "vœux" || lower === "voeu") return "Vœux";
-      if (lower === "noel" || lower === "noël") return "Noël";
-      if (lower === "fetes" || lower === "fêtes" || lower === "nouvel-an" || lower.includes("fin")) return "Fêtes de fin d'année";
-      return raw;
+  const formatParam = searchParams.get('format') || searchParams.get('type');
+  const eventParam = searchParams.get('event') || searchParams.get('evt');
+
+  const resolveInitialService = (fmt: string | null, cat: string | null): ServiceFilter => {
+    const f = (fmt || "").toLowerCase().trim();
+    if (f === "carte" || f === "cartes" || f === "statique" || f === "statiques") return "carte";
+    if (f === "animée" || f === "animee" || f === "animees" || f === "video") return "animée";
+    const c = (cat || "").toLowerCase().trim();
+    if (c === "carte" || c === "cartes" || c === "statique" || c === "statiques") return "carte";
+    if (c === "animée" || c === "animee" || c === "animees") return "animée";
+    if (c === "voeux" || c === "vœux" || c === "voeu") return "voeu";
+    if (c === "mots_doux" || c === "mots-doux" || c === "mot_doux" || c === "mots doux" || c === "mot doux") return "mot_doux";
+    if (c === "couple" || c === "espace_couple" || c === "espace-couple") return "couple";
+    return "tous";
+  };
+
+  const resolveInitialEvent = (evt: string | null, cat: string | null): string => {
+    if (evt && evt.trim() && evt.toLowerCase() !== "all" && evt.toLowerCase() !== "tous") return evt.trim();
+    const c = (cat || "").toLowerCase().trim();
+    if (!c || ["tous", "all", "invitations", "invitation", "evenementielles", "carte", "cartes", "statique", "animée", "animee", "voeux", "vœux", "voeu", "mots_doux", "mots-doux", "mot_doux", "mots doux", "mot doux", "couple", "espace_couple", "espace-couple"].includes(c)) {
+      return "Tous";
     }
-    return "Tous";
+    if (c === "noel" || c === "noël") return "Noël";
+    if (c === "fetes" || c === "fêtes" || c === "nouvel-an" || c.includes("fin")) return "Fêtes de fin d'année";
+    return cat!.trim();
+  };
+
+  const [selectedServiceFilter, setSelectedServiceFilter] = useState<ServiceFilter>(() => {
+    if (searchParams.get('model') && !categoryParam && !formatParam) return "tous";
+    const rawCat = categoryParam || (typeof window !== "undefined" ? sessionStorage.getItem('evenium:last_category') : null);
+    return resolveInitialService(formatParam, rawCat);
+  });
+
+  const [selectedEventCategory, setSelectedEventCategory] = useState<string>(() => {
+    if (searchParams.get('model') && !categoryParam && !eventParam) return "Tous";
+    return resolveInitialEvent(eventParam, categoryParam);
   });
   const [selectedModelId, setSelectedModelId] = useState<string>(() => {
     const p = searchParams.get('model');
     return p || "custom:fatou-ibrahima-v2";
   });
-  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [searchQuery, setSearchQuery] = useState<string>(() => searchParams.get('q') || "");
 
   useEffect(() => {
     const cat = searchParams.get('category') || searchParams.get('cat');
-    if (cat) {
-      const lower = cat.toLowerCase().trim();
-      if (lower === "invitations" || lower === "invitation" || lower === "tous" || lower === "all") setSelectedEventCategory("Tous");
-      else if (lower === "couple" || lower === "mots-doux" || lower === "mot_doux") setSelectedEventCategory("Couple");
-      else if (lower === "voeux" || lower === "vœux" || lower === "voeu") setSelectedEventCategory("Vœux");
-      else if (lower === "noel" || lower === "noël") setSelectedEventCategory("Noël");
-      else if (lower === "fetes" || lower === "fêtes" || lower === "nouvel-an" || lower.includes("fin")) setSelectedEventCategory("Fêtes de fin d'année");
-      else setSelectedEventCategory(cat);
+    const fmt = searchParams.get('format') || searchParams.get('type');
+    const evt = searchParams.get('event') || searchParams.get('evt');
+    if (fmt || cat) {
+      setSelectedServiceFilter(resolveInitialService(fmt, cat));
+    }
+    if (evt || cat) {
+      setSelectedEventCategory(resolveInitialEvent(evt, cat));
     }
   }, [searchParams]);
 
@@ -365,7 +406,25 @@ function CreateExpressStudioContent({
   };
   /** Contenu en cours d'un modèle importé (sinon celui publié par l'admin) */
   const customContentOf = (m: CustomModelRow) => customContents[customModelId(m.slug)] ?? customValues(m.fields, m.content);
-  const eventCategories = useMemo(() => buildEventCategories(siteModels), [siteModels]);
+
+  // Onglets de formats & services (Invitations animées, Cartes statiques, Vœux, Mots doux, Couple) avec tarifs et compteurs
+  const serviceTabs = useMemo(() => {
+    const list: { id: ServiceFilter; label: string; price?: string; count: number }[] = [
+      { id: "tous", label: "Tous", count: siteModels.length },
+      { id: "animée", label: "Invitations animées", price: `${ANIMATED_INVITATION_PRICE_FCFA.toLocaleString("fr-FR")} F`, count: siteModels.filter((m) => matchesServiceFilter(m, "animée")).length },
+      { id: "carte", label: "Cartes statiques", price: `${STATIC_CARD_PRICE_FCFA.toLocaleString("fr-FR")} F`, count: siteModels.filter((m) => matchesServiceFilter(m, "carte")).length },
+      { id: "voeu", label: "Vœux", price: `${VOEU_PRICE_FCFA.toLocaleString("fr-FR")} F`, count: siteModels.filter((m) => matchesServiceFilter(m, "voeu")).length },
+      { id: "mot_doux", label: "Mots doux", price: `${MOT_DOUX_PRICE_FCFA.toLocaleString("fr-FR")} F`, count: siteModels.filter((m) => matchesServiceFilter(m, "mot_doux")).length },
+      { id: "couple", label: "Couple", price: `${COUPLE_PRICE_FCFA.toLocaleString("fr-FR")} F`, count: siteModels.filter((m) => matchesServiceFilter(m, "couple")).length },
+    ];
+    return list.filter((t) => t.id === "tous" || t.count > 0);
+  }, [siteModels]);
+
+  // Sous-filtres d'événements pour le format/service sélectionné
+  const eventCategories = useMemo(() => {
+    const base = siteModels.filter((m) => matchesServiceFilter(m, selectedServiceFilter));
+    return buildEventCategories(base);
+  }, [siteModels, selectedServiceFilter]);
 
   // Synchronisation du modèle choisi depuis les paramètres d'URL (ex: /create?model=invit-9)
   useEffect(() => {
@@ -544,33 +603,53 @@ function CreateExpressStudioContent({
   // Carte statique : pas de musique (à l'édition, à l'achat et après)
   const isStaticCard = currentModel?.kind === 'carte';
 
-  // Filtrage des modèles selon l'événement choisi et la recherche textuelle en temps réel
+  // Filtrage des modèles selon le format/service (Animées / Cartes / Vœux / Mots doux / Couple), l'événement et la recherche
   const filteredModels = useMemo(() => {
-    let result = siteModels;
+    let result = siteModels.filter((m) => matchesServiceFilter(m, selectedServiceFilter));
 
-    const normCat = selectedEventCategory.toLowerCase().trim();
-    if (normCat === "vœux" || normCat === "voeux" || normCat === "voeu") {
-      result = result.filter((m) => m.kind === "voeu");
-    } else if (normCat === "couple" || normCat === "mots-doux" || normCat === "mot_doux") {
-      result = result.filter((m) => m.kind === "couple" || m.kind === "mot_doux");
-    } else if (normCat === "invitations" || normCat === "invitation") {
-      result = result.filter((m) => m.kind !== "voeu" && m.kind !== "couple" && m.kind !== "mot_doux");
-    } else if (selectedEventCategory !== "Tous") {
-      const matched = result.filter((m) => (m.compatibleEvents || []).includes(selectedEventCategory));
-      if (matched.length > 0) {
-        result = matched;
-      }
+    if (selectedEventCategory !== "Tous") {
+      result = result.filter((m) =>
+        (m.compatibleEvents || []).some((ev) => ev.toLowerCase() === selectedEventCategory.toLowerCase())
+      );
     }
 
     if (searchQuery.trim()) {
-      // La recherche porte sur toute la collection : on doit trouver un modèle quel que soit l'onglet ouvert
-      result = siteModels.filter((m) =>
-        modelMatchesQuery(searchQuery, { name: m.name, category: m.category, subtitle: m.subtitle, events: m.compatibleEvents, kind: m.kind })
+      result = result.filter((m) =>
+        modelMatchesQuery(searchQuery, {
+          id: m.id,
+          name: m.name,
+          category: m.category,
+          subtitle: m.subtitle,
+          events: m.compatibleEvents,
+          kind: m.kind,
+        })
       );
     }
 
     return result;
-  }, [selectedEventCategory, searchQuery, siteModels]);
+  }, [selectedServiceFilter, selectedEventCategory, searchQuery, siteModels]);
+
+  const globalSearchCount = useMemo(() => {
+    if (!searchQuery.trim() || filteredModels.length > 0) return 0;
+    return siteModels.filter((m) =>
+      modelMatchesQuery(searchQuery, {
+        id: m.id,
+        name: m.name,
+        category: m.category,
+        subtitle: m.subtitle,
+        events: m.compatibleEvents,
+        kind: m.kind,
+      })
+    ).length;
+  }, [searchQuery, filteredModels.length, siteModels]);
+
+  // Si l'événement choisi n'existe pas dans le format/service sélectionné, revenir à "Tous"
+  useEffect(() => {
+    if (selectedEventCategory !== "Tous") {
+      const exists = eventCategories.some((e) => e.id.toLowerCase() === selectedEventCategory.toLowerCase());
+      if (!exists) setSelectedEventCategory("Tous");
+    }
+  }, [eventCategories, selectedEventCategory]);
 
   // Chargement à la demande des champs complets d'un modèle importé lorsqu'il est sélectionné
   useEffect(() => {
@@ -1003,7 +1082,7 @@ function CreateExpressStudioContent({
       }
     }
 
-    const officialName = customEventName.trim() || name.trim() || "Mon Événement Evenium";
+    const officialName = customEventName.trim() || name.trim() || "Mon Événement";
 
     return {
       name: officialName,
@@ -1044,17 +1123,26 @@ function CreateExpressStudioContent({
   }, [currentModel, selectedEventCategory, isMotDoux]);
 
   const isMicroService = isVoeu || isMotDoux || isCouple;
-  // Tarifs exacts demandés par l'utilisateur : Vœux 2 000 F, Mots Doux 1 000 F, Invitations Couple 4 000 F
-  const microFixedPrice = isMotDoux ? 1000 : isVoeu ? 2000 : isCouple ? 4000 : 5000;
+  // Barème officiel : Cartes statiques 2 000 F, Animées 14 000 F, Mots doux 1 500 F, Vœux 1 500 F, Couple 5 000 F
+  const microFixedPrice = isMotDoux
+    ? MOT_DOUX_PRICE_FCFA
+    : isVoeu
+      ? VOEU_PRICE_FCFA
+      : isCouple
+        ? COUPLE_PRICE_FCFA
+        : COUPLE_PRICE_FCFA;
   const currentActualPrice = isMicroService
     ? microFixedPrice
-    : (isStaticCard ? 7500 : 10000);
+    : (isStaticCard ? STATIC_CARD_PRICE_FCFA : ANIMATED_INVITATION_PRICE_FCFA);
 
-  // Message d'accompagnement chic qui précède le lien lors des partages WhatsApp / SMS
+  // Message d'accompagnement adapté au modèle et à son contexte (religieux, musulman, chrétien, baptême…)
   const defaultAccompaniment = useMemo(() => {
     return generateAccompanimentMessage({
+      modelId: currentModel?.id,
+      modelName: currentModel?.name,
+      isStatic: isStaticCard,
       serviceType: currentModel?.kind,
-      eventType: selectedEventCategory || currentModel?.category,
+      eventType: selectedEventCategory !== "Tous" ? selectedEventCategory : currentModel?.category,
       eventName: eventMetadata.name || currentModel?.name,
       isVoeu,
       isMotDoux,
@@ -1064,9 +1152,11 @@ function CreateExpressStudioContent({
       location: eventMetadata.rawLocation,
     });
   }, [
+    currentModel?.id,
     currentModel?.kind,
     currentModel?.category,
     currentModel?.name,
+    isStaticCard,
     selectedEventCategory,
     eventMetadata.name,
     eventMetadata.rawDate,
@@ -1079,8 +1169,11 @@ function CreateExpressStudioContent({
 
   const accompanimentSuggestions = useMemo(() => {
     return getAccompanimentSuggestions({
+      modelId: currentModel?.id,
+      modelName: currentModel?.name,
+      isStatic: isStaticCard,
       serviceType: currentModel?.kind,
-      eventType: selectedEventCategory || currentModel?.category,
+      eventType: selectedEventCategory !== "Tous" ? selectedEventCategory : currentModel?.category,
       eventName: eventMetadata.name || currentModel?.name,
       isVoeu,
       isMotDoux,
@@ -1090,9 +1183,11 @@ function CreateExpressStudioContent({
       location: eventMetadata.rawLocation,
     });
   }, [
+    currentModel?.id,
     currentModel?.kind,
     currentModel?.category,
     currentModel?.name,
+    isStaticCard,
     selectedEventCategory,
     eventMetadata.name,
     eventMetadata.rawDate,
@@ -1104,17 +1199,17 @@ function CreateExpressStudioContent({
   ]);
 
   const [accompanimentMessage, setAccompanimentMessage] = useState<string>("");
+  const lastAccompanimentModelRef = useRef<string>("");
 
   useEffect(() => {
-    if (!accompanimentMessage) {
+    if (!accompanimentMessage || lastAccompanimentModelRef.current !== selectedModelId) {
+      lastAccompanimentModelRef.current = selectedModelId;
       setAccompanimentMessage(defaultAccompaniment);
     }
-  }, [defaultAccompaniment, accompanimentMessage]);
+  }, [defaultAccompaniment, accompanimentMessage, selectedModelId]);
 
-  // Montant selon la formule Premium (Animée: 10 000 | Statique: 7 500)
-  const planPrice = isMicroService
-    ? microFixedPrice
-    : (isStaticCard ? 7500 : 10000);
+  // Montant selon le format / service (Animée: 14 000 | Statique: 2 000 | Vœux: 1 500 | Mots doux: 1 500 | Couple: 5 000)
+  const planPrice = currentActualPrice;
 
   // Date, heure et lieu de l'invitation reportés dans les détails tant que l'organisateur ne les modifie pas
   const detailsWithInvitation: EventDetails = {
@@ -1458,7 +1553,7 @@ function CreateExpressStudioContent({
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Rechercher un modèle (ex. baptême)"
+                    placeholder="Rechercher : mariage musulman, église, baptême, carte…"
                     className="w-full pl-11 pr-10 py-3 rounded-full bg-white border border-[#d9c9ad] focus:border-neutral-900 focus:ring-1 focus:ring-neutral-900 text-base text-neutral-900 placeholder-neutral-500 outline-none transition-all shadow-2xs"
                   />
                   {searchQuery && (
@@ -1475,48 +1570,115 @@ function CreateExpressStudioContent({
               </div>
             </div>
 
-            {/* Filtres de catégorie isolés dans leur propre conteneur scrollable (n'impacte jamais le centrage) */}
-            <div className="w-full min-w-0 max-w-4xl mx-auto space-y-2">
-              <div className="w-full flex items-center justify-start sm:justify-center gap-1.5 overflow-x-auto no-scrollbar py-1">
-                {eventCategories.map(cat => {
-                  const isSelected = selectedEventCategory.toLowerCase() === cat.id.toLowerCase();
+            {/* Filtres organisés : Ligne 1 Format & Service (Animées, Cartes statiques, Vœux, Mots doux, Couple) · Ligne 2 Événement */}
+            <div className="w-full min-w-0 max-w-5xl mx-auto space-y-2.5">
+              {/* Ligne 1 : Formats & services avec tarifs clairs */}
+              <div
+                role="tablist"
+                aria-label="Formats et services"
+                className="w-full flex items-center justify-start sm:justify-center gap-1.5 overflow-x-auto no-scrollbar py-1"
+              >
+                {serviceTabs.map((tab) => {
+                  const isSelected = selectedServiceFilter === tab.id;
                   return (
                     <button
-                      key={cat.id}
+                      key={tab.id}
                       type="button"
+                      role="tab"
+                      aria-selected={isSelected}
                       onClick={() => {
-                        setSelectedEventCategory(cat.id);
-                        try { sessionStorage.setItem('evenium:last_category', cat.id); } catch { }
+                        setSelectedServiceFilter(tab.id);
+                        setSelectedEventCategory("Tous");
+                        try {
+                          if (tab.id === "tous") sessionStorage.removeItem('evenium:last_category');
+                          else sessionStorage.setItem('evenium:last_category', tab.id);
+                        } catch { }
                       }}
-                      className={`px-4 py-2.5 rounded-full text-[15px] font-medium transition-all shrink-0 flex items-center gap-2 cursor-pointer ${isSelected
-                        ? "bg-neutral-900 text-white font-semibold shadow-xs"
-                        : "bg-white text-neutral-900 hover:bg-neutral-100 border border-[#d9c9ad]"
-                        }`}
+                      className={`px-4 py-2.5 rounded-full text-sm font-semibold transition-all shrink-0 flex items-center gap-2 cursor-pointer ${
+                        isSelected
+                          ? "bg-[#1d120a] text-[#f5dfaa] shadow-sm border border-[#1d120a]"
+                          : "bg-white text-neutral-900 hover:bg-[#faf4ea] border border-[#d9c9ad]"
+                      }`}
                     >
-                      <span>{cat.icon}</span>
-                      <span>{cat.label}</span>
+                      <span>{tab.label}</span>
+                      {tab.price && (
+                        <span className={`text-xs font-medium ${isSelected ? "text-[#f5dfaa]/85" : "text-[#8f6f33]"}`}>
+                          · {tab.price}
+                        </span>
+                      )}
                       <span
-                        className={`text-xs px-2 py-0.5 rounded-full font-bold ${isSelected
-                          ? "bg-white/20 text-white"
-                          : "bg-neutral-100 text-neutral-700"
-                          }`}
+                        className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
+                          isSelected
+                            ? "bg-white/15 text-white"
+                            : "bg-[#f3eadb] text-[#6b5434]"
+                        }`}
                       >
-                        {cat.count}
+                        {tab.count}
                       </span>
                     </button>
                   );
                 })}
               </div>
 
-              {/* Puce d'information si un sous-filtre ou une recherche est actif */}
-              {(selectedEventCategory !== "Tous" || searchQuery) && (
+              {/* Ligne 2 : Filtres par événement (Mariage, Baptême, Anniversaire…) */}
+              {eventCategories.length > 1 && (
+                <div className="w-full flex items-center justify-start sm:justify-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedEventCategory("Tous")}
+                    className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all shrink-0 cursor-pointer ${
+                      selectedEventCategory === "Tous"
+                        ? "bg-[#8f6f33] text-white shadow-2xs"
+                        : "bg-white/90 text-neutral-700 hover:bg-neutral-100 border border-[#e4d8c4]"
+                    }`}
+                  >
+                    Tous les événements
+                  </button>
+                  {eventCategories.map((cat) => {
+                    const isSelected = selectedEventCategory.toLowerCase() === cat.id.toLowerCase();
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => setSelectedEventCategory(isSelected ? "Tous" : cat.id)}
+                        className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${
+                          isSelected
+                            ? "bg-[#8f6f33] text-white font-semibold shadow-2xs"
+                            : "bg-white/90 text-neutral-800 hover:bg-neutral-100 border border-[#e4d8c4]"
+                        }`}
+                      >
+                        <span>{cat.label}</span>
+                        <span
+                          className={`text-[11px] px-1.5 py-0.5 rounded-full font-bold ${
+                            isSelected ? "bg-white/20 text-white" : "bg-[#f3eadb] text-[#6b5434]"
+                          }`}
+                        >
+                          {cat.count}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Puce d'information si un filtre ou une recherche est actif */}
+              {(selectedServiceFilter !== "tous" || selectedEventCategory !== "Tous" || searchQuery) && (
                 <div className="flex flex-wrap items-center justify-center gap-2 pt-1 animate-in fade-in duration-200">
                   <span className="text-sm text-[#8f6f33]">
-                    Filtre actif : <strong className="text-neutral-900">{selectedEventCategory !== "Tous" ? selectedEventCategory : ""}{searchQuery ? ` « ${searchQuery} »` : ""}</strong> · {filteredModels.length} modèle{filteredModels.length > 1 ? "s" : ""}
+                    Filtre actif :{" "}
+                    <strong className="text-neutral-900">
+                      {[
+                        selectedServiceFilter !== "tous" ? serviceTabs.find((t) => t.id === selectedServiceFilter)?.label : "",
+                        selectedEventCategory !== "Tous" ? selectedEventCategory : "",
+                        searchQuery ? `« ${searchQuery} »` : "",
+                      ].filter(Boolean).join(" · ")}
+                    </strong>{" "}
+                    · {filteredModels.length} modèle{filteredModels.length > 1 ? "s" : ""}
                   </span>
                   <button
                     type="button"
                     onClick={() => {
+                      setSelectedServiceFilter("tous");
                       setSelectedEventCategory("Tous");
                       setSearchQuery("");
                     }}
@@ -1533,21 +1695,38 @@ function CreateExpressStudioContent({
                 <p className="text-3xl mb-3">✨</p>
                 <h3 className="font-serif text-xl font-bold text-neutral-900">Aucun modèle trouvé</h3>
                 <p className="text-xs text-neutral-500 mt-2">
-                  {searchQuery
-                    ? `Aucun modèle ne correspond à « ${searchQuery} ».`
-                    : `Aucun modèle disponible pour « ${selectedEventCategory} ».`}
+                  {globalSearchCount > 0
+                    ? `${globalSearchCount} modèle${globalSearchCount > 1 ? "s correspondent" : " correspond"} à « ${searchQuery} » dans les autres formats.`
+                    : searchQuery
+                      ? `Aucun modèle ne correspond à « ${searchQuery} ».`
+                      : `Aucun modèle disponible dans cette sélection pour le moment.`}
                 </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedEventCategory("Tous");
-                    setSearchQuery("");
-                  }}
-                  className="mt-5 px-5 py-2.5 rounded-full bg-neutral-900 text-white text-xs font-semibold flex items-center gap-2 mx-auto cursor-pointer hover:bg-black transition-colors"
-                >
-                  <RotateCcw size={13} className="text-[#f5dfaa]" />
-                  <span>Réinitialiser les filtres ({siteModels.length} modèles)</span>
-                </button>
+                {globalSearchCount > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedServiceFilter("tous");
+                      setSelectedEventCategory("Tous");
+                    }}
+                    className="mt-5 px-5 py-2.5 rounded-full bg-neutral-900 text-white text-xs font-semibold flex items-center gap-2 mx-auto cursor-pointer hover:bg-black transition-colors"
+                  >
+                    <Search size={13} className="text-[#f5dfaa]" />
+                    <span>Voir les {globalSearchCount} résultats dans toute la collection</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedServiceFilter("tous");
+                      setSelectedEventCategory("Tous");
+                      setSearchQuery("");
+                    }}
+                    className="mt-5 px-5 py-2.5 rounded-full bg-neutral-900 text-white text-xs font-semibold flex items-center gap-2 mx-auto cursor-pointer hover:bg-black transition-colors"
+                  >
+                    <RotateCcw size={13} className="text-[#f5dfaa]" />
+                    <span>Réinitialiser les filtres ({siteModels.length} modèles)</span>
+                  </button>
+                )}
               </div>
             )}
 
@@ -1885,7 +2064,7 @@ function CreateExpressStudioContent({
                         }}
                         className="btn-lux px-6 py-2.5 text-xs font-bold cursor-pointer"
                       >
-                        Valider &amp; Finaliser (3 900 FCFA)
+                        Valider &amp; Finaliser ({currentActualPrice.toLocaleString('fr-FR')} FCFA)
                       </button>
                     </div>
                   </div>
@@ -2037,8 +2216,8 @@ function CreateExpressStudioContent({
             defaultTime: cartesContent.rendezVousTime,
             defaultPlace: cartesContent.rendezVousPlace,
             defaultDressCode: cartesContent.dressCode,
-            priceFcfa: 3900,
-            priceEur: "3,90 €",
+            priceFcfa: selectedModelId === INVI_COUPLE_MODEL_ID ? COUPLE_PRICE_FCFA : VOEU_PRICE_FCFA,
+            priceEur: selectedModelId === INVI_COUPLE_MODEL_ID ? "7,60 €" : "2,30 €",
           }}
         />
       )}
@@ -2101,8 +2280,11 @@ function CreateExpressStudioContent({
                           const newName = e.target.value;
                           setCustomEventName(newName);
                           setAccompanimentMessage(generateAccompanimentMessage({
+                            modelId: currentModel?.id,
+                            modelName: currentModel?.name,
+                            isStatic: isStaticCard,
                             serviceType: currentModel?.kind,
-                            eventType: selectedEventCategory || currentModel?.category,
+                            eventType: selectedEventCategory !== "Tous" ? selectedEventCategory : currentModel?.category,
                             eventName: newName.trim() || currentModel?.name,
                             isVoeu,
                             isMotDoux,

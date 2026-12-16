@@ -86,7 +86,7 @@ export default function HeroEvents() {
         </motion.div>
 
         <motion.p {...fade(0.44, 6)} style={{ marginTop: "1.4rem", fontSize: "clamp(0.9rem, 1.8vw, 1rem)", color: "#6b5434" }}>
-          5 minutes · dès <strong style={{ color: "#22160d", fontWeight: 600 }}>7 500 F</strong> · sans abonnement
+          5 minutes · dès <strong style={{ color: "#22160d", fontWeight: 600 }}>2 000 F</strong> · sans abonnement
         </motion.p>
 
       </div>

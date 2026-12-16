@@ -1,6 +1,6 @@
 import { createClient } from "@/utils/supabase/client";
 
-export type MessageTone = "formel" | "chaleureux" | "court" | "tendre";
+export type MessageTone = "religieux" | "formel" | "chaleureux" | "court" | "tendre";
 
 export interface MessageTemplate {
   id: string;
@@ -24,44 +24,80 @@ export interface TemplateVariables {
 }
 
 /**
- * 13 messages de départ requis par la charte Evenium.
- * Disponibles immédiatement sans attendre l'exécution de la migration SQL.
+ * Messages préétablis adaptés aux cérémonies religieuses (musulmanes, chrétiennes, baptêmes / Aqiqah)
+ * et célébrations familiales. Aucune mention commerciale dans le corps des messages.
  */
 export const SEED_MESSAGE_TEMPLATES: MessageTemplate[] = [
-  // 1. MARIAGE — formel
+  // 1. MARIAGE — musulman (religieux)
+  {
+    id: "seed-mariage-musulman",
+    event_type: "mariage",
+    sub_type: "Mariage musulman",
+    tone: "religieux",
+    body: "Bismillah Ar-Rahman Ar-Rahim 🤍\nAs-salam Aleykoum {prenom_invite}, avec la grâce d'Allah et la bénédiction de nos familles, nous avons la joie de vous convier au mariage religieux de {prenoms_hotes}, le {date} à {lieu}. Votre présence et vos duas seront notre plus beau cadeau. Voici notre carte d'invitation : {lien}",
+    is_active: true,
+  },
+  // 2. MARIAGE — chrétien / église (religieux)
+  {
+    id: "seed-mariage-chretien",
+    event_type: "mariage",
+    sub_type: "Mariage chrétien (Église)",
+    tone: "religieux",
+    body: "Que la grâce et la paix du Seigneur vous accompagnent ✝️🤍\nBonjour {prenom_invite}, nous avons le bonheur de vous inviter à la célébration du mariage de {prenoms_hotes} à l'église, le {date} à {lieu}. Votre présence et vos prières nous honoreront profondément. Voici notre faire-part : {lien}",
+    is_active: true,
+  },
+  // 3. MARIAGE — formel
   {
     id: "seed-mariage-formel",
     event_type: "mariage",
     sub_type: null,
     tone: "formel",
-    body: "Bonjour {prenom_invite}, nous avons l'honneur de vous convier au mariage de {prenoms_hotes}, le {date} à {lieu}. Votre invitation vous attend ici : {lien}",
+    body: "Bonjour {prenom_invite}, avec la bénédiction de nos familles, nous avons l'honneur de vous convier au mariage de {prenoms_hotes}, le {date} à {lieu}. Votre invitation vous attend ici : {lien}",
     is_active: true,
   },
-  // 2. MARIAGE — chaleureux
+  // 4. MARIAGE — chaleureux
   {
     id: "seed-mariage-chaleureux",
     event_type: "mariage",
     sub_type: null,
     tone: "chaleureux",
-    body: "{prenom_invite}, le grand jour approche ! {prenoms_hotes} seraient ravis de vous compter parmi eux. Découvrez votre invitation : {lien} 💍",
+    body: "{prenom_invite}, le grand jour approche ! {prenoms_hotes} seraient très heureux de vous compter parmi eux le {date} à {lieu}. Découvrez votre invitation : {lien} 💍",
     is_active: true,
   },
-  // 3. BAPTÊME — formel
+  // 5. BAPTÊME — musulman / Aqiqah (religieux)
+  {
+    id: "seed-bapteme-aqiqah",
+    event_type: "baptême",
+    sub_type: "Baptême musulman (Aqiqah)",
+    tone: "religieux",
+    body: "Bismillah Ar-Rahman Ar-Rahim 🌙🤍\nAs-salam Aleykoum {prenom_invite}, Alhamdulillah la famille {prenoms_hotes} a la grande joie de vous convier au baptême (Aqiqah) de leur enfant le {date} à {lieu}. Votre présence et vos duas nous feront immensément plaisir. Barakallahou fik. Voici la carte : {lien}",
+    is_active: true,
+  },
+  // 6. BAPTÊME — chrétien (religieux)
+  {
+    id: "seed-bapteme-chretien",
+    event_type: "baptême",
+    sub_type: "Baptême chrétien (Église)",
+    tone: "religieux",
+    body: "Dans la joie et l'action de grâce 🕊️✝️\nBonjour {prenom_invite}, la famille {prenoms_hotes} a le bonheur de vous inviter au baptême de leur enfant le {date} à {lieu}. Nous serions très heureux de vous compter parmi nous pour l'entourer de vos prières. Voici notre carte d'invitation : {lien}",
+    is_active: true,
+  },
+  // 7. BAPTÊME — formel
   {
     id: "seed-bapteme-formel",
     event_type: "baptême",
     sub_type: null,
     tone: "formel",
-    body: "Bonjour {prenom_invite}, la famille {prenoms_hotes} a la joie de vous inviter au baptême de leur enfant, le {date}. Votre invitation : {lien}",
+    body: "Bonjour {prenom_invite}, la famille {prenoms_hotes} a la joie de vous inviter au baptême de leur enfant, le {date} à {lieu}. Voici votre carte d'invitation : {lien}",
     is_active: true,
   },
-  // 4. BAPTÊME — chaleureux
+  // 8. BAPTÊME — chaleureux
   {
     id: "seed-bapteme-chaleureux",
     event_type: "baptême",
     sub_type: null,
     tone: "chaleureux",
-    body: "Une petite merveille est arrivée ! {prenoms_hotes} vous invitent à célébrer son baptême le {date}. Tous les détails ici : {lien} 👶",
+    body: "Une petite merveille est arrivée ! {prenoms_hotes} vous invitent à célébrer son baptême le {date} à {lieu}. Tous les détails ici : {lien} 🕊️",
     is_active: true,
   },
   // 5. ANNIVERSAIRE — chaleureux

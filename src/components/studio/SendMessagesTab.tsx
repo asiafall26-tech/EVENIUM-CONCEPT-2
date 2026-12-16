@@ -38,6 +38,7 @@ interface Props {
 
 const TONES: { id: MessageTone | "all"; label: string; icon: string }[] = [
   { id: "all", label: "Tous", icon: "✨" },
+  { id: "religieux", label: "Religieux", icon: "🤲" },
   { id: "chaleureux", label: "Chaleureux", icon: "☀️" },
   { id: "formel", label: "Formel", icon: "🎩" },
   { id: "court", label: "Court", icon: "⚡" },

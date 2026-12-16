@@ -13,7 +13,7 @@ import {
   saveDirectPaymentSettings,
   type DirectPaymentSettings,
 } from "@/lib/payments/directConfig";
-import { CARD_PRICE_FCFA, campaignPrice, invitationPrice, type PaymentPurpose } from "@/lib/payments/pricing";
+import { cardPrice, campaignPrice, invitationPrice, type PaymentPurpose } from "@/lib/payments/pricing";
 import { resolveSingleAdminModelName } from "@/lib/payments/modelLabel";
 import { fulfill, markCompleted, markFailed } from "@/lib/payments/fulfill";
 import { sendPushToUser } from "@/lib/notifications/serverPush";
@@ -120,7 +120,7 @@ export async function startCheckoutAction(p: StartParams): Promise<StartResult> 
       const { data: card } = await admin.from("cartes_virtuelles").select("id, type, title, payment_status").eq("id", p.targetId).maybeSingle();
       if (!card) return { ok: false, error: "Carte introuvable." };
       if (card.payment_status === "paid") return { ok: false, error: "Cette carte est déjà payée." };
-      amount = CARD_PRICE_FCFA;
+      amount = cardPrice(card.type);
       label = `Carte ${card.type === "voeu" ? "Vœu" : card.type === "mot_doux" ? "Mot doux" : "Invitation couple"} - ${card.title || ""}`.trim();
     } else if (p.purpose === "campagne") {
       if (!user) return { ok: false, error: "Veuillez vous connecter pour finaliser le paiement." };
@@ -717,7 +717,7 @@ export async function createPendingCardAction(card: VirtualCard): Promise<{ ok: 
         buyer_name: card.buyerName,
         buyer_email: card.buyerEmail,
         buyer_phone: card.buyerPhone,
-        amount: CARD_PRICE_FCFA,
+        amount: cardPrice(card.type),
         payment_method: card.paymentMethod,
         payment_status: "pending",
         created_at: new Date().toISOString(),

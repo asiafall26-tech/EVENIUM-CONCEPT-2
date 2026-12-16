@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Eye } from "lucide-react";
+import { modelPriceFcfa } from "@/lib/payments/pricing";
 
 type Kind = "animée" | "carte" | "voeu" | "mot_doux" | "couple";
 
@@ -26,7 +27,7 @@ interface ModelCardProps {
 }
 
 const KIND_LABEL: Record<Kind, string> = {
-  "animée": "Vidéo",
+  "animée": "Animée",
   carte: "Carte",
   voeu: "Vœux",
   mot_doux: "Mot doux",
@@ -52,7 +53,8 @@ export default function ModelCard({
   className = "",
 }: ModelCardProps) {
   const kindLabel = KIND_LABEL[kind] ?? "";
-  const meta = [eyebrow, kindLabel].filter((x, i, a) => x && a.indexOf(x) === i).join(" · ");
+  const priceText = `${modelPriceFcfa(kind).toLocaleString("fr-FR")} F`;
+  const meta = [eyebrow, kindLabel, priceText].filter((x, i, a) => x && a.indexOf(x) === i).join(" · ");
 
   const phone = (
     <div className="relative w-full">

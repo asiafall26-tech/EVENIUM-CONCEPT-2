@@ -10,7 +10,7 @@ import StyleEditor from "./StyleEditor";
 import { withoutMusic } from "@/lib/staticCard";
 import type { ModelContent, SiteModel } from "./registry";
 import { defaultClassification } from "@/data/mock/invitations";
-import { getAccompanimentSuggestions } from "@/lib/accompanimentMessages";
+import { generateAccompanimentMessage, getAccompanimentSuggestions } from "@/lib/accompanimentMessages";
 
 type Tab = "contenu" | "message" | "style" | "musique";
 
@@ -74,20 +74,14 @@ export default function AdminModelEditor({
     setIsEditingName(false);
   };
 
-  const defaultAdminMessage = (() => {
-    const name = (modelName || model.name || "").toLowerCase();
-    const id = (model.id || "").toLowerCase();
-    if (name.includes("vœu") || name.includes("voeu") || name.includes("birthday queen") || id.includes("voeu") || id.includes("anniversaire")) {
-      return "✨ Une pensée toute particulière pour toi en ce jour précieux... Découvre tes vœux d'exception personnalisés en cliquant sur le lien :";
-    }
-    if (name.includes("mot doux") || name.includes("mots doux") || name.includes("lettre") || id.includes("mot_doux")) {
-      return "💌 Mon cœur, j'ai préparé quelque chose de doux et secret rien que pour toi... Ouvre ta lettre scellée en cliquant sur le lien :";
-    }
-    if (name.includes("couple") || name.includes("rendez-vous") || name.includes("amour") || id.includes("couple")) {
-      return "🥂 Une soirée d'exception, rien que nous deux... Découvre notre invitation secrète en cliquant sur le lien :";
-    }
-    return `✨ Nous avons l'immense honneur de vous convier à notre événement d'exception "${modelName || model.name}". Découvrez votre invitation officielle interactive et confirmez votre présence ici :`;
-  })();
+  const defaultAdminMessage = generateAccompanimentMessage({
+    modelId: model.id,
+    modelName: modelName || model.name,
+    isStatic,
+    serviceType: isStatic ? "carte" : defaultClassification(model.id).type,
+    eventType: defaultClassification(model.id).events[0],
+    eventName: modelName || model.name,
+  });
 
   const currentMessage = draft.accompanimentMessage !== undefined ? draft.accompanimentMessage : defaultAdminMessage;
 
@@ -275,7 +269,10 @@ export default function AdminModelEditor({
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     {getAccompanimentSuggestions({
-                      serviceType: defaultClassification(model.id).type,
+                      modelId: model.id,
+                      modelName,
+                      isStatic,
+                      serviceType: isStatic ? "carte" : defaultClassification(model.id).type,
                       eventType: defaultClassification(model.id).events[0],
                       eventName: modelName,
                     }).map((sug) => (

@@ -3,6 +3,7 @@
 import { FileText, Download, BarChart2, Calendar, Users, Wallet, RefreshCw } from "lucide-react";
 import { useState, useEffect } from "react";
 import { createClient } from "@/utils/supabase/client";
+import { invitationPrice } from "@/lib/payments/pricing";
 
 export default function AdminRapportsPage() {
   const [isExporting, setIsExporting] = useState<string | null>(null);
@@ -21,15 +22,14 @@ export default function AdminRapportsPage() {
         
         dataToExport = (events || []).map(e => {
           const prof = profileMap.get(e.client_id);
-          const isGold = (e.plan || '').toLowerCase() === 'gold';
-          const isAnim = e.format?.toLowerCase().includes('carte') ? false : true;
-          const purchaseAmount = isGold ? (isAnim ? 20000 : 15000) : (isAnim ? 10000 : 7500);
+          const isAnim = !(e.format?.toLowerCase().includes('carte') || e.format?.toLowerCase().includes('statique'));
+          const purchaseAmount = invitationPrice({ plan: e.plan, format: e.format });
 
           return {
             ID: e.id,
             Nom: e.name,
             Type: e.type,
-            Formule: isGold ? 'Gold' : 'Premium',
+            Formule: e.plan || 'Premium',
             Format: isAnim ? 'Animée' : 'Carte',
             Montant_Achat: purchaseAmount,
             Budget_Prevu: e.budget_total || e.budget?.total || 0,

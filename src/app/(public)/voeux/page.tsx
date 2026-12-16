@@ -204,8 +204,8 @@ export default function VoeuxPage() {
             defaultTitle: selectedOccasion.hook,
             defaultMessage: selectedOccasion.description,
             suggestedMusic: "",
-            priceFcfa: 3900,
-            priceEur: "3,90 €",
+            priceFcfa: 1500,
+            priceEur: "2,30 €",
             inspirations: VOEUX_INSPIRATIONS.filter((i) => i.occasionId === selectedOccasion.id).map((i) => ({
               title: i.title,
               text: i.text,

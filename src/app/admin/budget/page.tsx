@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Wallet, TrendingUp, PieChart, Activity, Sparkles, ArrowRight, ShieldCheck, CreditCard, CheckCircle, ShoppingBag, Users } from "lucide-react";
 import { createClient } from "@/utils/supabase/server";
 import { getSupabaseAdmin } from "@/utils/supabase/admin";
+import { invitationPrice } from "@/lib/payments/pricing";
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -59,13 +60,9 @@ export default async function AdminFinancesPage() {
   const clientTxs = (txs || []).filter(t => t.type === 'revenu' && (t.event_id || !t.prestataire_id));
   const clientTxSum = clientTxs.reduce((sum, t) => sum + Number(t.montant || 0), 0);
 
-  // Estimation basée sur les événements réels :
-  // Gold Animée: 20 000 | Gold Carte: 15 000 | Premium Animée: 10 000 | Premium Carte: 7 500
+  // Estimation basée sur les événements réels (barème officiel)
   const eventsRevenueEstimate = (dbEvents || []).reduce((sum, e) => {
-    const isGold = (e.plan || '').toLowerCase() === 'gold';
-    const isAnim = (e.format || '').toLowerCase().includes('anim');
-    const price = isGold ? (isAnim ? 20000 : 15000) : (isAnim ? 10000 : 7500);
-    return sum + price;
+    return sum + invitationPrice({ plan: e.plan, format: e.format });
   }, 0);
 
   // Chiffre d'affaires invitations = le max entre transactions directes et estimation des événements
@@ -90,12 +87,11 @@ export default async function AdminFinancesPage() {
       };
     })
     : (dbEvents || []).map(e => {
-      const isGold = (e.plan || '').toLowerCase() === 'gold';
-      const isAnim = (e.format || '').toLowerCase().includes('anim');
-      const amount = isGold ? (isAnim ? 20000 : 15000) : (isAnim ? 10000 : 7500);
+      const isAnim = !(e.format || '').toLowerCase().includes('carte') && !(e.format || '').toLowerCase().includes('statique');
+      const amount = invitationPrice({ plan: e.plan, format: e.format });
       return {
         id: `ev-${e.id}`,
-        libelle: `Achat Formule ${isGold ? "Gold VIP" : "Premium"} (${isAnim ? "Animée" : "Carte"})`,
+        libelle: `Achat ${e.plan || "Invitation"} (${isAnim ? "Animée" : "Carte"})`,
         montant: amount,
         type: "revenu",
         moyenPaiement: "Paiement en ligne (Validé)",

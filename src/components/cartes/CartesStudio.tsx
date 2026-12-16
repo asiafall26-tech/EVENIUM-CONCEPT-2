@@ -86,7 +86,7 @@ export function CartesStudio({
   cardType,
   occasionName,
   templateTitle,
-  priceFcfa = 3900,
+  priceFcfa = 1500,
   priceEur = "3,90 €",
   value,
   onChange,

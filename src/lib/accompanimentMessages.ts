@@ -1,18 +1,42 @@
 /**
- * Messages d'accompagnement chic pour les partages WhatsApp, SMS et Réseaux.
- * Adaptés sur-mesure à chaque type d'invitation événementielle, vœux, mots doux et espace couple.
+ * Messages d'accompagnement pour les partages WhatsApp, SMS et Réseaux.
+ * Adaptés au type d'invitation, au format (carte statique ou animée) et au contexte
+ * (religieux musulman, chrétien / église, baptême / Aqiqah, mariage, anniversaire, vœux, mots doux, couple).
+ * Sans mise en avant commerciale de la plateforme : l'accent reste sur les hôtes et la cérémonie.
  */
 
-export type AccompanimentTone = "chaleureux" | "prestige" | "court" | "poetique" | "religieux";
+export type AccompanimentTone =
+  | "musulman"
+  | "chretien"
+  | "religieux"
+  | "chaleureux"
+  | "prestige"
+  | "court"
+  | "poetique";
+
+export type InvitationFaith = "musulman" | "chretien" | "neutre";
+
+export interface DetectedInvitationContext {
+  faith: InvitationFaith;
+  isStatic: boolean;
+  isMarriage: boolean;
+  isBaptism: boolean;
+  childGender: "fille" | "garcon" | null;
+  defaultTone: AccompanimentTone;
+}
 
 export interface AccompanimentParams {
   /** Modèle d'invitation (optionnel) */
   modelId?: string;
+  /** Nom public du modèle (optionnel) */
+  modelName?: string;
+  /** Indique s'il s'agit d'une carte statique */
+  isStatic?: boolean;
   /** Service ou format principal : animée, carte, voeu, mot_doux, couple */
   serviceType?: string;
   /** Type d'événement : Mariage, Anniversaire, Baptême, Gala, etc. */
   eventType?: string;
-  /** Nom de l'événement ou de l'invitation (ex: "Mariage d'Aïcha & Ibrahima", "Birthday Story") */
+  /** Nom de l'événement ou de l'invitation (ex: "Mariage d'Aïcha & Ibrahima") */
   eventName?: string;
   /** Prénom ou nom de l'invité destinataire (optionnel) */
   guestName?: string;
@@ -24,7 +48,7 @@ export interface AccompanimentParams {
   location?: string;
   /** Lien de l'invitation (optionnel, si omis un texte introductif est généré) */
   link?: string;
-  /** Ton souhaité */
+  /** Ton souhaité (si omis, sélectionné automatiquement selon le contexte du modèle) */
   tone?: AccompanimentTone;
   /** Raccourcis booléens */
   isVoeu?: boolean;
@@ -40,6 +64,44 @@ export interface AccompanimentSuggestion {
   text: string;
 }
 
+const MUSLIM_MODEL_SLUGS = new Set([
+  "carte-mariage-musulman-blanc-or",
+  "carte-mariage-musulman-bleu-nuit",
+  "carte-aqiqah-fille",
+  "carte-aqiqah-garcon",
+  "mariage-musulman-alliances-or",
+  "mariage-awa-mustapha",
+  "mariage-awa-mustapha-epure",
+  "mariage-awa-mustapha-programme",
+  "mariage-aida-moustapha",
+  "mariage-rose-fatou-ibrahima",
+  "invitation-royale-aicha-moussa",
+  "bapteme-ngente-dore",
+  "bapteme-lumiere-de-nour",
+  "bapteme-berceau-de-lune",
+  "bapteme-faire-part",
+]);
+
+const CHRISTIAN_MODEL_SLUGS = new Set([
+  "carte-mariage-eglise-creme",
+  "carte-mariage-eglise-classique",
+  "carte-bapteme-eva-maria",
+  "carte-bapteme-elian",
+  "mariage-chretien-alliances",
+  "mariage-ariane-joel",
+  "mariage-vip-ines-malick",
+  "bapteme-eau-lumiere",
+  "bapteme-gabriel",
+]);
+
+function fold(s?: string): string {
+  return (s || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+}
+
 /**
  * Normalise un type d'événement pour le routing des messages
  */
@@ -49,32 +111,100 @@ function normalizeEvent(evt?: string): string {
 }
 
 /**
- * Génère le message d'accompagnement adapté selon le service, l'événement et le ton.
+ * Détecte automatiquement le contexte religieux/culturel, le format (carte statique vs animée)
+ * et le ton par défaut d'après le modèle (slug / nom) et les infos saisies (lieu, nom d'événement).
+ */
+export function detectInvitationContext(params: Pick<AccompanimentParams, "modelId" | "modelName" | "isStatic" | "serviceType" | "eventType" | "eventName" | "location">): DetectedInvitationContext {
+  const slug = (params.modelId || "").replace(/^(custom:|invit-)/i, "").toLowerCase().trim();
+  const sType = fold(params.serviceType);
+  const eType = fold(params.eventType);
+  const hay = fold([slug.replace(/[-_]/g, " "), params.modelName, params.eventName, params.eventType, params.location].filter(Boolean).join(" "));
+
+  const isStatic =
+    Boolean(params.isStatic) ||
+    sType === "carte" ||
+    sType === "statique" ||
+    sType === "static" ||
+    slug.startsWith("carte-");
+
+  const isBaptism =
+    eType.includes("bapt") ||
+    eType.includes("aqiqah") ||
+    eType.includes("ngente") ||
+    slug.includes("bapteme") ||
+    slug.includes("aqiqah") ||
+    /\b(bapteme|aqiqah|ngente)\b/.test(hay);
+
+  const isMarriage =
+    !isBaptism &&
+    (eType.includes("mariage") ||
+      eType.includes("fianc") ||
+      eType.includes("noce") ||
+      slug.includes("mariage") ||
+      /\b(mariage|nikah|noces)\b/.test(hay));
+
+  let faith: InvitationFaith = "neutre";
+  if (
+    CHRISTIAN_MODEL_SLUGS.has(slug) ||
+    /\b(eglise|chretien|chretienne|cathedrale|paroisse|chapelle|messe|saint joseph|notre dame|communion|pentecote|paques|noel)\b/.test(hay)
+  ) {
+    faith = "chretien";
+  }
+  if (
+    MUSLIM_MODEL_SLUGS.has(slug) ||
+    /\b(musulman|musulmane|muslim|mosquee|aqiqah|ngente|nikah|bismillah|islam|korite|tabaski|al amine)\b/.test(hay)
+  ) {
+    faith = "musulman";
+  }
+
+  let childGender: "fille" | "garcon" | null = null;
+  if (/\b(fille|eva maria|princesse|nounours rose|safiya|lena|inaya)\b/.test(hay)) {
+    childGender = "fille";
+  } else if (/\b(garcon|fils|elian|gabriel|nounours bleu)\b/.test(hay)) {
+    childGender = "garcon";
+  }
+
+  const defaultTone: AccompanimentTone =
+    faith === "musulman" ? "musulman" : faith === "chretien" ? "chretien" : "chaleureux";
+
+  return { faith, isStatic, isMarriage, isBaptism, childGender, defaultTone };
+}
+
+/**
+ * Génère le message d'accompagnement adapté selon le service, le modèle, l'événement et le ton.
  */
 export function generateAccompanimentMessage(params: AccompanimentParams): string {
   const {
     serviceType = "",
     eventType = "",
-    eventName = "notre événement d'exception",
+    eventName = "notre cérémonie",
     guestName,
     dateFormatted,
     time,
     location,
     link,
-    tone = "chaleureux",
     isVoeu = false,
     isMotDoux = false,
     isCouple = false,
   } = params;
+
+  const ctx = detectInvitationContext(params);
+  const rawTone = params.tone || ctx.defaultTone;
+  const tone: AccompanimentTone =
+    rawTone === "religieux"
+      ? (ctx.faith === "chretien" ? "chretien" : "musulman")
+      : rawTone;
 
   const sType = serviceType.toLowerCase().trim();
   const eType = normalizeEvent(eventType);
   const linkSuffix = link ? `\n\n${link}` : "";
   const whenText = dateFormatted ? (time && time !== "À définir" ? `${dateFormatted} à ${time}` : dateFormatted) : "";
   const whereText = location && location !== "À définir" ? location : "";
+  const cardNoun = ctx.isStatic ? "notre carte d'invitation" : "votre invitation";
+  const cardNounShort = ctx.isStatic ? "la carte" : "votre invitation";
 
-  const salutation = guestName ? `Bonjour ${guestName} !` : "Bonjour !";
-  const salutationPrestige = guestName ? `Cher(e) ${guestName},` : "Cher(e) invité(e) d'honneur,";
+  const salutation = guestName ? `Bonjour ${guestName},` : "Bonjour,";
+  const salutationPrestige = guestName ? `Cher(e) ${guestName},` : "Chers parents, chers amis,";
 
   // ========================================================================
   // 1. LES MOTS DOUX (Lettre d'amour confidentielle scellée au cachet de cire)
@@ -324,56 +454,65 @@ export function generateAccompanimentMessage(params: AccompanimentParams): strin
   }
 
   // B. Mariage, Fiançailles, Demande en mariage
-  if (eType === "mariage" || eType === "fiançailles" || eType === "demande en mariage") {
-    const cleanEventName = eventName.replace(/^mariage\s*[·:\-]?\s*(de\s*)?/i, "").trim();
+  if (eType === "mariage" || eType === "fiançailles" || eType === "demande en mariage" || ctx.isMarriage) {
+    const cleanEventName = eventName
+      .replace(/^(carte\s*·\s*)?(mariage\s*(musulman|chr[eé]tien|[àa]\s*l['’][eé]glise)?\s*[·:\-]?\s*(de\s*|d['’]\s*)?)/i, "")
+      .trim();
     const hostsSign = cleanEventName || eventName;
     const datePhrase = whenText
       ? whenText.toLowerCase().startsWith("ce ") || whenText.toLowerCase().startsWith("le ")
         ? `qui aura lieu ${whenText}`
-        : `qui aura lieu ce ${whenText}`
+        : `qui aura lieu le ${whenText}`
       : "";
     const placePhrase = whereText ? ` à ${whereText}` : "";
-    const timeAndPlace = datePhrase ? `, ${datePhrase}${placePhrase}` : placePhrase ? ` à ${whereText}` : "";
+    const timeAndPlace = datePhrase ? ` ${datePhrase}${placePhrase}` : placePhrase ? ` à ${whereText}` : "";
 
-    if (tone === "religieux") {
+    if (tone === "musulman") {
       return (
-        `As-salam Aleykoum wa rahmatoullah 🤍\n\n` +
-        `C’est avec une immense joie que nous avons l’honneur de vous annoncer notre mariage religieux 🕌${timeAndPlace}.\n\n` +
-        `Nous serions très heureux de vous compter parmi nous pour partager ce jour béni. Votre présence et vos duas seront pour nous un précieux cadeau. 🤍\n\n` +
-        `Voici votre invitation virtuelle pour découvrir les détails de cette belle journée :\n` +
-        (link ? `${link}\n\n` : "\n") +
-        `${hostsSign} 💍`
+        `Bismillah Ar-Rahman Ar-Rahim 🤍\n` +
+        `As-salam Aleykoum wa rahmatoullah,\n\n` +
+        `Avec la grâce d'Allah et la bénédiction de nos familles, nous avons l'immense joie de vous convier à notre mariage religieux${timeAndPlace}.\n\n` +
+        `Votre présence à nos côtés ainsi que vos duas pour notre foyer seront notre plus beau cadeau. Qu'Allah vous bénisse. 🤲\n\n` +
+        `Voici ${cardNoun} pour consulter les détails et confirmer votre présence :` +
+        linkSuffix +
+        `\n\n${hostsSign} 🤍`
+      );
+    }
+    if (tone === "chretien") {
+      return (
+        `Que la grâce et la paix du Seigneur vous accompagnent ✝️🤍\n\n` +
+        `${salutationPrestige}\n\n` +
+        `C'est avec une profonde gratitude et beaucoup de joie que nous vous invitons à la célébration de notre mariage à l'église${timeAndPlace}.\n\n` +
+        `Votre présence, votre affection et vos prières pour notre union devant Dieu nous honoreront tout particulièrement.\n\n` +
+        `Voici ${cardNoun} pour découvrir tous les détails et confirmer votre présence :` +
+        linkSuffix +
+        `\n\n${hostsSign} 🤍`
       );
     }
     if (tone === "prestige") {
       return (
-        `⚜️ *INVITATION OFFICIELLE D'HONNEUR · UNION ROYALE* ⚜️\n\n` +
+        `Avec la bénédiction de nos familles ⚜️\n\n` +
         `${salutationPrestige}\n\n` +
-        `À l'occasion de la célébration des noces de :\n` +
-        `👑 *${hostsSign}*\n` +
-        (whenText ? `📅 *${whenText}*\n` : "") +
-        (whereText ? `🏛️ *${whereText}*\n` : "") +
-        `\nNous avons l'insigne privilège de solliciter l'honneur de votre présence pour célébrer cet instant solennel et mémorable.\n` +
-        `Voici votre faire-part officiel pour découvrir le programme et enregistrer votre confirmation :` +
+        `Nous avons l'honneur et la grande joie de vous convier au mariage de *${hostsSign}*${timeAndPlace}.\n\n` +
+        `Nous serions très heureux de partager ce moment précieux entourés de ceux qui nous sont chers.\n\n` +
+        `Consultez ${cardNoun} et confirmez votre présence ici :` +
         linkSuffix +
-        `\n\n${hostsSign} ⚜️`
+        `\n\n${hostsSign}`
       );
     }
     if (tone === "court") {
       return (
-        `💍 *ON SE DIT OUI ! · SAVE THE DATE* ✨\n\n` +
-        `C’est officiel : nous célébrons le mariage de *${hostsSign}*${timeAndPlace ? ` ${timeAndPlace}` : ""} !\n\n` +
-        `Découvrez votre invitation interactive et confirmez votre venue en 1 clic ici :` +
-        linkSuffix +
-        `\n\n${hostsSign} 💍`
+        `Nous nous disons oui ! 💍✨\n\n` +
+        `Nous avons la joie de vous inviter au mariage de *${hostsSign}*${timeAndPlace}.\n\n` +
+        `Retrouvez ${cardNounShort} et confirmez votre présence ici :` +
+        linkSuffix
       );
     }
     return (
-      `✨ *UNE HISTOIRE D'AMOUR S'ÉCRIT... ET VOUS EN FAITES PARTIE !* 💍\n\n` +
       `${salutation}\n\n` +
-      `C’est avec une immense joie et beaucoup d’émotion que nous vous convions à célébrer notre mariage 🥂${timeAndPlace}.\n\n` +
-      `Votre présence à nos côtés pour partager ce grand moment de bonheur sera pour nous le plus précieux des cadeaux. ✨\n\n` +
-      `Voici votre invitation virtuelle pour découvrir tous les détails et nous confirmer votre présence :` +
+      `C'est avec une immense joie et beaucoup d'émotion que nous vous convions à célébrer notre mariage${timeAndPlace}.\n\n` +
+      `Votre présence à nos côtés pour partager ce beau moment sera pour nous le plus précieux des cadeaux. 🤍\n\n` +
+      `Voici ${cardNoun} pour découvrir les détails et nous confirmer votre présence :` +
       linkSuffix +
       `\n\n${hostsSign} 💍`
     );
@@ -389,7 +528,7 @@ export function generateAccompanimentMessage(params: AccompanimentParams): strin
         `✨ *${eventName}*\n` +
         (whenText ? `📅 *${whenText}*\n` : "") +
         (whereText ? `🏛️ *${whereText}*\n` : "") +
-        `\nAccédez à votre invitation interactive officielle et confirmez votre venue via le salon numérique dédié :` +
+        `\nConsultez ${cardNoun} et confirmez votre présence ici :` +
         linkSuffix
       );
     }
@@ -415,38 +554,59 @@ export function generateAccompanimentMessage(params: AccompanimentParams): strin
     );
   }
 
-  // D. Baptême, Baby shower
-  if (eType === "baptême" || eType === "bapteme" || eType === "baby shower") {
+  // D. Baptême, Aqiqah, Ngénte, Baby shower
+  if (eType === "baptême" || eType === "bapteme" || eType === "baby shower" || ctx.isBaptism) {
+    const childPhrase =
+      ctx.childGender === "fille"
+        ? "notre fille"
+        : ctx.childGender === "garcon"
+          ? "notre fils"
+          : "notre enfant";
+    const datePhrase = whenText ? ` le ${whenText}` : "";
+    const placePhrase = whereText ? ` à ${whereText}` : "";
+    const timeAndPlace = `${datePhrase}${placePhrase}`;
+
+    if (tone === "musulman") {
+      return (
+        `Bismillah Ar-Rahman Ar-Rahim 🌙🤍\n` +
+        `As-salam Aleykoum wa rahmatoullah,\n\n` +
+        `Alhamdulillah, Allah nous a comblés d'une immense bénédiction. C'est avec une grande joie que nous vous convions au baptême (Aqiqah) de ${childPhrase}${timeAndPlace}.\n\n` +
+        `Votre présence ainsi que vos duas pour ${childPhrase} nous feront immensément plaisir. Barakallahou fik. 🤲\n\n` +
+        `Voici ${cardNoun} pour consulter les détails et confirmer votre présence :` +
+        linkSuffix
+      );
+    }
+    if (tone === "chretien") {
+      return (
+        `Dans la joie et l'action de grâce 🕊️✝️\n\n` +
+        `${salutationPrestige}\n\n` +
+        `C'est avec beaucoup d'émotion que nous avons le bonheur de vous inviter au baptême de ${childPhrase}${timeAndPlace}.\n\n` +
+        `Nous serions très heureux de vous compter parmi nous pour entourer ${childPhrase} de votre amour et de vos prières en ce jour béni.\n\n` +
+        `Voici ${cardNoun} pour consulter tous les détails et confirmer votre présence :` +
+        linkSuffix
+      );
+    }
     if (tone === "prestige") {
       return (
-        `🕊️ *SOLENNITÉ & BÉNÉDICTION FAMILIALE* ⚜️\n\n` +
-        `Chers proches et amis précieux,\n\n` +
-        `La famille a l'insigne honneur de solliciter votre présence bienveillante à la cérémonie et réception en l'honneur de :\n` +
-        `🌿 *${eventName}*\n` +
-        (whenText ? `📅 *${whenText}*\n` : "") +
-        (whereText ? `🏛️ *${whereText}*\n` : "") +
-        `\nVeuillez consulter votre carton officiel d'honneur et renseigner votre confirmation en toute simplicité :` +
+        `Avec la bénédiction de nos familles 🕊️\n\n` +
+        `${salutationPrestige}\n\n` +
+        `La famille a l'honneur et la joie de vous convier au baptême de ${childPhrase}${timeAndPlace}.\n\n` +
+        `Veuillez consulter ${cardNoun} et nous confirmer votre présence en toute simplicité :` +
         linkSuffix
       );
     }
     if (tone === "court") {
       return (
-        `🍼 *CÉLÉBRATION EN FAMILLE !* ✨👶\n\n` +
-        `Nous avons hâte de vous retrouver pour fêter *${eventName}* !\n` +
-        (whenText ? `📅 *${whenText}*\n` : "") +
-        (whereText ? `📍 *${whereText}*\n` : "") +
-        `\nTous les détails et la confirmation en ligne rapide sont ici :` +
+        `Célébration en famille 🕊️✨\n\n` +
+        `Nous avons la joie de vous inviter au baptême de ${childPhrase}${timeAndPlace}.\n\n` +
+        `Retrouvez ${cardNounShort} et confirmez votre présence ici :` +
         linkSuffix
       );
     }
     return (
-      `🕊️ *UN PETIT TRÉSOR, UNE BÉNÉDICTION IMMENSE !* 🌸\n\n` +
       `${salutation}\n\n` +
-      `Une nouvelle étoile illumine nos vies. C'est avec une tendresse infinie que nous vous invitons à entourer notre trésor pour :\n` +
-      `✨ *${eventName}*\n` +
-      (whenText ? `📅 *${whenText}*\n` : "") +
-      (whereText ? `📍 *${whereText}*\n` : "") +
-      `\nDécouvrez votre invitation interactive délicatement personnalisée et confirmez votre venue en un instant :` +
+      `Une nouvelle étoile illumine nos vies. C'est avec une tendresse infinie que nous vous invitons au baptême de ${childPhrase}${timeAndPlace}.\n\n` +
+      `Voici ${cardNoun} pour découvrir tous les détails et confirmer votre venue :` +
       linkSuffix
     );
   }
@@ -460,7 +620,7 @@ export function generateAccompanimentMessage(params: AccompanimentParams): strin
       `🌟 *${eventName}*\n` +
       (whenText ? `📅 *${whenText}*\n` : "") +
       (whereText ? `🏛️ *${whereText}*\n` : "") +
-      `\nAccédez à votre invitation d'apparat et validez votre confirmation nominative via ce portail sécurisé :` +
+      `\nConsultez ${cardNoun} et confirmez votre présence ici :` +
       linkSuffix
     );
   }
@@ -666,38 +826,33 @@ export function generateAccompanimentMessage(params: AccompanimentParams): strin
     );
   }
 
-  // Par défaut : Message élégant haut de gamme
+  // Par défaut : Message élégant et naturel
   if (tone === "prestige") {
     return (
-      `⚜️ *INVITATION D'HONNEUR & CÉLÉBRATION OFFICIELLE* ⚜️\n\n` +
       `${salutationPrestige}\n\n` +
-      `Nous avons l'insigne honneur de solliciter votre présence lors de l'événement d'exception :\n` +
-      `🌟 *${eventName}*\n` +
-      (whenText ? `📅 *${whenText}*\n` : "") +
-      (whereText ? `🏛️ *${whereText}*\n` : "") +
-      `\nDécouvrez votre carton officiel interactif et confirmez votre venue en toute simplicité :` +
+      `Nous avons l'honneur de vous convier à *${eventName}*` +
+      (whenText ? ` le ${whenText}` : "") +
+      (whereText ? ` à ${whereText}` : "") +
+      `.\n\nVoici ${cardNoun} pour consulter les détails et confirmer votre présence :` +
       linkSuffix
     );
   }
   if (tone === "court") {
     return (
-      `⚡ *INVITATION OFFICIELLE · ${eventName.toUpperCase()}* ✨\n\n` +
-      `Bonjour ! Votre invitation interactive pour *${eventName}* est en ligne :\n` +
-      (whenText ? `📅 *${whenText}*\n` : "") +
-      (whereText ? `📍 *${whereText}*\n` : "") +
-      `\nConsultez tous les détails et confirmez votre présence en 1 clic :` +
+      `Bonjour ! Vous êtes invité(e) à *${eventName}*` +
+      (whenText ? ` le ${whenText}` : "") +
+      (whereText ? ` à ${whereText}` : "") +
+      `.\n\nRetrouvez ${cardNounShort} et confirmez votre présence ici :` +
       linkSuffix
     );
   }
 
   return (
-    `✨ *VOUS ÊTES CORDIALEMENT INVITÉ(E) !* ✨\n\n` +
     `${salutation}\n\n` +
-    `Nous avons l'immense joie de vous convier à notre célébration d'exception :\n` +
-    `🌟 *${eventName}*\n` +
-    (whenText ? `📅 *${whenText}*\n` : "") +
-    (whereText ? `📍 *${whereText}*\n` : "") +
-    `\nDécouvrez votre invitation officielle interactive et confirmez votre présence ici :` +
+    `Nous avons la grande joie de vous inviter à *${eventName}*` +
+    (whenText ? ` le ${whenText}` : "") +
+    (whereText ? ` à ${whereText}` : "") +
+    `.\n\nVoici ${cardNoun} pour découvrir tous les détails et confirmer votre présence :` +
     linkSuffix
   );
 }
@@ -791,39 +946,64 @@ export function getAccompanimentSuggestions(params: AccompanimentParams): Accomp
     ];
   }
 
-  // Par défaut : Invitations événementielles
-  const isMarriage = eType === "mariage" || eType.includes("mariage") || eType.includes("noce");
+  // Par défaut : Invitations événementielles (contextes religieux musulman / chrétien / baptême / mariage)
+  const ctx = detectInvitationContext(params);
+
+  if (ctx.isBaptism) {
+    const first =
+      ctx.faith === "chretien"
+        ? [
+            { id: "chretien", label: "Baptême chrétien (Église)", icon: "✝️", tone: "chretien" as const, text: generateAccompanimentMessage({ ...params, tone: "chretien" }) },
+            { id: "musulman", label: "Baptême musulman (Aqiqah)", icon: "🌙", tone: "musulman" as const, text: generateAccompanimentMessage({ ...params, tone: "musulman" }) },
+          ]
+        : [
+            { id: "musulman", label: "Baptême musulman (Aqiqah)", icon: "🌙", tone: "musulman" as const, text: generateAccompanimentMessage({ ...params, tone: "musulman" }) },
+            { id: "chretien", label: "Baptême chrétien (Église)", icon: "✝️", tone: "chretien" as const, text: generateAccompanimentMessage({ ...params, tone: "chretien" }) },
+          ];
+    return [
+      ...first,
+      { id: "chaleureux", label: "Chaleureux & Familial", icon: "🕊️", tone: "chaleureux" as const, text: generateAccompanimentMessage({ ...params, tone: "chaleureux" }) },
+      { id: "court", label: "Court & Direct", icon: "✨", tone: "court" as const, text: generateAccompanimentMessage({ ...params, tone: "court" }) },
+    ];
+  }
+
+  if (ctx.isMarriage || eType === "mariage" || eType.includes("mariage") || eType.includes("noce")) {
+    const first =
+      ctx.faith === "chretien"
+        ? [
+            { id: "chretien", label: "Mariage chrétien (Église)", icon: "✝️", tone: "chretien" as const, text: generateAccompanimentMessage({ ...params, tone: "chretien" }) },
+            { id: "musulman", label: "Mariage musulman (Religieux)", icon: "🕌", tone: "musulman" as const, text: generateAccompanimentMessage({ ...params, tone: "musulman" }) },
+          ]
+        : [
+            { id: "musulman", label: "Mariage musulman (Religieux)", icon: "🕌", tone: "musulman" as const, text: generateAccompanimentMessage({ ...params, tone: "musulman" }) },
+            { id: "chretien", label: "Mariage chrétien (Église)", icon: "✝️", tone: "chretien" as const, text: generateAccompanimentMessage({ ...params, tone: "chretien" }) },
+          ];
+    return [
+      ...first,
+      { id: "chaleureux", label: "Chaleureux & Familial", icon: "🤍", tone: "chaleureux" as const, text: generateAccompanimentMessage({ ...params, tone: "chaleureux" }) },
+      { id: "court", label: "Court & Direct", icon: "💍", tone: "court" as const, text: generateAccompanimentMessage({ ...params, tone: "court" }) },
+    ];
+  }
 
   return [
-    ...(isMarriage
-      ? [
-        {
-          id: "religieux",
-          label: "Bénédiction & Mariage Religieux",
-          icon: "🕌",
-          tone: "religieux" as const,
-          text: generateAccompanimentMessage({ ...params, tone: "religieux" }),
-        },
-      ]
-      : []),
-    {
-      id: "prestige",
-      label: "Ton Prestige & Cérémonie",
-      icon: "⚜️",
-      tone: "prestige" as const,
-      text: generateAccompanimentMessage({ ...params, tone: "prestige" }),
-    },
     {
       id: "chaleureux",
-      label: "Ton Chaleureux & Festif",
+      label: "Chaleureux & Familial",
       icon: "🥂",
       tone: "chaleureux" as const,
       text: generateAccompanimentMessage({ ...params, tone: "chaleureux" }),
     },
     {
+      id: "prestige",
+      label: "Solennel & Distingué",
+      icon: "⚜️",
+      tone: "prestige" as const,
+      text: generateAccompanimentMessage({ ...params, tone: "prestige" }),
+    },
+    {
       id: "court",
-      label: "Ton Express & Moderne",
-      icon: "⚡",
+      label: "Court & Direct",
+      icon: "✨",
       tone: "court" as const,
       text: generateAccompanimentMessage({ ...params, tone: "court" }),
     },

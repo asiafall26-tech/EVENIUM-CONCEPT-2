@@ -14,7 +14,11 @@ import {
   Loader2,
   Eye,
 } from "lucide-react";
-import { generateAccompanimentMessage, type AccompanimentTone } from "@/lib/accompanimentMessages";
+import {
+  detectInvitationContext,
+  generateAccompanimentMessage,
+  type AccompanimentTone,
+} from "@/lib/accompanimentMessages";
 import { createClient } from "@/utils/supabase/client";
 import { BUILTIN_CUSTOM_MODELS, fetchCustomModel, isCustomModelId, slugOfModelId } from "@/lib/customModels";
 import { saveEventAccompanimentMessageAction } from "@/app/actions/personalTrackingActions";
@@ -28,6 +32,7 @@ interface WhatsAppShareWidgetProps {
   time?: string;
   location?: string;
   modelId?: string;
+  format?: string;
   coverImage?: string;
   shareUrl: string;
   initialMessage?: string | null;
@@ -83,6 +88,7 @@ export default function WhatsAppShareWidget({
   time,
   location,
   modelId,
+  format,
   coverImage,
   shareUrl,
   initialMessage,
@@ -90,8 +96,18 @@ export default function WhatsAppShareWidget({
   className = "",
 }: WhatsAppShareWidgetProps) {
   const personalKind = detectPersonalKind({ type: eventType, invitationModelId: modelId });
-  const isMarriage = (eventType || "").toLowerCase().includes("mariage");
-  const initialTone: AccompanimentTone = defaultTone || (isMarriage ? "religieux" : "chaleureux");
+  const invCtx = useMemo(
+    () =>
+      detectInvitationContext({
+        modelId,
+        serviceType: format,
+        eventType,
+        eventName,
+        location,
+      }),
+    [modelId, format, eventType, eventName, location],
+  );
+  const initialTone: AccompanimentTone = defaultTone || invCtx.defaultTone;
 
   const [tone, setTone] = useState<AccompanimentTone>(initialTone);
   const [isEditing, setIsEditing] = useState(false);
@@ -181,7 +197,9 @@ export default function WhatsAppShareWidget({
       return `J'ai une petite surprise pour toi ✨\nDécouvre mon vœu ici :\n${shareUrl}`;
     }
     return generateAccompanimentMessage({
-      serviceType: eventType,
+      modelId,
+      isStatic: invCtx.isStatic,
+      serviceType: format || eventType,
       eventType,
       eventName,
       dateFormatted: formattedDate,
@@ -190,7 +208,7 @@ export default function WhatsAppShareWidget({
       link: shareUrl,
       tone,
     });
-  }, [personalKind, eventType, eventName, formattedDate, time, location, shareUrl, tone]);
+  }, [personalKind, modelId, invCtx.isStatic, format, eventType, eventName, formattedDate, time, location, shareUrl, tone]);
 
   // Initialiser le message si aucun message personnalisé n'était sauvegardé
   useEffect(() => {
@@ -276,12 +294,40 @@ export default function WhatsAppShareWidget({
         { id: "prestige", label: "Élégant" },
         { id: "court", label: "Court" },
       ]
-    : [
-        ...(isMarriage ? [{ id: "religieux" as AccompanimentTone, label: "Bénédiction" }] : []),
-        { id: "chaleureux", label: "Chaleureux" },
-        { id: "prestige", label: "Prestige" },
-        { id: "court", label: "Court" },
-      ];
+    : invCtx.isBaptism
+      ? [
+          ...(invCtx.faith === "chretien"
+            ? [
+                { id: "chretien" as AccompanimentTone, label: "Chrétien" },
+                { id: "musulman" as AccompanimentTone, label: "Musulman (Aqiqah)" },
+              ]
+            : [
+                { id: "musulman" as AccompanimentTone, label: "Musulman (Aqiqah)" },
+                { id: "chretien" as AccompanimentTone, label: "Chrétien" },
+              ]),
+          { id: "chaleureux", label: "Chaleureux" },
+          { id: "court", label: "Court" },
+        ]
+      : invCtx.isMarriage
+        ? [
+            ...(invCtx.faith === "chretien"
+              ? [
+                  { id: "chretien" as AccompanimentTone, label: "Chrétien" },
+                  { id: "musulman" as AccompanimentTone, label: "Musulman" },
+                ]
+              : [
+                  { id: "musulman" as AccompanimentTone, label: "Musulman" },
+                  { id: "chretien" as AccompanimentTone, label: "Chrétien" },
+                ]),
+            { id: "chaleureux", label: "Chaleureux" },
+            { id: "prestige", label: "Solennel" },
+            { id: "court", label: "Court" },
+          ]
+        : [
+            { id: "chaleureux", label: "Chaleureux" },
+            { id: "prestige", label: "Solennel" },
+            { id: "court", label: "Court" },
+          ];
 
   const widgetHeading = personalKind
     ? `Partager mon ${personalKindLabel(personalKind).toLowerCase()}`

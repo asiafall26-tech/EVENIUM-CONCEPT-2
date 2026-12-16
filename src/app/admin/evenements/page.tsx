@@ -1,6 +1,7 @@
 import { getSupabaseAdmin } from "@/utils/supabase/admin";
 import { getInvitationModelThumbnail } from "@/data/mock/invitations";
 import { fetchAdminModelNamesMap, resolveModelNameFromMap } from "@/lib/payments/modelLabel";
+import { invitationPrice } from "@/lib/payments/pricing";
 import { computeEventDates } from "@/utils/date-helpers";
 import AdminEventsManager, { type AdminEventCardItem } from "@/components/admin/AdminEventsManager";
 
@@ -52,9 +53,7 @@ export default async function AdminEvenementsPage() {
     const modelId = e.invitation_model_id || e.invitationModelId || null;
     const modelName = resolveModelNameFromMap(modelNamesMap, modelId);
     const modelThumbnail = modelId ? getInvitationModelThumbnail(modelId) : null;
-    const isGold = (e.plan || "").toLowerCase() === "gold";
-    const isAnim = !e.format?.toLowerCase().includes("carte");
-    const fallbackAmount = isGold ? (isAnim ? 20000 : 15000) : isAnim ? 10000 : 7500;
+    const fallbackAmount = invitationPrice({ plan: e.plan, format: e.format });
     const linkedPay = payByTarget.get(e.id) || null;
     const datesInfo = computeEventDates(e.date, e.end_date);
 
@@ -85,8 +84,11 @@ export default async function AdminEvenementsPage() {
       status: e.status || "active",
       cycleState,
       daysLeft: Math.max(0, 7 - diffDays),
-      plan: isGold ? "Gold" : "Premium",
-      format: isAnim ? "Animée" : "Carte",
+      plan: e.plan || "Premium",
+      format:
+        e.format?.toLowerCase().includes("carte") || e.format?.toLowerCase().includes("statique")
+          ? "Carte"
+          : "Animée",
       modelName,
       modelThumbnail,
       amount: linkedPay ? linkedPay.amount : fallbackAmount,

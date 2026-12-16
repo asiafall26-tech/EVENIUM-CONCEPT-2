@@ -7,11 +7,11 @@ import { EVENT_TYPES, EVENT_TYPE_ICONS } from "@/lib/eventTypes";
 import type { InvitationKind, ModelClassification } from "@/lib/modelDefaults";
 
 const KINDS: { id: InvitationKind; label: string; hint: string }[] = [
-  { id: "animée", label: "🎬 Invitation animée", hint: "Ouverture animée, musique d'ambiance, défilement cinématique" },
-  { id: "carte", label: "📜 Invitation statique", hint: "Faire-part ou carton digital épuré sans musique" },
-  { id: "voeu", label: "🎁 Vœux & Célébrations", hint: "Vœux chaleureux, félicitations et célébrations (2 000 FCFA)" },
-  { id: "mot_doux", label: "💌 Mots doux", hint: "Lettre d'amour confidentielle scellée au cachet de cire (1 000 FCFA)" },
-  { id: "couple", label: "❤️ Espace Couple", hint: "Invitation secrète en tête-à-tête avec scénographie (4 000 FCFA)" },
+  { id: "animée", label: "🎬 Invitation animée", hint: "Ouverture animée, musique d'ambiance, défilement cinématique (14 000 FCFA)" },
+  { id: "carte", label: "📜 Invitation statique", hint: "Faire-part ou carton digital épuré sans musique (2 000 FCFA)" },
+  { id: "voeu", label: "🎁 Vœux & Célébrations", hint: "Vœux chaleureux, félicitations et célébrations (1 500 FCFA)" },
+  { id: "mot_doux", label: "💌 Mots doux", hint: "Lettre d'amour confidentielle scellée au cachet de cire (1 500 FCFA)" },
+  { id: "couple", label: "❤️ Espace Couple", hint: "Invitation secrète en tête-à-tête avec scénographie (5 000 FCFA)" },
 ];
 
 const SERVICE_STRINGS = [

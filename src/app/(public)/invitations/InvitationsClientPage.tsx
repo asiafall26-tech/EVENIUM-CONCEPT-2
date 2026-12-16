@@ -35,6 +35,7 @@ import {
 } from "@/lib/serviceCategories";
 import { EVENT_TYPES } from "@/lib/eventTypes";
 import { modelMatchesQuery } from "@/lib/modelSearch";
+import { ANIMATED_INVITATION_PRICE_FCFA, STATIC_CARD_PRICE_FCFA } from "@/lib/payments/pricing";
 
 interface InvitationsClientPageProps {
   initialRows?: Record<string, ModelDefaultRow>;
@@ -55,13 +56,21 @@ export default function InvitationsClientPage({
   const [rows, setRows] = useState<Record<string, ModelDefaultRow>>(initialRows);
   const [customs, setCustoms] = useState<CustomModelRow[]>(initialCustoms);
 
-  // Initialisation avec la catégorie / événement de l'URL
+  // Initialisation avec la catégorie / le format / l'événement / la recherche de l'URL
   useEffect(() => {
     if (typeof window !== "undefined") {
       const sp = new URLSearchParams(window.location.search);
       const fromUrl = sp.get("cat") || sp.get("category");
       const fromEvent = sp.get("event") || sp.get("evt");
+      const fromFormat = (sp.get("format") || sp.get("type") || "").toLowerCase().trim();
+      const fromQuery = sp.get("q") || sp.get("search");
       if (fromEvent) setSelectedEvent(fromEvent);
+      if (fromQuery) setSearchQuery(fromQuery);
+      if (fromFormat === "carte" || fromFormat === "cartes" || fromFormat === "statique" || fromFormat === "statiques") {
+        setSelectedFormat("statique");
+      } else if (fromFormat === "animée" || fromFormat === "animee" || fromFormat === "animees" || fromFormat === "video") {
+        setSelectedFormat("animée");
+      }
       if (fromUrl) {
         const normalized = fromUrl.toLowerCase();
         setSelectedCategory(normalized);
@@ -72,23 +81,38 @@ export default function InvitationsClientPage({
     }
   }, []);
 
+  const syncUrlParams = (catSlug: string, fmt: InvitationFormatFilter) => {
+    if (typeof window === "undefined") return;
+    try {
+      const params = new URLSearchParams();
+      if (catSlug && catSlug !== "tous" && catSlug !== "all") params.set("cat", catSlug);
+      if (fmt && fmt !== "all") params.set("format", fmt);
+      const qs = params.toString();
+      window.history.replaceState(null, "", qs ? `${window.location.pathname}?${qs}` : window.location.pathname);
+    } catch { }
+  };
+
   const handleSelectCategory = (catSlug: string) => {
     const slug = catSlug.toLowerCase();
     setSelectedCategory(slug);
     setSelectedFormat("all");
     setSelectedEvent("all");
-    setSearchQuery("");
     if (typeof window !== "undefined") {
       try {
         if (slug === "tous" || slug === "all") {
           sessionStorage.removeItem("evenium:last_category");
-          window.history.replaceState(null, "", window.location.pathname);
         } else {
           sessionStorage.setItem("evenium:last_category", slug);
-          window.history.replaceState(null, "", `${window.location.pathname}?cat=${encodeURIComponent(slug)}`);
         }
       } catch { }
     }
+    syncUrlParams(slug, "all");
+  };
+
+  const handleSelectFormat = (fmt: InvitationFormatFilter) => {
+    setSelectedFormat(fmt);
+    setSelectedEvent("all");
+    syncUrlParams(selectedCategory, fmt);
   };
 
   // Synchronisation temps réel
@@ -204,7 +228,7 @@ export default function InvitationsClientPage({
     return [allTab, ...dynamicTabs];
   }, [categories, siteModels]);
 
-  // Formats disponibles : on n'affiche le sélecteur Animé/Carte que si les 2 existent réellement
+  // Formats disponibles pour les Invitations événementielles (Animées vs Cartes statiques)
   const formatCounts = useMemo(() => {
     const base =
       selectedCategory === "tous" || selectedCategory === "all"
@@ -221,8 +245,7 @@ export default function InvitationsClientPage({
     (selectedCategory === "invitations" ||
       selectedCategory === "evenementielles" ||
       selectedCategory === "tous") &&
-    formatCounts.animee > 0 &&
-    formatCounts.statique > 0;
+    (formatCounts.animee > 0 || formatCounts.statique > 0);
 
   // Événements disponibles (compteur > 0 uniquement)
   const availableEvents = useMemo(() => {
@@ -277,12 +300,8 @@ export default function InvitationsClientPage({
     }
   }, [availableEvents, selectedEvent]);
 
-  // Liste finale filtrée
+  // Liste finale filtrée : respecte la catégorie, le format (Animées / Cartes), l'événement ET la recherche
   const filteredModels = useMemo(() => {
-    // Une recherche porte sur toute la collection, quels que soient les filtres ouverts
-    if (searchQuery.trim()) {
-      return siteModels.filter((m) => modelMatchesQuery(searchQuery, m));
-    }
     let list = siteModels;
     if (selectedCategory !== "tous" && selectedCategory !== "all") {
       list = list.filter((m) => modelMatchesCategory(m, selectedCategory));
@@ -293,8 +312,17 @@ export default function InvitationsClientPage({
     if (selectedEvent !== "all" && selectedEvent !== "Tous" && selectedEvent !== "tous") {
       list = list.filter((m) => modelMatchesEvent(m, selectedEvent));
     }
+    if (searchQuery.trim()) {
+      list = list.filter((m) => modelMatchesQuery(searchQuery, m));
+    }
     return list;
   }, [siteModels, selectedCategory, selectedFormat, selectedEvent, searchQuery, showFormatSwitch]);
+
+  // Si la recherche est vide dans le filtre actif, compter combien existent dans toute la collection
+  const globalSearchCount = useMemo(() => {
+    if (!searchQuery.trim() || filteredModels.length > 0) return 0;
+    return siteModels.filter((m) => modelMatchesQuery(searchQuery, m)).length;
+  }, [searchQuery, filteredModels.length, siteModels]);
 
   const hasActiveFilter =
     selectedCategory !== "tous" ||
@@ -382,76 +410,33 @@ export default function InvitationsClientPage({
           </div>
         </nav>
 
-        {/* 3. BARRE DE FILTRES UNIFIÉE & SIMPLE (Événements + Recherche + Format si pertinent) */}
+        {/* 3. BARRE DE FILTRES ORGANISÉE : Format (Animées / Cartes) + Recherche + Événements */}
         <div
-          className="flex flex-col md:flex-row md:items-center md:justify-between"
+          className="flex flex-col"
           style={{
             gap: "1rem",
             marginBottom: "clamp(1.75rem, 3.5vw, 2.5rem)",
           }}
         >
-          {/* Filtres par événement (sans emojis, épurés) */}
-          <div
-            className="flex items-center overflow-x-auto no-scrollbar"
-            style={{ gap: "0.5rem", padding: "0.15rem 0" }}
-          >
-            <button
-              type="button"
-              onClick={() => setSelectedEvent("all")}
-              className="shrink-0 whitespace-nowrap rounded-full transition-all cursor-pointer"
-              style={{
-                padding: "0.65rem 1.25rem",
-                fontSize: "0.95rem",
-                fontWeight: 600,
-                backgroundColor: selectedEvent === "all" ? "#1d120a" : "#ffffff",
-                color: selectedEvent === "all" ? "#f5dfaa" : "#1d120a",
-                border: selectedEvent === "all" ? "1px solid #1d120a" : "1px solid #d9c9ad",
-              }}
-            >
-              Tous
-            </button>
-
-            {availableEvents.map((evt) => {
-              const isSelected = selectedEvent.toLowerCase() === evt.name.toLowerCase();
-              return (
-                <button
-                  key={evt.name}
-                  type="button"
-                  onClick={() => setSelectedEvent(isSelected ? "all" : evt.name)}
-                  className="shrink-0 whitespace-nowrap rounded-full transition-all cursor-pointer inline-flex items-center"
-                  style={{
-                    gap: "0.4rem",
-                    padding: "0.65rem 1.25rem",
-                    fontSize: "0.95rem",
-                    fontWeight: isSelected ? 600 : 500,
-                    backgroundColor: isSelected ? "#1d120a" : "#ffffff",
-                    color: isSelected ? "#f5dfaa" : "#1d120a",
-                    border: isSelected ? "1px solid #1d120a" : "1px solid #d9c9ad",
-                  }}
-                >
-                  <span>{evt.name}</span>
-                  {isSelected && <X size={12} />}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Droite : format (si 2 formats existent) + recherche discrète */}
-          <div className="flex items-center flex-wrap sm:flex-nowrap" style={{ gap: "0.65rem" }}>
-            {showFormatSwitch && (
+          {/* Ligne 1 : Sélecteur de format bien visible (Invitations animées vs Cartes statiques) + Recherche */}
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between" style={{ gap: "0.85rem" }}>
+            {showFormatSwitch ? (
               <div
-                className="inline-flex rounded-full shrink-0"
+                role="tablist"
+                aria-label="Format d'invitation"
+                className="inline-flex items-center overflow-x-auto no-scrollbar rounded-full"
                 style={{
                   backgroundColor: "#f3eadb",
                   border: "1px solid #e4d8c4",
-                  padding: "0.2rem",
+                  padding: "0.25rem",
+                  gap: "0.2rem",
                 }}
               >
                 {(
                   [
-                    { id: "all", label: "Tous" },
-                    { id: "animée", label: "Animées" },
-                    { id: "statique", label: "Cartes" },
+                    { id: "all", label: "Tous", count: formatCounts.all, price: "" },
+                    { id: "animée", label: "Invitations animées", count: formatCounts.animee, price: `${ANIMATED_INVITATION_PRICE_FCFA.toLocaleString("fr-FR")} F` },
+                    { id: "statique", label: "Cartes statiques", count: formatCounts.statique, price: `${STATIC_CARD_PRICE_FCFA.toLocaleString("fr-FR")} F` },
                   ] as const
                 ).map((f) => {
                   const active = selectedFormat === f.id;
@@ -459,44 +444,71 @@ export default function InvitationsClientPage({
                     <button
                       key={f.id}
                       type="button"
-                      onClick={() => setSelectedFormat(f.id)}
-                      className="rounded-full transition-all cursor-pointer"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => handleSelectFormat(f.id)}
+                      className="shrink-0 whitespace-nowrap rounded-full transition-all cursor-pointer inline-flex items-center"
                       style={{
-                        padding: "0.5rem 1rem",
+                        gap: "0.45rem",
+                        padding: "0.55rem 1rem",
                         fontSize: "0.88rem",
                         fontWeight: 600,
-                        backgroundColor: active ? "#ffffff" : "transparent",
-                        color: active ? "#1d120a" : "#4a3d30",
-                        boxShadow: active ? "0 1px 4px rgba(0,0,0,0.08)" : "none",
+                        backgroundColor: active ? "#1d120a" : "transparent",
+                        color: active ? "#f5dfaa" : "#4a3d30",
+                        boxShadow: active ? "0 2px 6px rgba(29,18,10,0.18)" : "none",
                       }}
                     >
-                      {f.label}
+                      <span>{f.label}</span>
+                      {f.price && (
+                        <span
+                          style={{
+                            fontSize: "0.75rem",
+                            fontWeight: 500,
+                            opacity: active ? 0.9 : 0.75,
+                          }}
+                        >
+                          · {f.price}
+                        </span>
+                      )}
+                      <span
+                        className="rounded-full"
+                        style={{
+                          fontSize: "0.72rem",
+                          padding: "0.1rem 0.45rem",
+                          backgroundColor: active ? "rgba(255,255,255,0.16)" : "rgba(29,18,10,0.08)",
+                          color: active ? "#ffffff" : "#4a3d30",
+                        }}
+                      >
+                        {f.count}
+                      </span>
                     </button>
                   );
                 })}
               </div>
+            ) : (
+              <div />
             )}
 
-            <div className="relative flex-1 sm:flex-none" style={{ minWidth: "240px" }}>
+            <div className="relative w-full md:w-auto" style={{ minWidth: "260px", maxWidth: "380px", flex: "1 1 280px" }}>
               <Search
                 size={17}
                 style={{
                   position: "absolute",
-                  left: "0.9rem",
+                  left: "0.95rem",
                   top: "50%",
                   transform: "translateY(-50%)",
-                  color: "#9a8c7b",
+                  color: "#8f6f33",
                 }}
               />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Rechercher un modèle (ex. baptême)"
+                placeholder="Rechercher : mariage musulman, église, baptême, carte…"
                 className="w-full rounded-full focus:outline-none transition-all"
                 style={{
-                  padding: "0.75rem 2.2rem 0.75rem 2.6rem",
-                  fontSize: "16px",
+                  padding: "0.72rem 2.2rem 0.72rem 2.65rem",
+                  fontSize: "15px",
                   backgroundColor: "#ffffff",
                   border: "1px solid #d9c9ad",
                   color: "#1d120a",
@@ -516,11 +528,70 @@ export default function InvitationsClientPage({
                     color: "#8f8170",
                   }}
                 >
-                  <X size={13} />
+                  <X size={14} />
                 </button>
               )}
             </div>
           </div>
+
+          {/* Ligne 2 : Filtres par événement (Mariage, Baptême, Anniversaire…) */}
+          {availableEvents.length > 0 && (
+            <div
+              className="flex items-center overflow-x-auto no-scrollbar"
+              style={{ gap: "0.5rem", padding: "0.15rem 0" }}
+            >
+              <button
+                type="button"
+                onClick={() => setSelectedEvent("all")}
+                className="shrink-0 whitespace-nowrap rounded-full transition-all cursor-pointer"
+                style={{
+                  padding: "0.55rem 1.15rem",
+                  fontSize: "0.9rem",
+                  fontWeight: 600,
+                  backgroundColor: selectedEvent === "all" ? "#1d120a" : "#ffffff",
+                  color: selectedEvent === "all" ? "#f5dfaa" : "#1d120a",
+                  border: selectedEvent === "all" ? "1px solid #1d120a" : "1px solid #d9c9ad",
+                }}
+              >
+                Tous les événements
+              </button>
+
+              {availableEvents.map((evt) => {
+                const isSelected = selectedEvent.toLowerCase() === evt.name.toLowerCase();
+                return (
+                  <button
+                    key={evt.name}
+                    type="button"
+                    onClick={() => setSelectedEvent(isSelected ? "all" : evt.name)}
+                    className="shrink-0 whitespace-nowrap rounded-full transition-all cursor-pointer inline-flex items-center"
+                    style={{
+                      gap: "0.4rem",
+                      padding: "0.55rem 1.15rem",
+                      fontSize: "0.9rem",
+                      fontWeight: isSelected ? 600 : 500,
+                      backgroundColor: isSelected ? "#1d120a" : "#ffffff",
+                      color: isSelected ? "#f5dfaa" : "#1d120a",
+                      border: isSelected ? "1px solid #1d120a" : "1px solid #d9c9ad",
+                    }}
+                  >
+                    <span>{evt.name}</span>
+                    <span
+                      className="rounded-full"
+                      style={{
+                        fontSize: "0.72rem",
+                        padding: "0.05rem 0.4rem",
+                        backgroundColor: isSelected ? "rgba(255,255,255,0.16)" : "#f3eadb",
+                        color: isSelected ? "#f5dfaa" : "#6b5434",
+                      }}
+                    >
+                      {evt.count}
+                    </span>
+                    {isSelected && <X size={12} />}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Barre de compteur discrète */}
@@ -601,7 +672,7 @@ export default function InvitationsClientPage({
               className="font-serif"
               style={{ fontSize: "1.5rem", color: "#1d120a", marginBottom: "0.6rem" }}
             >
-              Bientôt disponible
+              {searchQuery.trim() ? "Aucun modèle dans ce filtre" : "Bientôt disponible"}
             </h2>
             <p
               style={{
@@ -611,16 +682,34 @@ export default function InvitationsClientPage({
                 lineHeight: 1.6,
               }}
             >
-              Aucun modèle dans cette sélection pour le moment.
+              {globalSearchCount > 0
+                ? `${globalSearchCount} modèle${globalSearchCount > 1 ? "s correspondent" : " correspond"} à « ${searchQuery} » dans les autres formats.`
+                : "Aucun modèle dans cette sélection pour le moment."}
             </p>
-            <button
-              type="button"
-              onClick={resetAllFilters}
-              className="btn-lux cursor-pointer"
-              style={{ padding: "0.85rem 1.75rem", fontSize: "0.76rem" }}
-            >
-              Voir toute la collection ({siteModels.length})
-            </button>
+            {globalSearchCount > 0 ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCategory("tous");
+                  setSelectedFormat("all");
+                  setSelectedEvent("all");
+                  syncUrlParams("tous", "all");
+                }}
+                className="btn-lux cursor-pointer"
+                style={{ padding: "0.85rem 1.75rem", fontSize: "0.76rem" }}
+              >
+                Voir les {globalSearchCount} résultats dans toute la collection
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={resetAllFilters}
+                className="btn-lux cursor-pointer"
+                style={{ padding: "0.85rem 1.75rem", fontSize: "0.76rem" }}
+              >
+                Voir toute la collection ({siteModels.length})
+              </button>
+            )}
           </div>
         )}
 

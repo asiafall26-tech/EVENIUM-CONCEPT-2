@@ -136,6 +136,7 @@ function InvitationsDashboardInner({ id }: { id: string }) {
             date: data.date || "À définir",
             time: data.time || "À définir",
             location: data.location || "À définir",
+            format: data.format,
             invitationModelId: data.invitation_model_id,
           });
           refreshEvents();
@@ -279,6 +280,7 @@ function InvitationsDashboardInner({ id }: { id: string }) {
   const buildGuestWhatsAppUrl = (guest: GuestRow) => {
     const text = generateAccompanimentMessage({
       modelId: event.invitationModelId,
+      serviceType: event.format,
       eventType: event.type,
       eventName: event.name,
       guestName: guest.nom,
@@ -286,7 +288,6 @@ function InvitationsDashboardInner({ id }: { id: string }) {
       time: event.time && event.time !== "À définir" ? event.time : undefined,
       location: event.location && event.location !== "À définir" ? event.location : undefined,
       link: personalInviteUrl(guest.id),
-      tone: "chaleureux",
     });
     const rawDigits = (guest.telephone || "").replace(/\D/g, "");
     const phone =

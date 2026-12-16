@@ -6,25 +6,27 @@ import SectionHeading from "@/components/landing/SectionHeading";
 /* Les montants doivent rester alignés sur le tunnel d'achat (CreateStudio). */
 const PLANS = [
   {
-    name: "Carte",
-    price: "7 500",
+    name: "Carte statique",
+    price: "2 000",
     tagline: "L'essentiel, avec élégance",
     features: ["Carte digitale HD", "Réponses des invités", "Partage WhatsApp"],
+    href: "/create?format=statique",
     featured: false,
   },
   {
-    name: "Vidéo",
-    price: "10 000",
+    name: "Invitation animée",
+    price: "14 000",
     tagline: "L'émotion dès l'ouverture",
     features: ["Vidéo d'ouverture", "Musique au choix", "Photos & programme", "Réponses des invités"],
+    href: "/create?format=animée",
     featured: true,
   },
 ];
 
 const EXTRAS = [
-  { name: "Mot doux", price: "1 000", href: "/create?category=Couple" },
-  { name: "Vœux", price: "2 000", href: "/create?category=Vœux" },
-  { name: "Couple", price: "4 000", href: "/create?category=Couple" },
+  { name: "Mot doux", price: "1 500", href: "/create?category=mots_doux" },
+  { name: "Vœux", price: "1 500", href: "/create?category=voeux" },
+  { name: "Couple", price: "5 000", href: "/create?category=couple" },
 ];
 
 export default function PricingSection() {
@@ -89,7 +91,7 @@ export default function PricingSection() {
                 </ul>
 
                 <Link
-                  href="/create"
+                  href={p.href}
                   className={`${dark ? "" : "btn-lux"} group mt-auto w-full inline-flex items-center justify-center gap-2 rounded-full uppercase`}
                   style={{
                     padding: "1rem 1.5rem",

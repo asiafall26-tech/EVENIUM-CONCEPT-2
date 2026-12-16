@@ -124,7 +124,7 @@ export default function RomancePage() {
 
             <div className="pt-4 border-t border-[#f4dee2]">
               <Link
-                href="/create?category=Couple"
+                href="/create?category=mots_doux"
                 className="w-full py-4 rounded-full bg-gradient-to-r from-[#d62828] via-[#ba181b] to-[#800f2f] hover:brightness-105 text-white text-xs sm:text-sm font-bold tracking-wider shadow-lg shadow-rose-950/20 hover:scale-[1.01] transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>Voir les modèles</span>
@@ -175,7 +175,7 @@ export default function RomancePage() {
 
             <div className="pt-4 border-t border-[#f4dee2]">
               <Link
-                href="/create?category=Couple"
+                href="/create?category=couple"
                 className="w-full py-4 rounded-full bg-gradient-to-r from-[#d62828] via-[#ba181b] to-[#800f2f] hover:brightness-105 text-white text-xs sm:text-sm font-bold tracking-wider shadow-lg shadow-rose-950/20 hover:scale-[1.01] transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>Voir les modèles</span>
@@ -230,8 +230,8 @@ export default function RomancePage() {
             defaultTime: selectedService === "invitation_couple" ? "20h30 précises" : undefined,
             defaultPlace: selectedService === "invitation_couple" ? "Lieu secret... Je passe te chercher" : undefined,
             defaultDressCode: selectedService === "invitation_couple" ? "Chic & Séduction" : undefined,
-            priceFcfa: 3900,
-            priceEur: "3,90 €",
+            priceFcfa: selectedService === "mot_doux" ? 1500 : 5000,
+            priceEur: selectedService === "mot_doux" ? "2,30 €" : "7,60 €",
             inspirations: ROMANCE_INSPIRATIONS.filter((i) => i.type === selectedService).map((i) => ({
               title: i.title,
               text: i.text,

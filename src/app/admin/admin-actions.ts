@@ -4,6 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import { revalidatePath, unstable_noStore as noStore } from "next/cache";
 import fs from "fs";
 import { computeEventDates } from "@/utils/date-helpers";
+import { invitationPrice } from "@/lib/payments/pricing";
 
 export async function saveDebugData(data: any) {
   try {
@@ -459,9 +460,7 @@ export async function getClientsWithStats(): Promise<{ data: AdminClientRow[]; e
           })
         : [];
     const legacyAmount = legacyPaidEvents.reduce((sum, e: any) => {
-      const g = (e.plan || "").toLowerCase() === "gold";
-      const a = (e.format || "").toLowerCase().includes("anim") || !e.format;
-      return sum + (g ? (a ? 20000 : 15000) : (a ? 10000 : 7500));
+      return sum + invitationPrice({ plan: e.plan, format: e.format });
     }, 0);
 
     const purchaseAmount = paidFromInvoices > 0 ? paidFromInvoices : legacyAmount;

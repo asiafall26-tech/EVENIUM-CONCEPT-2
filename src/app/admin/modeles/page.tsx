@@ -44,6 +44,7 @@ import CoverModal from "@/components/admin/models/CoverModal";
 import CategoriesManagerSection from "@/components/admin/models/CategoriesManagerSection";
 import ModelNamingPanel, { type NamingItem } from "@/components/admin/models/ModelNamingPanel";
 import { suggestModelNames } from "@/lib/modelNaming";
+import { modelMatchesQuery } from "@/lib/modelSearch";
 import { defaultClassification } from "@/data/mock/invitations";
 import { EVENT_TYPES, EVENT_TYPE_ICONS, SERVICE_EVENT_FILTERS } from "@/lib/eventTypes";
 import {
@@ -183,11 +184,12 @@ export default function AdminModelsStudioPage() {
         if (c.type !== g.id) return false;
         if (eventFilter !== "Tous" && !c.events.includes(eventFilter)) return false;
         if (searchQuery.trim()) {
-          const q = searchQuery.toLowerCase().trim();
-          const name = currentName(m).toLowerCase();
-          const orig = m.name.toLowerCase();
-          const evs = c.events.map((e) => e.toLowerCase());
-          return name.includes(q) || orig.includes(q) || evs.some((e) => e.includes(q));
+          return modelMatchesQuery(searchQuery, {
+            id: m.id,
+            name: `${currentName(m)} ${m.name}`,
+            events: c.events,
+            kind: c.type,
+          });
         }
         return true;
       }),
@@ -450,14 +452,14 @@ export default function AdminModelsStudioPage() {
                     {k === "Tous"
                       ? "✨ Tous les formats"
                       : k === "animée"
-                      ? "🎬 Invitations animées"
+                      ? "🎬 Animées · 14 000 F"
                       : k === "carte"
-                      ? "📜 Invitations statiques"
+                      ? "📜 Cartes · 2 000 F"
                       : k === "voeu"
-                      ? "🎁 Vœux & Célébrations"
+                      ? "🎁 Vœux · 1 500 F"
                       : k === "mot_doux"
-                      ? "💌 Mots doux"
-                      : "❤️ Espace Couple"}
+                      ? "💌 Mots doux · 1 500 F"
+                      : "❤️ Couple · 5 000 F"}
                   </span>
                   <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
                     kindFilter === k ? "bg-white/20 text-[#f5eee1]" : "bg-gray-100 text-gray-600"
@@ -476,7 +478,7 @@ export default function AdminModelsStudioPage() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Rechercher par nom, modèle, slug..."
+                  placeholder="Rechercher : musulman, église, baptême, carte, nom…"
                   className="w-full pl-9 pr-8 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#b8924a]/30 focus:border-[#b8924a] transition-all"
                 />
                 {searchQuery && (

@@ -375,6 +375,7 @@ export default function EventDashboardPage({ params }: { params: Promise<{ id: s
           time={event.time}
           location={event.location}
           modelId={event.invitationModelId}
+          format={event.format}
           shareUrl={shareUrl}
           initialMessage={savedAccompanimentMessage}
         />

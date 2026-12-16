@@ -5,6 +5,7 @@ import { FileArchive, Loader2, UploadCloud, VolumeX } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import { BUILTIN_CUSTOM_MODELS, customModelUrl, fetchCustomModel, fetchCustomModels, invalidateCustomModelsCache, type CustomModelRow } from "@/lib/customModels";
 import { suggestModelNames } from "@/lib/modelNaming";
+import { modelMatchesQuery } from "@/lib/modelSearch";
 import { removeModelSoundAction, saveCustomModelAction } from "@/app/actions/adminModelActions";
 import { broadcastChange, subscribeToSync } from "@/lib/syncService";
 import type { InvitationKind } from "@/lib/modelDefaults";
@@ -113,12 +114,12 @@ export default function ImportedModelsSection({ kindFilter, eventFilter, searchQ
     if (kindFilter !== "Tous" && m.invitation_type !== kindFilter) return false;
     if (eventFilter !== "Tous" && !m.event_types.includes(eventFilter)) return false;
     if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase().trim();
-      return (
-        m.name.toLowerCase().includes(q) ||
-        m.slug.toLowerCase().includes(q) ||
-        (m.event_types || []).some((e) => e.toLowerCase().includes(q))
-      );
+      return modelMatchesQuery(searchQuery, {
+        slug: m.slug,
+        name: m.name,
+        events: m.event_types,
+        kind: m.invitation_type,
+      });
     }
     return true;
   });

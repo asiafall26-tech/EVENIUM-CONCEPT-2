@@ -24,9 +24,9 @@ const VELVET =
 
 /** Achat sans quitter le dashboard : le studio s'ouvre directement sur la bonne catégorie. */
 const OFFERS = [
-  { icon: Gift, title: "Vœux", text: "Une carte qui fait plaisir", price: "2 000 F", href: "/dashboard/new?cat=voeux", featured: false },
-  { icon: Heart, title: "Couple", text: "Un rendez-vous à deux", price: "4 000 F", href: "/dashboard/new?cat=couple", featured: true },
-  { icon: Mail, title: "Mot doux", text: "Un message pour une personne", price: "1 000 F", href: "/dashboard/new?cat=mots-doux", featured: false },
+  { icon: Gift, title: "Vœux", text: "Une carte qui fait plaisir", price: "1 500 F", href: "/dashboard/new?cat=voeux", featured: false },
+  { icon: Heart, title: "Couple", text: "Un rendez-vous à deux", price: "5 000 F", href: "/dashboard/new?cat=couple", featured: true },
+  { icon: Mail, title: "Mot doux", text: "Un message pour une personne", price: "1 500 F", href: "/dashboard/new?cat=mots_doux", featured: false },
 ];
 
 export default function DashboardCartesPage() {

@@ -35,7 +35,7 @@ const EVENT_TYPE_OPTIONS = [
   "mots doux",
 ];
 
-const TONE_OPTIONS: MessageTone[] = ["chaleureux", "formel", "court", "tendre"];
+const TONE_OPTIONS: MessageTone[] = ["religieux", "chaleureux", "formel", "court", "tendre"];
 
 export default function AdminMessageTemplatesPage() {
   const [templates, setTemplates] = useState<MessageTemplate[]>([]);
