@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aqiqah · Notre fils — Evenium</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=EB+Garamond:wght@500;600&family=Great+Vibes&family=Jost:wght@400;500&display=swap">
+<style>
+:root{--page:#dfe5f1;--fond:#f8f4ee;--accent:#1b2a5c;--or:#b8862e;--ink:#1e2130;--panel:#fffaf4;--btnInk:#fff;--muted:#6d5d55;--line:#d9c19a;--champ:#fff}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font-family:"Cormorant Garamond",Georgia,serif;font-variant-numeric:lining-nums}
+.carte{max-width:480px;margin:0 auto;background:var(--panel);box-shadow:0 18px 55px #0003;overflow:hidden}
+img{display:block}
+
+.visuel{position:relative;container-type:inline-size;aspect-ratio:748/2048;background:var(--fond)}
+.visuel>img{position:absolute;inset:0;width:100%;height:100%}
+.bl{position:absolute;color:var(--ink)}
+.b1{top:20.6%;left:20%;right:2.5%;height:20.6%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center}
+.b1::before{content:"";position:absolute;inset:-4% -6%;z-index:-1;background:radial-gradient(closest-side,color-mix(in srgb,var(--fond) 70%,transparent),transparent);pointer-events:none}
+.intro{font:600 5.75cqw/1.18 "EB Garamond",Georgia,serif;margin:0;max-width:15em;text-wrap:balance}
+.mot{font:400 19.5cqw/1 "Great Vibes",cursive;color:var(--accent);margin:-.5cqw 0 0;white-space:nowrap}
+.sous{font:600 6cqw/1.15 "EB Garamond",Georgia,serif;margin:0;color:var(--ink)}
+.ar{font:500 6.4cqw/1.1 "EB Garamond",Georgia,serif;color:var(--ink);margin:-1.5cqw 0 0}
+.enfant{font:400 20cqw/.92 "Great Vibes",cursive;margin:-2.5cqw 0 0;padding-top:5cqw!important;background:linear-gradient(180deg,#e6c068,#b07d22 55%,#8a5a14);-webkit-background-clip:text;background-clip:text;color:transparent;max-width:100%;text-wrap:balance;padding:0 3cqw 2cqw}
+.orn2{width:40cqw;height:3cqw;margin:1cqw 0 0;color:var(--or)}
+.b2{top:45.2%;left:44.5%;right:1%;display:grid;gap:4.2cqw}
+.li{display:grid;grid-template-columns:11cqw 1fr;align-items:center;gap:3.4cqw;font:600 5.85cqw/1.2 "EB Garamond",Georgia,serif}
+.li svg{width:100%;height:auto;color:var(--or);filter:drop-shadow(0 .3cqw .4cqw #0002)}
+.li p{margin:0;white-space:pre-line}
+
+.rep{padding:46px 24px 58px;text-align:center;background:var(--panel);color:var(--ink);border-top:1px solid var(--line)}
+.rep h2{font:italic 600 34px/1.1 "Cormorant Garamond",Georgia,serif;color:var(--accent);margin:0 0 10px}
+.rep .lead{font:500 18px/1.5 "Cormorant Garamond",Georgia,serif;color:var(--muted);margin:0 auto 6px;max-width:22em}
+.maps{display:inline-flex;align-items:center;gap:8px;margin:18px auto 4px;padding:11px 20px;border:1px solid var(--line);border-radius:30px;color:var(--accent);text-decoration:none;font:500 14px Jost,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:transparent}
+.maps svg{width:16px;height:16px}
+form{display:grid;gap:18px;text-align:left;max-width:400px;margin:26px auto 0}
+form[hidden],#after[hidden],#qty[hidden]{display:none}
+.lb{display:block;font:500 14px Jost,Arial,sans-serif;letter-spacing:.04em;color:var(--muted);margin-bottom:7px}
+.fi{display:block;width:100%;min-height:50px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--champ);color:var(--ink);font:500 18px "Cormorant Garamond",Georgia,serif;resize:vertical}
+.fi:focus{outline:2px solid var(--accent);outline-offset:1px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.seg label{position:relative}.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:54px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:500 15px/1.25 Jost,Arial,sans-serif;color:var(--ink);background:var(--champ);transition:.2s}
+.seg input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--btnInk)}.seg input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+#qty>div{display:flex;align-items:center;gap:16px}#qty button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--champ);color:var(--accent);font:500 24px Jost,Arial,sans-serif;cursor:pointer}#qte{font:500 24px Jost,Arial,sans-serif;min-width:1.5em;text-align:center}
+#err{min-height:1.3em;margin:0;color:#b3263a;font:500 14px Jost,Arial,sans-serif;text-align:center}
+.btn{display:block;width:100%;min-height:54px;border:0;border-radius:30px;background:var(--accent);color:var(--btnInk);font:500 15px Jost,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.btn:disabled{opacity:.6}.btn.b{background:transparent;border:1px solid var(--line);color:var(--accent);width:auto;padding:0 26px;margin:0 auto}
+#after{display:grid;gap:18px;justify-items:center;margin-top:26px;outline:0}#after p{font:italic 500 22px/1.4 "Cormorant Garamond",Georgia,serif;color:var(--ink);margin:0;max-width:20em}
+.pied{padding:22px 20px 30px;text-align:center;font:400 12px Jost,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);background:var(--panel)}
+
+.carte :is(p,h1,h2,span,output,input,textarea){font-variant-numeric:lining-nums}
+</style>
+</head>
+<body>
+<main class="carte">
+<section class="visuel" data-ev-title="La carte">
+ <img src="fond.jpg" alt="">
+ <div class="bl b1">
+  <p class="intro" data-e="intro">Nous avons la joie de vous faire part du</p>
+  <p class="mot" data-e="mot">Baptême</p>
+  <p class="ar" data-e="aqiqah">(Aqiqah)</p>
+  <p class="sous" data-e="sous">de notre fils</p>
+ </div>
+ <div class="bl b2">
+  <div class="li"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 9.6h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><g fill="currentColor"><rect x="7" y="12" width="2.4" height="2.2" rx=".4"/><rect x="10.8" y="12" width="2.4" height="2.2" rx=".4"/><rect x="14.6" y="12" width="2.4" height="2.2" rx=".4"/><rect x="7" y="15.6" width="2.4" height="2.2" rx=".4"/><rect x="10.8" y="15.6" width="2.4" height="2.2" rx=".4"/><rect x="14.6" y="15.6" width="2.4" height="2.2" rx=".4"/></g></svg><p data-d="{Weekday}{br}{day} {Month} {year}"></p></div>
+  <div class="li"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.2V12h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><p data-d="à {time}"></p></div>
+  <div class="li"><svg viewBox="0 0 28 24" aria-hidden="true" fill="currentColor"><path d="M14 2.2l.5 1.3h-1zM14 3.6c-3.6 1.6-6 4.2-6 7.4h12c0-3.2-2.4-5.8-6-7.4z"/><rect x="7" y="11.4" width="14" height="10.4"/><rect x="2.4" y="7.6" width="2.4" height="14.2"/><rect x="23.2" y="7.6" width="2.4" height="14.2"/><path d="M3.6 5.2l1 2h-2zM24.4 5.2l1 2h-2z"/><rect x="1" y="21.8" width="26" height="1.4"/><path d="M12.2 21.8v-4.4a1.8 1.8 0 0 1 3.6 0v4.4z" fill="#fff8"/></svg><p data-e="lieu">Grande Mosquée
+de Dakar</p></div>
+ </div>
+</section>
+<div class="rep" style="padding-bottom:0;border-top:0" data-ev-title="L’itinéraire"><a class="maps" data-maps href="https://www.google.com/maps/search/?api=1&amp;query=Grande%20Mosqu%C3%A9e%20de%20Dakar" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-7.2 7-12.6A7 7 0 0 0 5 9.4C5 14.8 12 22 12 22Z" fill="currentColor"/><circle cx="12" cy="9.4" r="2.6" fill="#fff"/></svg><span data-e="mapsTxt">Voir l’itinéraire</span></a></div>
+
+<section class="rep" id="reponse" data-ev-title="La réponse des invités">
+ <h2 data-e="repTitre">Votre réponse</h2>
+ <p class="lead" data-e="repLead">Merci de nous confirmer votre présence.</p>
+ <form id="form" novalidate>
+  <label><span class="lb">Votre nom</span><input class="fi" id="nom" name="nom" autocomplete="name" maxlength="60" placeholder="Prénom et nom"></label>
+  <div class="seg" role="radiogroup" aria-label="Votre présence"><label><input type="radio" name="presence" id="oui" value="oui"><span data-e="oui">Je serai présent·e</span></label><label><input type="radio" name="presence" id="non" value="non"><span data-e="non">Je ne pourrai pas venir</span></label></div>
+  <div id="qty" hidden><span class="lb">Nombre de personnes</span><div><button type="button" id="moins" aria-label="Une personne de moins">−</button><output id="qte" aria-live="polite">1</output><button type="button" id="plus" aria-label="Une personne de plus">+</button></div></div>
+  <label><span class="lb">Un mot (facultatif)</span><textarea class="fi" id="mot" name="mot" rows="3" maxlength="400"></textarea></label>
+  <p id="err" role="alert"></p>
+  <button class="btn" id="send" type="submit">Envoyer ma réponse</button>
+ </form>
+ <div id="after" tabindex="-1" hidden><p id="afterTxt"></p><button class="btn b" type="button" id="edit">Modifier ma réponse</button></div>
+</section>
+</main>
+<script src="/ev-studio.js"></script>
+<script>
+/* Éditeur guidé Evenium : date et heure, lieu (Google Maps), textes, audio */
+EVS.setupStatic({slug:"carte-aqiqah-garcon",noAudio:true,
+ names:[],
+ defaults:{settings:{date:"2027-07-24",time:"10:00",maps:"Grande Mosquée de Dakar"}},
+ title:function(){return "Aqiqah de notre fils"}});
+</script>
+<script>{
+/* Réponse de l'invité : enregistrée par le site (suivi des réponses de l'organisateur) */
+const $=id=>document.getElementById(id),nom=$('nom'),oui=$('oui'),non=$('non');let nb=1;
+const demo=/[?&](demo|preview)=1/.test(location.search);
+const maj=()=>{$('qty').hidden=!oui.checked;$('qte').textContent=nb;$('err').textContent=''};
+oui.onchange=non.onchange=maj;$('plus').onclick=()=>{nb=Math.min(20,nb+1);maj()};$('moins').onclick=()=>{nb=Math.max(1,nb-1);maj()};
+document.querySelectorAll('a.maps').forEach(a=>a.addEventListener('click',e=>{if(EVS.EDIT)e.preventDefault()}));
+$('form').onsubmit=async e=>{e.preventDefault();const n=nom.value.trim(),v=oui.checked;
+ if(!n){$('err').textContent='Écrivez votre nom.';return nom.focus()}
+ if(!v&&!non.checked){$('err').textContent='Dites-nous si vous serez présent·e.';return}
+ if(EVS.STUDIO){$('err').textContent='Aperçu : les réponses de vos invités arriveront dans votre espace.';return}
+ const s=$('send');s.disabled=true;s.textContent='Envoi…';
+ const ok=demo||!EVS.EMBED?true:await EVS.rsvp({name:n,attending:v,guests:v?nb:0,message:$('mot').value.trim()});
+ s.disabled=false;s.textContent='Envoyer ma réponse';
+ if(!ok){$('err').textContent='L’envoi n’a pas abouti. Réessayez dans un instant.';return}
+ $('form').hidden=true;$('after').hidden=false;
+ $('afterTxt').textContent=v?`Merci ${n}, votre présence est bien notée. Barakallahou fihi !`:`Merci ${n} de nous avoir prévenus. Vous serez dans nos prières.`;$('after').focus({preventScroll:true})};
+$('edit').onclick=()=>{$('after').hidden=true;$('form').hidden=false};
+}</script>
+</body>
+</html>

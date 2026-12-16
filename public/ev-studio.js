@@ -941,7 +941,8 @@
     var pals = (opts.palettes || []).map(function (p) { return palette(p); }).filter(Boolean);
     applyDates();
     applyMaps();
-    musicPlayer(function () { return state.music; });
+    // Carte statique (opts.noAudio) : ni lecteur ni étape « Audio »
+    if (!opts.noAudio) musicPlayer(function () { return state.music; });
     if (EDIT) {
       if (opts.editCss) window.EVS.editCss(opts.editCss);
       var saveT = null;
@@ -1050,7 +1051,7 @@
               .concat(L.flag ? [{ key: L.flag.key, type: "toggle", label: L.flag.label }] : []) }] };
         })) },
         { title: "Photos & vidéos", lead: "Remplacez les photos et la vidéo par les vôtres.", groups: [{ title: "", fields: mediaFields }].concat(dataGroups("photos")) },
-        { title: "Audio", lead: "Choisissez un audio et la partie jouée en boucle.", groups: [{ title: "", fields: [{ type: "music", get: function () { return state.music; }, set: function (m) { state.music = m; } }] }] },
+        { title: "Audio", lead: "Choisissez un audio et la partie jouée en boucle.", groups: opts.noAudio ? [] : [{ title: "", fields: [{ type: "music", get: function () { return state.music; }, set: function (m) { state.music = m; } }] }] },
       ], { onChange: onChange });
     }
     if (opts.rsvp) {

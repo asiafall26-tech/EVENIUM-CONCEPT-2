@@ -174,6 +174,15 @@ const LOT_161226: { slug: string; name: string; cover: string; events: string[];
   { slug: "mot-doux-coumba", name: "Un mot doux · Coumba", cover: "/invitations/mot-doux-coumba/bouquet.jpg", events: ["Couple"], kind: "mot_doux" },
   { slug: "rdv-medaillon-yasmine-karim", name: "Le médaillon · Yasmine & Karim", cover: "/invitations/rdv-medaillon-yasmine-karim/soiree.jpg", events: ["Couple"], kind: "couple" },
   { slug: "rdv-soiree-avec-toi", name: "Une soirée avec toi · Aïda & Malick", cover: "/invitations/rdv-soiree-avec-toi/bouquet.jpg", events: ["Couple"], kind: "couple" },
+  // Lot 2 du 16/12/26 : cartes statiques (textes éditables posés sur le visuel, réponses via le site, sans audio)
+  { slug: "carte-mariage-musulman-blanc-or", name: "Carte · Mariage musulman · Blanc & or", cover: "/invitations/carte-mariage-musulman-blanc-or/photo.jpg", events: ["Mariage"], kind: "carte" },
+  { slug: "carte-mariage-musulman-bleu-nuit", name: "Carte · Mariage musulman · Bleu nuit & or", cover: "/invitations/carte-mariage-musulman-bleu-nuit/photo.jpg", events: ["Mariage"], kind: "carte" },
+  { slug: "carte-mariage-eglise-creme", name: "Carte · Mariage à l'église · Crème & or", cover: "/invitations/carte-mariage-eglise-creme/photo.jpg", events: ["Mariage"], kind: "carte" },
+  { slug: "carte-mariage-eglise-classique", name: "Carte · Mariage à l'église · Classique", cover: "/invitations/carte-mariage-eglise-classique/photo.jpg", events: ["Mariage"], kind: "carte" },
+  { slug: "carte-bapteme-eva-maria", name: "Carte · Baptême · Eva Maria", cover: "/invitations/carte-bapteme-eva-maria/apercu.jpg", events: ["Baptême"], kind: "carte" },
+  { slug: "carte-bapteme-elian", name: "Carte · Baptême · Elian", cover: "/invitations/carte-bapteme-elian/apercu.jpg", events: ["Baptême"], kind: "carte" },
+  { slug: "carte-aqiqah-fille", name: "Carte · Aqiqah · Notre fille", cover: "/invitations/carte-aqiqah-fille/apercu.jpg", events: ["Baptême"], kind: "carte" },
+  { slug: "carte-aqiqah-garcon", name: "Carte · Aqiqah · Notre fils", cover: "/invitations/carte-aqiqah-garcon/apercu.jpg", events: ["Baptême"], kind: "carte" },
 ];
 BUILTIN_CUSTOM_MODELS.push(
   ...LOT_161226.map((m) => ({
