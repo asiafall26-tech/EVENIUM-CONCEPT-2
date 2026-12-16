@@ -486,10 +486,10 @@ export default function InvitationsClientPage({
                 })}
               </div>
             ) : (
-              <div />
+              <div className="hidden md:block" />
             )}
 
-            <div className="relative w-full md:w-auto" style={{ minWidth: "260px", maxWidth: "380px", flex: "1 1 280px" }}>
+            <div className="relative w-full md:w-auto md:min-w-[260px] md:max-w-[380px] md:flex-[1_1_280px]">
               <Search
                 size={17}
                 style={{
