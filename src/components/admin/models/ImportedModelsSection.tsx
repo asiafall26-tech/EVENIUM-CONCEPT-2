@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { FileArchive, Loader2, UploadCloud, VolumeX } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
-import { customModelUrl, fetchCustomModel, fetchCustomModels, invalidateCustomModelsCache, type CustomModelRow } from "@/lib/customModels";
+import { BUILTIN_CUSTOM_MODELS, customModelUrl, fetchCustomModel, fetchCustomModels, invalidateCustomModelsCache, type CustomModelRow } from "@/lib/customModels";
+import { suggestModelNames } from "@/lib/modelNaming";
 import { removeModelSoundAction, saveCustomModelAction } from "@/app/actions/adminModelActions";
 import { broadcastChange, subscribeToSync } from "@/lib/syncService";
 import type { InvitationKind } from "@/lib/modelDefaults";
@@ -264,13 +265,17 @@ export default function ImportedModelsSection({ kindFilter, eventFilter, searchQ
       {renaming && (
         <RenameModelModal
           modelName={renaming.name}
+          originalName={BUILTIN_CUSTOM_MODELS.find((b) => b.slug === renaming.slug)?.name}
           modelImage={renaming.cover_url}
+          suggestions={suggestModelNames({ key: renaming.slug, name: renaming.name, kind: renaming.invitation_type, events: renaming.event_types })}
           onClose={() => setRenamingSlug(null)}
           onSave={async (newName) => {
             await updateCustomModel(renaming.slug, { name: newName });
             setRenamingSlug(null);
             onNotice({ ok: true, text: `Le modèle s'appelle désormais « ${newName} » sur l'ensemble du site.` });
-            await load();
+            // Rechargement forcé (sans le cache de 5 s) et avertissement des autres onglets ouverts
+            broadcastChange("models");
+            await load(true);
             await onReload?.();
           }}
         />

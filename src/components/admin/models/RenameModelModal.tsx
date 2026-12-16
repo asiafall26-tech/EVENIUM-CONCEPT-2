@@ -9,6 +9,8 @@ interface RenameModelModalProps {
   /** Nom d'origine (modèles Evenium) : proposé pour revenir en arrière */
   originalName?: string;
   modelImage: string | null;
+  /** Propositions de noms courts (système de nommage) */
+  suggestions?: string[];
   onClose: () => void;
   onSave: (newName: string) => Promise<void>;
 }
@@ -18,6 +20,7 @@ export default function RenameModelModal({
   modelName,
   originalName,
   modelImage,
+  suggestions = [],
   onClose,
   onSave,
 }: RenameModelModalProps) {
@@ -97,6 +100,25 @@ export default function RenameModelModal({
               </button>
             )}
           </div>
+          {suggestions.length > 0 && (
+            <div className="mt-3">
+              <p className="text-[11px] font-semibold text-gray-500 mb-1.5">Propositions de noms courts</p>
+              <div className="flex flex-wrap gap-1.5">
+                {suggestions.map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => { setName(s); setError(null); }}
+                    className={`px-2.5 py-1 rounded-full text-xs border transition-all ${
+                      name.trim() === s ? "bg-[#2b2118] text-[#f5eee1] border-[#2b2118]" : "border-[#b8924a]/35 text-[#6f5527] bg-[#fbf7f0] hover:bg-[#f3e8d4]"
+                    }`}
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="rounded-xl bg-[#fbf7f0] border border-[#b8924a]/25 p-3 text-xs text-[#6f5527] space-y-1">

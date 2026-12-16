@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Brush, CheckCircle2, Loader2, RotateCcw, Tag, ExternalLink, Search, X, VolumeX } from "lucide-react";
+import { Brush, CheckCircle2, Loader2, RotateCcw, Tag, ExternalLink, Search, X, VolumeX, Type } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import {
   classificationOf,
@@ -16,6 +16,7 @@ import {
   type ModelDefaultRow,
 } from "@/lib/modelDefaults";
 import {
+  BUILTIN_CUSTOM_MODELS,
   fetchCustomModels,
   invalidateCustomModelsCache,
   type CustomModelRow,
@@ -41,6 +42,8 @@ import ImportedModelsSection from "@/components/admin/models/ImportedModelsSecti
 import RenameModelModal from "@/components/admin/models/RenameModelModal";
 import CoverModal from "@/components/admin/models/CoverModal";
 import CategoriesManagerSection from "@/components/admin/models/CategoriesManagerSection";
+import ModelNamingPanel, { type NamingItem } from "@/components/admin/models/ModelNamingPanel";
+import { suggestModelNames } from "@/lib/modelNaming";
 import { defaultClassification } from "@/data/mock/invitations";
 import { EVENT_TYPES, EVENT_TYPE_ICONS, SERVICE_EVENT_FILTERS } from "@/lib/eventTypes";
 import {
@@ -80,7 +83,7 @@ function status(row?: ModelDefaultRow) {
 /** Studio admin fusionné : modèles d'invitation et gestion des catégories & tarifs associés. */
 export default function AdminModelsStudioPage() {
   const [supabase] = useState(() => createClient());
-  const [activeTab, setActiveTab] = useState<"modeles" | "categories">("modeles");
+  const [activeTab, setActiveTab] = useState<"modeles" | "categories" | "noms">("modeles");
   const [rows, setRows] = useState<Record<string, ModelDefaultRow>>({});
   const [customModels, setCustomModels] = useState<CustomModelRow[]>([]);
   const [categories, setCategories] = useState<ServiceCategory[]>(FALLBACK_CATEGORIES);
@@ -101,6 +104,8 @@ export default function AdminModelsStudioPage() {
       const sp = new URLSearchParams(window.location.search);
       if (sp.get("tab") === "categories") {
         setActiveTab("categories");
+      } else if (sp.get("tab") === "noms") {
+        setActiveTab("noms");
       }
     }
   }, []);
@@ -248,6 +253,45 @@ export default function AdminModelsStudioPage() {
     return builtin + custom;
   };
 
+  // Système de nommage : tous les modèles (importés + modèles du site), avec leur nom d'origine
+  const namingItems = useMemo<NamingItem[]>(() => [
+    ...customModels.map((m) => ({
+      source: "custom" as const,
+      key: m.slug,
+      name: m.name,
+      original: BUILTIN_CUSTOM_MODELS.find((b) => b.slug === m.slug)?.name,
+      cover: m.cover_url,
+      kind: m.invitation_type,
+      events: m.event_types || [],
+      hidden: m.status !== "published",
+    })),
+    ...activeModels.map((m) => ({
+      source: "site" as const,
+      key: m.id,
+      name: currentName(m),
+      original: m.name,
+      cover: modelCoverOf(rows[m.id], m.image),
+      kind: classOf(m).type,
+      events: classOf(m).events,
+      hidden: !!rows[m.id]?.is_hidden,
+    })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  ], [customModels, rows]);
+
+  const saveNamingItem = async (item: NamingItem, name: string) => {
+    if (item.source === "site") {
+      await saveModelNameAction(item.key, name);
+      return;
+    }
+    const res = await fetch("/api/admin/custom-models", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ slug: item.key, patch: { name } }),
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(d.error || "Nom non enregistré.");
+  };
+
   // Compteur de modèles par catégorie pour la section catégories
   const modelsCountByCategory = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -334,6 +378,24 @@ export default function AdminModelsStudioPage() {
             {categories.length}
           </span>
         </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setActiveTab("noms");
+            if (typeof window !== "undefined") {
+              window.history.replaceState(null, "", `${window.location.pathname}?tab=noms`);
+            }
+          }}
+          className={`px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 cursor-pointer ${
+            activeTab === "noms"
+              ? "bg-white text-gray-900 shadow-sm border border-gray-200"
+              : "text-gray-600 hover:text-black"
+          }`}
+        >
+          <Type size={15} className="text-[#b8924a]" />
+          <span>Noms</span>
+        </button>
       </div>
 
       {/* Notification de mise à jour */}
@@ -345,6 +407,25 @@ export default function AdminModelsStudioPage() {
         >
           <CheckCircle2 size={16} className="shrink-0" /> {notice.text}
         </div>
+      )}
+
+      {/* ONGLET NOMS : propositions de noms courts pour chaque modèle, enregistrement groupé */}
+      {activeTab === "noms" && (
+        loading ? (
+          <div className="flex items-center justify-center py-16">
+            <Loader2 size={28} className="animate-spin text-[#b8924a]" />
+          </div>
+        ) : (
+          <ModelNamingPanel
+            items={namingItems}
+            onSave={saveNamingItem}
+            onDone={async (text, ok) => {
+              setNotice({ ok, text });
+              broadcastChange("models");
+              await load(true);
+            }}
+          />
+        )
       )}
 
       {/* ONGLET 1 : GESTION DES MODÈLES D'INVITATION (STUDIO COMPLET) */}
@@ -479,7 +560,7 @@ export default function AdminModelsStudioPage() {
             kindFilter={kindFilter}
             eventFilter={eventFilter}
             searchQuery={searchQuery}
-            onReload={load}
+            onReload={() => load(true)}
             onNotice={setNotice}
           />
 
@@ -638,6 +719,7 @@ export default function AdminModelsStudioPage() {
           modelName={currentName(renamingModel)}
           originalName={renamingModel.name}
           modelImage={renamingModel.image}
+          suggestions={suggestModelNames({ key: renamingModel.id, name: renamingModel.name, kind: classOf(renamingModel).type, events: classOf(renamingModel).events })}
           onClose={() => setRenamingModel(null)}
           onSave={async (newName) => {
             await saveModelNameAction(renamingModel.id, newName);
@@ -646,6 +728,7 @@ export default function AdminModelsStudioPage() {
               ok: true,
               text: `L'invitation s'appelle désormais « ${newName} » sur l'ensemble du site.`,
             });
+            broadcastChange("models");
             await load(true);
           }}
         />
