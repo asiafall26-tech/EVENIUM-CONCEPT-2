@@ -1826,8 +1826,7 @@
         var inner = document.createElement('div'); inner.style.cssText = 'max-width:620px;margin:0 auto';
         if (r.title) { var h = document.createElement('h2'); h.textContent = r.title; inner.appendChild(h); }
         if (r.image) { var img = document.createElement('img'); img.src = r.image; img.alt = r.title || ''; img.style.cssText = 'display:block;width:100%;max-width:520px;margin:18px auto;border-radius:6px;object-fit:cover'; inner.appendChild(img); }
-        String(r.text || '').split(/
-{ 2, } /).filter(Boolean).forEach(function (para) { var p = document.createElement('p'); setLines(p, para); inner.appendChild(p); });
+        String(r.text || '').split(/\n{2,}/).filter(Boolean).forEach(function (para) { var p = document.createElement('p'); setLines(p, para); inner.appendChild(p); });
         sec.appendChild(inner);
         if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(sec, anchor.nextSibling); else document.body.appendChild(sec);
       });

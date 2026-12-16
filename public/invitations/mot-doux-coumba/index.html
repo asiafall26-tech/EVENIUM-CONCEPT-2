@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Un mot doux pour Coumba</title>
+<meta name="claude:search" content="Mot doux romantique, animé et silencieux, en français, en fuchsia, rose hortensia et lilas. Un cœur de pétales en 3D bat puis éclate en volée de pétales sur un grand bouquet filmé. Suivent une lettre qui s'écrit mot à mot, une marguerite à effeuiller (je t'aime un peu, beaucoup…), un cœur qui bat sous le doigt et dit je t'aime, puis une réponse à composer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;--blanc:#fffbfc;--rose:#fbeaf1;--r:#b31762;--rf:#6b2a4c;--encre:#43203a;--doux:#7d566d;--fil:#efc9da;--sc:"Great Vibes","Snell Roundhand",cursive;--pf:"Playfair Display",Georgia,serif;--jo:Jost,"Century Gothic",Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scrollbar-width:none}html::-webkit-scrollbar{display:none}
+body{margin:0;background:#f1dbe5;color:var(--encre);font:400 18px/1.6 var(--pf);overflow-x:clip;-webkit-font-smoothing:antialiased}body.lock{overflow:hidden;height:100svh}
+p,h2,h3,ul,ol,figure{margin:0;padding:0}ul,ol{list-style:none}button,input,textarea{font:inherit;color:inherit}a,button{-webkit-tap-highlight-color:transparent}
+.col{position:relative;max-width:560px;margin:auto;background:var(--blanc);box-shadow:0 0 80px #6b2a4c2b;overflow:hidden}
+.amp{font-family:var(--sc);font-weight:400}.num{font-variant-numeric:lining-nums}
+.sec{position:relative;padding:clamp(72px,17vw,104px) clamp(20px,6vw,50px);text-align:center}
+h2{font:400 clamp(56px,16vw,76px)/1.08 var(--sc);color:var(--r)}
+.rv{opacity:0;transform:translateY(28px);transition:opacity 1s,transform 1s cubic-bezier(.2,.7,.2,1)}.rv.in{opacity:1;transform:none}
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 28px;border:1px solid var(--r);border-radius:99px;text-decoration:none;font:500 16px var(--jo);white-space:nowrap;cursor:pointer;transition:transform .25s,background .25s}
+.btn svg{width:16px;height:16px;flex:none}.btn.v{background:linear-gradient(105deg,#b31762,#d93a82 45%,#bd2069);color:#fff;border-color:#b31762;box-shadow:0 14px 24px -12px #6b2a4ccc}.btn.b{background:#fff;color:var(--r)}.btn:hover{transform:translateY(-2px)}.btn:disabled{opacity:.6}
+.btn.v::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,#ffffff4d,transparent);animation:lustre 3.8s ease-in-out infinite}@keyframes lustre{60%,100%{left:130%}}
+:focus-visible{outline:2px solid var(--r);outline-offset:3px}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90}
+#fab{position:fixed;left:50%;bottom:16px;z-index:80;transform:translate(-50%,130px);transition:transform .5s cubic-bezier(.3,1.4,.5,1);box-shadow:0 14px 30px -10px #6b2a4c99}#fab.on{transform:translate(-50%,0)}
+/* Ouverture : le cadeau */
+.stage{position:relative;height:100svh;min-height:560px;max-height:1020px;overflow:hidden;background:#f0d8e3}.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}#va{z-index:2;transition:opacity .5s}.fin{opacity:0!important;pointer-events:none}
+#scene1{position:absolute;inset:0;z-index:3;text-align:center;transition:opacity .5s}#toucher{position:absolute;left:8%;width:84%;top:32%;height:40%;border:0;background:none;cursor:pointer}
+#pour{pointer-events:none;position:absolute;left:0;right:0;top:clamp(54px,11.500vh,112px);transition:opacity .5s,transform .8s}#pour small{display:block;font:italic 400 22px/1.4 var(--pf);color:var(--encre)}#pour b{display:block;font:400 clamp(62px,17vw,84px)/1.05 var(--sc);color:var(--r)}
+#gate{position:absolute;left:0;right:0;bottom:clamp(50px,9vh,90px);transition:opacity .4s}#gate .btn{min-height:60px;padding:0 40px;font-size:18px;animation:halo 2.600s 1s ease-in-out infinite}@keyframes halo{50%{box-shadow:0 0 0 11px #ffffff80,0 14px 24px -12px #6b2a4ccc}}.go #gate,.go #pour{opacity:0;pointer-events:none}.go #pour{transform:translateY(-16px)}
+#reveal{position:absolute;z-index:5;inset:auto 0 0;padding:150px 18px clamp(16px,3vh,30px);text-align:center;background:linear-gradient(#fffbfc00,#fffbfcb0 34%,#fffbfcf2 56%,#fffbfc 82%);opacity:0;pointer-events:none;transition:opacity 1.200s}#reveal.on{opacity:1;pointer-events:auto}
+.ln{display:block;opacity:0;transform:translateY(18px)}.on .ln{animation:lnin 1.1s cubic-bezier(.2,.8,.2,1) var(--d) forwards}@keyframes lnin{to{opacity:1;transform:none}}
+.k{font:400 clamp(44px,12.200vw,60px)/1.05 var(--sc);color:var(--encre)}.nm{font:400 clamp(70px,20vw,100px)/1.02 var(--sc);color:var(--r)}
+#reveal a{color:var(--encre);font:500 16px var(--jo);text-decoration:none;margin-top:10px;padding:8px;display:inline-grid;justify-items:center}#reveal a svg{animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(6px)}}
+.coin{position:absolute;top:14px;right:14px;z-index:6;display:none;min-height:44px;padding:0 18px;border:1px solid #ffffffb0;border-radius:99px;background:#43203a99;color:#fff;font:500 15px var(--jo);cursor:pointer}
+/* La lettre, mot à mot */
+#lettre{background:radial-gradient(70% 30% at 12% 22%,#f9dbe8,#f9dbe800),radial-gradient(70% 34% at 92% 74%,#eadcf6,#eadcf600),linear-gradient(var(--blanc),var(--rose));padding-block:96px 104px}#lettre h2{margin-bottom:30px}#lettre p{font:400 22px/1.7 var(--pf);max-width:16.500em;margin:0 auto 24px;text-wrap:pretty}
+.anime .mo{opacity:0;filter:blur(7px);display:inline-block;transform:translateY(9px);transition:opacity .9s var(--w),filter .9s var(--w),transform .9s var(--w)}.anime .ec .mo{opacity:1;filter:none;transform:none}#lettre .si{font:400 clamp(50px,14vw,66px)/1.1 var(--sc);color:var(--r);margin:14px auto 0}
+.ai{font:italic 400 20px/1.5 var(--pf);max-width:16em;margin:12px auto 0;text-wrap:balance}
+/* La marguerite à effeuiller */
+#fleur{background:radial-gradient(75% 40% at 50% 50%,#fde0ec,#fde0ec00),linear-gradient(var(--rose),#e6d5f1 52%,#f6dbe7);overflow:hidden}
+#mg{position:relative;width:min(92vw,430px);aspect-ratio:1;margin:8px auto 0;left:50%;translate:-50% 0}#mg .tige{position:absolute;left:0;top:0;width:100%;height:100%;animation:vent 6s ease-in-out infinite alternate}@keyframes vent{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
+#mg img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 5px 5px #6b2a4c33);transition:transform 2.600s cubic-bezier(.3,.1,.5,1),opacity .9s 1.500s}#mg .pe{transform-origin:var(--x) var(--y)}#mg .pe.off{opacity:0;transform:translate(var(--tx),74%) rotate(var(--ro)) scale(.86)}#mg .pe.tire{animation:tire .9s ease-in-out infinite alternate}@keyframes tire{to{transform:translate(var(--ix),var(--iy))}}#mg .ce{z-index:20}
+#mg button{position:absolute;z-index:21;width:27%;height:27%;margin:-13.500%;border:0;border-radius:50%;background:none;cursor:pointer}#mg button.off{display:none}
+#dit{position:relative;z-index:2;display:grid;align-items:center;min-height:1.200em;font:400 clamp(50px,14vw,68px)/1.2 var(--sc);color:var(--r);margin-top:-4px}#dit span{grid-area:1/1;justify-self:center;animation:dit .8s cubic-bezier(.2,.9,.2,1) both}@keyframes dit{from{opacity:0;transform:translateY(16px) scale(.86)}}#dit .grand{animation-duration:1.500s}
+#mg .je{position:absolute;inset:0;z-index:19;display:grid;place-content:center;opacity:0}#enc{position:relative;z-index:2;min-height:44px;margin-top:10px;border:0;background:none;font:italic 400 18px var(--pf);color:var(--encre);text-decoration:underline;text-decoration-color:var(--r);text-underline-offset:6px;cursor:pointer;visibility:hidden}#enc.on{visibility:visible}
+/* Le coeur sous le doigt */
+#battre{background:linear-gradient(#f6dbe7,#fff6fa 50%,var(--blanc));overflow:hidden}#co{position:relative;display:block;width:min(80vw,360px);aspect-ratio:1;margin:10px auto 0;padding:0;border:0;background:none;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#co::before{content:"";position:absolute;inset:-6%;border-radius:50%;background:radial-gradient(circle,#ff9cc6b0,#ff9cc600 66%);opacity:calc(.35 + var(--p,0)*.65);transform:scale(calc(.8 + var(--p,0)*.5))}#co img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 22px 18px #6b2a4c59);transform:scale(var(--b,1));transition:opacity .25s;pointer-events:none}
+#co .av{position:absolute;left:-4%;top:-4%;width:108%;height:108%;pointer-events:none;overflow:visible}#co .av path{fill:none;stroke:#b31762;stroke-width:.026;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--p,0));opacity:min(1,calc(var(--p,0)*12))}
+#co b{position:absolute;inset:0;display:grid;place-content:center;font:400 clamp(80px,23vw,112px)/.95 var(--sc);color:var(--r);opacity:0;transform:scale(.5)}#battre.dit #co img,#battre.dit #co .av{opacity:0;transition:none}#battre.dit #co b{opacity:1;transform:none;transition:opacity .7s .1s,transform 1.300s cubic-bezier(.2,1.400,.4,1) .1s}
+#sec{display:grid;grid-template-rows:0fr;transition:grid-template-rows .9s}#sec>div{overflow:hidden}#sec p{font:italic 400 22px/1.5 var(--pf);max-width:15em;margin:0 auto;padding:10px 0 6px;text-wrap:balance}#battre.dit #sec{grid-template-rows:1fr}
+/* Réponse */
+#rep{background:linear-gradient(var(--blanc),#fbeaf1);padding-bottom:90px}#q{font:italic 400 22px/1.5 var(--pf);max-width:15em;margin:14px auto 30px;text-wrap:balance}form{max-width:400px;margin:0 auto;text-align:left;display:grid;gap:22px}form[hidden],.voie[hidden],#apres[hidden]{display:none}
+fieldset{border:0;margin:0;padding:0}.ch{display:grid;gap:12px}.ch label{position:relative;display:block}.ch input,.go2 input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.ch span{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;border:1.500px solid #e7b6bf;border-radius:99px;background:#fff;font:500 19px var(--jo);transition:background .3s,color .3s,transform .3s}.ch input:checked+span{background:linear-gradient(105deg,#b31762,#e2508f 45%,#bd2069);border-color:#b30f4c;color:#fff;transform:scale(1.02)}.ch input:focus-visible+span,.go2 input:focus-visible+span{outline:2px solid var(--r);outline-offset:3px}.ch img{width:32px;height:32px}
+.btn[hidden],.ch[hidden],#pas[hidden],#nav[hidden],#send[hidden]{display:none}@keyframes fi{from{opacity:0;transform:translateY(14px)}}
+#pas{outline:0;background:#fff;border-radius:26px;padding:24px 20px 26px;box-shadow:0 24px 40px -26px #6b2a4c99;text-align:center}#prog{display:flex;gap:6px;margin-bottom:24px}#prog i{flex:1;height:4px;border-radius:4px;background:#f8dde1;overflow:hidden}#prog i::before{content:"";display:block;height:100%;background:var(--r);transform:scaleX(0);transform-origin:0 50%;transition:transform .7s cubic-bezier(.3,0,.2,1)}#prog i.ok::before{transform:none}
+#pT{font:400 clamp(38px,10.400vw,46px)/1.08 var(--sc);color:var(--r);text-wrap:balance}#pA{font:italic 400 18px/1.4 var(--pf);color:var(--doux);margin-top:6px}#pA:empty{display:none}#pC{display:grid;gap:22px;margin-top:22px;text-align:left}.neuf>*{animation:fi .6s cubic-bezier(.2,.8,.2,1) both}.neuf>*:nth-child(2){animation-delay:.08s}.neuf>*:nth-child(3){animation-delay:.16s}.neuf>*:nth-child(n+4){animation-delay:.24s}
+.lb{display:block;font:500 18px var(--jo);margin-bottom:10px;padding:0}.go2{display:flex;flex-wrap:wrap;gap:9px}.go2 label{position:relative}.go2 span{display:block;padding:12px 18px;border:1px solid #e7b6bf;border-radius:99px;background:#fff;font:400 17px/1.25 var(--jo);transition:background .3s,color .3s}.go2 input:checked+span{background:var(--r);border-color:var(--r);color:#fff}
+.fi[hidden]{display:none}.lib{margin-top:12px;animation:fi .45s}.go2 .pl{border-style:dashed;color:var(--r)}.go2 .pl::before{content:"+";margin-right:7px;font-weight:500}.go2 input:checked+.pl{border-style:solid}.go2 input:checked+.pl::before{content:"✎"}
+#nav{display:grid;grid-template-columns:auto 1fr;gap:12px}#nav .btn{width:auto;padding:0 24px}
+#recap{display:grid;gap:0}#recap button{display:grid;grid-template-columns:minmax(0,38%) 1fr;gap:12px;align-items:baseline;width:100%;padding:13px 2px;border:0;border-bottom:1px solid #f3dde0;background:none;text-align:left;cursor:pointer}#recap button:last-child{border:0}#recap small{font:400 16px/1.35 var(--jo);color:var(--doux)}#recap b{font:500 18px/1.35 var(--pf);overflow-wrap:anywhere}#recap .vide{font-style:italic;font-weight:400;color:#86646c}
+.fi{display:block;width:100%;min-height:54px;padding:12px 16px;border:1px solid #e7b6bf;border-radius:14px;background:#fff;font:400 18px var(--pf);resize:vertical}.fi:focus{outline:2px solid var(--r)}::placeholder{color:#86646c;opacity:1}#err{color:#a3101f;font:500 17px var(--jo);min-height:1.4em;text-align:center}form .btn{width:100%;min-height:60px;font-size:19px}.btn.wa{background:#0f7a43;border-color:#0f7a43;color:#fff;box-shadow:0 14px 24px -12px #0a4a29cc}form .btn.wa{width:100%}.btn.wa svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}#aide{font:400 18px/1.5 var(--jo);color:var(--doux);max-width:17em;margin:0 auto 18px;text-wrap:balance}.deux{display:grid;gap:12px;justify-items:center}.deux .btn{min-width:230px}
+#apres{outline:0}#mot2{font:italic 400 22px/1.5 var(--pf);max-width:15em;margin:30px auto 24px;text-wrap:balance}
+form .btn.wa{width:100%}.btn.wa svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}#aide{font:400 18px/1.5 var(--jo);color:var(--doux);max-width:17em;margin:0 auto 18px;text-wrap:balance}#aide{max-width:17em;margin:0 auto 18px}.deux{display:grid;gap:12px;justify-items:center}.deux .btn{min-width:230px}#rep h2+p{margin:14px auto 28px}
+footer{background:linear-gradient(#c42a73,#8f1450);color:#fff;padding:84px 20px 112px!important}footer p:first-child{font:400 clamp(56px,16vw,80px)/1.05 var(--sc);color:#ffe3ee;text-wrap:balance}footer p+p{font-style:italic;margin-top:10px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv,.ln{opacity:1;transform:none}html{scroll-behavior:auto}}
+</style></head>
+<body class="lock"><canvas id="fx" aria-hidden="true"></canvas>
+<div class="col">
+<section class="stage" id="stage" data-ev-title="L'ouverture" aria-label="Ouverture"><video id="v1" muted playsinline preload="auto" poster="bouquet.jpg" aria-label="Un immense bouquet d’hortensias roses et de roses fuchsia"></video><video id="va" muted playsinline preload="auto" poster="coeur0.jpg" aria-label="Un cœur de pétales bat puis s’envole"></video>
+ <div id="scene1"><button id="toucher" type="button" tabindex="-1" aria-hidden="true"></button><p id="pour"><small data-e="t1">Un mot doux pour</small><b data-k="elle"></b></p><div id="gate"><button class="btn v" id="openBtn" type="button">Ouvre mon cœur</button></div></div>
+ <div id="reveal"><span class="ln k" style="--d:.3s" data-e="t2">Ces fleurs sont pour toi</span><span class="ln nm" style="--d:.9s" data-k="elle"></span><a class="ln" style="--d:1.7s" href="#lettre">Lire mon mot<svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 6l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.500"/></svg></a></div>
+ <button class="coin" id="skip" type="button">Passer</button><button class="coin" id="again" type="button">Revoir</button></section>
+<section class="sec" id="lettre" data-ev-title="La lettre"></section>
+<section class="sec" id="fleur" data-ev-title="Je t’aime…"><h2 class="rv" data-e="t3">Je t’aime…</h2><p class="ai rv" data-e="t4">Effeuille la marguerite, elle connaît la réponse.</p><div class="rv"><div id="mg"><div class="tige" id="tg"></div></div></div><div id="dit" aria-live="polite"></div><button id="enc" type="button">Recommencer</button></section>
+<section class="sec" id="battre" data-ev-title="Écoute mon cœur"><h2 class="rv" data-e="t5">Écoute mon cœur</h2><p class="ai rv" id="cons">Pose ton doigt dessus et ne le lâche pas.</p><div class="rv"><button id="co" type="button" aria-label="Garder le doigt sur le cœur"><img src="coeur.webp" width="900" height="900" alt="" draggable="false"><svg class="av" viewBox="-1.47 -1.47 2.94 2.94" aria-hidden="true"><path id="tr" pathLength="1"/></svg><b aria-hidden="true">Je<br>t’aime</b></button></div><div id="sec" aria-live="polite"><div><p id="sp"></p></div></div></section>
+<section class="sec" id="rep" data-ev-title="La réponse"><h2 class="rv" data-e="t6">Et toi, dis‑moi</h2><p class="ai rv" data-k="invite"></p>
+<form id="form" novalidate><div id="pas"><div id="pC"></div></div><p id="err" role="alert"></p><button class="btn v" id="send" type="button">Envoyer ma réponse</button></form></section>
+<footer class="sec" data-ev-title="Mot de la fin"><p data-k="adieu"></p><p data-k="fin"></p></footer>
+</div>
+<script src="/ev-studio.js"></script>
+<script>
+/* Éditeur guidé Evenium : prénoms, phrases, listes, questions de la réponse */
+EVS.setupStatic({slug:"mot-doux-coumba",mapsField:false,noDate:true,
+ names:[{"text":"Coumba","label":"Elle (celle qui reçoit)","always":true},{"text":"Ismaïla","label":"Lui (celui qui écrit)","always":true}],
+ editCss:"#gate,.coin,#toucher{display:none!important}",
+ title:function(){return document.title},
+ dataLists:[
+  {name:"mots",step:"textes",title:"Les phrases de la carte",itemLabel:"texte",min:1,max:1,items:[{"salut":"Mon amour,","formule":"À toi, pour toujours,","secret":"Il bat comme ça depuis toi.","invite":"Réponds‑moi avec tes mots, je les garderai précieusement.","adieu":"À toi, toujours","fin":"Tu me manques déjà"}],
+   summary:function(){return "Toutes les phrases"},
+   fields:[{"key":"salut","type":"text","label":"Les premiers mots"},{"key":"formule","type":"text","label":"La formule de fin"},{"key":"secret","type":"text","label":"Le message secret"},{"key":"invite","type":"area","label":"L’invitation à répondre"},{"key":"adieu","type":"text","label":"Le mot d’au revoir"},{"key":"fin","type":"text","label":"Le dernier mot (bas de page)"}]},
+  {name:"lettre",step:"textes",title:"La lettre",itemLabel:"paragraphe",addLabel:"un paragraphe",min:1,max:12,items:[{"t":"Je voulais t’offrir des fleurs, et je me suis rendu compte qu’aucun bouquet ne serait assez grand."},{"t":"Parce qu’il faudrait une fleur pour chaque fois où ton sourire a réparé ma journée, et une autre pour chaque fois où j’ai pensé à toi sans te le dire."},{"t":"Alors je te le dis ici : tu es mon endroit préféré au monde. Avec toi, même le silence est doux."},{"t":"Si c’était à refaire, je te choisirais encore. Aujourd’hui, demain, et tous les jours d’après."}],
+   summary:function(it){return String(it.t||"").slice(0,60)},newItem:function(){return {t:""}},
+   fields:[{key:"t",type:"area",label:"Paragraphe"}]},
+  {name:"petales",step:"textes",title:"Un mot par pétale",itemLabel:"pétale",addLabel:"un pétale",min:1,max:9,items:[{"t":"un peu"},{"t":"beaucoup"},{"t":"tendrement"},{"t":"passionnément"},{"t":"pas du tout ?"},{"t":"jamais de la vie !"},{"t":"encore plus"},{"t":"infiniment"},{"t":"à la folie"}],
+   summary:function(it){return String(it.t||"").slice(0,60)},newItem:function(){return {t:""}},
+   fields:[{key:"t",type:"text",label:"Mot du pétale"}]},
+  {name:"questions",step:"textes",title:"Les questions de la réponse",itemLabel:"question",addLabel:"une question",min:1,max:6,items:[{"label":"Ton cœur dit quoi ?","nom":"Mon cœur dit","type":"choix","options":"Je t’aime aussi\nJe t’aime encore plus\nTu me fais fondre","autre":"Avec mes mots","exemple":"Écris ce que ton cœur dit"},{"label":"Là, maintenant, tu veux…","nom":"Ce que je veux là, maintenant","type":"multi","options":"Tes bras\nEntendre ta voix\nTe voir ce soir\nMille bisous","autre":"Autre chose","exemple":"Dis-moi tout"},{"label":"Ton mot doux pour moi","nom":"Mon mot doux pour toi","type":"long","options":"","autre":"","exemple":"Écris ici, prends ton temps"}],
+   summary:function(it){return it.label||it.nom||"Question"},newItem:function(){return {label:"Nouvelle question",nom:"",type:"choix",options:"Oui\nNon",autre:"",exemple:""}},
+   fields:[{key:"label",label:"La question"},{key:"type",type:"select",label:"Type de réponse",options:[["choix","Un seul choix"],["multi","Plusieurs choix"],["texte","Réponse courte"],["long","Réponse longue"]],rerender:true},
+    {key:"options",type:"area",label:"Les choix (un par ligne)",show:function(it){return it.type==="choix"||it.type==="multi"}},
+    {key:"autre",label:"Bouton « autre » (vide = aucun)",show:function(it){return it.type==="choix"||it.type==="multi"}},
+    {key:"exemple",label:"Texte d’exemple dans la case"},
+    {key:"nom",label:"Titre dans la réponse reçue"}]}]});
+</script>
+<script>
+(function(){
+/* ============ CONTENU DU MODÈLE : lu dans l'éditeur Evenium ============ */
+const INV0={"elle":"Coumba","lui":"Ismaïla","whatsapp":"","salut":"Mon amour,","lettre":["Je voulais t’offrir des fleurs, et je me suis rendu compte qu’aucun bouquet ne serait assez grand.","Parce qu’il faudrait une fleur pour chaque fois où ton sourire a réparé ma journée, et une autre pour chaque fois où j’ai pensé à toi sans te le dire.","Alors je te le dis ici : tu es mon endroit préféré au monde. Avec toi, même le silence est doux.","Si c’était à refaire, je te choisirais encore. Aujourd’hui, demain, et tous les jours d’après."],"formule":"À toi, pour toujours,","petales":["un peu","beaucoup","tendrement","passionnément","pas du tout ?","jamais de la vie !","encore plus","infiniment","à la folie"],"secret":"Il bat comme ça depuis toi.","invite":"Réponds‑moi avec tes mots, je les garderai précieusement.","adieu":"À toi, toujours","fin":"Tu me manques déjà","questions":[{"nom":"Mon cœur dit","type":"choix","label":"Ton cœur dit quoi ?","options":["Je t’aime aussi","Je t’aime encore plus","Tu me fais fondre"],"autre":["Avec mes mots","Écris ce que ton cœur dit"]},{"nom":"Ce que je veux là, maintenant","type":"multi","label":"Là, maintenant, tu veux…","options":["Tes bras","Entendre ta voix","Te voir ce soir","Mille bisous"],"autre":["Autre chose","Dis-moi tout"]},{"nom":"Mon mot doux pour toi","type":"long","label":"Ton mot doux pour moi","exemple":"Écris ici, prends ton temps"}]};
+const NOMS={"elle":"Elle (celle qui reçoit)","lui":"Lui (celui qui écrit)"},LISTES=["lettre","petales"];
+const lit=k=>{
+ if(NOMS[k])return EVS.name(NOMS[k],INV0[k]);
+ if(LISTES.includes(k))return EVS.items(k).map(x=>String(x.t||'').trim()).filter(Boolean);
+ if(k==='photos')return EVS.items('photos').filter(x=>x.src).map(x=>[x.src,x.legende||'',x.cadrage||'50% 50%']);
+ if(k==='questions')return EVS.items('questions').map(x=>{const t=x.type||'choix',o={nom:(x.nom||x.label||'Réponse').trim(),type:t,label:x.label||x.nom||''};if(t==='choix'||t==='multi'){o.options=String(x.options||'').split('\n').map(z=>z.trim()).filter(Boolean);if(String(x.autre||'').trim())o.autre=[x.autre.trim(),x.exemple||'']}else o.exemple=x.exemple||'';return o});
+ const m=EVS.items('mots')[0];if(m&&typeof INV0[k]==='string'&&typeof m[k]==='string')return m[k];
+ return INV0[k]};
+const INV=new Proxy(INV0,{get:(t,k)=>typeof k==='string'?lit(k):t[k]});
+// Studio : la carte se redessine à chaque modification (minuteries, écouteurs et observateurs de la version précédente arrêtés)
+const COL=document.querySelector('.col'),SNAP=COL.innerHTML,OFF=[];let gen=0;
+const _st=(f,d,...a)=>{const g=gen;return setTimeout(()=>{if(g===gen)f(...a)},d)};
+const _si=(f,d)=>{const g=gen,id=setInterval(()=>{if(g!==gen)clearInterval(id);else f()},d);return id};
+const _raf=f=>{const g=gen;return requestAnimationFrame(t=>{if(g===gen)f(t)})};
+const _ael=(t,f,o)=>{window.addEventListener(t,f,o);OFF.push(()=>window.removeEventListener(t,f,o))};
+class _IO extends IntersectionObserver{constructor(c,o){super(c,o);OFF.push(()=>this.disconnect())}}
+class _RO extends ResizeObserver{constructor(c){super(c);OFF.push(()=>this.disconnect())}}
+function dessine(setTimeout,setInterval,requestAnimationFrame,addEventListener,IntersectionObserver,ResizeObserver){
+
+
+const $=i=>document.getElementById(i),$$=s=>[...document.querySelectorAll(s)],still=EVS.EDIT||matchMedia('(prefers-reduced-motion:reduce)').matches;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+$$('[data-k]').forEach(e=>e.textContent=INV[e.dataset.k]);document.title='Un mot doux pour '+INV.elle;if(!still)document.documentElement.classList.add('anime');
+{const s=$('lettre');s.append(el('h2','rv',INV.salut));let libre=0;const ob=new IntersectionObserver(L=>L.forEach(e=>{if(!e.isIntersecting)return;const t=e.target,n=performance.now(),d=Math.max(n,libre);libre=d+t.children.length*70+250;setTimeout(()=>t.classList.add('ec'),d-n);ob.unobserve(t)}),{threshold:.35});
+ INV.lettre.forEach(t=>{const p=el('p');t.split(' ').forEach((m,i)=>{const w=el('span','mo',m);w.style.setProperty('--w',(i*.07).toFixed(2)+'s');p.append(w,' ')});s.append(p);ob.observe(p)});s.append(el('p','ai rv',INV.formule),el('p','si rv',INV.lui))}
+// Pétales qui volent
+const cv=$('fx'),cx=cv.getContext('2d'),R=Math.min(2,devicePixelRatio||1);let W,H,PE=[],pet=false;
+const rs=()=>{W=innerWidth;H=innerHeight;cv.width=W*R;cv.height=H*R;cx.setTransform(R,0,0,R,0,0)};rs();addEventListener('resize',rs);
+const PI=[1,2,3,4].map(i=>{const m=new Image;m.src=`petale${i}.webp`;return m}),petale=(x,y,vx,vy,s,l)=>PE.push({x,y,vx,vy,s,l,r:Math.random()*6.3,vr:(Math.random()-.5)*.07,f:Math.random()*6.3,vf:.02+Math.random()*.05,h:Math.random()*6.3,m:PI[Math.random()*4|0]});
+function burst(x,y,n,f,haut=.5){if(still)return;for(let i=0;i<n;i++){const a=Math.random()*6.283,v=f*(.25+Math.random());petale(x,y,Math.cos(a)*v,Math.sin(a)*v-f*haut,16+Math.random()*22,1)}}
+setInterval(()=>{if(pet&&!still&&!document.hidden&&PE.length<5)petale(Math.random()*W,-30,(Math.random()-.5)*.5,.7+Math.random()*.6,14+Math.random()*12,0)},1500);
+(function loop(){cx.clearRect(0,0,W,H);PE=PE.filter(p=>p.y<H+60&&p.x>-80&&p.x<W+80);for(const p of PE){if(p.l){p.vx*=.97;p.vy=p.vy*.97+.055}p.h+=.025;p.f+=p.vf;p.r+=p.vr;p.x+=p.vx+Math.sin(p.h)*.8;p.y+=p.vy;if(!p.m.naturalWidth)continue;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.scale(1,.35+.65*Math.abs(Math.cos(p.f)));cx.drawImage(p.m,-p.s/2,-p.s/2,p.s,p.s);cx.restore()}requestAnimationFrame(loop)})();
+// Les prénoms et textes longs se réduisent pour tenir sur une ligne
+const ajuste=()=>$$('.nm,#pour b,#dit span,footer p:first-child').forEach(e=>{e.style.whiteSpace='nowrap';e.style.fontSize='';const r=document.createRange();r.selectNodeContents(e);const p=e.closest('.sec,.stage').clientWidth-36,k=e.offsetWidth&&r.getBoundingClientRect().width;if(k>p)e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*p/k+'px'});
+addEventListener('resize',ajuste);setTimeout(ajuste);document.fonts&&document.fonts.ready.then(ajuste);setTimeout(ajuste,900);
+// Ouverture : le cœur de pétales, puis le bouquet
+const va=$('va'),v1=$('v1'),sc1=$('scene1');let tour=0,etat=0;
+const charge=(v,f)=>fetch(f).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>URL.createObjectURL(new Blob([b],{type:'video/mp4'}))).catch(()=>f).then(u=>{v.src=u});
+const pret=EVS.EDIT?Promise.resolve():Promise.all([charge(va,'coeur.mp4'),charge(v1,'bouquet.mp4')]),jusque=(v,t,av=.06)=>new Promise(r=>{const f=()=>{if(t!==tour)return;if(v.ended||v.error||(v.duration&&v.currentTime>=v.duration-av))return r();setTimeout(f,70)};f()});
+async function ouvrir(){if(etat)return;etat=1;const t=++tour;sc1.classList.add('go');if(still)return fin();setTimeout(()=>{if(etat===1&&t===tour)$('skip').style.display='block'},1200);
+ await Promise.race([pret,new Promise(r=>setTimeout(r,12000))]);if(t!==tour)return;
+ try{va.currentTime=0;await va.play();await jusque(va,t);v1.currentTime=0;await v1.play();va.classList.add('fin');sc1.classList.add('fin');await jusque(v1,t)}catch{}if(t===tour)fin()}
+function fin(){tour++;etat=2;pet=true;[va,v1].forEach(v=>v.pause());[va,sc1].forEach(e=>e.classList.add('fin'));if(v1.duration&&v1.currentTime<v1.duration-.2)v1.currentTime=v1.duration-.05;$('reveal').classList.add('on');$('skip').style.display='none';$('again').style.display=still?'none':'block';document.body.classList.remove('lock');burst(W*.1,H*.8,12,9,1);burst(W*.9,H*.8,12,9,1)}
+$('openBtn').onclick=$('toucher').onclick=ouvrir;$('skip').onclick=fin;$('again').onclick=()=>{$('reveal').classList.remove('on');$('again').style.display='none';[va,sc1].forEach(e=>e.classList.remove('fin'));sc1.classList.remove('go');etat=0;ouvrir()};
+// La marguerite : un pétale, un mot
+{const T=$('tg'),n=9,fi=INV.petales.length;let k=0,P=[],B=[];const A=[...Array(n)].map((_,i)=>i*40*Math.PI/180);
+ A.forEach((a,i)=>{const m=el('img','pe'),s=Math.sin(a),c=-Math.cos(a);m.src=`m${i}.webp`;m.alt='';m.style.cssText=`--x:${50+s*8}%;--y:${50+c*8}%;--tx:${(s*26+(i%2?9:-9)).toFixed(0)}%;--ro:${(i%2?1:-1)*(70+i*9)}deg;--ix:${s*2.2}%;--iy:${c*2.2}%`;T.append(m);P.push(m);
+  const b=el('button');b.type='button';b.setAttribute('aria-label','Arracher le pétale '+(i+1));b.style.cssText=`left:${50+s*29}%;top:${50+c*29}%`;b.onclick=()=>tire(i);T.append(b);B.push(b)});
+ const ce=el('img','ce');ce.src='m9.webp';ce.alt='Une marguerite';T.append(ce);
+ const dis=(t,g)=>{const e=el('span',g?'grand':'',t);$('dit').replaceChildren(e);ajuste()},aide=()=>{P.forEach(m=>m.classList.remove('tire'));if(k===0&&!still)P[1].classList.add('tire')};aide();
+ const tire=i=>{if(P[i].classList.contains('off'))return;P[i].classList.remove('tire');P[i].classList.add('off');B[i].classList.add('off');k++;aide();dis(INV.petales[Math.min(k,fi)-1],k===n);
+  if(k===n){$('enc').classList.add('on');const r=$('mg').getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,46,11,.6)}};
+ $('enc').onclick=()=>{k=0;$('enc').classList.remove('on');$('dit').replaceChildren();P.forEach((m,i)=>setTimeout(()=>{m.classList.remove('off');B[i].classList.remove('off')},i*70));setTimeout(aide,1200)}}
+// Le coeur : garder le doigt posé, il bat de plus en plus vite puis se dit
+{const C=$('co'),S=$('battre');let p=0,tenu=false,auto=false,ph=0,av=0,fini=false,vu=false;
+ {let d='';for(let i=0;i<=120;i++){const t=i/120*Math.PI*2,x=Math.sin(t)**3*1.34,y=(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))/16*1.34+.13;d+=(i?'L':'M')+x.toFixed(3)+' '+(-y).toFixed(3)}$('tr').setAttribute('d',d)}
+ const coup=x=>Math.exp(-(((x-.12)/.055)**2))+.6*Math.exp(-(((x-.32)/.06)**2));
+ const fin2=()=>{fini=true;tenu=auto=false;S.classList.add('dit');$('cons').style.opacity=0;$('sp').textContent=INV.secret;C.setAttribute('aria-label','Je t’aime. Refaire battre le cœur');navigator.vibrate&&navigator.vibrate([40,70,90]);const r=C.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,70,13,.5)};
+ const im=t=>{const dt=Math.min(.05,(t-av)/1000||0);av=t;if(!fini){p=Math.max(0,Math.min(1,p+(tenu||auto?dt/2.8:-dt/1.6)));const o=ph;ph=(ph+dt*(.85+p*1.9))%1;if(tenu&&ph<o)navigator.vibrate&&navigator.vibrate(18);C.style.setProperty('--p',p.toFixed(3));C.style.setProperty('--b',still?1:(1+coup(ph)*(.045+p*.075)).toFixed(4));if(p>=1)fin2()}if(vu)requestAnimationFrame(im)};
+ const raz=()=>{fini=false;p=0;S.classList.remove('dit');$('cons').style.opacity='';C.style.setProperty('--p',0);C.setAttribute('aria-label','Garder le doigt sur le cœur')};let deb=0;
+ C.onpointerdown=e=>{deb=performance.now();if(fini){raz();return}tenu=true;try{C.setPointerCapture(e.pointerId)}catch{}};['pointerup','pointercancel','lostpointercapture'].forEach(n=>C.addEventListener(n,()=>{if(tenu&&!fini&&performance.now()-deb<900)$('cons').textContent='Encore… garde ton doigt posé dessus.';tenu=false}));C.oncontextmenu=e=>e.preventDefault();
+ C.onclick=e=>{if(e.detail===0){if(fini)raz();auto=true}};C.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat){if(fini)raz();auto=true}}});
+ new IntersectionObserver(e=>{const v=e[0].isIntersecting;if(v&&!vu){vu=true;av=performance.now();requestAnimationFrame(im)}else if(!v){vu=false;tenu=false}}).observe(C)}
+// Réponse (enregistrée par le site)
+const REP={},LIBRE='autre',val=c=>{const v=REP[c.nom],l=(REP[c.nom+'+']||'').trim(),f=z=>z===LIBRE?l:z;return(Array.isArray(v)?v.map(f).filter(Boolean).join(', '):f(v||'')).trim()};
+INV.questions.forEach(c=>{const k=c.nom;if(c.type==='choix'||c.type==='multi'){const f=el('fieldset'),g=el('div','go2');let lib=null;f.append(el('legend','lb',c.label||c.nom));[...c.options,...(c.autre?[LIBRE]:[])].forEach(o=>{const l=el('label'),x=el('input');x.type=c.type==='multi'?'checkbox':'radio';x.name=k;x.value=o;x.onchange=()=>{if(c.type==='choix')REP[k]=o;else{const a=(REP[k]||[]).filter(z=>z!==o);if(x.checked)a.push(o);REP[k]=a}if(lib){const on=[].concat(REP[k]).includes(LIBRE);lib.hidden=!on;if(on&&o===LIBRE)lib.focus()}lien()};l.append(x,el('span',o===LIBRE?'pl':'',o===LIBRE?c.autre[0]:o));g.append(l)});f.append(g);if(c.autre){lib=el('input','fi lib');lib.hidden=true;lib.maxLength=200;lib.placeholder=c.autre[1];lib.setAttribute('aria-label',c.autre[0]);lib.oninput=()=>{REP[k+'+']=lib.value;lien()};f.append(lib)}$('pC').append(f)}
+ else{const l=el('label'),x=el(c.type==='long'?'textarea':'input','fi');l.append(el('span','lb',c.label||c.nom));if(c.type==='long')x.rows=3;x.maxLength=400;x.placeholder=c.exemple||'';x.oninput=()=>{REP[k]=x.value;lien()};l.append(x);$('pC').append(l)}});
+const reps=()=>INV.questions.map(c=>({nom:c.nom,valeur:val(c)})).filter(x=>x.valeur);
+function lien(){}
+$('form').onsubmit=e=>{e.preventDefault();$('send').click()};$('send').onclick=async()=>{const s=$('send');if(s.dataset.busy)return;const R=reps();if(!R.length){$('err').textContent="Choisis au moins une réponse ou écris un petit mot.";return}
+ s.dataset.busy=1;const t0=s.textContent;s.textContent='Envoi…';$('err').textContent='';
+ /* Réponse enregistrée par le site (tableau de bord de l'expéditeur). Studio : simple aperçu. */
+ const ok=EVS.STUDIO?true:await EVS.rsvp({name:INV.elle,attending:true,guests:1,message:R.map(x=>x.nom+' : '+x.valeur).join('\n')});
+ delete s.dataset.busy;s.textContent=t0;
+ if(!ok){$('err').textContent=ok===null?"Pas de confirmation reçue : vérifie ta connexion puis réessaie.":"L’envoi n’a pas abouti. Réessaie dans un instant.";return}
+ if(!EVS.STUDIO){$('pas').hidden=true;s.hidden=true}const e=$('err');e.textContent="Merci, ta réponse est bien arrivée ✓";e.style.color='inherit';e.style.fontStyle='italic';const b=$('send').getBoundingClientRect();burst(b.left+b.width/2,b.top,24,9)};
+const io=new IntersectionObserver(L=>L.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15,rootMargin:'0px 0px -6% 0px'});$$('.rv').forEach(e=>io.observe(e));
+
+if(EVS.EDIT){fin();$$('.rv').forEach(e=>e.classList.add('in'))}
+}
+const go=()=>dessine(_st,_si,_raf,_ael,_IO,_RO);
+go();
+if(EVS.EDIT)EVS.onChange(()=>{const y=scrollY;gen++;OFF.splice(0).forEach(f=>f());COL.innerHTML=SNAP;EVS.refresh(COL);go();scrollTo(0,y)});
+})();
+</script>
+</body></html>

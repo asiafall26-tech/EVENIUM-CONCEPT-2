@@ -398,7 +398,7 @@ function sndUI(){ $('#sw').hidden=!playing; $('#sm').hidden=playing; $('#sndBtn'
 $('#sndBtn').onclick = () => { if(playing){ musicOn=false; stopMusic(); } else { musicOn=true; startMusic(); } };
 
 /* ---------- Ouverture ---------- */
-function open(){ if(started) return; started=true; $('#start').classList.add('gone'); $('#editBtn').hidden=true; if(musicOn) startMusic();
+function open(){ if(started) return; started=true; $('#start').classList.add('gone'); ($('#editBtn')||{}).hidden=true; if(musicOn) startMusic();
   SL.forEach(s => { if(s.v){ s.v.play().then(()=>{ if(s!==SL[cur]) s.v.pause(); }).catch(()=>{}); } }); /* débloque la lecture sur iPhone */
   go(0); size(); }
 $('#openBtn').onclick = open; $('#openBtn2').onclick = open;
@@ -407,7 +407,7 @@ $('#openBtn').onclick = open; $('#openBtn2').onclick = open;
 const FIELDS=['prenom','signature','age','accroche','c0','c1','sondage','c2','c3','c4','lettre'];
 function fill(){ FIELDS.forEach(k => $('#f-'+k).value = cfg[k]||''); }
 FIELDS.forEach(k => $('#f-'+k).addEventListener('input', e => { cfg[k]=e.target.value; render(); }));
-$('#editBtn').onclick = () => { fill(); $('#editor').hidden=false; };
+($('#editBtn')||{}).onclick = () => { fill(); $('#editor').hidden=false; };
 $('#edClose').onclick = () => { $('#editor').hidden=true; };
 $('#edReset').onclick = () => { cfg=structuredClone(saved); fill(); render(); toast('Changements annulés'); };
 $('#edSave').onclick = async () => { const btn=$('#edSave'), er=$('#saveErr'); er.hidden=true; btn.textContent='Enregistrement…';
@@ -415,9 +415,9 @@ $('#edSave').onclick = async () => { const btn=$('#edSave'), er=$('#saveErr'); e
     await art.publish({'config.json': JSON.stringify(cfg,null,2)}); saved=structuredClone(cfg); toast('Enregistré ✨'); }
   catch(e){ const c=e&&e.code; er.textContent = c==='not_granted'||c==='not_writer' ? 'Cette vue est en lecture seule : ouvre la carte depuis ton compte pour enregistrer.' : c==='conflict' ? 'La carte a changé entre-temps : ferme-la, rouvre-la et refais tes changements.' : 'L’enregistrement a échoué ('+(c||'erreur')+'). Réessaie dans un instant.'; er.hidden=false; }
   btn.textContent='Enregistrer'; };
-(async () => { if(location.protocol==='file:'||location.hostname==='localhost'){ $('#editBtn').hidden=false; return; }
+(async () => { if(location.protocol==='file:'||location.hostname==='localhost'){ ($('#editBtn')||{}).hidden=false; return; }
   if(!window.claude||!window.claude.use) return;
-  try{ const [u,art]=await Promise.all([window.claude.use('user'),window.claude.use('artifact')]); if(art&&u&&await u.canEdit() && !started) $('#editBtn').hidden=false; }catch(e){} })();
+  try{ const [u,art]=await Promise.all([window.claude.use('user'),window.claude.use('artifact')]); if(art&&u&&await u.canEdit() && !started) ($('#editBtn')||{}).hidden=false; }catch(e){} })();
 
 requestAnimationFrame(tick);
 build();

@@ -1055,7 +1055,7 @@ $('#copyVenue').addEventListener('click', e => {
     const past = window.scrollY > window.innerHeight * .9;
     const r = rs.getBoundingClientRect(), inRsvp = r.top < window.innerHeight && r.bottom > 0;
     const answered = !thanks.hidden;
-    pill.classList.toggle('on', past && !inRsvp && !answered && $('#editFab').hidden && !document.getElementById('intro'));
+    pill.classList.toggle('on', past && !inRsvp && !answered && (!$('#editFab')||$('#editFab').hidden) && !document.getElementById('intro'));
   };
   window.addEventListener('scroll', () => requestAnimationFrame(upd), {passive:true});
   setInterval(upd, 1500);

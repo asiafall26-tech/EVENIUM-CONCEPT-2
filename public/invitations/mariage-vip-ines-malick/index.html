@@ -382,7 +382,7 @@ spell($('nm'),NAMES,.6,.07);spell($('hn'),NAMES,.2,.06);
 
 /* ====== musique (fichier « musique.mp3 » à côté de la page) ====== */
 let ac=null,master=null,songBytes=null,songBuf=null,songSrc=null,musicOn=false;
-fetch('musique.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>{songBytes=b}).catch(()=>{});
+Promise.resolve(null).then(b=>{songBytes=b}).catch(()=>{});
 function audio(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.connect(ac.destination)}catch(x){ac=null}}if(ac&&ac.state==='suspended')ac.resume();return ac}
 function shimmer(){if(!ac)return;const t=ac.currentTime;[1318.5,1567.98,2093,2637].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.06);g.gain.linearRampToValueAtTime(.08,t+i*.06+.01);g.gain.exponentialRampToValueAtTime(.001,t+i*.06+1.4);o.connect(g).connect(master);o.start(t+i*.06);o.stop(t+i*.06+1.5)})}
 function startSong(){if(!ac||!songBytes||songSrc)return;try{ac.decodeAudioData(songBytes.slice(0),b=>{songBuf=b;songSrc=ac.createBufferSource();songSrc.buffer=b;songSrc.loop=true;const g=ac.createGain();g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(.9,ac.currentTime+3);songSrc.connect(g).connect(master);songSrc.start();musicOn=true;$('snd').classList.add('on');$('snd').classList.remove('mute')},()=>{})}catch(x){}}

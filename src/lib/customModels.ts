@@ -163,11 +163,40 @@ BUILTIN_CUSTOM_MODELS.push(
   }))
 );
 
+/** Lot du 16/12/26 : un mariage animé, des vœux, des mots doux et deux rendez-vous en couple (réponses via le site) */
+const LOT_161226: { slug: string; name: string; cover: string; events: string[]; kind?: InvitationKind }[] = [
+  { slug: "mariage-dieynaba-lamine-palace", name: "Dieynaba & Lamine · La clé du palace", cover: "/invitations/mariage-dieynaba-lamine-palace/arrivee.jpg", events: ["Mariage"] },
+  { slug: "voeux-mariage-adja", name: "Vœux de mariage · Adja & Cheikh", cover: "/invitations/voeux-mariage-adja/maries.jpg", events: ["Mariage"], kind: "voeu" },
+  { slug: "voeux-bapteme-inaya", name: "Vœux de baptême · Inaya", cover: "/invitations/voeux-bapteme-inaya/ourson0.jpg", events: ["Baptême"], kind: "voeu" },
+  { slug: "voeux-anniv-mamadou", name: "Joyeux anniversaire · Mamadou", cover: "/invitations/voeux-anniv-mamadou/fete.jpg", events: ["Anniversaire"], kind: "voeu" },
+  { slug: "voeux-anniv-rokhaya", name: "Joyeux anniversaire · Rokhaya", cover: "/invitations/voeux-anniv-rokhaya/fete.jpg", events: ["Anniversaire"], kind: "voeu" },
+  { slug: "mot-doux-coin-du-feu", name: "Au coin du feu · Seynabou", cover: "/invitations/mot-doux-coin-du-feu/couple.jpg", events: ["Couple"], kind: "mot_doux" },
+  { slug: "mot-doux-coumba", name: "Un mot doux · Coumba", cover: "/invitations/mot-doux-coumba/bouquet.jpg", events: ["Couple"], kind: "mot_doux" },
+  { slug: "rdv-medaillon-yasmine-karim", name: "Le médaillon · Yasmine & Karim", cover: "/invitations/rdv-medaillon-yasmine-karim/soiree.jpg", events: ["Couple"], kind: "couple" },
+  { slug: "rdv-soiree-avec-toi", name: "Une soirée avec toi · Aïda & Malick", cover: "/invitations/rdv-soiree-avec-toi/bouquet.jpg", events: ["Couple"], kind: "couple" },
+];
+BUILTIN_CUSTOM_MODELS.push(
+  ...LOT_161226.map((m) => ({
+    slug: m.slug,
+    name: m.name,
+    entry: "index.html",
+    fields: [],
+    content: {},
+    draft_content: null,
+    cover_url: m.cover,
+    invitation_type: (m.kind ?? "animée") as InvitationKind,
+    event_types: m.events,
+    status: "published" as CustomStatus,
+    updated_at: "2026-12-16T12:00:00.000Z",
+    published_at: "2026-12-16T12:00:00.000Z",
+  }))
+);
+
 /**
  * Modèles qui embarquent leur propre éditeur complet (mode ?studio=1) :
  * le studio du site n'affiche alors qu'une barre « Modifier en ligne · Aperçu · Sauvegarder ».
  */
-export const NATIVE_STUDIO_SLUGS = [LOY_SLUG, ...LOT_031226.map((m) => m.slug), ...LOT_071226.map((m) => m.slug), ...LOT_151226.map((m) => m.slug)];
+export const NATIVE_STUDIO_SLUGS = [LOY_SLUG, ...LOT_031226.map((m) => m.slug), ...LOT_071226.map((m) => m.slug), ...LOT_151226.map((m) => m.slug), ...LOT_161226.map((m) => m.slug)];
 export const hasNativeStudio = (slug?: string | null) => !!slug && NATIVE_STUDIO_SLUGS.includes(slug);
 /** Brouillon local du studio natif (à effacer une fois l'invitation achetée) */
 export const nativeStudioDraftKey = (slug: string) => `evenium-${slug}-draft-v1`;

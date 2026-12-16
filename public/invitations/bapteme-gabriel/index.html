@@ -376,7 +376,7 @@ const BEAT=.52;
 function playLullaby(){if(!ac||!musicOn||songSrc)return;let t=ac.currentTime+.1;for(const [n,d] of MEL){note(N[n],t,d*BEAT);t+=d*BEAT}const len=(t-ac.currentTime)*1000;musicTimer=setTimeout(playLullaby,len+2200)}
 /* musique de l'invitation : placez votre fichier « musique.mp3 » à côté de la page */
 let songBuf=null,songSrc=null,songBytes=null;
-fetch('musique.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>{songBytes=b;if(b&&ac)decodeSong()}).catch(()=>{});
+Promise.resolve(null).then(b=>{songBytes=b;if(b&&ac)decodeSong()}).catch(()=>{});
 function decodeSong(){if(!songBytes||songBuf||!ac)return Promise.resolve(songBuf);return new Promise(res=>{try{ac.decodeAudioData(songBytes.slice(0),b=>{songBuf=b;res(b)},()=>res(null))}catch(x){res(null)}})}
 function playSong(){if(!ac)return false;if(songSrc)return true;if(!songBuf)return false;songSrc=ac.createBufferSource();songSrc.buffer=songBuf;songSrc.loop=true;const g=ac.createGain();g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(.85,ac.currentTime+2.5);songSrc.connect(g).connect(master);songSrc.start();return true}
 function setMusic(on){musicOn=on;$('snd').classList.toggle('mute',!on);clearTimeout(musicTimer);if(on){audio();if(ac){master.gain.cancelScheduledValues(ac.currentTime);master.gain.setValueAtTime(.9,ac.currentTime);if(songSrc){}else if(songBuf){playSong()}else if(songBytes){decodeSong().then(b=>{if(!musicOn)return;if(b)playSong();else playLullaby()})}else{playLullaby()}}}else if(ac){master.gain.setTargetAtTime(0,ac.currentTime,.15)}}

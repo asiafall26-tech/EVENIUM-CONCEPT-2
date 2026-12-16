@@ -383,12 +383,11 @@
    * Textes [data-e="id"] et médias [data-e-src="id"] de la page :
    * appliqués depuis l'état, et modifiables sur place en mode édition.
    */
-  function inline() {
-    if (!state) return;
-    state.texts = state.texts || {};
-    state.media = state.media || {};
-    var texts = document.querySelectorAll("[data-e]");
-    var media = document.querySelectorAll("[data-e-src]");
+  var inlineTimer = null;
+  // Textes et médias d'une partie de la page : valeurs enregistrées appliquées, textes modifiables sur place (studio)
+  function applyInline(root) {
+    var texts = root.querySelectorAll("[data-e]");
+    var media = root.querySelectorAll("[data-e-src]");
     Array.prototype.forEach.call(texts, function (el) {
       var v = state.texts[el.getAttribute("data-e")];
       if (typeof v === "string") el.innerHTML = sanitize(v);
@@ -397,19 +396,20 @@
       var v = state.media[el.getAttribute("data-e-src")];
       if (typeof v === "string" && v) setMedia(el, v);
     });
-    if (!EDIT) return;
-
-    injectCss();
-    document.documentElement.classList.add("evs-edit");
-    var timer = null;
+    if (EDIT) bindTexts(texts);
+    return texts;
+  }
+  function bindTexts(texts) {
     Array.prototype.forEach.call(texts, function (el) {
+      if (el.__evsBound) return;
+      el.__evsBound = true;
       el.setAttribute("contenteditable", "true");
       el.setAttribute("spellcheck", "true");
       el.addEventListener("input", function () {
         state.texts[el.getAttribute("data-e")] = sanitize(el.innerHTML);
         syncField(el.getAttribute("data-e"), el);
-        clearTimeout(timer);
-        timer = setTimeout(persist, 250);
+        clearTimeout(inlineTimer);
+        inlineTimer = setTimeout(persist, 250);
       });
       el.addEventListener("paste", function (e) {
         e.preventDefault();
@@ -423,6 +423,17 @@
       });
       el.addEventListener("blur", function () { persist(); });
     });
+  }
+
+  function inline() {
+    if (!state) return;
+    state.texts = state.texts || {};
+    state.media = state.media || {};
+    applyInline(document);
+    if (!EDIT) return;
+
+    injectCss();
+    document.documentElement.classList.add("evs-edit");
 
     // Liens et formulaires inactifs pendant l'édition
     document.addEventListener("click", function (e) {
@@ -1023,9 +1034,9 @@
       var mc = opts.mapsCard;
       var mapsCardGroup = mc ? [mapsCard(function () { return state.lists[mc.list]; }, function (it) { return it[mc.name]; }, mc.key || "maps", function (it) { return mc.place ? it[mc.place] : ""; })] : [];
       editor([
-        { title: "L'essentiel", lead: "Les informations principales de votre invitation.", groups: [
+        { title: "L'essentiel", lead: "Les informations principales de votre invitation.", groups: (opts.noDate ? [] : [
           { title: opts.mapsField === false ? "Date et heure" : "Date et lieu", fields: placeFields },
-        ].concat(placeLinks.length ? [{ title: "Itinéraires (Google Maps)", fields: placeLinks }] : []).concat([
+        ]).concat(placeLinks.length ? [{ title: "Itinéraires (Google Maps)", fields: placeLinks }] : []).concat([
           { title: "Noms et titre", fields: essentials.concat(opts.essentials || []) },
         ]).concat(dataGroups("essentiel")).concat(mapsCardGroup) },
         { title: "Textes", lead: "Touchez une rubrique pour modifier ses textes.", groups: pals.map(function (p) { return p.group(); }).concat(textGroups).concat(dataGroups("textes")) },
@@ -2169,6 +2180,8 @@
       return state;
     },
     get state() { return state; },
+    /** Partie de la page redessinée par le modèle : textes et médias enregistrés réappliqués, textes de nouveau modifiables */
+    refresh: function (root) { if (state) { state.texts = state.texts || {}; state.media = state.media || {}; applyInline(root || document); } },
     /** Remplace l'état (éditeur propre au modèle) puis l'enregistre */
     save: function (next) {
       if (next) state = clone(next);

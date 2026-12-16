@@ -475,7 +475,8 @@ for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.vy+=.17;p.vx*=.985;p.x+=p.
 
 /* ---- son : « musique.mp3 » à côté de la page ---- */
 let ac=null,master=null,songBytes=null,songOn=false;
-fetch('musique.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>{songBytes=b;if(!b)$('mu').style.display='none'}).catch(()=>{$('mu').style.display='none'});
+/* musique choisie dans l'éditeur (étape Audio) : gérée par ev-studio.js, pas de fichier local */
+Promise.resolve(null).then(b=>{songBytes=b;if(!b)$('mu').style.display='none'}).catch(()=>{$('mu').style.display='none'});
 function audio(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.connect(ac.destination)}catch(x){}}if(ac&&ac.state==='suspended')ac.resume()}
 function chime(){if(!ac)return;const t=ac.currentTime;[1046.5,1318.5,1568,2093].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.07);g.gain.linearRampToValueAtTime(.07,t+i*.07+.01);g.gain.exponentialRampToValueAtTime(.001,t+i*.07+1.6);o.connect(g).connect(master);o.start(t+i*.07);o.stop(t+i*.07+1.7)})}
 function song(){if(!ac||!songBytes)return;try{ac.decodeAudioData(songBytes.slice(0),b=>{const s=ac.createBufferSource();s.buffer=b;s.loop=true;const g=ac.createGain();g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(.9,ac.currentTime+3);s.connect(g).connect(master);s.start();songOn=true;$('mu').classList.add('on')},()=>{})}catch(x){}}
@@ -592,7 +593,9 @@ form.addEventListener('submit',async e=>{e.preventDefault();const st=val();const
   if(user){try{uid=await user.id()}catch(x){}try{canWrite=await user.can('data.write')}catch(x){}try{owner=!!(await user.isOwner())}catch(x){}}
   if(db&&uid&&!owner){try{const s=await db.doc('rsvp/'+uid).get();if(s.exists){const r=s.data();fill(r);showDone(r,true,false)}}catch(x){}}})();
 EVS.onChange(()=>{fillK();cal();paintB();drawProg(true);drawMap();buildGal();mark(0);railP();document.querySelectorAll('.rv').forEach(e=>e.classList.add('in'))});
-if(EVS.EDIT){$('gate').classList.add('gone');finish();startFilm();setPause(true);document.querySelectorAll('.rv,.pi,.art,.mom').forEach(e=>e.classList.add('in'))}
+if(EVS.EDIT){$('gate').classList.add('gone');finish();startFilm();setPause(true);
+ /* Studio : portes ouvertes, les noms et la date visibles tout de suite (comme la V2) */
+ {const s0=scenes[0],v=$('v1'),fin=()=>{s0.classList.add('done');try{if(v.duration&&isFinite(v.duration))v.currentTime=Math.max(0,v.duration-.05)}catch(x){}};s0.classList.add('done');v.addEventListener('loadedmetadata',fin);if(v.readyState>=1)fin()}document.querySelectorAll('.rv,.pi,.art,.mom').forEach(e=>e.classList.add('in'))}
 }
 </script>
 

@@ -469,7 +469,7 @@ function burst(x,y,n,pw){if(still)return;for(let i=0;i<n;i++){const a=Math.rando
 
 /* ---- musique : déposez « musique.mp3 » à côté de la page ---- */
 let ac=null,master=null,songBytes=null,songOn=false;
-fetch('musique.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>{songBytes=b}).catch(()=>{});
+Promise.resolve(null).then(b=>{songBytes=b}).catch(()=>{});
 function audio(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.connect(ac.destination)}catch(x){}}if(ac&&ac.state==='suspended')ac.resume()}
 function chime(){if(!ac)return;const t=ac.currentTime;[1046.5,1318.5,1568,2093].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.07);g.gain.linearRampToValueAtTime(.07,t+i*.07+.01);g.gain.exponentialRampToValueAtTime(.001,t+i*.07+1.6);o.connect(g).connect(master);o.start(t+i*.07);o.stop(t+i*.07+1.7)})}
 function song(){if(!ac||!songBytes)return;try{ac.decodeAudioData(songBytes.slice(0),b=>{const s=ac.createBufferSource();s.buffer=b;s.loop=true;const g=ac.createGain();g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(.9,ac.currentTime+3);s.connect(g).connect(master);s.start();songOn=true;$('snd').classList.add('on');$('snd').classList.remove('mute')},()=>{})}catch(x){}}
