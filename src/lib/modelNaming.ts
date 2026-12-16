@@ -4,77 +4,83 @@
  * - Pour un modèle inconnu (nouvel import) : propositions générées à partir de son nom, de son slug et de son événement
  * Forme d'un nom : le type d'invitation en tête, puis un nom court → « Mariage · La Porte Dorée »
  * (type : Mariage, Baptême, Anniversaire, EVJF, Vœux, Mot doux, Rendez-vous).
- * Règles : 30 caractères au plus, pas de prénoms de démo, pas de « V1 / V2 ».
+ * Règles : 34 caractères au plus, pas de prénoms de démo, pas de « V1 / V2 ».
  */
 import type { InvitationKind } from "@/lib/modelDefaults";
 
-export const NAME_MAX = 30;
+export const NAME_MAX = 34;
 const SEP = " · ";
 
+/*
+ * Propositions écrites à la main : la partie descriptive du nom (le type d'invitation est ajouté devant).
+ * Chaque nom décrit ce que l'invité voit vraiment dans le modèle (décor, scène d'ouverture, objet phare).
+ */
 const CURATED: Record<string, string[]> = {
   // ── Modèles du site (React)
-  "invit-7": ["Velours", "Grenat", "Pourpre Royal", "Bordeaux"],
-  "invit-8": ["Sceau d'Or", "Cachet Royal", "Blason", "Impérial"],
-  "invit-9": ["Ivoire", "Couture", "Dentelle", "Satin Blanc"],
-  "invit-10": ["Rose Poudrée", "Poudre d'Or", "Blush", "Pétale"],
-  "invit-11": ["Champagne", "Gala", "Grand Cru", "Bordeaux & Or"],
+  "invit-7": ["Velours Bordeaux", "Rideau de Velours", "Velours & Or", "Grenat Royal"],
+  "invit-8": ["Le Sceau d'Or", "Lettre Scellée", "Cachet de Cire", "Sceau Impérial"],
+  "invit-9": ["Ivoire Couture", "Dentelle Ivoire", "Haute Couture", "Satin & Perles"],
+  "invit-10": ["Rose Poudrée", "Pétales d'Or", "Rose & Or", "Poudre de Rose"],
+  "invit-11": ["Bordeaux & Or", "Soirée de Gala", "Bulles de Champagne", "Grand Cru"],
 
   // ── Mariages animés
-  "mariage-le-pass": ["Le Pass", "Escale Marine", "Brise d'Océan", "Pass Azur"],
-  "mariage-rose-fatou-ibrahima": ["Rivage", "Écume Rose", "Portes de la Mer", "Côte Dorée"],
-  "mariage-awa-mustapha": ["La Porte Dorée", "Seuil d'Or", "Majesté", "Portail Royal"],
-  "mariage-awa-mustapha-epure": ["Épure", "Nacre", "Lumière Pure", "Blanc Céleste"],
-  "mariage-awa-mustapha-programme": ["Lanternes", "Minaret", "Croissant d'Or", "Mille et Une Nuits"],
-  "mariage-chretien-alliances": ["Serment", "Alliances Rosées", "Oui Éternel", "Rose Gold"],
-  "mariage-musulman-alliances-or": ["Alliances d'Or", "Nikah d'Or", "Anneaux d'Or", "Baraka"],
-  "mariage-mariama-ousmane-alliances": ["Écrin Rosé", "Nikah Rosé", "Anneaux Rosés", "Douceur d'Or"],
-  "mariage-pass-blanc-beige": ["Pass Sable", "Lin & Beige", "Pass Céleste", "Dune"],
-  "mariage-ines-david-rose-rouge": ["La Rose Rouge", "Rubis", "Passion", "Rose Écarlate"],
-  "mariage-dieynaba-lamine-palace": ["Palace", "La Clé d'Or", "Tapis Rouge", "Grand Hôtel"],
-  "mariage-vip-ines-malick": ["Belle Vue", "Corniche", "Rooftop", "Ciel de Dakar"],
-  loy: ["Lin & Or", "Chapelle", "Cantique", "Loy"],
-  "mariage-ariane-joel": ["Cathédrale", "Vitrail", "Nef Blanche", "Ave"],
-  "invitation-royale-aicha-moussa": ["Royale", "Sultane", "Palais d'Or", "Majestueuse"],
-  "mariage-aida-moustapha": ["Dôme d'Or", "Nikah Royal", "Mosquée Royale", "Orient"],
+  "mariage-awa-mustapha": ["Les Portes d'Or", "L'Entrée Royale", "Derrière la Porte", "Seuil Doré"],
+  "mariage-awa-mustapha-epure": ["Blanc Sacré", "Pureté d'Or", "Épure Blanche", "Lumière de Soie"],
+  "mariage-awa-mustapha-programme": ["Sous le Minaret", "Nuit des Lanternes", "Journée Bénie", "Le Fil du Jour"],
+  "mariage-aida-moustapha": ["De la Mosquée au Yacht", "Voile & Grand Large", "Nikah en Mer", "Mosquée & Yacht"],
+  "invitation-royale-aicha-moussa": ["Le Parchemin Royal", "Trois Jours Royaux", "Henné & Couronne", "Rouleau d'Or"],
+  "mariage-rose-fatou-ibrahima": ["Portes sur l'Océan", "Roses & Océan", "Coucher de Soleil", "Les Portes de la Mer"],
+  "mariage-le-pass": ["Le Pass Azur", "Embarquement Bonheur", "Pass pour la Plage", "Escale à Deux"],
+  "mariage-pass-blanc-beige": ["Pass Lin & Sable", "Votre Pass VIP", "Pass Blanc Sable", "Pass Champêtre"],
+  "mariage-chretien-alliances": ["Alliances à l'Autel", "Deux Anneaux, Un Oui", "Le Oui Rosé", "Sous la Voûte"],
+  "mariage-musulman-alliances-or": ["Alliances d'Or", "L'Or du Nikah", "Nikah des Anneaux", "Écrin d'Or"],
+  "mariage-mariama-ousmane-alliances": ["Nikah Rose Gold", "Anneaux Rose Gold", "Promesse Rosée", "Écrin Rosé"],
+  "mariage-ines-david-rose-rouge": ["La Rose Rouge", "De l'Autel à la Mer", "Rose & Vagues", "Rouge Passion"],
+  "mariage-dieynaba-lamine-palace": ["La Clé du Palace", "Tapis Rouge", "Suite Royale", "Nuit au Palace"],
+  "mariage-vip-ines-malick": ["Palais de Marbre", "Portes du Palais", "Marbre & Or", "Prestige VIP"],
+  loy: ["Lin & Or", "Chapelle Lumière", "Cantique d'Amour", "Faire-part de Lin"],
+  "mariage-ariane-joel": ["Ruban de Soie", "Sceau de Dentelle", "Cachet Ivoire", "Dentelle & Cire"],
 
   // ── Baptêmes animés
-  "bapteme-lumiere-de-nour": ["Nour", "Aube", "Éclat", "Première Lueur"],
-  "bapteme-gabriel": ["Couronne", "Ange Royal", "Sacre", "Petit Roi"],
-  "bapteme-goutte-de-lumiere": ["Goutte de Lumière", "Rosée", "Eau Bénite", "Grâce"],
-  "bapteme-noir-or": ["Noir & Or", "Écrin", "Onyx", "Nuit Dorée"],
-  "bapteme-nounours-bleu": ["Nounours Bleu", "Doudou", "Câlin Bleu", "Petit Ourson"],
-  "bapteme-nounours-rose": ["Nounours Rose", "Petite Ourse", "Câlin Rose", "Douceur"],
-  "bapteme-ngente-dore": ["Ngénte Doré", "Prince d'Or", "Petit Prince", "Bénédiction"],
-  "bapteme-faire-part": ["Princesse", "Petite Reine", "Perle", "Faire-part Doré"],
-  "bapteme-eau-lumiere": ["Source", "Colombe", "Baptistère", "Eau & Lumière"],
-  "bapteme-berceau-de-lune": ["Berceau de Lune", "Clair de Lune", "Étoile du Soir", "Nuit Mauve"],
+  "bapteme-lumiere-de-nour": ["Lumière de Nour", "Premier Éclat", "Aube Dorée", "Petite Lueur"],
+  "bapteme-gabriel": ["Château de Nuages", "Royaume Céleste", "Berceau Royal", "Petit Roi du Ciel"],
+  "bapteme-goutte-de-lumiere": ["Goutte de Lumière", "Ciel Béni", "Pluie de Grâce", "Goutte Céleste"],
+  "bapteme-noir-or": ["L'Écrin Noir", "Onyx & Or", "Petit Trésor", "Bijou de Nuit"],
+  "bapteme-nounours-bleu": ["Ourson Bleu", "Câlin d'Ourson", "Doudou Bleu", "Petit Garçon Ourson"],
+  "bapteme-nounours-rose": ["Ourson Rose", "Câlin Rose", "Doudou Rose", "Petite Fille Ourson"],
+  "bapteme-ngente-dore": ["Ngénte Doré", "Petit Miracle", "Couronne d'Or", "Prince d'Or"],
+  "bapteme-faire-part": ["Un Secret Bien Gardé", "Tout Petit, Immense", "Petite Princesse", "Maison Ouverte"],
+  "bapteme-eau-lumiere": ["L'Eau & la Lumière", "Source Bénie", "Eau Vive", "Colombe & Eau Pure"],
+  "bapteme-berceau-de-lune": ["Berceau de Lune", "Sous les Étoiles", "Nuit Étoilée", "Clair de Lune"],
 
-  // ── Couple, rendez-vous, mots doux
-  "rdv-rendez-vous-surprise": ["Surprise", "Pique-nique", "Escapade", "Secret"],
-  "rdv-brunch-signature": ["Brunch", "Terrasse", "Matinée Douce", "Signature"],
-  "rdv-message-pour-toi": ["Pour Toi", "Un Message", "Billet Doux", "Chandelles"],
-  "rdv-soiree-avec-toi": ["Une Soirée", "Tête-à-tête", "Clair-obscur", "Rendez-vous"],
-  "rdv-medaillon-yasmine-karim": ["Le Médaillon", "Pendentif", "Souvenir", "Cœur d'Or"],
-  "mot-doux-coumba": ["Mot Doux", "Bouquet", "Pétales", "Tendresse"],
-  "mot-doux-coin-du-feu": ["Coin du Feu", "Braises", "Cocon", "Douce Flamme"],
+  // ── Rendez-vous en couple
+  "rdv-rendez-vous-surprise": ["Pique-nique Surprise", "Devine Où", "Le Secret", "Surprise Fleurie"],
+  "rdv-brunch-signature": ["Brunch au Soleil", "Pieds dans l'Eau", "Festin Doré", "Brunch Signature"],
+  "rdv-message-pour-toi": ["Un Message pour Toi", "Du Bouquet au Dîner", "Journée à Deux", "Fil Rouge Amoureux"],
+  "rdv-soiree-avec-toi": ["Une Soirée avec Toi", "Dîner aux Bougies", "Je t'Emmène", "Tête-à-tête Doré"],
+  "rdv-medaillon-yasmine-karim": ["Le Médaillon", "Cœur en Médaillon", "Nos Chemins", "Souvenir d'Or"],
+
+  // ── Mots doux
+  "mot-doux-coumba": ["Écoute mon Cœur", "Je t'Aime…", "Bouquet d'Amour", "Cœur Battant"],
+  "mot-doux-coin-du-feu": ["Au Coin du Feu", "Boule à Neige", "Écoute le Feu", "Braises d'Amour"],
 
   // ── Vœux et célébrations
-  "voeux-anniversaire-princesse": ["Ma Princesse", "Féerie", "Couronne Rose", "Conte de Fées"],
-  "voeux-anniv-mamadou": ["Le Cadeau", "Gentleman", "Bougies", "L'Heure de Fête"],
-  "voeux-anniv-rokhaya": ["Ballons", "Confettis", "Pétillante", "Belle Année"],
-  "voeux-bapteme-inaya": ["Petit Ourson", "Bienvenue", "Premier Sourire", "Douce Naissance"],
-  "voeux-mariage-adja": ["Cristal", "Lustre", "Pluie d'Étoiles", "Félicitations"],
-  "evjf-alice": ["Dernière Danse", "Bride Squad", "Rideau Rouge", "Girls Night"],
+  "voeux-anniversaire-princesse": ["Ma Princesse", "Couronne Rose", "Conte de Fées", "Petite Reine"],
+  "voeux-anniv-mamadou": ["Le Cadeau Surprise", "L'Heure de la Fête", "Gâteau & Bougies", "Fais un Vœu"],
+  "voeux-anniv-rokhaya": ["Lâcher de Ballons", "Ballons & Confettis", "Souffle tes Bougies", "Pétillante"],
+  "voeux-bapteme-inaya": ["Petit Ourson", "Bienvenue Bébé", "Douce Naissance", "Bouquet Tendresse"],
+  "voeux-mariage-adja": ["Sous le Lustre", "Pluie de Cristal", "Éclats de Cristal", "Mes Vœux aux Mariés"],
+  "evjf-alice": ["Lever de Rideau", "Dernière Danse", "Rideau Rouge", "Show de la Mariée"],
 
   // ── Cartes statiques
-  "carte-mariage-musulman-blanc-or": ["Blanc & Or", "Lanterne", "Sérénité", "Nacre d'Or"],
-  "carte-mariage-musulman-bleu-nuit": ["Bleu Nuit", "Saphir", "Minuit Doré", "Nuit d'Orient"],
-  "carte-mariage-eglise-creme": ["Crème & Or", "Bouquet Blanc", "Promesse", "Parvis"],
-  "carte-mariage-eglise-classique": ["Classique", "Intemporel", "Cortège", "Smoking"],
-  "carte-bapteme-eva-maria": ["Colombe Rose", "Lys Blanc", "Douce Grâce", "Bénie"],
-  "carte-bapteme-elian": ["Colombe Bleue", "Eau Vive", "Petit Ange", "Cierge"],
-  "carte-aqiqah-fille": ["Aqiqah Rose", "Lanterne Rose", "Petite Lune", "Berceau Rose"],
-  "carte-aqiqah-garcon": ["Aqiqah Bleu", "Lanterne Bleue", "Croissant Bleu", "Berceau Bleu"],
+  "carte-mariage-musulman-blanc-or": ["Sous les Lanternes", "Lanternes d'Or", "Bismillah Doré", "Nacre & Or"],
+  "carte-mariage-musulman-bleu-nuit": ["Nuit d'Orient", "Minuit Bleu", "Palmiers & Minarets", "Saphir Doré"],
+  "carte-mariage-eglise-creme": ["Vitraux & Roses", "Le Baiser", "Bouquet de Roses", "Crème Dorée"],
+  "carte-mariage-eglise-classique": ["Sortie d'Église", "Bras Dessus", "Smoking Ivoire", "Grand Classique"],
+  "carte-bapteme-eva-maria": ["Colombe & Lys", "Vitrail Rose", "Douce Colombe", "Cierge Rose"],
+  "carte-bapteme-elian": ["Colombe Bleue", "Fonts Baptismaux", "Bleu Royal", "Lumière du Cierge"],
+  "carte-aqiqah-fille": ["Aqiqah Rose", "Lanternes Roses", "Croissant Rose", "Berceau Rose"],
+  "carte-aqiqah-garcon": ["Aqiqah Bleu Nuit", "Lanternes Bleues", "Croissant Bleu", "Berceau Bleu"],
 };
 
 /* Mots repérés dans le nom ou le slug d'un nouveau modèle → idées de noms */
