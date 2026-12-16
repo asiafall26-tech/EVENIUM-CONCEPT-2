@@ -305,7 +305,7 @@
   /* ---------- réponses des invités ---------- */
   /**
    * Envoie la réponse au site, qui l'enregistre dans l'espace de l'organisateur.
-   * Renvoie une promesse : true = enregistrée, false = refusée ou page hors du site, null = pas de confirmation à temps.
+   * Renvoie une promesse : true = enregistrée, false = refusée ou page hors du site, null = le site n'a pas réagi dans les 15 s.
    */
   function rsvp(r) {
     var id = "evs-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7);
@@ -314,7 +314,10 @@
       var t = setTimeout(function () { window.removeEventListener("message", on); resolve(null); }, 15000);
       function on(e) {
         var m = e.data;
-        if (!m || m.type !== "ev:rsvp-result" || m.id !== id) return;
+        if (!m || m.id !== id) return;
+        // Demande bien reçue : l'invité saisit son numéro dans la fenêtre du site, on attend le vrai résultat
+        if (m.type === "ev:rsvp-pending") { clearTimeout(t); return; }
+        if (m.type !== "ev:rsvp-result") return;
         clearTimeout(t);
         window.removeEventListener("message", on);
         resolve(!!m.ok);

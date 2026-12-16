@@ -116,6 +116,8 @@ export default function CustomInvitationFrame({ model, values, eventId, pick, on
           message: String(r.message ?? "").slice(0, 2000),
           phone: String(r.phone ?? "").slice(0, 40),
         };
+        // Accusé de réception : la saisie du numéro peut durer, le modèle ne doit pas conclure à un échec entre-temps
+        post({ type: "ev:rsvp-pending", id: m.id });
         (save && rsvp.name ? save(rsvp) : Promise.resolve()).then(
           () => post({ type: "ev:rsvp-result", id: m.id, ok: true }),
           () => post({ type: "ev:rsvp-result", id: m.id, ok: false })
