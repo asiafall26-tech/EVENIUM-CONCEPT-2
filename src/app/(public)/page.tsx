@@ -10,7 +10,7 @@ import { mockInvitationModels } from "@/data/mock/invitations";
 import { createClient } from "@/utils/supabase/server";
 import { fetchModelDefaults } from "@/lib/modelDefaults";
 import { fetchCustomModels } from "@/lib/customModels";
-import { buildShowcase, getPinnedShowcaseIds, resolveFeaturedShowcase } from "@/lib/showcase";
+import { buildShowcase, fetchPinnedShowcaseIds, resolveFeaturedShowcase } from "@/lib/showcase";
 import AfterSendSection from "@/components/landing/AfterSendSection";
 
 // Vitrine toujours à jour en temps réel : un modèle désactivé disparaît immédiatement
@@ -20,12 +20,12 @@ export const revalidate = 0;
 async function getShowcaseModels() {
   try {
     const supabase = await createClient();
-    const [rows, customs] = await Promise.all([
+    const [rows, customs, pinned] = await Promise.all([
       fetchModelDefaults(supabase, true),
       fetchCustomModels(supabase, { publishedOnly: true, force: true }),
+      fetchPinnedShowcaseIds(supabase, true),
     ]);
     const all = buildShowcase(rows, customs);
-    const pinned = getPinnedShowcaseIds(rows);
     return {
       models: resolveFeaturedShowcase(all, pinned),
       pinnedIds: pinned,

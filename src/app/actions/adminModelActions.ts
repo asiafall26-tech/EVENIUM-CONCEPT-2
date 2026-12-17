@@ -4,13 +4,15 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
 import { createClient as createServerClient } from "@/utils/supabase/server";
 import { MODEL_DEFAULTS_TABLE, invalidateModelDefaultsCache, type ModelClassification, type ModelDefaultRow } from "@/lib/modelDefaults";
-import { HOMEPAGE_SHOWCASE_ROW_ID, SHOWCASE_SIZE } from "@/lib/showcase";
+import { HOMEPAGE_SHOWCASE_ROW_ID, SHOWCASE_SIZE, invalidatePinnedShowcaseCache } from "@/lib/showcase";
 import { CUSTOM_MODELS_TABLE, invalidateCustomModelsCache, withoutMusicValues, type CustomField, type CustomModelRow } from "@/lib/customModels";
 import { withoutMusic } from "@/lib/staticCard";
+import { isSuperAdminEmail } from "@/lib/adminAuth";
 
 function purgeModelCaches() {
   invalidateModelDefaultsCache();
   invalidateCustomModelsCache();
+  invalidatePinnedShowcaseCache();
   try {
     revalidatePath("/", "layout");
     revalidatePath("/invitations");
@@ -65,7 +67,7 @@ async function verifyAdmin(): Promise<string> {
     .eq("id", user.id)
     .maybeSingle();
 
-  if (profile?.role !== "admin") {
+  if (profile?.role !== "admin" && !isSuperAdminEmail(user.email)) {
     throw new Error("Action réservée aux administrateurs Evenium.");
   }
   return user.id;

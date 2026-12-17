@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Star,
@@ -54,9 +54,26 @@ export default function HomepageShowcaseManager({
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
 
+  // Ne synchronise depuis le serveur QUE lorsque la valeur distante change réellement,
+  // sans jamais écraser une sélection en cours de modification par l'admin.
+  const initialKey = initialPinnedIds.join("|");
+  const prevInitialKeyRef = useRef<string>(initialKey);
+  const dirtyRef = useRef<boolean>(false);
+
+  const isDirty = useMemo(
+    () => selectedIds.join("|") !== initialKey,
+    [selectedIds, initialKey],
+  );
+  dirtyRef.current = isDirty;
+
   useEffect(() => {
-    setSelectedIds(initialPinnedIds);
-  }, [initialPinnedIds]);
+    if (prevInitialKeyRef.current !== initialKey) {
+      prevInitialKeyRef.current = initialKey;
+      if (!dirtyRef.current) {
+        setSelectedIds(initialPinnedIds);
+      }
+    }
+  }, [initialKey, initialPinnedIds]);
 
   const byId = useMemo(() => {
     const map = new Map<string, InvitationModel>();
@@ -68,11 +85,6 @@ export default function HomepageShowcaseManager({
   const effectiveTop4 = useMemo(
     () => resolveFeaturedShowcase(allModels, selectedIds, SHOWCASE_SIZE),
     [allModels, selectedIds],
-  );
-
-  const isDirty = useMemo(
-    () => JSON.stringify(selectedIds) !== JSON.stringify(initialPinnedIds),
-    [selectedIds, initialPinnedIds],
   );
 
   const handleToggleModel = (modelId: string) => {
@@ -471,6 +483,36 @@ export default function HomepageShowcaseManager({
           </div>
         )}
       </section>
+      {/* Barre flottante d'enregistrement dès qu'une modification n'est pas encore publiée */}
+      {isDirty && (
+        <div className="sticky bottom-4 z-30 mx-auto max-w-2xl rounded-2xl bg-[#1c140e] text-[#fbf3e4] border border-[#c9a45e]/50 shadow-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="text-xs sm:text-sm font-semibold">
+            <span className="text-[#f0d999] font-bold">{selectedIds.length}/4</span> sélectionné{selectedIds.length > 1 ? "s" : ""} · Modifications non publiées
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => {
+                setSelectedIds(initialPinnedIds);
+                setFeedback(null);
+              }}
+              className="px-3 py-1.5 rounded-xl border border-white/20 text-xs font-semibold text-white/80 hover:text-white cursor-pointer"
+            >
+              Annuler
+            </button>
+            <button
+              type="button"
+              disabled={saving}
+              onClick={handleSave}
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#c9a04e] via-[#f3dfaa] to-[#d4af57] text-[#170f09] text-xs font-extrabold cursor-pointer disabled:opacity-60"
+            >
+              {saving ? <Loader2 size={13} className="animate-spin" /> : <Check size={14} />}
+              <span>{saving ? "Enregistrement…" : "Enregistrer & Publier"}</span>
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

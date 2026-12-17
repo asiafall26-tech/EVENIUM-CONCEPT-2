@@ -45,7 +45,12 @@ import CoverModal from "@/components/admin/models/CoverModal";
 import CategoriesManagerSection from "@/components/admin/models/CategoriesManagerSection";
 import ModelNamingPanel, { type NamingItem } from "@/components/admin/models/ModelNamingPanel";
 import HomepageShowcaseManager from "@/components/admin/models/HomepageShowcaseManager";
-import { buildShowcase, getPinnedShowcaseIds, resolveFeaturedShowcase } from "@/lib/showcase";
+import {
+  buildShowcase,
+  fetchPinnedShowcaseIds,
+  invalidatePinnedShowcaseCache,
+  resolveFeaturedShowcase,
+} from "@/lib/showcase";
 import { suggestModelNames } from "@/lib/modelNaming";
 import { modelMatchesQuery } from "@/lib/modelSearch";
 import { defaultClassification } from "@/data/mock/invitations";
@@ -90,6 +95,7 @@ export default function AdminModelsStudioPage() {
   const [activeTab, setActiveTab] = useState<"modeles" | "vitrine" | "categories" | "noms">("modeles");
   const [rows, setRows] = useState<Record<string, ModelDefaultRow>>({});
   const [customModels, setCustomModels] = useState<CustomModelRow[]>([]);
+  const [pinnedShowcaseIds, setPinnedShowcaseIds] = useState<string[]>([]);
   const [categories, setCategories] = useState<ServiceCategory[]>(FALLBACK_CATEGORIES);
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -120,16 +126,19 @@ export default function AdminModelsStudioPage() {
     if (force) {
       invalidateModelDefaultsCache();
       invalidateCustomModelsCache();
+      invalidatePinnedShowcaseCache();
     }
     try {
-      const [modelRows, customs, cats] = await Promise.all([
+      const [modelRows, customs, cats, pinnedIds] = await Promise.all([
         fetchModelDefaults(supabase, force),
         fetchCustomModels(supabase, { force }),
         fetchAllServiceCategories(supabase),
+        fetchPinnedShowcaseIds(supabase, force),
       ]);
       setRows(modelRows);
       setCustomModels(customs);
       setCategories(cats);
+      setPinnedShowcaseIds(pinnedIds);
     } catch {
       // ignore
     } finally {
@@ -301,21 +310,22 @@ export default function AdminModelsStudioPage() {
 
   // Tous les modèles publiés sur le site + classement Top 4 actuel pour la vitrine de l'accueil
   const publishedSiteModels = useMemo(() => buildShowcase(rows, customModels), [rows, customModels]);
-  const pinnedShowcaseIds = useMemo(() => getPinnedShowcaseIds(rows), [rows]);
   const effectiveShowcaseTop4 = useMemo(
     () => resolveFeaturedShowcase(publishedSiteModels, pinnedShowcaseIds),
     [publishedSiteModels, pinnedShowcaseIds],
   );
 
   const handleSaveHomepageShowcase = async (modelIds: string[]) => {
-    await saveHomepageShowcaseAction(modelIds);
+    const res = await saveHomepageShowcaseAction(modelIds);
+    setPinnedShowcaseIds(res.modelIds);
+    invalidatePinnedShowcaseCache();
     broadcastChange("models");
     await load(true);
     setNotice({
       ok: true,
       text:
-        modelIds.length > 0
-          ? `Vitrine d'accueil mise à jour (${modelIds.length} modèle${modelIds.length > 1 ? "s" : ""} classé${modelIds.length > 1 ? "s" : ""}).`
+        res.modelIds.length > 0
+          ? `Vitrine d'accueil mise à jour (${res.modelIds.length} modèle${res.modelIds.length > 1 ? "s" : ""} classé${res.modelIds.length > 1 ? "s" : ""}).`
           : "Vitrine d'accueil réinitialisée en ordre automatique.",
     });
   };

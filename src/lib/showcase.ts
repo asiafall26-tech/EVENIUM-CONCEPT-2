@@ -2,17 +2,18 @@
  * Vitrine de la page d'accueil : les modèles en ligne, avec le nom, le classement et la couverture choisis
  * dans le studio des modèles. Les modèles importés publiés y figurent en premier (les plus récents).
  */
-import { defaultClassification, mockInvitationModels, showcaseModelIds, type InvitationModel } from "@/data/mock/invitations";
-import { classificationOf, hiddenModelIds, modelCoverOf, modelNameOf, type ModelDefaultRow } from "@/lib/modelDefaults";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { defaultClassification, mockInvitationModels, type InvitationModel } from "@/data/mock/invitations";
+import { classificationOf, hiddenModelIds, MODEL_DEFAULTS_TABLE, modelCoverOf, modelNameOf, type ModelDefaultRow } from "@/lib/modelDefaults";
 import { customModelId, customModelUrl, type CustomModelRow } from "@/lib/customModels";
+import { registerInvalidator } from "@/lib/syncService";
 
 export const SHOWCASE_SIZE = 4;
 /** Ligne réservée dans `invitation_model_defaults` pour le classement Top 4 choisi par l'admin. */
 export const HOMEPAGE_SHOWCASE_ROW_ID = "__homepage_showcase__";
 
-/** Extrait la liste ordonnée des IDs choisis par l'admin pour la vitrine de l'accueil (max 4). */
-export function getPinnedShowcaseIds(rows: Record<string, ModelDefaultRow>): string[] {
-  const raw = rows[HOMEPAGE_SHOWCASE_ROW_ID]?.content;
+/** Extrait la liste ordonnée des IDs choisis par l'admin à partir d'un objet `content` brut. */
+export function parsePinnedShowcaseIds(raw: unknown): string[] {
   if (!raw || typeof raw !== "object") return [];
   const ids = (raw as { model_ids?: unknown }).model_ids;
   if (!Array.isArray(ids)) return [];
@@ -27,6 +28,47 @@ export function getPinnedShowcaseIds(rows: Record<string, ModelDefaultRow>): str
     if (out.length >= SHOWCASE_SIZE) break;
   }
   return out;
+}
+
+/** Extrait la liste ordonnée des IDs choisis par l'admin depuis un dictionnaire de lignes (si présent). */
+export function getPinnedShowcaseIds(rows: Record<string, ModelDefaultRow>): string[] {
+  return parsePinnedShowcaseIds(rows[HOMEPAGE_SHOWCASE_ROW_ID]?.content);
+}
+
+let pinnedShowcaseCache: { ids: string[]; ts: number } | null = null;
+
+export function invalidatePinnedShowcaseCache() {
+  pinnedShowcaseCache = null;
+}
+
+try {
+  registerInvalidator(invalidatePinnedShowcaseCache);
+} catch {}
+
+/**
+ * Lit directement la ligne réservée `__homepage_showcase__` dans `invitation_model_defaults`.
+ * Indispensable car `fetchModelDefaults()` filtre les clés préfixées par `__`.
+ */
+export async function fetchPinnedShowcaseIds(supabase: SupabaseClient, force = false): Promise<string[]> {
+  const now = Date.now();
+  if (!force && pinnedShowcaseCache && now - pinnedShowcaseCache.ts < 5000) {
+    return pinnedShowcaseCache.ids;
+  }
+  try {
+    const { data, error } = await supabase
+      .from(MODEL_DEFAULTS_TABLE)
+      .select("content")
+      .eq("model_id", HOMEPAGE_SHOWCASE_ROW_ID)
+      .maybeSingle();
+    if (error) {
+      return pinnedShowcaseCache?.ids ?? [];
+    }
+    const ids = parsePinnedShowcaseIds(data?.content);
+    pinnedShowcaseCache = { ids, ts: now };
+    return ids;
+  } catch {
+    return pinnedShowcaseCache?.ids ?? [];
+  }
 }
 
 /**

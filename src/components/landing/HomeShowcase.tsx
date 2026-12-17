@@ -9,7 +9,13 @@ import type { InvitationModel } from "@/data/mock/invitations";
 import { createClient } from "@/utils/supabase/client";
 import { fetchModelDefaults, invalidateModelDefaultsCache } from "@/lib/modelDefaults";
 import { fetchCustomModels, invalidateCustomModelsCache } from "@/lib/customModels";
-import { buildShowcase, getPinnedShowcaseIds, resolveFeaturedShowcase, SHOWCASE_SIZE } from "@/lib/showcase";
+import {
+  buildShowcase,
+  fetchPinnedShowcaseIds,
+  invalidatePinnedShowcaseCache,
+  resolveFeaturedShowcase,
+  SHOWCASE_SIZE,
+} from "@/lib/showcase";
 import { previewHref } from "@/lib/modelPreview";
 import { subscribeToSync } from "@/lib/syncService";
 
@@ -31,13 +37,14 @@ export default function HomeShowcase({ initialModels, initialPinnedIds = [] }: H
         if (force) {
           invalidateModelDefaultsCache();
           invalidateCustomModelsCache();
+          invalidatePinnedShowcaseCache();
         }
-        const [rows, customs] = await Promise.all([
+        const [rows, customs, pinned] = await Promise.all([
           fetchModelDefaults(supabase, force),
           fetchCustomModels(supabase, { publishedOnly: true, force }),
+          fetchPinnedShowcaseIds(supabase, force),
         ]);
         const all = buildShowcase(rows, customs);
-        const pinned = getPinnedShowcaseIds(rows);
         setFeaturedModels(resolveFeaturedShowcase(all, pinned, SHOWCASE_SIZE));
       } catch (err) {
         console.error("Erreur lors de l'actualisation des modèles vitrine :", err);
