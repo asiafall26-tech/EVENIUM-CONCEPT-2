@@ -96,8 +96,10 @@ function AdminMessagesInner() {
 
       setConversations(convs);
 
-      const allValidContactIds = Object.values(profMap).filter(p => p.role !== 'admin' && p.id !== user.id).map(p => p.id);
-      setPotentialContacts(allValidContactIds.map(id => profMap[id]).filter(Boolean));
+      const allValidContactIds = Object.values(profMap)
+        .filter((p) => p.role !== 'admin' && p.role !== 'prestataire' && p.id !== user.id)
+        .map((p) => p.id);
+      setPotentialContacts(allValidContactIds.map((id) => profMap[id]).filter(Boolean));
     } catch (err) {
       console.error("Erreur chargement messagerie admin:", err);
     }
@@ -152,8 +154,7 @@ function AdminMessagesInner() {
     if (selectedContactId.startsWith('broadcast_')) {
       const groupMap: Record<string, any> = {
         'broadcast_org': 'all_organisateurs',
-        'broadcast_pre': 'all_prestataires',
-        'broadcast_all': 'everyone'
+        'broadcast_all': 'all_organisateurs'
       };
       
       const { error, count } = await sendBroadcastMessage(myId, groupMap[selectedContactId], initialMessage);
@@ -185,7 +186,7 @@ function AdminMessagesInner() {
 
   return (
     <MessagingView
-      subtitle="Organisateurs, prestataires et envois groupés"
+      subtitle="Organisateurs et envois groupés"
       myId={myId}
       myProfile={myId ? profiles[myId] : undefined}
       conversations={conversations}
@@ -208,14 +209,18 @@ function AdminMessagesInner() {
         placeholder: "Sélectionnez un contact ou un groupe",
         groups: [
           {
-            label: "📢 Diffusions de masse (Groupes)",
+            label: "📢 Diffusion groupée",
             options: [
               { value: "broadcast_org", label: "Tous les organisateurs" },
-              { value: "broadcast_pre", label: "Tous les prestataires" },
-              { value: "broadcast_all", label: "Tout le monde (Organisateurs + Prestataires)" },
             ],
           },
-          { label: "👤 Contacts individuels", options: potentialContacts.map(c => ({ value: c.id, label: c.role === 'admin' ? 'Support Evenium (Admin)' : `${c.full_name} (${c.role === 'prestataire' ? 'Prestataire' : 'Organisateur'})` })) },
+          {
+            label: "👤 Contacts individuels",
+            options: potentialContacts.map((c) => ({
+              value: c.id,
+              label: c.role === 'admin' ? 'Support Evenium (Admin)' : `${c.full_name || 'Organisateur'} (Organisateur)`,
+            })),
+          },
         ],
       }}
     />

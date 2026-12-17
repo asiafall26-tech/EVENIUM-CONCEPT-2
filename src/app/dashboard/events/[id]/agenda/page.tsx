@@ -232,7 +232,7 @@ export default function EventAgendaPage({ params }: { params: Promise<{ id: stri
     const loc = event?.location && event.location !== "À définir" ? event.location : "";
     const welcome = event?.time && event.time !== "À définir" ? event.time.slice(0, 5) : "16:30";
     const seed: AgendaItem[] = [
-      { id: newId(), title: "Mise en place et arrivée des prestataires", date, time: "14:00", location: loc, note: "Décoration, son, installation", tag: "jour-j", done: false },
+      { id: newId(), title: "Mise en place et préparatifs de la salle", date, time: "14:00", location: loc, note: "Décoration, son, installation", tag: "jour-j", done: false },
       { id: newId(), title: "Accueil des invités", date, time: welcome, location: loc, note: "", tag: "jour-j", done: false },
       { id: newId(), title: "Réception", date, time: "19:00", location: loc, note: "", tag: "jour-j", done: false },
     ];

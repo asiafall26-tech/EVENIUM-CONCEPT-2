@@ -6,8 +6,8 @@ const PAINS: { icon: LucideIcon; title: string; problem: string; solution: strin
   {
     icon: Clock,
     title: "Le temps perdu",
-    problem: "Des heures à chercher le bon prestataire et à relancer chaque invité, un par un, par message.",
-    solution: "Des prestataires vérifiés en quelques clics et des réponses d'invités suivies automatiquement.",
+    problem: "Des heures à envoyer les invitations une par une et à relancer chaque invité par message.",
+    solution: "Un envoi en un clic sur WhatsApp et des réponses d'invités suivies automatiquement.",
   },
   {
     icon: Wallet,
@@ -19,7 +19,7 @@ const PAINS: { icon: LucideIcon; title: string; problem: string; solution: strin
     icon: LayoutList,
     title: "La dispersion des infos",
     problem: "Des listes Excel, des groupes WhatsApp et des notes éparpillées un peu partout.",
-    solution: "Invités, tâches, prestataires et budget réunis sur un seul tableau de bord.",
+    solution: "Invités, réponses, agenda et budget réunis sur un seul tableau de bord.",
   },
 ];
 

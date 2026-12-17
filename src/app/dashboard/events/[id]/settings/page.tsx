@@ -204,7 +204,7 @@ export default function EventSettingsPage({
             </h3>
             <p className="text-xs text-stone-500 mt-0.5">
               {required
-                ? `Renseignés pour votre formule ${event.plan} : le nombre d'invités, la date et le lieu sont essentiels pour les prestataires.`
+                ? `Renseignés pour votre formule ${event.plan} : le nombre d'invités, la date et le lieu facilitent votre organisation.`
                 : "Nombre de convives estimé, date du jour J, lieu de réception et budget alloué."}
             </p>
           </div>

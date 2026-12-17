@@ -149,7 +149,7 @@ export function DashboardFrame({
   return (
     <div
       className={`${
-        isMessagesPage ? "h-dvh overflow-hidden" : "min-h-dvh"
+        isMessagesPage ? "fixed inset-0 overflow-hidden" : "min-h-dvh"
       } flex ${isDark ? "bg-[#241b13] text-stone-100" : "bg-[#F8F7F4] text-stone-900"}`}
     >
       {/* MOBILE BACKDROP */}
@@ -289,9 +289,7 @@ export function DashboardFrame({
         <main
           className={
             isMessagesPage
-              ? `flex-1 min-w-0 min-h-0 flex flex-col p-0 overflow-hidden ${
-                  mobileTabs?.length ? "pb-[calc(4rem+env(safe-area-inset-bottom,0px))] lg:pb-0" : ""
-                }`
+              ? "flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden"
               : `flex-1 min-w-0 px-3 pt-4 sm:px-6 sm:pt-6 lg:px-8 lg:pt-8 overflow-x-hidden ${
                   mobileTabs?.length
                     ? "pb-[calc(6rem+env(safe-area-inset-bottom,0px))] lg:pb-8"
@@ -301,7 +299,7 @@ export function DashboardFrame({
         >
           {children}
         </main>
-        {mobileTabs?.length ? <MobileTabBar tabs={mobileTabs} dark={isDark} /> : null}
+        {mobileTabs?.length && !isMessagesPage ? <MobileTabBar tabs={mobileTabs} dark={isDark} /> : null}
       </div>
     </div>
   );

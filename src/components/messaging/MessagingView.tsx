@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState, useRef, useEffect, type FormEvent, type RefObject } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   ArrowLeft,
   Calendar,
@@ -140,7 +142,7 @@ export const DEFAULT_PRIORITY_BADGES: PriorityBadge[] = [
   },
   {
     id: "devis",
-    label: "Devis / Offre",
+    label: "Commande",
     colorName: "sky",
     bgClass: "bg-sky-50",
     textClass: "text-sky-800",
@@ -231,7 +233,6 @@ export function displayName(p?: InboxProfile) {
 
 export function roleLabel(p?: InboxProfile) {
   if (p?.role === "admin") return "Équipe support";
-  if (p?.role === "prestataire") return p.category || "Prestataire";
   if (p?.role === "client") return "Organisateur";
   return "Membre";
 }
@@ -574,6 +575,8 @@ export function MessagingView({
   messagesEndRef,
   compose,
 }: Props) {
+  const pathname = usePathname();
+  const backHref = pathname?.startsWith("/admin") ? "/admin" : "/dashboard";
   const [query, setQuery] = useState("");
   const [modalSearch, setModalSearch] = useState("");
   const activeConv = conversations.find((c) => c.id === activeConvId);
@@ -925,12 +928,12 @@ export function MessagingView({
   const activeBadge = activeConv ? priorityBadges.find((b) => b.id === convBadges[activeConv.id]) : undefined;
 
   return (
-    <div className="flex-1 h-full w-full flex overflow-hidden min-h-0 bg-white rounded-none border-0">
+    <div className="flex-1 min-h-0 w-full flex overflow-hidden bg-white rounded-none border-0">
       {/* ===== Colonne Conversations ===== */}
       <aside
         className={`${
           activeConv ? "hidden md:flex" : "flex"
-        } w-full md:w-[320px] lg:w-[360px] xl:w-[410px] shrink-0 flex-col border-r border-stone-200/90 bg-[#fcfbfa] h-full min-h-0 overflow-hidden`}
+        } w-full md:w-[320px] lg:w-[360px] xl:w-[410px] shrink-0 flex-col border-r border-stone-200/90 bg-[#fcfbfa] min-h-0 overflow-hidden`}
       >
         {/* En-tête de la liste */}
         <div
@@ -939,15 +942,22 @@ export function MessagingView({
             paddingTop: "max(1rem, calc(env(safe-area-inset-top, 0px) + 0.75rem))",
           }}
         >
-          <div className="flex items-center justify-between gap-3 mb-3">
-            <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <Link
+                href={backHref}
+                aria-label="Retour au tableau de bord"
+                className="md:hidden p-1.5 -ml-1 rounded-xl text-stone-700 hover:bg-stone-200/60 transition-colors shrink-0"
+              >
+                <ArrowLeft size={20} />
+              </Link>
               <button
                 type="button"
                 onClick={() => window.dispatchEvent(new CustomEvent("evenium:open-sidebar"))}
                 aria-label="Ouvrir le menu"
-                className="md:hidden p-1.5 -ml-1 rounded-xl text-stone-700 hover:bg-stone-200/60 transition-colors cursor-pointer shrink-0"
+                className="md:hidden p-1.5 rounded-xl text-stone-700 hover:bg-stone-200/60 transition-colors cursor-pointer shrink-0"
               >
-                <Menu size={22} />
+                <Menu size={20} />
               </button>
               <div className="min-w-0">
                 <h1 className="font-serif text-2xl font-bold text-stone-900 flex items-center gap-2">
@@ -1150,7 +1160,7 @@ export function MessagingView({
       <section
         className={`${
           activeConv ? "flex" : "hidden md:flex"
-        } flex-1 min-w-0 flex-col bg-[#faf8f5] h-full min-h-0 overflow-hidden relative`}
+        } flex-1 min-w-0 flex-col bg-[#faf8f5] min-h-0 overflow-hidden relative`}
       >
         {!activeConv ? (
           <div className="flex-1 flex flex-col items-center justify-center text-center p-6 lg:p-12">
@@ -1162,7 +1172,7 @@ export function MessagingView({
             </div>
             <h2 className="font-serif text-2xl font-bold text-stone-900">Espace Messagerie Evenium</h2>
             <p className="text-sm font-medium text-stone-600 mt-2 max-w-sm">
-              Sélectionnez une discussion à gauche pour voir les échanges, partager des pièces jointes ou planifier des devis.
+              Sélectionnez une discussion à gauche pour voir vos échanges ou partager des pièces jointes.
             </p>
             <button
               type="button"
@@ -1407,9 +1417,9 @@ export function MessagingView({
 
             {/* Composer d'envoi en bas */}
             <div
-              className="shrink-0 p-3 sm:p-4 bg-white border-t border-stone-200/90 shadow-2xs relative z-10 transition-all"
+              className="shrink-0 p-3 sm:p-4 bg-white border-t border-stone-200/90 shadow-[0_-4px_16px_-8px_rgba(0,0,0,0.08)] relative z-20 transition-all"
               style={{
-                paddingBottom: "max(0.75rem, calc(env(safe-area-inset-bottom, 0px) + 0.5rem))",
+                paddingBottom: "max(0.85rem, calc(env(safe-area-inset-bottom, 0px) + 0.5rem))",
               }}
             >
               <input
@@ -1825,7 +1835,7 @@ export function MessagingView({
       >
         <div className="space-y-6">
           <p className="text-xs text-stone-600">
-            Personnalisez vos badges pour classer et retrouver facilement vos discussions selon votre propre niveau de priorité (urgent, devis, suivi, etc.).
+            Personnalisez vos badges pour classer et retrouver facilement vos discussions selon votre propre niveau de priorité (urgent, important, suivi, etc.).
           </p>
 
           {/* Formulaire ajout nouveau badge */}

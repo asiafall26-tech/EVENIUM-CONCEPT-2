@@ -475,7 +475,7 @@ export default function AdminSettingsPage() {
                   />
                 </div>
                 <p className="text-[11px] text-stone-500 mt-1">
-                  Ce rôle vous confère un accès complet aux données financières, utilisateurs, validation de prestataires et modèles.
+                  Ce rôle vous confère un accès complet aux données financières, utilisateurs, support client et modèles.
                 </p>
               </div>
             </div>
@@ -626,7 +626,7 @@ export default function AdminSettingsPage() {
                       Nouveaux inscrits sur Evenium
                     </div>
                     <div className="text-xs text-stone-500 mt-0.5">
-                      Être alerté dès l'inscription d'un nouvel organisateur ou prestataire de services.
+                      Être alerté dès l&apos;inscription d&apos;un nouvel organisateur.
                     </div>
                   </div>
                   <button
@@ -877,7 +877,7 @@ export default function AdminSettingsPage() {
                     Inscriptions Publiques Ouvertes
                   </div>
                   <div className="text-xs text-stone-500 mt-0.5">
-                    Permettre aux nouveaux organisateurs et prestataires de créer un compte librement.
+                    Permettre aux nouveaux organisateurs de créer un compte librement.
                   </div>
                 </div>
                 <button

@@ -587,14 +587,14 @@ export default function GlobalSettingsPage() {
                   </button>
                 </div>
 
-                {/* Switch 2: Messages prestataires */}
+                {/* Switch 2: Messages du support */}
                 <div className="flex items-center justify-between p-4 rounded-2xl border border-stone-200 hover:bg-[#faf8f5] transition-colors">
                   <div className="pr-4">
                     <div className="font-bold text-xs sm:text-sm text-stone-900">
-                      Messages et devis des prestataires
+                      Messages de la boîte de réception
                     </div>
                     <div className="text-xs text-stone-500 mt-0.5">
-                      Être notifié en temps réel lors d'une nouvelle proposition, devis révisé ou message reçu.
+                      Être notifié en temps réel dès la réception d&apos;un nouveau message ou d&apos;une réponse du support.
                     </div>
                   </div>
                   <button

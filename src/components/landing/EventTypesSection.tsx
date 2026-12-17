@@ -101,7 +101,7 @@ export default function EventTypesSection() {
           >
             <p className="text-white/70 text-base md:text-lg leading-relaxed">
               Des grands jours en famille aux rendez-vous professionnels, Evenium s&apos;adapte à chaque célébration :
-              invitations dédiées, prestataires adaptés et suivi sur-mesure.
+              invitations dédiées, suivi des réponses et organisation sur-mesure.
             </p>
             <div className="mt-8 grid grid-cols-3 gap-4 border-t border-white/10 pt-6">
               {STATS.map((s) => (

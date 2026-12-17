@@ -188,7 +188,7 @@ export function NotificationSoundSettings({ role = "client" }: Props) {
                 )}
               </div>
               <p className="text-xs text-gray-500 mt-1 max-w-xl">
-                Recevez une alerte sonore et une bannière native dès qu&apos;un client, prestataire ou invité vous sollicite, même si votre navigateur est fermé ou l&apos;écran éteint.
+                Recevez une alerte sonore et une bannière native dès qu&apos;un client, le support ou un invité vous sollicite, même si votre navigateur est fermé ou l&apos;écran éteint.
               </p>
             </div>
           </div>

@@ -4,7 +4,6 @@ import fs from "fs";
 import path from "path";
 import { createClient } from "@supabase/supabase-js";
 import { sendPushToUser } from "@/lib/notifications/serverPush";
-import { mockProviders } from "@/data/mock/prestataires";
 
 const PERSISTED_MESSAGES_FILE = path.join(process.cwd(), "src", "data", "mock", "persisted_messages.json");
 const PERSISTED_CAMPAIGNS_FILE = path.join(process.cwd(), "src", "data", "mock", "persisted_campaigns.json");
@@ -139,52 +138,18 @@ export async function getProfiles() {
     console.warn("listUsers fallback in getProfiles:", authErr);
   }
 
-  // Ajouter les profils des prestataires vérifiés du catalogue et des campagnes
-  mockProviders.forEach((mp) => {
-    if (!profiles.some((p) => p.id === mp.id)) {
-      profiles.push({
-        id: mp.id,
-        email: "contact@" + mp.name.toLowerCase().replace(/[^a-z0-9]/g, "") + ".com",
-        phone: mp.phone || mp.whatsapp || "+221 77 000 00 00",
-        full_name: mp.name,
-        company_name: mp.name,
-        avatar_url: mp.avatar_url || null,
-        category: mp.category,
-        bio: mp.description,
-        address: mp.zone,
-        role: "prestataire",
-      });
-    }
-  });
-
-  // Profil prestataire par défaut prov-me
-  if (!profiles.some((p) => p.id === "prov-me")) {
-    profiles.push({
-      id: "prov-me",
-      email: "prestataire@evenium.com",
-      phone: "+221 78 304 66 76",
-      full_name: "Mon Entreprise (Prestataire)",
-      company_name: "Mon Entreprise",
-      avatar_url: null,
-      category: "Prestataire Événementiel",
-      bio: "Services d'exception pour vos célébrations inoubliables.",
-      address: "Dakar, Sénégal",
-      role: "prestataire",
-    });
-  }
-
-  // Profil administration Evenium
+  // Profil administration Evenium (toujours disponible comme contact support)
   if (!profiles.some((p) => p.role === "admin")) {
     profiles.push({
       id: "admin-evenium",
       email: "admin@evenium.com",
       phone: "+221 33 800 00 00",
-      full_name: "Administration Evenium",
-      company_name: "Evenium Corporate",
+      full_name: "Support Evenium",
+      company_name: "Evenium",
       avatar_url: null,
-      category: "Direction Générale",
-      bio: "Équipe de direction et conciergerie Evenium.",
-      address: "Siège Evenium, Dakar",
+      category: "Support client",
+      bio: "Équipe support et conciergerie Evenium.",
+      address: "Dakar",
       role: "admin",
     });
   }

@@ -110,7 +110,7 @@ export default async function AdminFinancesPage() {
             Hub Financier &amp; Revenus SaaS <Wallet size={26} className="text-[#b8924a]" />
           </h1>
           <p className="text-gray-600 text-sm">
-            Suivi en temps réel du chiffre d&apos;affaires global, des ventes d&apos;invitations et des souscriptions prestataires.
+            Suivi en temps réel du chiffre d&apos;affaires global et des ventes d&apos;invitations et cartes.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -137,7 +137,7 @@ export default async function AdminFinancesPage() {
             <h3 className="text-2xl sm:text-3xl font-bold font-serif text-[#f5dfaa]">
               {totalRevenusPlateforme.toLocaleString("fr-FR")} <span className="text-sm font-normal text-gray-400">FCFA</span>
             </h3>
-            <p className="text-[11px] text-gray-400 mt-1">Formules + Adhésions</p>
+            <p className="text-[11px] text-gray-400 mt-1">Invitations, vœux, mots doux &amp; couple</p>
           </div>
         </div>
 
@@ -162,14 +162,14 @@ export default async function AdminFinancesPage() {
           </div>
         </div>
 
-        {/* KPI 3 : Adhésions Prestataires */}
+        {/* KPI 3 : Formules actives */}
         <div className="bg-white p-6 rounded-3xl border border-gray-200 shadow-sm flex flex-col justify-between hover:border-[#b8924a]/50 transition-all">
           <div className="flex justify-between items-start mb-2">
             <div>
               <span className="text-[10px] uppercase tracking-widest text-purple-700 font-bold block mb-1">
-                Adhésions Partenaires
+                Autres revenus
               </span>
-              <p className="text-xs text-gray-500">Prestataires inscrits</p>
+              <p className="text-xs text-gray-500">Options &amp; compléments</p>
             </div>
             <div className="bg-purple-50 text-purple-700 p-2.5 rounded-2xl">
               <CreditCard size={20} />
@@ -179,7 +179,7 @@ export default async function AdminFinancesPage() {
             <h3 className="text-2xl font-bold font-serif text-gray-900">
               {adhesionRevenues.toLocaleString("fr-FR")} <span className="text-sm font-normal text-gray-500">FCFA</span>
             </h3>
-            <p className="text-[11px] text-gray-500 mt-1">{externalPrestataires.length} prestataire(s) externe(s)</p>
+            <p className="text-[11px] text-gray-500 mt-1">Recettes complémentaires</p>
           </div>
         </div>
 

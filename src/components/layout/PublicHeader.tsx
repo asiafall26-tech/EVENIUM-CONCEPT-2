@@ -125,17 +125,9 @@ export function PublicHeader() {
     return null;
   }
 
-  const dashboardHref =
-    user?.role === "prestataire"
-      ? "/prestataire"
-      : user?.role === "admin"
-        ? "/admin"
-        : "/dashboard";
+  const dashboardHref = user?.role === "admin" ? "/admin" : "/dashboard";
 
-  const dashboardLabel =
-    user?.role === "prestataire"
-      ? "Espace Prestataire"
-      : "Mon Espace";
+  const dashboardLabel = "Mon Espace";
 
   return (
     <header

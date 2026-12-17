@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Evenium - Événements & Prestataires de Prestige",
+    name: "Evenium — Invitations & Événements d'Exception",
     short_name: "Evenium",
     description: "Plateforme digitale SaaS premium pour l'organisation et le suivi d'événements d'exception.",
     start_url: "/",

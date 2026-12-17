@@ -399,7 +399,7 @@ export default function AdminSupportPage() {
             const profile = Array.isArray(t.profiles) ? t.profiles[0] : t.profiles;
             const status = normalizeSupportStatus(t.status);
             const isBusy = updatingId === t.id;
-            const roleLabel = profile?.role === "prestataire" ? "Prestataire" : "Organisateur";
+            const roleLabel = "Organisateur";
             const previewText = t.cleanMessage?.trim()
               ? t.cleanMessage
               : t.audioUrl
@@ -577,7 +577,7 @@ export default function AdminSupportPage() {
                   <span className="font-bold text-gray-900">
                     {selectedTicket.profile?.full_name || "Utilisateur"}
                   </span>{" "}
-                  ({selectedTicket.profile?.role === "prestataire" ? "Prestataire" : "Organisateur"}) ·{" "}
+                  (Organisateur) ·{" "}
                   {formatDateTime(selectedTicket.created_at)}
                 </p>
               </div>

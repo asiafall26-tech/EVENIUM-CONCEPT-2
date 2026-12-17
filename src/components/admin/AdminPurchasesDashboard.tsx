@@ -152,7 +152,7 @@ export default function AdminPurchasesDashboard({
   }, [router, supabase]);
 
   const [activeTab, setActiveTab] = useState<"users" | "clients" | "prestataires" | "all">("users");
-  const [userRoleFilter, setUserRoleFilter] = useState<"all" | "client" | "prestataire">("all");
+  const [userRoleFilter, setUserRoleFilter] = useState<"all" | "client" | "prestataire">("client");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedPlan, setSelectedPlan] = useState<string>("all");
   const [selectedPayment, setSelectedPayment] = useState<string>("all");
@@ -356,7 +356,7 @@ export default function AdminPurchasesDashboard({
             <Sparkles size={22} className="text-[#b8924a]" />
           </h1>
           <p className="text-sm text-gray-500 mt-1">
-            Visualisez tous les achats des utilisateurs (formules, modèles animés) et les transactions des prestataires (adhésions, abonnements).
+            Visualisez tous les achats des clients (invitations animées, cartes statiques, vœux, mots doux et couple).
           </p>
         </div>
 
@@ -383,8 +383,8 @@ export default function AdminPurchasesDashboard({
         </div>
       </div>
 
-      {/* 4 Financial KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      {/* 3 Financial KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
         {/* Card 1: Chiffre d'Affaires Global */}
         <div className="bg-[#2b2118] text-white p-6 rounded-3xl border border-gray-800 shadow-xl relative overflow-hidden flex flex-col justify-between">
           <div className="absolute top-0 right-0 p-5 opacity-10">
@@ -396,12 +396,12 @@ export default function AdminPurchasesDashboard({
             </div>
             <p className="text-xs text-gray-400 font-medium">Revenus Totaux Plateforme</p>
             <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#b8924a] mt-1">
-              {totalRevenue.toLocaleString()} <span className="text-sm text-gray-400">FCFA</span>
+              {totalClientRevenue.toLocaleString()} <span className="text-sm text-gray-400">FCFA</span>
             </h3>
           </div>
           <p className="text-[11px] text-gray-400 mt-3 pt-3 border-t border-gray-800 flex items-center gap-1">
             <TrendingUp size={13} className="text-emerald-400" />
-            Clients ({totalClientRevenue.toLocaleString()}) + Prestataires ({totalPrestataireRevenue.toLocaleString()})
+            {clientPurchases.length} commande(s) validée(s)
           </p>
         </div>
 
@@ -417,41 +417,23 @@ export default function AdminPurchasesDashboard({
             </h3>
           </div>
           <p className="text-[11px] text-gray-500 mt-3 pt-3 border-t border-gray-100">
-            {clientPurchases.length} formule(s) &amp; modèle(s) d&apos;invitations vendus
+            {clientPurchases.length} formule(s) &amp; modèle(s) vendus
           </p>
         </div>
 
-        {/* Card 3: Adhésions & Revenus Prestataires */}
-        <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
-          <div>
-            <div className="w-11 h-11 rounded-2xl bg-purple-50 text-purple-700 flex items-center justify-center mb-3">
-              <Store size={22} strokeWidth={1.8} />
-            </div>
-            <p className="text-xs text-gray-500 font-medium">Revenus Réels Prestataires</p>
-            <h3 className="text-2xl sm:text-3xl font-serif font-bold text-gray-900 mt-1">
-              {totalPrestataireRevenue.toLocaleString()} <span className="text-sm font-sans font-normal text-gray-500">FCFA</span>
-            </h3>
-          </div>
-          <p className="text-[11px] text-gray-500 mt-3 pt-3 border-t border-gray-100">
-            {totalPrestataireRevenue > 0
-              ? `${prestatairePurchases.length} transaction(s) enregistrée(s)`
-              : "Aucune transaction payée pour l'instant"}
-          </p>
-        </div>
-
-        {/* Card 4: Comptes Utilisateurs Réels */}
+        {/* Card 3: Comptes Utilisateurs Réels */}
         <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
           <div>
             <div className="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center mb-3">
               <ShieldCheck size={22} strokeWidth={1.8} />
             </div>
-            <p className="text-xs text-gray-500 font-medium">Comptes Utilisateurs Réels</p>
+            <p className="text-xs text-gray-500 font-medium">Clients inscrits</p>
             <h3 className="text-2xl sm:text-3xl font-serif font-bold text-gray-900 mt-1">
-              {allUsers.length} <span className="text-sm font-sans font-normal text-gray-500">comptes</span>
+              {allUsers.filter((u) => u.role === "client").length} <span className="text-sm font-sans font-normal text-gray-500">comptes</span>
             </h3>
           </div>
           <p className="text-[11px] text-gray-500 mt-3 pt-3 border-t border-gray-100">
-            {allUsers.filter((u) => u.role === "client").length} Client(s) • {allUsers.filter((u) => u.role === "prestataire").length} Prestataire(s)
+            Organisateurs actifs sur la plateforme
           </p>
         </div>
       </div>
@@ -485,19 +467,6 @@ export default function AdminPurchasesDashboard({
             >
               <Users size={16} />
               <span>Achats Clients ({clientPurchases.length})</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab("prestataires")}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap ${
-                activeTab === "prestataires"
-                  ? "bg-black text-[#b8924a] shadow-md"
-                  : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-              }`}
-            >
-              <Store size={16} />
-              <span>Prestataires &amp; Devis ({prestatairePurchases.length})</span>
             </button>
 
             <button
@@ -551,30 +520,10 @@ export default function AdminPurchasesDashboard({
               <div className="flex items-center gap-1 bg-gray-50 p-1 rounded-xl border border-gray-200 text-xs">
                 <button
                   type="button"
-                  onClick={() => setUserRoleFilter("all")}
-                  className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
-                    userRoleFilter === "all" ? "bg-black text-[#b8924a]" : "text-gray-600 hover:text-black"
-                  }`}
-                >
-                  Tous ({usersWithData.length})
-                </button>
-                <button
-                  type="button"
                   onClick={() => setUserRoleFilter("client")}
-                  className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
-                    userRoleFilter === "client" ? "bg-black text-[#b8924a]" : "text-gray-600 hover:text-black"
-                  }`}
+                  className="px-3 py-1.5 rounded-lg font-medium bg-black text-[#b8924a]"
                 >
                   Clients ({usersWithData.filter((u) => u.role === "client").length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setUserRoleFilter("prestataire")}
-                  className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
-                    userRoleFilter === "prestataire" ? "bg-black text-[#b8924a]" : "text-gray-600 hover:text-black"
-                  }`}
-                >
-                  Prestataires ({usersWithData.filter((u) => u.role === "prestataire").length})
                 </button>
               </div>
             )}
@@ -622,7 +571,7 @@ export default function AdminPurchasesDashboard({
                     Dossiers Réels &amp; Confidentialité Garantie
                   </h3>
                   <p className="text-xs text-gray-600">
-                    Chaque utilisateur (client ou prestataire) dispose de son dossier strictement isolé. Les informations ne sont jamais mélangées.
+                    Chaque client dispose de son dossier strictement isolé. Les informations ne sont jamais mélangées.
                   </p>
                 </div>
               </div>
@@ -662,7 +611,7 @@ export default function AdminPurchasesDashboard({
                                   ? "bg-blue-100 text-blue-800 border border-blue-200"
                                   : "bg-purple-100 text-purple-800 border border-purple-200"
                               }`}>
-                                {isClient ? "Client Organisateur" : "Prestataire Partenaire"}
+                                Client Organisateur
                               </span>
                               <span className="text-[10px] text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 font-semibold inline-flex items-center gap-1">
                                 <Lock size={10} className="text-emerald-600" />

@@ -5,13 +5,13 @@ export default function WhyChooseUs() {
   const features = [
     {
       icon: ShieldCheck,
-      title: "Prestataires Certifiés",
-      description: "Chaque prestataire de notre réseau est rigoureusement sélectionné, vérifié et noté par nos experts pour vous garantir une prestation d'excellence."
+      title: "Expérience haut de gamme",
+      description: "Chaque modèle est conçu avec soin pour offrir à vos proches une ouverture mémorable et une navigation fluide sur mobile."
     },
     {
       icon: Clock,
       title: "Gain de temps absolu",
-      description: "Fini les heures de recherche. Gérez vos invitations, votre budget, et vos prestataires depuis une seule plateforme centralisée et intuitive."
+      description: "Fini la dispersion. Gérez vos invitations, vos réponses, votre budget et votre agenda depuis un seul espace intuitif."
     },
     {
       icon: CheckCircle,
@@ -39,7 +39,7 @@ export default function WhyChooseUs() {
           <p className="text-gray-600 text-lg leading-relaxed">
             Votre temps est précieux, et votre événement n&apos;a pas droit à l&apos;erreur.{" "}
             Ne laissez plus la place aux mauvaises surprises ni au stress de dernière minute.{" "}
-            <strong className="text-gray-900 font-semibold">Nous avons rassemblé l&apos;élite des prestataires et créé la technologie parfaite</strong> pour transformer l&apos;organisation de votre événement en un pur moment de plaisir.
+            <strong className="text-gray-900 font-semibold">Nous avons réuni le meilleur du design et une plateforme intuitive</strong> pour transformer l&apos;organisation de votre événement en un pur moment de plaisir.
           </p>
         </Reveal>
 

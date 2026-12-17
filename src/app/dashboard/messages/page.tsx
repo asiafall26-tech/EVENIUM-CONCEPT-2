@@ -11,8 +11,8 @@ import { notifyMessageReceipt } from "@/lib/notifications";
 
 function ClientMessagesInner() {
   const searchParams = useSearchParams();
-  const contactIdParam = searchParams.get('prestataire') || searchParams.get('contactId') || searchParams.get('userId') || searchParams.get('contact') || searchParams.get('providerId');
-  const contactNameParam = searchParams.get('name') || searchParams.get('contactName') || searchParams.get('providerName');
+  const contactIdParam = searchParams.get('contactId') || searchParams.get('userId') || searchParams.get('contact');
+  const contactNameParam = searchParams.get('name') || searchParams.get('contactName');
   const eventNameParam = searchParams.get('eventName');
   const eventTypeParam = searchParams.get('eventType');
   const initialMsgParam = searchParams.get('msg') || searchParams.get('message');
@@ -25,8 +25,8 @@ function ClientMessagesInner() {
         id: contactIdParam,
         profile: {
           id: contactIdParam,
-          full_name: contactNameParam ? decodeURIComponent(contactNameParam) : 'Prestataire',
-          role: 'prestataire'
+          full_name: contactNameParam ? decodeURIComponent(contactNameParam) : 'Support Evenium',
+          role: 'admin'
         },
         lastMessage: {
           id: 'init',
@@ -94,43 +94,10 @@ function ClientMessagesInner() {
       });
       setProfiles(profMap);
 
-      const providerEventMap: Record<string, { name: string; type?: string }> = {};
-
-      // Charger les événements de l'organisateur (sans jamais bloquer la messagerie en cas d'erreur)
-      try {
-        const { data: clientEvents } = await supabase
-          .from('events')
-          .select('id, name, type')
-          .eq('client_id', user.id);
-
-        if (clientEvents && clientEvents.length > 0) {
-          const eventIds = clientEvents.map(e => e.id);
-          const evMap: Record<string, { name: string; type?: string }> = {};
-          clientEvents.forEach(e => { evMap[e.id] = { name: e.name, type: e.type }; });
-
-          const [{ data: devisRows }, { data: demandesRows }] = await Promise.all([
-            supabase.from('devis').select('event_id, prestataire_id').in('event_id', eventIds),
-            supabase.from('demandes_devis').select('event_id, prestataire_id').in('event_id', eventIds),
-          ]);
-
-          (devisRows || []).forEach(d => {
-            if (d.prestataire_id && evMap[d.event_id]) {
-              providerEventMap[d.prestataire_id] = evMap[d.event_id];
-            }
-          });
-
-          (demandesRows || []).forEach(d => {
-            if (d.prestataire_id && evMap[d.event_id]) {
-              providerEventMap[d.prestataire_id] = evMap[d.event_id];
-            }
-          });
-        }
-      } catch (evErr) {
-        console.warn("clientEvents lookup notice:", evErr);
-      }
+      const contactEventMap: Record<string, { name: string; type?: string }> = {};
 
       if (contactIdParam && eventNameParam) {
-        providerEventMap[contactIdParam] = {
+        contactEventMap[contactIdParam] = {
           name: decodeURIComponent(eventNameParam),
           type: eventTypeParam ? decodeURIComponent(eventTypeParam) : undefined
         };
@@ -158,7 +125,7 @@ function ClientMessagesInner() {
               lastMessage: m,
               messages: [],
               unread: 0,
-              eventContext: providerEventMap[otherId]
+              eventContext: contactEventMap[otherId]
             };
           }
           grouped[otherId].messages.push(m);
@@ -172,12 +139,12 @@ function ClientMessagesInner() {
         convs.push(...sortedConvs);
       }
 
-      // SI UN CONTACT EST CIBLÉ DANS L'URL (?prestataire=... ou ?contactId=...)
+      // SI UN CONTACT EST CIBLÉ DANS L'URL (?contactId=... ou ?userId=...)
       if (contactIdParam && contactIdParam !== 'evenium_assistant') {
         const existingConv = convs.find(c => c.id === contactIdParam);
         if (existingConv) {
-          if (!existingConv.eventContext && providerEventMap[contactIdParam]) {
-            existingConv.eventContext = providerEventMap[contactIdParam];
+          if (!existingConv.eventContext && contactEventMap[contactIdParam]) {
+            existingConv.eventContext = contactEventMap[contactIdParam];
           }
           setActiveConvId(contactIdParam);
         } else {
@@ -190,8 +157,8 @@ function ClientMessagesInner() {
             } else {
               targetProfile = {
                 id: contactIdParam,
-                full_name: contactNameParam ? decodeURIComponent(contactNameParam) : 'Prestataire',
-                role: 'prestataire'
+                full_name: contactNameParam ? decodeURIComponent(contactNameParam) : 'Support Evenium',
+                role: 'admin'
               };
             }
           }
@@ -209,7 +176,7 @@ function ClientMessagesInner() {
             },
             messages: [],
             unread: 0,
-            eventContext: providerEventMap[contactIdParam]
+            eventContext: contactEventMap[contactIdParam]
           };
 
           convs.unshift(newConv);
@@ -221,11 +188,11 @@ function ClientMessagesInner() {
 
       setConversations(convs);
 
-      // Contacts potentiels pour démarrer un nouveau message : Tous les prestataires et l'administration
+      // Contacts disponibles pour démarrer un nouveau message : Support & équipe Evenium
       const validContacts = Object.values(profMap).filter((p: any) =>
         p.id !== user.id &&
         p.id !== 'evenium_assistant' &&
-        (p.role === 'prestataire' || p.role === 'admin')
+        p.role === 'admin'
       );
       setPotentialContacts(validContacts);
     } catch (err) {
@@ -312,8 +279,8 @@ function ClientMessagesInner() {
     if (!exists) {
       const prof = profiles[id] || potentialContacts.find(c => c.id === id) || {
         id,
-        full_name: 'Prestataire',
-        role: 'prestataire'
+        full_name: 'Support Evenium',
+        role: 'admin'
       };
       const newConv = {
         id,
@@ -333,12 +300,11 @@ function ClientMessagesInner() {
     }
   };
 
-  const providerContacts = potentialContacts.filter(c => c.role === 'prestataire');
   const adminContacts = potentialContacts.filter(c => c.role === 'admin');
 
   return (
     <MessagingView
-      subtitle="Vos échanges avec vos prestataires et le support Evenium"
+      subtitle="Vos échanges directs avec l'équipe Support Evenium"
       myId={myId}
       myProfile={myId ? profiles[myId] : undefined}
       conversations={conversations}
@@ -360,19 +326,11 @@ function ClientMessagesInner() {
         onSubmit: handleStartConversation,
         placeholder: "Sélectionnez un contact",
         groups: [
-          ...(providerContacts.length > 0 ? [{
-            label: "Prestataires",
-            options: providerContacts.map(c => ({
-              value: c.id,
-              label: `${c.full_name || 'Prestataire'} (Prestataire)`,
-              group: "Prestataire"
-            }))
-          }] : []),
           ...(adminContacts.length > 0 ? [{
             label: "Support Evenium",
             options: adminContacts.map(c => ({
               value: c.id,
-              label: `${c.full_name || 'Admin'} (Support Evenium)`,
+              label: `${c.full_name || 'Support Evenium'} (Support Evenium)`,
               group: "Support Evenium"
             }))
           }] : [])

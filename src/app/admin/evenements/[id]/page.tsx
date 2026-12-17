@@ -178,61 +178,6 @@ export default async function AdminEventDetailsPage({ params }: { params: Promis
           </div>
         </div>
       </div>
-
-      <h2 className="font-serif text-2xl font-bold mb-4">Prestataires Associés</h2>
-      <div className="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-x-auto">
-        <table className="table-stack w-full min-w-[640px] text-left text-sm whitespace-nowrap">
-          <thead className="bg-gray-50 text-gray-500 border-b border-gray-100">
-            <tr>
-              <th className="px-6 py-4 font-medium">Prestataire</th>
-              <th className="px-6 py-4 font-medium">Badge</th>
-              <th className="px-6 py-4 font-medium">Date d'association</th>
-              <th className="px-6 py-4 font-medium text-right">Statut de la prestation</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-100">
-            {prestataires && prestataires.length > 0 ? (
-              prestataires.map((p, idx) => {
-                const provProfile = Array.isArray(p.profiles) ? p.profiles[0] : p.profiles;
-                return (
-                  <tr key={idx} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-6 py-4 font-bold text-gray-900 flex items-center gap-2">
-                      <Store size={16} className="text-gray-400" /> {provProfile?.full_name || 'Inconnu'}
-                    </td>
-                    <td className="px-6 py-4">
-                      {provProfile?.is_evenium_certified ? (
-                        <span className="bg-[#b8924a]/10 text-[#8f6f33] text-xs px-2 py-1 rounded-full font-medium flex items-center w-max gap-1">
-                          <CheckCircle size={12}/> Certifié
-                        </span>
-                      ) : (
-                        <span className="bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded-full font-medium">Externe</span>
-                      )}
-                    </td>
-                    <td className="px-6 py-4 text-gray-500">
-                      {new Date(p.created_at).toLocaleDateString()}
-                    </td>
-                    <td className="px-6 py-4 text-right">
-                      <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${
-                        p.status === 'Confirmé' ? 'bg-green-50 text-green-600 border border-green-100' :
-                        p.status === 'En attente' ? 'bg-orange-50 text-orange-600 border border-orange-100' :
-                        'bg-gray-50 text-gray-600 border border-gray-200'
-                      }`}>
-                        {p.status === 'Confirmé' ? <CheckCircle size={14} /> : <Clock size={14} />} {p.status}
-                      </span>
-                    </td>
-                  </tr>
-                )
-              })
-            ) : (
-              <tr>
-                <td colSpan={4} className="px-6 py-12 text-center text-gray-500">
-                  Aucun prestataire associé à cet événement.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
     </div>
   );
 }

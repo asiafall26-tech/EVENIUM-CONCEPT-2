@@ -69,7 +69,7 @@ export default async function DashboardLayout({
             <span className="hidden sm:block w-px h-8 bg-gray-100" />
             <UserMenu
               name={fullName}
-              role={profile?.role === 'prestataire' ? "Prestataire" : "Organisateur"}
+              role="Organisateur"
               initials={initials}
               avatarColor="bg-[#241b13] text-[#b8924a] ring-2 ring-[#b8924a]/30"
               profileHref="/dashboard/settings"

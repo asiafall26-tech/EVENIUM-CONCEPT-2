@@ -104,7 +104,7 @@ export default function AdminRapportsPage() {
             <Users size={32} />
           </div>
           <h2 className="font-serif text-xl font-bold mb-2">Base Utilisateurs</h2>
-          <p className="text-gray-500 text-sm mb-6">Exportez la liste de tous les organisateurs, prestataires et admins inscrits.</p>
+          <p className="text-gray-500 text-sm mb-6">Exportez la liste de tous les organisateurs et admins inscrits.</p>
           <button 
             onClick={() => exportCSV('users')}
             disabled={isExporting !== null}

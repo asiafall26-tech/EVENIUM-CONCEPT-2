@@ -18,30 +18,27 @@ import { normalizeSupportStatus } from "@/lib/support/supportPayload";
 import { VoiceRecorder } from "@/components/messaging/VoiceRecorder";
 import { AudioMessagePlayer } from "@/components/messaging/AudioMessagePlayer";
 
-const SUBJECT_SUGGESTIONS = [
-  "Facturation & Paiement",
-  "Devis & Négociation",
-  "Question Prestataire",
-  "Bug ou Problème technique",
+const CLIENT_SUBJECTS = [
+  "Paiement",
+  "Mon invitation",
+  "Réponses des invités",
   "Compte & Profil",
-  "Autre demande"
+  "Problème technique",
+  "Autre demande",
 ];
-
-/** Sujets proposés aux clients (organisateurs) : invitation et réponses */
-const CLIENT_SUBJECTS = ["Paiement", "Mon invitation", "Réponses des invités", "Problème technique", "Autre demande"];
 
 export function ContactSupportButton({
   className = "",
   label = "Support & Réclamations",
   fullWidth = true,
-  audience = "prestataire",
+  audience = "client",
 }: {
   className?: string;
   label?: string;
   fullWidth?: boolean;
   audience?: "client" | "prestataire";
 }) {
-  const subjects = audience === "client" ? CLIENT_SUBJECTS : SUBJECT_SUGGESTIONS;
+  const subjects = CLIENT_SUBJECTS;
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<"new" | "history">("new");
   
