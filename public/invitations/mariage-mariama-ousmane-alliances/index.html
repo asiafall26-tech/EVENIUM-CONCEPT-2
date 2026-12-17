@@ -214,18 +214,18 @@ setInterval(()=>{if(pet&&!still&&!document.hidden&&PE.length<7)PE.push({x:Math.r
  P=P.filter(p=>p.l>0&&p.y<H+30);for(const p of P){p.vy+=.17;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.l-=p.d;cx.globalAlpha=Math.max(0,p.l);cx.fillStyle=p.c;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);if(p.q)cx.fillRect(-p.s,-p.s*.4,p.s*2,p.s*.8);else{cx.beginPath();cx.arc(0,0,p.s*.8,0,7);cx.fill()}cx.restore()}cx.globalAlpha=1;requestAnimationFrame(loop)})();
 // Ouverture : la vidéo, puis les prénoms
 const vid=$('vid'),va=$('va'),st=$('stage');let tour=0,etat=0;
-const charge=(v,f)=>fetch(f).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{v.src=URL.createObjectURL(new Blob([b],{type:'video/mp4'}))}).catch(()=>{v.src=f});
-const pret=EVS.EDIT?Promise.resolve():Promise.all([charge(va,'alliances.mp4'),charge(vid,'maries.mp4')]);
+// Vidéos : la première démarre sans attendre les autres (chargées à la suite, ev-studio.js)
+const films=EVS.films(EVS.EDIT?[]:[[va,'alliances.mp4'],[vid,'maries.mp4']]);
 const noms=()=>$('noms').replaceChildren(el('span','',INV.epouse),el('span','amp','&'),el('span','',INV.epoux));noms();
 // éclats sur les pierres, tant que les anneaux attendent
 [[62,30.500,0],[90,35,.9],[82,50,1.800],[11,34,1.300]].forEach(([x,y,d])=>{const e=el('i','eclat');e.style.cssText=`left:${x}%;top:${y}%;--d:${d}s`;$('gate').before(e)});
 const attendre=(ms,t)=>new Promise(r=>setTimeout(()=>t===tour&&r(),ms)),jusque=(v,t)=>new Promise(r=>{const f=()=>{if(t!==tour)return;if(v.ended||v.error||(v.duration&&v.currentTime>=v.duration-.06))return r();setTimeout(f,90)};f()});
 async function ouvrir(){if(etat)return;etat=1;const t=++tour;pet=true;$('gate').classList.add('gone');$$('.eclat').forEach(e=>e.remove());if(still)return fin();
- setTimeout(()=>{if(etat===1&&t===tour)$('skip').style.display='block'},1500);await Promise.race([pret,new Promise(r=>setTimeout(r,12000))]);if(t!==tour)return;
- try{va.currentTime=0;await va.play()}catch{return fin()}
+ setTimeout(()=>{if(etat===1&&t===tour)$('skip').style.display='block'},1500);
+ try{await films.joue(va);if(t!==tour)return}catch{return fin()}
  await attendre(2350,t);const b=st.getBoundingClientRect(),cx=b.left+b.width*.53,cy=b.height*.40;burst(cx,cy,150,11);await attendre(260,t);burst(cx,cy,60,6);
  $('unis').classList.add('on');await jusque(va,t);await attendre(1700,t);
- try{vid.currentTime=0;await vid.play()}catch{return fin()}va.classList.add('fin');$('scene1').classList.add('fin');await jusque(vid,t);if(t===tour)fin()}
+ try{await films.joue(vid);if(t!==tour)return}catch{return fin()}va.classList.add('fin');$('scene1').classList.add('fin');await jusque(vid,t);if(t===tour)fin()}
 function fin(){tour++;etat=2;va.pause();vid.pause();va.classList.add('fin');$('scene1').classList.add('fin');if(vid.duration&&vid.currentTime<vid.duration-.2)vid.currentTime=vid.duration-.05;$('reveal').classList.add('on');$('skip').style.display='none';$('again').style.display=still?'none':'block';document.body.classList.remove('lock');burst(W/2,H*.62,60,7)}
 $('openBtn').onclick=$('toucher').onclick=ouvrir;$('skip').onclick=fin;$('again').onclick=()=>{$('reveal').classList.remove('on');$('again').style.display='none';$('unis').classList.remove('on');va.classList.remove('fin');$('scene1').classList.remove('fin');etat=0;ouvrir()};
 // Studio : l'invitation s'affiche directement, sans l'ouverture animée

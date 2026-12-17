@@ -219,12 +219,12 @@ const hx=halo.getContext('2d');
 function lueur(){if(ouvert)return;try{hx.drawImage(vid,0,0,37,64)}catch{}
  if(vid.duration&&vid.currentTime>vid.duration-.7)return franchir();requestAnimationFrame(lueur)}
 // Vidéo chargée d'un bloc : lecture fiable sur iPhone
-const pret=EVS.EDIT?Promise.resolve():fetch('portes.mp4').then(q=>{if(!q.ok)throw 0;return q.blob()}).then(b=>{vid.src=URL.createObjectURL(new Blob([b],{type:'video/mp4'}))}).catch(()=>{vid.src='portes.mp4'});
+const films=EVS.films(EVS.EDIT?[]:[[vid,'portes.mp4']]);
 const im=new Image;im.onload=()=>{if(!vid.currentTime)hx.drawImage(im,0,0,37,64)};im.src='porte.jpg';
 $('#ouvrir').onclick=async e=>{
  const b=e.currentTarget;b.disabled=true;
  if(doux)return franchir();
- const mot=b.lastChild,att=setTimeout(()=>mot.data='Un instant…',350);await pret;clearTimeout(att);mot.data='Vous êtes conviés';
+ const mot=b.lastChild,att=setTimeout(()=>mot.data='Un instant…',350);await films.prete(vid);clearTimeout(att);mot.data='Vous êtes conviés';
  b.style.opacity=0;b.style.pointerEvents='none';
  setTimeout(()=>{if(!ouvert)$('#passer').style.display='block'},1800);
  // si la vidéo ne peut pas démarrer, on entre quand même

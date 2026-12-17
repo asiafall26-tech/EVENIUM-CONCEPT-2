@@ -169,12 +169,12 @@ setInterval(()=>{if(pet&&!still&&!document.hidden&&PE.length<3)petale(Math.rando
 (function loop(){cx.clearRect(0,0,W,H);PE=PE.filter(p=>p.y<H+50&&p.x>-90&&p.x<W+90);for(const p of PE){if(p.l){p.vx*=.97;p.vy=p.vy*.97+.07}p.h+=.03;p.f+=p.vf;p.r+=p.vr;p.x+=p.vx+Math.sin(p.h)*.6;p.y+=p.vy;if(!p.m.complete||!p.m.naturalWidth)continue;const h=p.s*p.m.naturalHeight/p.m.naturalWidth;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.scale(1,.55+.45*Math.abs(Math.cos(p.f)));cx.drawImage(p.m,-p.s/2,-h/2,p.s,h);cx.restore()}requestAnimationFrame(loop)})();
 // Ouverture : la lune, les nuages, puis le berceau
 const va=$('va'),v1=$('v1'),st=$('stage'),sc1=$('scene1');let tour=0,etat=0;
-const charge=(v,f)=>fetch(f).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>URL.createObjectURL(new Blob([b],{type:'video/mp4'}))).catch(()=>f).then(u=>{v.src=u});
-const pret=EVS.EDIT?Promise.resolve():Promise.all([charge(va,'lune.mp4'),charge(v1,'berceau.mp4')]);
+// Vidéos : la première démarre sans attendre les autres (chargées à la suite, ev-studio.js)
+const films=EVS.films(EVS.EDIT?[]:[[va,'lune.mp4'],[v1,'berceau.mp4']]);
 const jusque=(v,t,av=.06)=>new Promise(r=>{const f=()=>{if(t!==tour)return;if(v.ended||v.error||(v.duration&&v.currentTime>=v.duration-av))return r();setTimeout(f,70)};f()});
 async function ouvrir(){if(etat)return;etat=1;const t=++tour;sc1.classList.add('go');if(still)return fin();setTimeout(()=>{if(etat===1&&t===tour)$('skip').style.display='block'},1500);
- await Promise.race([pret,new Promise(r=>setTimeout(r,12000))]);if(t!==tour)return;
- try{va.currentTime=0;await va.play();await jusque(va,t);sc1.classList.add('fin');v1.currentTime=0;await v1.play();va.classList.add('fin');await jusque(v1,t)}catch{}if(t===tour)fin()}
+ 
+ try{await films.joue(va);if(t!==tour)return;await jusque(va,t);sc1.classList.add('fin');await films.joue(v1);if(t!==tour)return;va.classList.add('fin');await jusque(v1,t)}catch{}if(t===tour)fin()}
 function fin(){tour++;etat=2;pet=true;[va,v1].forEach(v=>v.pause());[va,sc1].forEach(e=>e.classList.add('fin'));if(v1.duration&&v1.currentTime<v1.duration-.2)v1.currentTime=v1.duration-.05;$('reveal').classList.add('on');$('skip').style.display='none';$('again').style.display=still?'none':'block';document.body.classList.remove('lock');burst(W/2,H*.62,14,8)}
 $('openBtn').onclick=$('toucher').onclick=ouvrir;$('skip').onclick=fin;$('again').onclick=()=>{$('reveal').classList.remove('on');$('again').style.display='none';[va,sc1].forEach(e=>e.classList.remove('fin'));etat=0;ouvrir()};
 // Studio : l'invitation s'affiche directement, sans l'ouverture animée

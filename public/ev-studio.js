@@ -338,6 +338,78 @@
     return done;
   }
 
+  /* ---------- vidéos d'ouverture ---------- */
+  /**
+   * Charge les vidéos d'une ouverture l'une après l'autre, dans l'ordre où elles sont jouées.
+   * Au moment de jouer, une vidéo pas encore prête est lue en direct (elle démarre sans attendre d'être entière)
+   * et les suivantes patientent, pour lui laisser toute la connexion.
+   * liste : [[video, adresse], …] ; surSource(video, adresse) à chaque vidéo prête.
+   * Renvoie { prete(video) : chargée ou lancée en direct, joue(video) : idem puis lecture, source(video) : quand l'adresse est posée }
+   */
+  function films(liste, surSource) {
+    var enDirect = null, enCours = null;
+    var file = liste.map(function (x) {
+      var it = { v: x[0], url: x[1], posee: false };
+      it.attente = new Promise(function (r) { it.ok = r; });
+      return it;
+    });
+    function trouve(v) { return file.filter(function (it) { return it.v === v; })[0]; }
+    function pose(it, src) {
+      if (it.posee) return;
+      it.posee = true;
+      it.v.src = src;
+      if (surSource) surSource(it.v, src);
+      it.ok();
+    }
+    function suite() {
+      if (enDirect || enCours) return;
+      var it = file.filter(function (x) { return !x.posee; })[0];
+      if (!it) return;
+      enCours = it;
+      it.stop = typeof AbortController === "function" ? new AbortController() : null;
+      fetch(it.url, it.stop ? { signal: it.stop.signal } : undefined)
+        .then(function (q) { if (!q.ok) throw new Error("video"); return q.blob(); })
+        .then(function (b) { if (!it.posee) pose(it, URL.createObjectURL(new Blob([b], { type: "video/mp4" }))); })
+        .catch(function () { if (!it.libere) pose(it, it.url); })
+        .then(function () { if (enCours === it) enCours = null; suite(); });
+    }
+    function direct(it) {
+      if (it.posee) return;
+      // Le chargement en cours (celui-ci ou un autre) laisse la place ; il reprendra ensuite
+      if (enCours) { var c = enCours; enCours = null; c.libere = true; if (c.stop) c.stop.abort(); }
+      enDirect = it;
+      var v = it.v;
+      var fini = function () {
+        if (enDirect !== it) return;
+        enDirect = null;
+        v.removeEventListener("progress", avance);
+        file.forEach(function (x) { x.libere = false; });
+        suite();
+      };
+      var avance = function () {
+        try { if (v.duration && v.buffered.length && v.buffered.end(v.buffered.length - 1) >= v.duration - 0.3) fini(); } catch (e) {}
+      };
+      v.addEventListener("progress", avance);
+      v.addEventListener("ended", fini);
+      v.addEventListener("error", fini);
+      setTimeout(fini, 20000);
+      pose(it, it.url);
+    }
+    function prete(v) {
+      var it = trouve(v);
+      if (!it || it.posee) return Promise.resolve();
+      return Promise.race([it.attente, new Promise(function (r) { setTimeout(r, 400); })]).then(function () { direct(it); });
+    }
+    function joue(v) {
+      return prete(v).then(function () {
+        try { if (v.currentTime) v.currentTime = 0; } catch (e) {}
+        return Promise.race([v.play(), new Promise(function (_, non) { setTimeout(function () { non(new Error("video")); }, 12000); })]);
+      });
+    }
+    suite();
+    return { prete: prete, joue: joue, source: function (v) { var it = trouve(v); return it ? it.attente : Promise.resolve(); } };
+  }
+
   /* ---------- édition directe sur la page (modèles sans éditeur) ---------- */
   var ALLOWED = { EM: 1, I: 1, B: 1, STRONG: 1, BR: 1, SMALL: 1, SUP: 1, SUB: 1, SPAN: 1, U: 1 };
   function sanitize(html) {
@@ -2198,6 +2270,7 @@
     upload: upload,
     pickFile: pickFile,
     rsvp: rsvp,
+    films: films,
     toast: toast,
     inline: inline,
     panel: panel,

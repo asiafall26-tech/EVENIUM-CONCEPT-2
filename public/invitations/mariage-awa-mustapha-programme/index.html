@@ -181,7 +181,7 @@ dessine();
 EVS.onChange(k=>{const s=EVS.state.settings,c=EVS.items('lieux')[0];if(c){if(k==='settings'){if(s.time&&s.time!==c.time)c.time=s.time}else if(c.time&&c.time!==s.time)s.time=c.time}dessine()});
 // Vidéo chargée d'un bloc : lecture fiable sur iPhone (pas de vidéo dans le studio)
 const VID='/invitations/mariage-awa-mustapha/portes.mp4';
-const pret=EVS.EDIT?Promise.resolve():fetch(VID).then(q=>{if(!q.ok)throw 0;return q.blob()}).then(b=>{vid.src=URL.createObjectURL(new Blob([b],{type:'video/mp4'}))}).catch(()=>{vid.src=VID});
+const films=EVS.films(EVS.EDIT?[]:[[vid,VID]]);
 const im=new Image;im.onload=()=>{if(!vid.currentTime)hx.drawImage(im,0,0,37,64)};im.src='/invitations/mariage-awa-mustapha/porte.jpg';
 let fini=false;
 // La page monte d'elle-même jusqu'aux prénoms ; un geste de l'invité reprend la main
@@ -194,7 +194,7 @@ function entrer(){
 function suit(){try{hx.drawImage(vid,0,0,37,64)}catch{}if(!vid.ended&&!(fini&&vid.paused))requestAnimationFrame(suit)}
 $('#page').inert=true;
 $('#ouvrir').onclick=async e=>{const b=e.currentTarget;b.disabled=true;if(doux)return entrer();
- const att=setTimeout(()=>b.textContent='Un instant…',350);await pret;clearTimeout(att);b.style.opacity=0;b.style.pointerEvents='none';
+ const att=setTimeout(()=>b.textContent='Un instant…',350);await films.prete(vid);clearTimeout(att);b.style.opacity=0;b.style.pointerEvents='none';
  vid.onended=vid.onerror=entrer;try{await vid.play()}catch{return entrer()}suit();
  setTimeout(()=>{if(!fini)$('#passer').style.display='block'},1800);setTimeout(()=>{if(!vid.currentTime)entrer()},9000)};
 $('#passer').onclick=entrer;

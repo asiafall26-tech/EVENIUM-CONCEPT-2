@@ -229,9 +229,9 @@ setInterval(()=>{if(pet&&!still&&!document.hidden&&PE.length<7)PE.push({x:Math.r
  P=P.filter(p=>p.l>0&&p.y<H+30);for(const p of P){p.vy+=.17;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.l-=p.d;cx.globalAlpha=Math.max(0,p.l);cx.fillStyle=p.c;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);if(p.q)cx.fillRect(-p.s,-p.s*.4,p.s*2,p.s*.8);else{cx.beginPath();cx.arc(0,0,p.s*.8,0,7);cx.fill()}cx.restore()}cx.globalAlpha=1;requestAnimationFrame(loop)})();
 // Ouverture : la vidéo, puis les prénoms
 const vid=$('vid');let parti=false,vu=false;
-const pret=EVS.EDIT?Promise.resolve():fetch('ouverture.mp4').then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{vid.src=URL.createObjectURL(new Blob([b],{type:'video/mp4'}))}).catch(()=>{vid.src='ouverture.mp4'});
+const films=EVS.films(EVS.EDIT?[]:[[vid,'ouverture.mp4']]);
 function montre(){if(vu)return;vu=true;$('reveal').classList.add('on');$('skip').style.display='none';$('again').style.display=still?'none':'block';document.body.classList.remove('lock');burst(W/2,H*.62,70,7)}
-$('openBtn').onclick=async()=>{const b=$('openBtn'),r=b.getBoundingClientRect();b.disabled=true;parti=pet=true;burst(r.left+r.width/2,r.top+30,110,10);$('gate').classList.add('gone');await pret;vid.play().catch(montre);setTimeout(()=>{if(!vu)$('skip').style.display='block'},1500);setTimeout(()=>{if(!vid.currentTime)montre()},9000)};
+$('openBtn').onclick=async()=>{const b=$('openBtn'),r=b.getBoundingClientRect();b.disabled=true;parti=pet=true;burst(r.left+r.width/2,r.top+30,110,10);$('gate').classList.add('gone');await films.prete(vid);vid.play().catch(montre);setTimeout(()=>{if(!vu)$('skip').style.display='block'},1500);setTimeout(()=>{if(!vid.currentTime)montre()},9000)};
 vid.onended=montre;vid.onerror=()=>{if(parti)montre()};$('skip').onclick=()=>{vid.pause();vid.currentTime=Math.max(0,(vid.duration||7)-.05);montre()};
 $('again').onclick=()=>{vu=false;$('reveal').classList.remove('on');$('again').style.display='none';vid.currentTime=0;vid.play().catch(montre)};
 // Studio : l'invitation s'affiche directement, sans l'ouverture animée

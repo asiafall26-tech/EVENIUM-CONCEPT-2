@@ -483,8 +483,7 @@ function song(){if(!ac||!songBytes)return;try{ac.decodeAudioData(songBytes.slice
 $('mu').addEventListener('click',e=>{e.stopPropagation();if(!ac||!songBytes)return;songOn=!songOn;$('mu').classList.toggle('on',songOn);master.gain.setTargetAtTime(songOn?1:0,ac.currentTime,.2)});
 
 /* ---- vidéos préchargées ---- */
-function load(v,src){fetch(src).then(r=>r.ok?r.blob():null).then(b=>{v.src=b?URL.createObjectURL(b):src;v.load()}).catch(()=>{v.src=src;v.load()})}
-load($('v1'),EVS.media('v1','portes.mp4'));
+const films=EVS.films([[$('v1'),EVS.media('v1','portes.mp4')]]);
 $('v1').addEventListener('ended',()=>{const sc=$('v1').closest('.sc');if(!sc.classList.contains('on'))return;sc.classList.add('done');sc.dataset.end=el+7.5;if(!still){const r=film.getBoundingClientRect();burst(innerWidth/2,Math.min(innerHeight*.6,r.bottom-260),70,7)}});
 
 /* ---- lecteur « story » ---- */
@@ -495,7 +494,7 @@ function setBars(){[...bars.children].forEach((b,k)=>{b.firstChild.style.width=(
 function show(i){i=Math.max(0,Math.min(scenes.length-1,i));
   scenes.forEach((s,k)=>{if(k===i)return;s.classList.remove('on');const v=s.querySelector('video');if(v)v.pause()});
   const s=scenes[i];s.classList.remove('on','done');delete s.dataset.end;void s.offsetWidth;s.classList.add('on');cur=i;el=0;dur=sceneDur(s);
-  const v=s.querySelector('video');if(v){try{v.currentTime=0}catch(x){}if(!paused)v.play().catch(()=>{})}
+  const v=s.querySelector('video');if(v){try{v.currentTime=0}catch(x){}if(!paused)films.joue(v).then(()=>{if(scenes[cur]!==s||paused)v.pause()}).catch(()=>{})}
   ended=false;film.classList.remove('ended');setBars()}
 function tick(t){if(!running)return;const dt=Math.min(.1,(t-last)/1000);last=t;if(!paused&&!ended){const sc0=scenes[cur],v0=sc0.querySelector('video');if(sc0.hasAttribute('data-after')&&!sc0.classList.contains('done')&&v0&&v0.duration&&el>v0.duration+.6)v0.dispatchEvent(new Event('ended'));dur=sceneDur(sc0);el+=dt;if(el>=dur){if(cur<scenes.length-1)show(cur+1);else{el=dur;ended=true;film.classList.add('ended');finish()}}setBars()}raf=requestAnimationFrame(tick)}
 let finished=false;function finish(){if(finished)return;finished=true;document.body.classList.remove('lock')}

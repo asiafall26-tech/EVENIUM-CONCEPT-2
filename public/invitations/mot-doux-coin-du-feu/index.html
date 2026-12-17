@@ -138,11 +138,11 @@ const ajuste=()=>$$('.nm,#pour b,footer p:first-child').forEach(e=>{e.style.whit
 addEventListener('resize',ajuste);setTimeout(ajuste);document.fonts&&document.fonts.ready.then(ajuste);setTimeout(ajuste,900);
 // Ouverture : la boule à neige, puis la scène vivante en boucle
 const va=$('va'),v1=$('v1'),sc1=$('scene1');let tour=0,etat=0;
-const charge=(v,f)=>fetch(f).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>URL.createObjectURL(new Blob([b],{type:'video/mp4'}))).catch(()=>f).then(u=>{v.src=u});
-const pret=EVS.EDIT?Promise.resolve():Promise.all([charge(va,'boule.mp4'),charge(v1,'couple.mp4')]),jusque=(v,t,av=.06)=>new Promise(r=>{const f=()=>{if(t!==tour)return;if(v.ended||v.error||(v.duration&&v.currentTime>=v.duration-av))return r();setTimeout(f,70)};f()});
+// Vidéos : la première démarre sans attendre les autres (chargées à la suite, ev-studio.js)
+const films=EVS.films(EVS.EDIT?[]:[[va,'boule.mp4'],[v1,'couple.mp4']]),jusque=(v,t,av=.06)=>new Promise(r=>{const f=()=>{if(t!==tour)return;if(v.ended||v.error||(v.duration&&v.currentTime>=v.duration-av))return r();setTimeout(f,70)};f()});
 async function ouvrir(){if(etat)return;etat=1;const t=++tour;sc1.classList.add('go');if(still)return fin();setTimeout(()=>{if(etat===1&&t===tour)$('skip').style.display='block'},1200);
- await Promise.race([pret,new Promise(r=>setTimeout(r,12000))]);if(t!==tour)return;
- try{va.currentTime=0;await va.play();await jusque(va,t);v1.currentTime=0;await v1.play();va.classList.add('fin');sc1.classList.add('fin');await new Promise(r=>setTimeout(r,2600))}catch{}if(t===tour)fin()}
+ 
+ try{await films.joue(va);if(t!==tour)return;await jusque(va,t);await films.joue(v1);if(t!==tour)return;va.classList.add('fin');sc1.classList.add('fin');await new Promise(r=>setTimeout(r,2600))}catch{}if(t===tour)fin()}
 function fin(){tour++;etat=2;pet=true;va.pause();if(!still)v1.play().catch(()=>{});[va,sc1].forEach(e=>e.classList.add('fin'));$('reveal').classList.add('on');$('skip').style.display='none';$('again').style.display=still?'none':'block';document.body.classList.remove('lock');burst(W*.1,H*.8,12,9,1);burst(W*.9,H*.8,12,9,1)}
 $('openBtn').onclick=$('toucher').onclick=ouvrir;$('skip').onclick=fin;$('again').onclick=()=>{$('reveal').classList.remove('on');$('again').style.display='none';[va,sc1].forEach(e=>e.classList.remove('fin'));sc1.classList.remove('go');etat=0;ouvrir()};
 // Les vidéos en boucle ne tournent que lorsqu'on les voit

@@ -1,4 +1,13 @@
 import type { NextConfig } from "next";
+import fs from "fs";
+import path from "path";
+
+/** Modèles livrés avec le site : leurs médias sont servis directement par le CDN, sans passer par la route /m */
+const LOCAL_MODELS = fs
+  .readdirSync(path.join(process.cwd(), "public", "invitations"), { withFileTypes: true })
+  .filter((d) => d.isDirectory() && /^[a-z0-9-]+$/.test(d.name))
+  .map((d) => d.name);
+const MEDIA_EXT = "mp4|webm|jpg|jpeg|png|webp|avif|gif|svg|mp3|m4a|wav|ogg|woff2|woff|ttf|otf|css|js";
 
 /** Identifiant de cette mise en ligne, fourni par Vercel (absent en local : rien n'est activé) */
 const BUILD_VERSION = process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_GIT_COMMIT_SHA || undefined;
@@ -26,12 +35,29 @@ const nextConfig: NextConfig = {
       { source: "/dashboard/devis/:path*", destination: "/dashboard", permanent: false },
     ];
   },
+  async rewrites() {
+    return {
+      beforeFiles: [
+        {
+          source: `/m/:slug(${LOCAL_MODELS.join("|")})/:file(.+\\.(?:${MEDIA_EXT}))`,
+          destination: "/invitations/:slug/:file",
+        },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   // Static invitation pages are edited in place: always revalidate them so purchased invitations get fixes immediately
   async headers() {
     return [
       {
         source: "/invitations/:model/index.html",
         headers: [{ key: "Cache-Control", value: "no-cache, must-revalidate" }],
+      },
+      {
+        // Vidéos, photos et musiques des modèles : gardées par le téléphone, revérifiées en arrière-plan
+        source: `/(m|invitations)/:slug/:file(.+\\.(?:mp4|webm|jpg|jpeg|png|webp|avif|gif|svg|mp3|m4a|woff2|woff|ttf|otf))`,
+        headers: [{ key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=604800" }],
       },
     ];
   },

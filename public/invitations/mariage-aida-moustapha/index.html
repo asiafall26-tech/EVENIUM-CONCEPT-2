@@ -487,8 +487,7 @@ function song(){if(!ac||!songBytes)return;try{ac.decodeAudioData(songBytes.slice
 $('mu').addEventListener('click',e=>{e.stopPropagation();if(!ac||!songBytes)return;songOn=!songOn;$('mu').classList.toggle('on',songOn);master.gain.setTargetAtTime(songOn?1:0,ac.currentTime,.2)});
 
 /* ---- vidéos préchargées ---- */
-function load(v,src){fetch(src).then(r=>r.ok?r.blob():null).then(b=>{v.src=b?URL.createObjectURL(b):src;v.load()}).catch(()=>{v.src=src;v.load()})}
-load($('v1'),EVS.media('v1','mosquee.mp4'));load($('v2'),EVS.media('v2','yacht.mp4'));
+const films=EVS.films([[$('v1'),EVS.media('v1','mosquee.mp4')],[$('v2'),EVS.media('v2','yacht.mp4')]]);
 
 /* ---- lecteur « story » ---- */
 const film=$('film'),scenes=[...film.querySelectorAll('.sc')],bars=$('bars');let cur=-1,el=0,dur=7,last=0,paused=false,running=false,ended=false,raf=0;
@@ -498,7 +497,7 @@ function setBars(){[...bars.children].forEach((b,k)=>{b.firstChild.style.width=(
 function show(i){i=Math.max(0,Math.min(scenes.length-1,i));
   scenes.forEach((s,k)=>{if(k===i)return;s.classList.remove('on');const v=s.querySelector('video');if(v)v.pause()});
   const s=scenes[i];s.classList.remove('on');void s.offsetWidth;s.classList.add('on');cur=i;el=0;dur=sceneDur(s);
-  const v=s.querySelector('video');if(v){try{v.currentTime=0}catch(x){}if(!paused)v.play().catch(()=>{})}
+  const v=s.querySelector('video');if(v){try{v.currentTime=0}catch(x){}if(!paused)films.joue(v).then(()=>{if(scenes[cur]!==s||paused)v.pause()}).catch(()=>{})}
   ended=false;film.classList.remove('ended');setBars()}
 function tick(t){if(!running)return;const dt=Math.min(.1,(t-last)/1000);last=t;if(!paused&&!ended){dur=sceneDur(scenes[cur]);el+=dt;if(el>=dur){if(cur<scenes.length-1)show(cur+1);else{el=dur;ended=true;film.classList.add('ended');finish()}}setBars()}raf=requestAnimationFrame(tick)}
 let finished=false;function finish(){if(finished)return;finished=true;document.body.classList.remove('lock')}

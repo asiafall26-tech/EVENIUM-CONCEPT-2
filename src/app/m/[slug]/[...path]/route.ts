@@ -39,6 +39,55 @@ const HIDE_INTERNAL_EDITS = `<style id="ev-hide-pencils">#fab,#fabEdit,#editFab,
 /** Script qui rend la page éditable et masque définitivement tous les crayons */
 const RUNTIME = `${HIDE_INTERNAL_EDITS}<script src="/ev-runtime.js" defer></script>`;
 
+/** Contenu à injecter : celui de l'événement (invité, client), sinon celui du modèle */
+async function readModelData(req: NextRequest, slug: string): Promise<any> {
+  const eventId = req.nextUrl.searchParams.get("eventId") || req.nextUrl.searchParams.get("event");
+  try {
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if (!supabaseUrl || !serviceKey) return null;
+    const { createClient } = await import("@supabase/supabase-js");
+    const supabase = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
+
+    let modelData: any = null;
+
+    if (eventId) {
+      const { data: eventRow } = await supabase
+        .from("events")
+        .select("id, name, date, time, location, invitation_content, format")
+        .eq("id", eventId)
+        .maybeSingle();
+
+      if (eventRow?.invitation_content) {
+        const raw = eventRow.invitation_content;
+        modelData = raw?.values ?? raw;
+        if (modelData && typeof modelData === "object") {
+          if (eventRow.format === "Carte" || eventRow.format === "Statique") {
+            modelData = { ...modelData, audioUrl: "", music: "" };
+          }
+        }
+      }
+    }
+
+    if (!modelData) {
+      const { data: row } = await supabase
+        .from("custom_invitation_models")
+        .select("content, draft_content")
+        .eq("slug", slug)
+        .maybeSingle();
+
+      // Studio des modèles (admin) : le brouillon non publié ; partout ailleurs, la version publiée
+      const adminStudio = req.nextUrl.searchParams.get("admin") === "1" && req.nextUrl.searchParams.get("studio") === "1";
+      const draft = row?.draft_content as Record<string, unknown> | null | undefined;
+      modelData = adminStudio && draft && Object.keys(draft).length > 0 ? draft : row?.content;
+    }
+    return modelData;
+  } catch {
+    // Continuer si la base n'est pas joignable
+    return null;
+  }
+}
+
 /**
  * Fichiers d'un modèle importé, servis depuis le stockage sur le même domaine que le site
  * (les liens relatifs du modèle fonctionnent, et la page peut dialoguer avec l'éditeur).
@@ -72,6 +121,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
   }
 
   let html = "";
+  // Lu pendant que la page est récupérée, pour ne pas additionner les délais
+  const dataPromise = isHtml ? readModelData(req, slug) : null;
   if (localFile) {
     if (isHtml) {
       html = localFile.buffer.toString("utf-8");
@@ -106,18 +157,20 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
     }
   } else {
     const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    // Page HTML : les deux emplacements sont interrogés en même temps (le stockage reste prioritaire)
+    const fromCdn = () => {
+      const cdnPath = rel.split("/").map((seg) => encodeURIComponent(seg)).join("/");
+      const cdnUrl = new URL(`/invitations/${encodeURIComponent(slug)}/${cdnPath}`, req.nextUrl.origin);
+      return fetch(cdnUrl.toString(), { cache: "no-store", headers: range ? { Range: range } : undefined });
+    };
+    const early = isHtml ? fromCdn().catch(() => null) : null;
     let res = await fetch(`${base}/storage/v1/object/public/evenium_assets/${CUSTOM_STORAGE_DIR}/${slug}/${storageKey(rel)}`, {
       cache: "no-store",
       headers: range ? { Range: range } : undefined,
     });
     // Sur Vercel serverless, public/ est servi par le CDN et absent du disque local : repli vers /invitations/<slug>/<rel>
     if (!res.ok && res.status !== 416) {
-      const cdnPath = rel.split("/").map((seg) => encodeURIComponent(seg)).join("/");
-      const cdnUrl = new URL(`/invitations/${encodeURIComponent(slug)}/${cdnPath}`, req.nextUrl.origin);
-      const cdnRes = await fetch(cdnUrl.toString(), {
-        cache: "no-store",
-        headers: range ? { Range: range } : undefined,
-      });
+      const cdnRes = (await early) ?? (await fromCdn());
       if (cdnRes.ok || cdnRes.status === 416) {
         res = cdnRes;
       }
@@ -136,7 +189,6 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
   }
 
   if (isHtml) {
-    const eventId = req.nextUrl.searchParams.get("eventId") || req.nextUrl.searchParams.get("event");
     const shouldHideEdit =
       req.nextUrl.searchParams.get("guest") === "1" ||
       req.nextUrl.searchParams.get("hideEdit") === "1" ||
@@ -144,45 +196,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
 
     // Injecter les données réelles (de l'événement si invité ou client, sinon du modèle custom_invitation_models)
     try {
-      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-      const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-      if (supabaseUrl && serviceKey) {
-        const { createClient } = await import("@supabase/supabase-js");
-        const supabase = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
-
-        let modelData: any = null;
-
-        if (eventId) {
-          const { data: eventRow } = await supabase
-            .from("events")
-            .select("id, name, date, time, location, invitation_content, format")
-            .eq("id", eventId)
-            .maybeSingle();
-
-          if (eventRow?.invitation_content) {
-            const raw = eventRow.invitation_content;
-            modelData = raw?.values ?? raw;
-            if (modelData && typeof modelData === "object") {
-              if (eventRow.format === "Carte" || eventRow.format === "Statique") {
-                modelData = { ...modelData, audioUrl: "", music: "" };
-              }
-            }
-          }
-        }
-
-        if (!modelData) {
-          const { data: row } = await supabase
-            .from("custom_invitation_models")
-            .select("content, draft_content")
-            .eq("slug", slug)
-            .maybeSingle();
-
-          // Studio des modèles (admin) : le brouillon non publié ; partout ailleurs, la version publiée
-          const adminStudio = req.nextUrl.searchParams.get("admin") === "1" && req.nextUrl.searchParams.get("studio") === "1";
-          const draft = row?.draft_content as Record<string, unknown> | null | undefined;
-          modelData = adminStudio && draft && Object.keys(draft).length > 0 ? draft : row?.content;
-        }
-
+      const modelData = await dataPromise;
         if (modelData && typeof modelData === "object" && Object.keys(modelData).length > 0) {
           const jsonStr = JSON.stringify(modelData).replace(/</g, "\\u003c");
           if (html.includes('id="inv-data"')) {
@@ -197,7 +211,6 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
               : dataScript + html;
           }
         }
-      }
     } catch {
       // Continuer si la base n'est pas joignable
     }

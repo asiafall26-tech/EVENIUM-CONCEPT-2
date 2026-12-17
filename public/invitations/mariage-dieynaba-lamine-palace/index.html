@@ -223,13 +223,13 @@ setInterval(()=>{if(pet&&!still&&!document.hidden&&PE.length<3)petale(Math.rando
 (function loop(){cx.clearRect(0,0,W,H);PE=PE.filter(p=>p.y<H+50&&p.x>-90&&p.x<W+90);for(const p of PE){if(p.l){p.vx*=.97;p.vy=p.vy*.97+.07}p.h+=.03;p.f+=p.vf;p.r+=p.vr;p.x+=p.vx+Math.sin(p.h)*.6;p.y+=p.vy;if(!p.m.complete||!p.m.naturalWidth)continue;const h=p.s*p.m.naturalHeight/p.m.naturalWidth;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.scale(1,.35+.65*Math.abs(Math.cos(p.f)));cx.drawImage(p.m,-p.s/2,-h/2,p.s,h);cx.restore()}requestAnimationFrame(loop)})();
 // Ouverture : la clé et les portes, la voiture, l'arrivée, puis les prénoms
 const va=$('va'),v1=$('v1'),v2=$('v2'),st=$('stage'),sc1=$('scene1'),URLS={};let tour=0,etat=0;
-const charge=(v,f)=>fetch(f).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>URL.createObjectURL(new Blob([b],{type:'video/mp4'}))).catch(()=>f).then(u=>{v.src=u;URLS[v.id]=u;$$(`[data-v=${v.id}]`).forEach(x=>{x.src=u;x.dispatchEvent(new Event('pret'))})});
-const pret=EVS.EDIT?Promise.resolve():Promise.all([charge(va,'portes.mp4'),charge(v1,'route.mp4'),charge(v2,'arrivee.mp4')]);
+// Vidéos : la première démarre sans attendre les autres (chargées à la suite, ev-studio.js)
+const films=EVS.films(EVS.EDIT?[]:[[va,'portes.mp4'],[v1,'route.mp4'],[v2,'arrivee.mp4'],[$('vt'),'tenues.mp4']],(v,u)=>{URLS[v.id]=u;$$(`[data-v=${v.id}]`).forEach(x=>{x.src=u;x.dispatchEvent(new Event('pret'))})});
 const jusque=(v,t,av=.06)=>new Promise(r=>{const f=()=>{if(t!==tour)return;if(v.ended||v.error||(v.duration&&v.currentTime>=v.duration-av))return r();setTimeout(f,70)};f()});
 async function ouvrir(){if(etat)return;etat=1;const t=++tour;sc1.classList.add('go');if(still)return fin();setTimeout(()=>{if(etat===1&&t===tour)$('skip').style.display='block'},1500);
- await Promise.race([pret,new Promise(r=>setTimeout(r,12000))]);if(t!==tour)return;
- try{va.currentTime=0;await va.play();await jusque(va,t);sc1.classList.add('fin');v1.currentTime=0;await v1.play();va.classList.add('fin');v1.classList.add('glisse');await jusque(v1,t,.55);
-  const b=st.getBoundingClientRect();v2.currentTime=0;await v2.play();v1.classList.add('fin');await jusque(v2,t)}catch{}if(t===tour)fin()}
+ 
+ try{await films.joue(va);if(t!==tour)return;await jusque(va,t);sc1.classList.add('fin');await films.joue(v1);if(t!==tour)return;va.classList.add('fin');v1.classList.add('glisse');await jusque(v1,t,.55);
+  const b=st.getBoundingClientRect();await films.joue(v2);if(t!==tour)return;v1.classList.add('fin');await jusque(v2,t)}catch{}if(t===tour)fin()}
 function fin(){tour++;etat=2;pet=true;[va,v1,v2].forEach(v=>v.pause());[va,v1,sc1].forEach(e=>e.classList.add('fin'));if(v2.duration&&v2.currentTime<v2.duration-.2)v2.currentTime=v2.duration-.05;$('reveal').classList.add('on');{const b=st.getBoundingClientRect();burst(b.left+b.width*.1,b.height*.8,14,10,1.2);burst(b.left+b.width*.9,b.height*.8,14,10,1.2)}$('skip').style.display='none';$('again').style.display=still?'none':'block';document.body.classList.remove('lock')}
 $('openBtn').onclick=$('toucher').onclick=ouvrir;$('skip').onclick=fin;$('again').onclick=()=>{$('reveal').classList.remove('on');$('again').style.display='none';[va,v1,sc1].forEach(e=>e.classList.remove('fin'));v1.classList.remove('glisse');sc1.classList.remove('go');etat=0;ouvrir()};
 // Date
@@ -262,7 +262,7 @@ $('tout').href='https://www.google.com/maps/dir/?api=1&origin='+dest(INV.ceremon
  const tient=v=>{tenu=v;C.classList.toggle('stop',v||!vis)};C.addEventListener('pointerdown',()=>{t0=Date.now();tient(true)});['pointerup','pointercancel','pointerleave'].forEach(x=>C.addEventListener(x,()=>tient(false)));C.addEventListener('contextmenu',e=>e.preventDefault());
  const va2=d=>()=>{if(Date.now()-t0<350||!t0)voir(gi+d);t0=0};$('gp').onclick=va2(-1);$('gs').onclick=va2(1)}
 // Dress code : les rideaux s'ouvrent, la robe puis le smoking tournent sur le podium
-{const A=$('salon'),V=$('vt'),C=[],P=[];INV.dresscode.duo.forEach(([t,x])=>{const p=el('p');p.append(el('b','',t),el('span','',x));$('cap').append(p);C.push(p);const i=el('i');$('pt2').append(i);P.push(i)});let k=-1,vis=false,ouv=false;(EVS.EDIT?Promise.resolve():charge(V,'tenues.mp4')).then(()=>{if(vis&&!still)V.play().catch(()=>{})});
+{const A=$('salon'),V=$('vt'),C=[],P=[];INV.dresscode.duo.forEach(([t,x])=>{const p=el('p');p.append(el('b','',t),el('span','',x));$('cap').append(p);C.push(p);const i=el('i');$('pt2').append(i);P.push(i)});let k=-1,vis=false,ouv=false;(EVS.EDIT?Promise.resolve():films.source(V)).then(()=>{if(vis&&!still)V.play().catch(()=>{})});
  const met=n=>{if(n===k)return;k=n;C.forEach((p,i)=>p.classList.toggle('on',i===k));P.forEach((p,i)=>p.classList.toggle('on',i===k))};met(0);
  const suit=()=>{if(V.duration)met(V.currentTime<V.duration/2?0:1);if(vis)requestAnimationFrame(suit)};
  A.onclick=()=>{if(!V.duration)return;const m=V.duration/2;V.currentTime=still?(k?m*.5:m*1.5):(k?V.duration-.75:m-.75);if(still)met(k?0:1)};
