@@ -17,6 +17,7 @@ import {
 import { useEvents } from "@/store/EventsContext";
 import { createClient } from "@/utils/supabase/client";
 import { ContactSupportButton } from "@/components/ContactSupportButton";
+import { MessagesPillButton } from "@/components/messaging/DashboardMessagesButton";
 import { getLocalVaultCards, type VirtualCard } from "@/lib/cartesService";
 import {
   detectPersonalKind,
@@ -363,7 +364,8 @@ export default function DashboardPage() {
         </div>
       )}
 
-      <div className="flex justify-center pt-2 pb-4">
+      <div className="flex flex-wrap items-center justify-center gap-3 pt-2 pb-4">
+        <MessagesPillButton href="/dashboard/messages" label="Ma messagerie" />
         <ContactSupportButton
           audience="client"
           label="Contacter le support"

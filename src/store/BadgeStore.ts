@@ -4,7 +4,7 @@ import { getBadgeCounts, type BadgeCounts } from "@/app/actions/notifications";
 interface BadgeStore extends BadgeCounts {
   loaded: boolean;
   /** Re-reads the counters from the database (after a message is read, a ticket resolved…) */
-  refresh: () => Promise<void>;
+  refresh: (force?: boolean) => Promise<void>;
 }
 
 /* ---- Guest answers: "new" means received after the participants page was last opened (per browser) ---- */
@@ -84,10 +84,10 @@ export const useBadgeStore = create<BadgeStore>((set, get) => ({
   pendingDevis: 0,
   newRsvps: {},
   loaded: false,
-  refresh: () => {
+  refresh: (force = false) => {
     const now = Date.now();
-    // Cache de 15 secondes pour éviter de surcharger la base de données
-    if (get().loaded && now - lastRefreshTime < 15000) {
+    // Cache de 15 secondes pour éviter de surcharger la base de données (court-circuité si force=true)
+    if (!force && get().loaded && now - lastRefreshTime < 15000) {
       return Promise.resolve();
     }
     // Plusieurs composants peuvent demander en même temps : partager une seule requête en vol

@@ -2,17 +2,22 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useState, useEffect } from "react";
-import { usePathname } from "next/navigation";
+import { useState, useEffect, Suspense } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 import { X, ArrowRight, Menu, ChevronRight, LayoutDashboard, User } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import { isSuperAdminEmail } from "@/lib/adminAuth";
 
 const MENU_LINKS = [
   {
-    href: "/invitations?cat=invitations",
-    label: "Invitations événementielles",
-    sub: "Mariages, anniversaires, galas & cérémonies",
+    href: "/invitations?cat=invitations&format=anim%C3%A9e",
+    label: "Invitations animées",
+    sub: "Vidéo d'ouverture, musique & suivi RSVP",
+  },
+  {
+    href: "/invitations?cat=invitations&format=statique",
+    label: "Cartes statiques",
+    sub: "Cartes HD prêtes à partager sur WhatsApp",
   },
   {
     href: "/invitations?cat=voeux",
@@ -30,6 +35,50 @@ const MENU_LINKS = [
     sub: "Invitations secrètes à deux",
   },
 ];
+
+function DesktopNavLinks({ pathname }: { pathname: string }) {
+  const searchParams = useSearchParams();
+  const cat = (searchParams.get("cat") || searchParams.get("category") || "").toLowerCase();
+  const fmt = (searchParams.get("format") || searchParams.get("type") || "").toLowerCase();
+
+  const isCollection = pathname === "/invitations" && !cat && !fmt;
+  const isVoeux = pathname.startsWith("/voeux") || (pathname === "/invitations" && (cat === "voeux" || cat === "vœux" || cat === "voeu"));
+  const isMotsDoux = pathname.startsWith("/mots-doux") || (pathname === "/invitations" && (cat === "mots_doux" || cat === "mots-doux" || cat === "mot_doux"));
+  const isCouple = pathname.startsWith("/couple") || (pathname === "/invitations" && cat === "couple");
+
+  return (
+    <nav className="hidden md:flex items-center" style={{ gap: "1.4rem" }}>
+      <Link
+        href="/invitations"
+        className="text-xs font-semibold uppercase tracking-[0.14em] transition-colors whitespace-nowrap"
+        style={{ color: isCollection ? "#8f6f33" : "#2b1d12" }}
+      >
+        Collection
+      </Link>
+      <Link
+        href="/invitations?cat=voeux"
+        className="text-xs font-semibold uppercase tracking-[0.14em] transition-colors whitespace-nowrap"
+        style={{ color: isVoeux ? "#8f6f33" : "#2b1d12" }}
+      >
+        Vœux
+      </Link>
+      <Link
+        href="/invitations?cat=mots_doux"
+        className="text-xs font-semibold uppercase tracking-[0.14em] transition-colors whitespace-nowrap"
+        style={{ color: isMotsDoux ? "#8f6f33" : "#2b1d12" }}
+      >
+        Mots doux
+      </Link>
+      <Link
+        href="/invitations?cat=couple"
+        className="text-xs font-semibold uppercase tracking-[0.14em] transition-colors whitespace-nowrap"
+        style={{ color: isCouple ? "#8f6f33" : "#2b1d12" }}
+      >
+        Couple
+      </Link>
+    </nav>
+  );
+}
 
 export function PublicHeader() {
   const pathname = usePathname();
@@ -138,44 +187,9 @@ export function PublicHeader() {
           </Link>
 
           {/* Navigation desktop sobre (sans emojis) */}
-          <nav className="hidden md:flex items-center" style={{ gap: "1.4rem" }}>
-            <Link
-              href="/invitations"
-              className="text-xs font-semibold uppercase tracking-[0.14em] transition-colors whitespace-nowrap"
-              style={{
-                color: pathname === "/invitations" ? "#8f6f33" : "#2b1d12",
-              }}
-            >
-              Collection
-            </Link>
-            <Link
-              href="/invitations?cat=voeux"
-              className="text-xs font-semibold uppercase tracking-[0.14em] transition-colors whitespace-nowrap"
-              style={{
-                color: pathname.startsWith("/voeux") ? "#8f6f33" : "#2b1d12",
-              }}
-            >
-              Vœux
-            </Link>
-            <Link
-              href="/invitations?cat=mots_doux"
-              className="text-xs font-semibold uppercase tracking-[0.14em] transition-colors whitespace-nowrap"
-              style={{
-                color: pathname.startsWith("/mots-doux") ? "#8f6f33" : "#2b1d12",
-              }}
-            >
-              Mots doux
-            </Link>
-            <Link
-              href="/invitations?cat=couple"
-              className="text-xs font-semibold uppercase tracking-[0.14em] transition-colors whitespace-nowrap"
-              style={{
-                color: pathname.startsWith("/couple") ? "#8f6f33" : "#2b1d12",
-              }}
-            >
-              Couple
-            </Link>
-          </nav>
+          <Suspense fallback={null}>
+            <DesktopNavLinks pathname={pathname} />
+          </Suspense>
         </div>
 
         {/* CENTRE (mobile uniquement) : Logo Evenium centré */}

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Sparkles, Gift, Heart, Mail } from "lucide-react";
+import { ArrowRight, Sparkles, Gift, Heart, Mail, FileText, Check } from "lucide-react";
 import PricingSection from "@/components/ui/PricingSection";
 import HeroEvents from "@/components/landing/HeroEvents";
 import MobileModelShowcase from "@/components/landing/MobileModelShowcase";
@@ -38,10 +38,67 @@ const STEPS = [
 ];
 
 const SERVICES = [
-  { icon: Sparkles, title: "Invitations", text: "Mariage, baptême, anniversaire", href: "/invitations" },
-  { icon: Gift, title: "Vœux", text: "Une carte qui fait plaisir", href: "/voeux" },
-  { icon: Mail, title: "Mots doux", text: "Un message pour une personne", href: "/mots-doux" },
-  { icon: Heart, title: "Couple", text: "Un rendez-vous à deux", href: "/couple" },
+  {
+    icon: FileText,
+    title: "Cartes statiques",
+    price: "2 000 F CFA",
+    subtitle: "Faire-part & cartons digitaux épurés",
+    features: [
+      "Mariage musulman, église, baptême, Aqiqah, anniversaire",
+      "Textes, date, lieu et photo personnalisables",
+      "Itinéraire Google Maps & partage WhatsApp / SMS",
+      "Formulaire de réponse & suivi des présences en direct",
+    ],
+  },
+  {
+    icon: Sparkles,
+    title: "Invitations animées",
+    price: "14 000 F CFA",
+    subtitle: "Scénographie vidéo, musique & espace complet",
+    featured: true,
+    features: [
+      "Ouverture cinématique animée avec musique au choix",
+      "Galerie photos, programme, dress code & itinéraire",
+      "Gestion des invités, RSVP en direct & livre d'or",
+      "Budget Planner, Agenda & messagerie intégrée",
+    ],
+  },
+  {
+    icon: Gift,
+    title: "Vœux & Célébrations",
+    price: "1 500 F CFA",
+    subtitle: "Anniversaires, naissances, mariages & fêtes",
+    features: [
+      "Carte animée et message entièrement personnalisables",
+      "Lien privé prêt à partager sur WhatsApp ou SMS",
+      "Suivi de lecture en direct (ouvert / consulté)",
+      "Réaction et petit mot de réponse du destinataire",
+    ],
+  },
+  {
+    icon: Mail,
+    title: "Mots doux",
+    price: "1 500 F CFA",
+    subtitle: "Lettres confidentielles scellées à la cire",
+    features: [
+      "Lettre intime pour une personne qui vous est chère",
+      "Enveloppe digitale scellée au cachet de cire",
+      "Notification dès l'ouverture de votre message",
+      "Réponse et réaction complice en un clic",
+    ],
+  },
+  {
+    icon: Heart,
+    title: "Invitations Couple",
+    price: "5 000 F CFA",
+    subtitle: "Rendez-vous secrets & moments à deux",
+    features: [
+      "Dîner aux chandelles, brunch ou soirée surprise",
+      "Scénographie romantique avec date, heure et lieu",
+      "Confirmation directe de votre partenaire en ligne",
+      "Suivi d'ouverture et échange privé intégré",
+    ],
+  },
 ];
 
 export default async function Home() {
@@ -104,7 +161,7 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* 6. NOS SERVICES — quatre portes d'entrée */}
+      {/* 6. NOS SERVICES — présentation des formules et fonctionnalités rattachées (sans redirection vers les modèles) */}
       <section
         id="services"
         style={{ backgroundColor: "#fbf6ee", padding: "clamp(4rem, 7vw, 6rem) clamp(1.25rem, 4vw, 2.5rem)" }}
@@ -117,28 +174,94 @@ export default async function Home() {
                 Nos <span className="font-script text-gold-foil font-normal" style={{ fontSize: "1.3em" }}>services</span>
               </>
             }
+            lead="Chaque formule inclut ses propres fonctionnalités, pensées pour votre moment."
           />
-          <Reveal className="grid grid-cols-2 lg:grid-cols-4" style={{ gap: "clamp(0.85rem, 2vw, 1.4rem)" }}>
-            {SERVICES.map((s) => (
-              <Link
-                key={s.title}
-                href={s.href}
-                className="group flex flex-col items-center text-center bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_45px_-24px_rgba(143,111,51,0.45)]"
-                style={{ padding: "clamp(1.4rem, 3vw, 2rem) 1rem", borderRadius: "1.5rem", border: "1px solid #eadfcb" }}
-              >
-                <span
-                  className="flex items-center justify-center"
-                  style={{ width: "3rem", height: "3rem", borderRadius: "9999px", background: "linear-gradient(180deg, #3b2717 0%, #150d07 100%)", color: "#f0d999" }}
+          <Reveal className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3" style={{ gap: "clamp(1rem, 2.2vw, 1.5rem)" }}>
+            {SERVICES.map((s) => {
+              const dark = Boolean(s.featured);
+              return (
+                <article
+                  key={s.title}
+                  className="flex flex-col text-left transition-shadow duration-300"
+                  style={{
+                    padding: "clamp(1.5rem, 3vw, 2rem)",
+                    borderRadius: "1.5rem",
+                    border: dark ? "1px solid rgba(201, 164, 94, 0.45)" : "1px solid #eadfcb",
+                    background: dark
+                      ? "radial-gradient(ellipse 80% 60% at 50% 0%, rgba(212, 175, 55, 0.18), transparent 70%), linear-gradient(160deg, #24170d 0%, #150d07 75%)"
+                      : "#ffffff",
+                    color: dark ? "#fbf3e4" : "#1d120a",
+                    boxShadow: dark
+                      ? "0 24px 48px -28px rgba(21, 13, 7, 0.6)"
+                      : "0 14px 32px -26px rgba(143, 111, 51, 0.28)",
+                  }}
                 >
-                  <s.icon size={19} strokeWidth={1.6} />
-                </span>
-                <h3 className="font-serif" style={{ marginTop: "0.9rem", fontSize: "1.4rem", color: "#1d120a" }}>
-                  {s.title}
-                </h3>
-                <p style={{ marginTop: "0.2rem", fontSize: "0.82rem", color: "#6b5434" }}>{s.text}</p>
-                <ArrowRight size={15} className="mt-3 text-[#b8924a] transition-transform group-hover:translate-x-1" />
-              </Link>
-            ))}
+                  <div className="flex items-start justify-between gap-3">
+                    <span
+                      className="flex items-center justify-center shrink-0"
+                      style={{
+                        width: "2.9rem",
+                        height: "2.9rem",
+                        borderRadius: "9999px",
+                        background: dark
+                          ? "rgba(212, 175, 55, 0.14)"
+                          : "linear-gradient(180deg, #3b2717 0%, #150d07 100%)",
+                        border: dark ? "1px solid rgba(212, 175, 55, 0.4)" : "none",
+                        color: "#f0d999",
+                      }}
+                    >
+                      <s.icon size={18} strokeWidth={1.6} />
+                    </span>
+                    <span
+                      className="rounded-full font-semibold whitespace-nowrap"
+                      style={{
+                        fontSize: "0.75rem",
+                        padding: "0.3rem 0.75rem",
+                        backgroundColor: dark ? "rgba(212, 175, 55, 0.16)" : "#faf4e8",
+                        border: dark ? "1px solid rgba(212, 175, 55, 0.35)" : "1px solid #e6d7bd",
+                        color: dark ? "#f3dfaa" : "#8f6f33",
+                      }}
+                    >
+                      {s.price}
+                    </span>
+                  </div>
+
+                  <h3 className="font-serif" style={{ marginTop: "1rem", fontSize: "1.45rem", lineHeight: 1.15 }}>
+                    {s.title}
+                  </h3>
+                  <p
+                    style={{
+                      marginTop: "0.25rem",
+                      fontSize: "0.84rem",
+                      color: dark ? "rgba(243, 232, 214, 0.72)" : "#6b5434",
+                    }}
+                  >
+                    {s.subtitle}
+                  </p>
+
+                  <ul
+                    className="flex flex-col"
+                    style={{
+                      gap: "0.55rem",
+                      marginTop: "1.15rem",
+                      paddingTop: "1.1rem",
+                      borderTop: dark ? "1px solid rgba(212, 175, 55, 0.18)" : "1px solid #f0e6d6",
+                    }}
+                  >
+                    {s.features.map((feat) => (
+                      <li
+                        key={feat}
+                        className="flex items-start"
+                        style={{ gap: "0.55rem", fontSize: "0.84rem", lineHeight: 1.45 }}
+                      >
+                        <Check size={14} strokeWidth={2.2} style={{ color: "#c9a45e", marginTop: "0.2rem" }} className="shrink-0" />
+                        <span style={{ color: dark ? "rgba(251, 243, 228, 0.9)" : "#3a2c1e" }}>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              );
+            })}
           </Reveal>
         </div>
       </section>

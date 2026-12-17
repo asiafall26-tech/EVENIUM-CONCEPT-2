@@ -10,6 +10,7 @@ import {
   ChevronRight,
   Heart,
   Plus,
+  MessageSquare,
 } from "lucide-react";
 import { useEvents } from "@/store/EventsContext";
 import { ContactSupportButton } from "../ContactSupportButton";
@@ -21,12 +22,14 @@ export function DashboardSidebar() {
   const pathname = usePathname();
   const { events } = useEvents();
   const newRsvps = useBadgeStore((s) => s.newRsvps);
+  const unreadMessages = useBadgeStore((s) => s.unreadMessages);
   const refreshBadges = useBadgeStore((s) => s.refresh);
 
   const eventIds = events.map((e) => e.id).join(",");
   useEffect(() => {
-    if (!eventIds) return;
-    trackRsvpEvents(eventIds.split(","));
+    if (eventIds) {
+      trackRsvpEvents(eventIds.split(","));
+    }
     refreshBadges();
   }, [eventIds, refreshBadges]);
 
@@ -39,6 +42,13 @@ export function DashboardSidebar() {
           <SidebarLink href="/dashboard" icon={Home} label="Mes invitations" currentPath={pathname} exact />
           <SidebarLink href="/dashboard/new" icon={Plus} label="Nouvelle invitation" currentPath={pathname} />
           <SidebarLink href="/dashboard/cartes" icon={Heart} label="Vœux & Mots doux" currentPath={pathname} />
+          <SidebarLink
+            href="/dashboard/messages"
+            icon={MessageSquare}
+            label="Messagerie"
+            currentPath={pathname}
+            badge={badgeLabel(unreadMessages)}
+          />
         </nav>
       </div>
 
@@ -111,6 +121,12 @@ export function DashboardSidebar() {
                         href={`/dashboard/events/${event.id}/agenda`}
                         label="Agenda"
                         currentPath={pathname}
+                      />
+                      <SubLink
+                        href="/dashboard/messages"
+                        label="Messagerie"
+                        currentPath={pathname}
+                        badge={badgeLabel(unreadMessages)}
                       />
                     </div>
                   )}

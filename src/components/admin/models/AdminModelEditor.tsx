@@ -80,7 +80,7 @@ export default function AdminModelEditor({
     isStatic,
     serviceType: isStatic ? "carte" : defaultClassification(model.id).type,
     eventType: defaultClassification(model.id).events[0],
-    eventName: modelName || model.name,
+    eventName: "",
   });
 
   const currentMessage = draft.accompanimentMessage !== undefined ? draft.accompanimentMessage : defaultAdminMessage;
@@ -274,7 +274,7 @@ export default function AdminModelEditor({
                       isStatic,
                       serviceType: isStatic ? "carte" : defaultClassification(model.id).type,
                       eventType: defaultClassification(model.id).events[0],
-                      eventName: modelName,
+                      eventName: "",
                     }).map((sug) => (
                       <button
                         key={sug.id}

@@ -12,6 +12,7 @@ import Link from 'next/link';
 import { getNotificationSoundConfig, playNotificationSound } from '@/lib/notifications/soundManager';
 import { autoSyncPushSubscription } from '@/lib/notifications/pushManager';
 import { PushNotificationPrompt } from '@/components/notifications/PushNotificationPrompt';
+import { decodeSupportTicket, normalizeSupportStatus } from '@/lib/support/supportPayload';
 
 /** Fallback when realtime is not enabled on a table: counters are re-read every 30 s */
 const POLL_MS = 30_000;
@@ -191,7 +192,41 @@ export function NotificationProvider() {
 
     if (role === 'admin') {
       channels.push(
-        supabase.channel(`support-${userId}`).on('postgres_changes', { event: '*', schema: 'public', table: 'support_tickets' }, () => refresh()).subscribe()
+        supabase
+          .channel(`support-admin-${userId}`)
+          .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'support_tickets' }, (payload) => {
+            refresh(true);
+            const row: any = payload.new || {};
+            const cfg = getNotificationSoundConfig();
+            if (cfg.enabled) playNotificationSound(cfg.defaultSound, cfg.volume);
+            addNotification({
+              title: 'Nouvelle réclamation support 🛟',
+              message: row.subject ? `Sujet : ${row.subject}` : 'Une nouvelle demande vient d’arriver.',
+              type: 'warning',
+              href: '/admin/support',
+            });
+            if (typeof window !== 'undefined') window.dispatchEvent(new Event('evenium_support_updated'));
+          })
+          .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'support_tickets' }, (payload) => {
+            refresh(true);
+            const next = decodeSupportTicket(payload.new);
+            const prev = decodeSupportTicket(payload.old);
+            if (next?.clientConfirmation && next.clientConfirmation !== prev?.clientConfirmation) {
+              const cfg = getNotificationSoundConfig();
+              if (cfg.enabled) playNotificationSound(cfg.defaultSound, cfg.volume);
+              addNotification({
+                title:
+                  next.clientConfirmation === 'confirmed'
+                    ? 'Résolution confirmée par le client ✅'
+                    : 'Problème non résolu (retour client) ⚠️',
+                message: `« ${next.subject || 'Réclamation'} »${next.clientConfirmationNote ? ` — ${next.clientConfirmationNote}` : ''}`,
+                type: next.clientConfirmation === 'confirmed' ? 'success' : 'error',
+                href: '/admin/support',
+              });
+            }
+            if (typeof window !== 'undefined') window.dispatchEvent(new Event('evenium_support_updated'));
+          })
+          .subscribe()
       );
     }
 
@@ -199,9 +234,28 @@ export function NotificationProvider() {
       channels.push(
         supabase
           .channel(`prestataire-${userId}`)
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'demandes_devis', filter: `prestataire_id=eq.${userId}` }, () => refresh())
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'devis', filter: `prestataire_id=eq.${userId}` }, () => refresh())
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'reviews', filter: `prestataire_id=eq.${userId}` }, () => refresh())
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'demandes_devis', filter: `prestataire_id=eq.${userId}` }, () => refresh(true))
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'devis', filter: `prestataire_id=eq.${userId}` }, () => refresh(true))
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'reviews', filter: `prestataire_id=eq.${userId}` }, () => refresh(true))
+          .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'support_tickets', filter: `user_id=eq.${userId}` }, (payload) => {
+            const next = decodeSupportTicket(payload.new);
+            const st = normalizeSupportStatus(next?.status);
+            if (st === 'en cours de résolution' || st === 'résolu') {
+              const cfg = getNotificationSoundConfig();
+              if (cfg.enabled) playNotificationSound(cfg.defaultSound, cfg.volume);
+              addNotification({
+                title: st === 'résolu' ? 'Réclamation résolue ✅' : 'Réclamation en cours de résolution 🛠️',
+                message:
+                  st === 'résolu'
+                    ? `Votre demande « ${next.subject || 'Support'} » a été résolue. Confirmez dans Support & Réclamations.`
+                    : `Votre demande « ${next.subject || 'Support'} » est prise en charge par notre équipe.`,
+                type: st === 'résolu' ? 'success' : 'info',
+                href: '/prestataire/messages',
+              });
+            }
+            if (typeof window !== 'undefined') window.dispatchEvent(new Event('evenium_support_updated'));
+            refresh(true);
+          })
           .subscribe()
       );
     }
@@ -210,8 +264,27 @@ export function NotificationProvider() {
       channels.push(
         supabase
           .channel(`client-${userId}`)
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'devis', filter: `client_id=eq.${userId}` }, () => refresh())
-          .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'guests' }, () => refresh())
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'devis', filter: `client_id=eq.${userId}` }, () => refresh(true))
+          .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'guests' }, () => refresh(true))
+          .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'support_tickets', filter: `user_id=eq.${userId}` }, (payload) => {
+            const next = decodeSupportTicket(payload.new);
+            const st = normalizeSupportStatus(next?.status);
+            if (st === 'en cours de résolution' || st === 'résolu') {
+              const cfg = getNotificationSoundConfig();
+              if (cfg.enabled) playNotificationSound(cfg.defaultSound, cfg.volume);
+              addNotification({
+                title: st === 'résolu' ? 'Réclamation résolue ✅' : 'Réclamation en cours de résolution 🛠️',
+                message:
+                  st === 'résolu'
+                    ? `Votre demande « ${next.subject || 'Support'} » a été résolue. Merci de confirmer dans Support & Réclamations.`
+                    : `Notre équipe support travaille actuellement sur « ${next.subject || 'votre demande'} ».`,
+                type: st === 'résolu' ? 'success' : 'info',
+                href: '/dashboard/messages',
+              });
+            }
+            if (typeof window !== 'undefined') window.dispatchEvent(new Event('evenium_support_updated'));
+            refresh(true);
+          })
           .subscribe()
       );
     }

@@ -5,10 +5,16 @@ import {
   LifeBuoy, Send, List, Plus, CheckCircle, Clock, MoreHorizontal, 
   Mic, Paperclip, X, FileText, Image as ImageIcon, Film, Download, 
   Trash2, ChevronRight, ArrowLeft, Loader2, Volume2, ShieldCheck, 
-  Sparkles, AlertCircle 
+  Sparkles, AlertCircle, Wrench, ThumbsUp, AlertTriangle, CheckCheck
 } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
-import { createSupportTicket, getUserSupportTickets, type SupportAttachment } from "@/app/actions/support";
+import {
+  confirmSupportResolution,
+  createSupportTicket,
+  getUserSupportTickets,
+  type SupportAttachment,
+} from "@/app/actions/support";
+import { normalizeSupportStatus } from "@/lib/support/supportPayload";
 import { VoiceRecorder } from "@/components/messaging/VoiceRecorder";
 import { AudioMessagePlayer } from "@/components/messaging/AudioMessagePlayer";
 
@@ -59,12 +65,10 @@ export function ContactSupportButton({
   const [tickets, setTickets] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [selectedTicket, setSelectedTicket] = useState<any | null>(null);
-
-  useEffect(() => {
-    if (isOpen && activeTab === "history") {
-      fetchHistory();
-    }
-  }, [isOpen, activeTab]);
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  const [rejectingId, setRejectingId] = useState<string | null>(null);
+  const [rejectNote, setRejectNote] = useState("");
+  const [confirmFeedback, setConfirmFeedback] = useState<string | null>(null);
 
   const fetchHistory = async () => {
     setLoading(true);
@@ -72,9 +76,52 @@ export function ContactSupportButton({
     const { data: { user } } = await supabase.auth.getUser();
     if (user) {
       const { data } = await getUserSupportTickets(user.id);
-      setTickets(data || []);
+      const list = data || [];
+      setTickets(list);
+      setSelectedTicket((prev: any) => {
+        if (!prev) return null;
+        return list.find((t: any) => t.id === prev.id) || prev;
+      });
     }
     setLoading(false);
+  };
+
+  useEffect(() => {
+    if (isOpen) {
+      fetchHistory();
+    }
+  }, [isOpen, activeTab]);
+
+  // Synchronisation temps réel des statuts de tickets tant que la fenêtre est ouverte
+  useEffect(() => {
+    if (!isOpen) return;
+    const onSupportUpdated = () => fetchHistory();
+    window.addEventListener("evenium_support_updated", onSupportUpdated);
+    return () => {
+      window.removeEventListener("evenium_support_updated", onSupportUpdated);
+    };
+  }, [isOpen]);
+
+  const handleConfirmResolution = async (ticketId: string, resolved: boolean, note?: string) => {
+    const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+    setConfirmingId(ticketId);
+    const res = await confirmSupportResolution(ticketId, user.id, resolved, note);
+    setConfirmingId(null);
+    if (res.error) {
+      alert("Erreur : " + res.error);
+      return;
+    }
+    setRejectingId(null);
+    setRejectNote("");
+    setConfirmFeedback(
+      resolved
+        ? "Merci ! Votre confirmation a bien été transmise au support."
+        : "Votre retour a été transmis au support en temps réel. Nos conseillers reprennent votre demande."
+    );
+    setTimeout(() => setConfirmFeedback(null), 4000);
+    await fetchHistory();
   };
 
   // Upload d'une note vocale vers Supabase via /api/upload
@@ -207,27 +254,26 @@ export function ContactSupportButton({
   };
 
   const getStatusBadge = (status: string) => {
-    switch(status?.toLowerCase()) {
-      case 'résolu':
-        return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-green-50 text-green-700 border border-green-200 shadow-2xs">
-            <CheckCircle size={12} /> Résolu
-          </span>
-        );
-      case 'en cours':
-        return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 shadow-2xs">
-            <Clock size={12} /> En cours de traitement
-          </span>
-        );
-      case 'en attente':
-      default:
-        return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#faf6ee] text-[#8f6f33] border border-[#b8924a]/30 shadow-2xs">
-            <MoreHorizontal size={12} /> En attente
-          </span>
-        );
+    const st = normalizeSupportStatus(status);
+    if (st === "résolu") {
+      return (
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-2xs">
+          <CheckCircle size={12} /> Résolu
+        </span>
+      );
     }
+    if (st === "en cours de résolution") {
+      return (
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 shadow-2xs">
+          <Wrench size={12} /> En cours de résolution
+        </span>
+      );
+    }
+    return (
+      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#faf6ee] text-[#8f6f33] border border-[#b8924a]/30 shadow-2xs">
+        <Clock size={12} /> En attente
+      </span>
+    );
   };
 
   return (
@@ -562,15 +608,129 @@ export function ContactSupportButton({
                       </div>
                     )}
 
-                    {/* Suivi Evenium Support */}
+                    {/* Note du support si présente */}
+                    {selectedTicket.adminNote && (
+                      <div className="p-4 rounded-2xl bg-[#fbf7f0] border border-[#b8924a]/30 space-y-1">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#8f6f33]">
+                          Réponse du support :
+                        </span>
+                        <p className="text-sm text-stone-800 leading-relaxed whitespace-pre-wrap">
+                          {selectedTicket.adminNote}
+                        </p>
+                      </div>
+                    )}
+
+                    {/* Feedback action */}
+                    {confirmFeedback && (
+                      <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2">
+                        <CheckCircle size={15} className="text-emerald-600 shrink-0" />
+                        <span>{confirmFeedback}</span>
+                      </div>
+                    )}
+
+                    {/* OPÉRATEURS DE CONFIRMATION CLIENT (Résolu ou pas encore résolu) */}
+                    {normalizeSupportStatus(selectedTicket.status) === "résolu" &&
+                      selectedTicket.clientConfirmation !== "confirmed" && (
+                        <div className="p-5 rounded-2xl bg-[#faf7f2] border border-[#d9c08c] space-y-3.5">
+                          <div>
+                            <p className="font-serif text-base font-bold text-stone-900">
+                              Votre problème est-il bien résolu ?
+                            </p>
+                            <p className="text-xs text-stone-600 mt-0.5">
+                              Votre réponse est transmise en temps réel au support client.
+                            </p>
+                          </div>
+
+                          {rejectingId === selectedTicket.id ? (
+                            <div className="space-y-2.5">
+                              <textarea
+                                rows={3}
+                                value={rejectNote}
+                                onChange={(e) => setRejectNote(e.target.value)}
+                                placeholder="Précisez brièvement ce qui ne fonctionne pas encore (facultatif)…"
+                                className="w-full p-3 rounded-xl bg-white border border-rose-200 text-xs sm:text-sm text-stone-900 outline-none focus:border-rose-400 resize-none"
+                              />
+                              <div className="flex flex-wrap items-center gap-2">
+                                <button
+                                  type="button"
+                                  disabled={confirmingId === selectedTicket.id}
+                                  onClick={() => handleConfirmResolution(selectedTicket.id, false, rejectNote)}
+                                  className="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                                >
+                                  {confirmingId === selectedTicket.id ? (
+                                    <Loader2 size={14} className="animate-spin" />
+                                  ) : (
+                                    <AlertTriangle size={14} />
+                                  )}
+                                  <span>Signaler que le problème persiste</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setRejectingId(null);
+                                    setRejectNote("");
+                                  }}
+                                  className="px-3.5 py-2.5 rounded-xl bg-white border border-stone-200 text-xs font-semibold text-stone-600 cursor-pointer"
+                                >
+                                  Annuler
+                                </button>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="flex flex-wrap items-center gap-2.5">
+                              <button
+                                type="button"
+                                disabled={confirmingId === selectedTicket.id}
+                                onClick={() => handleConfirmResolution(selectedTicket.id, true)}
+                                className="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shadow-xs transition-all cursor-pointer disabled:opacity-50"
+                              >
+                                {confirmingId === selectedTicket.id ? (
+                                  <Loader2 size={14} className="animate-spin" />
+                                ) : (
+                                  <ThumbsUp size={14} />
+                                )}
+                                <span>Oui, le problème est résolu</span>
+                              </button>
+                              <button
+                                type="button"
+                                disabled={confirmingId === selectedTicket.id}
+                                onClick={() => setRejectingId(selectedTicket.id)}
+                                className="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
+                              >
+                                <AlertTriangle size={14} />
+                                <span>Non, le problème persiste</span>
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                    {selectedTicket.clientConfirmation === "confirmed" && (
+                      <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2">
+                        <CheckCheck size={16} className="text-emerald-600 shrink-0" />
+                        <span>Vous avez confirmé que ce problème est résolu.</span>
+                      </div>
+                    )}
+
+                    {selectedTicket.clientConfirmation === "rejected" && (
+                      <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-1">
+                        <p className="font-bold flex items-center gap-1.5">
+                          <Wrench size={14} className="text-amber-700" />
+                          Vous avez signalé que le problème persiste — le support a été notifié.
+                        </p>
+                        {selectedTicket.clientConfirmationNote && (
+                          <p className="italic text-amber-800">« {selectedTicket.clientConfirmationNote} »</p>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Suivi Support */}
                     <div className="pt-4 border-t border-stone-100 flex items-center gap-3 bg-[#fbf7f0] p-4 rounded-2xl border border-[#b8924a]/20">
                       <ShieldCheck size={24} className="text-[#b8924a] shrink-0" />
                       <div className="text-xs text-stone-700">
-                        <p className="font-bold text-stone-900">Traitement en direct par les équipes Evenium</p>
+                        <p className="font-bold text-stone-900">Suivi en temps réel avec notre équipe</p>
                         <p className="text-stone-500 mt-0.5">
-                          {audience === "client"
-                            ? "La réponse de l'équipe apparaît ici, dans l'historique de vos demandes."
-                            : "Dès qu'un conseiller traite ou résout votre demande, une confirmation vous sera envoyée dans votre messagerie globale."}
+                          Vous êtes notifié(e) instantanément dès que le support prend en charge ou résout votre demande, et pouvez poursuivre l&apos;échange dans votre Messagerie.
                         </p>
                       </div>
                     </div>
@@ -616,8 +776,19 @@ export function ContactSupportButton({
                         </div>
 
                         <p className="text-xs text-stone-500 line-clamp-2 leading-relaxed">
-                          {t.cleanMessage || t.message}
+                          {t.cleanMessage || (t.audioUrl ? "Note vocale jointe" : "Demande transmise")}
                         </p>
+
+                        {normalizeSupportStatus(t.status) === "résolu" && !t.clientConfirmation && (
+                          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold">
+                            <ThumbsUp size={11} /> Confirmez si votre problème est bien résolu
+                          </div>
+                        )}
+                        {t.clientConfirmation === "confirmed" && (
+                          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold">
+                            <CheckCheck size={11} /> Résolution confirmée
+                          </div>
+                        )}
 
                         <div className="flex items-center justify-between pt-2 border-t border-stone-100 text-[11px] text-stone-400">
                           <span>

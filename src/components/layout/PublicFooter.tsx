@@ -95,8 +95,11 @@ export function PublicFooter() {
               Se connecter
             </Link>
           )}
-          <Link href="/invitations?cat=invitations" className="hover:text-[#f0d999] transition-colors">
-            Invitations
+          <Link href="/invitations?cat=invitations&format=anim%C3%A9e" className="hover:text-[#f0d999] transition-colors">
+            Invitations animées
+          </Link>
+          <Link href="/invitations?cat=invitations&format=statique" className="hover:text-[#f0d999] transition-colors">
+            Cartes statiques
           </Link>
           <Link href="/invitations?cat=voeux" className="hover:text-[#f0d999] transition-colors">
             Vœux

@@ -2,8 +2,10 @@
  * Messages d'accompagnement pour les partages WhatsApp, SMS et Réseaux.
  * Adaptés au type d'invitation, au format (carte statique ou animée) et au contexte
  * (religieux musulman, chrétien / église, baptême / Aqiqah, mariage, anniversaire, vœux, mots doux, couple).
- * Sans mise en avant commerciale de la plateforme : l'accent reste sur les hôtes et la cérémonie.
+ * Sans mise en avant commerciale de la plateforme ni titre du modèle acheté : l'accent reste sur les hôtes et la cérémonie.
  */
+import { BUILTIN_CUSTOM_MODELS, slugOfModelId } from "@/lib/customModels";
+import { mockInvitationModels } from "@/data/mock/invitations";
 
 export type AccompanimentTone =
   | "musulman"
@@ -102,6 +104,140 @@ function fold(s?: string): string {
     .trim();
 }
 
+const KNOWN_MODEL_NAMES_FOLDED: string[] = [
+  ...mockInvitationModels.map((m) => fold(m.name)),
+  ...BUILTIN_CUSTOM_MODELS.map((m) => fold(m.name)),
+  // Anciens titres / noms de modèles du catalogue
+  "bouquet de roses",
+  "grand hotel",
+  "l'entree royale",
+  "entree royale",
+  "nuit des lanternes",
+  "eclat d'or",
+  "votre pass vip",
+  "portes sur l'ocean",
+  "love in the air",
+  "petite lune",
+  "velours bordeaux",
+  "sceau d'or",
+  "sceau d'or imperial",
+  "ivoire couture",
+  "rose poudree & or imperial",
+  "anniversaire bordeaux & or",
+  "lin & or",
+  "la porte doree",
+  "blanc & or",
+  "bleu nuit & or",
+  "creme & or",
+  "les alliances rose dore",
+  "les alliances d'or",
+  "le pass blanc et beige",
+  "la rose rouge",
+  "l'eau et la lumiere",
+  "le berceau de lune",
+  "la cle du palace",
+  "le medaillon",
+  "une soiree avec toi",
+  "au coin du feu",
+  "le brunch signature",
+  "rendez-vous surprise",
+  "un message pour toi",
+  "lumiere de nour",
+  "ngente dore",
+  "noir & or",
+  "nounours bleu",
+  "nounours rose",
+  "une goutte de lumiere",
+  "le pass",
+  "le programme",
+].filter((x) => x.length >= 4);
+
+const GENERIC_PLACEHOLDER_NAMES = new Set([
+  "",
+  "mon evenement",
+  "notre evenement",
+  "notre ceremonie",
+  "evenement",
+  "invitation",
+  "carte",
+  "mariage",
+  "bapteme",
+  "anniversaire",
+  "voeu",
+  "voeux",
+  "mot doux",
+  "mots doux",
+  "couple",
+]);
+
+/** Résout le nom catalogue d'un modèle à partir de son identifiant (pour ne jamais l'injecter dans un message). */
+export function resolveCatalogModelName(modelId?: string): string | undefined {
+  if (!modelId) return undefined;
+  const mock = mockInvitationModels.find((m) => m.id === modelId);
+  if (mock) return mock.name;
+  const slug = slugOfModelId(modelId);
+  const custom = BUILTIN_CUSTOM_MODELS.find((m) => m.slug === slug);
+  if (custom) return custom.name;
+  return undefined;
+}
+
+/**
+ * Nettoie `eventName` afin que le titre du modèle acheté ne figure JAMAIS dans un message d'accompagnement.
+ * Retourne "" si le texte fourni correspond au nom/slug d'un modèle du catalogue ou à un libellé générique.
+ */
+export function sanitizeEventNameForMessage(
+  eventName?: string,
+  modelName?: string,
+  modelId?: string,
+): string {
+  const raw = (eventName || "").trim();
+  if (!raw) return "";
+
+  const folded = fold(raw);
+  if (GENERIC_PLACEHOLDER_NAMES.has(folded)) return "";
+
+  // Modèles avec préfixe catalogue explicite (« Carte · ... », « Mariage · ... », « Baptême · ... », etc.)
+  if (/^(carte|invitation royale|rendez-vous|v[oœ]ux|mot doux|evjf|mariage vip|mariage musulman|mariage chr[eé]tien|bapt[eê]me)\s*·/i.test(raw)) {
+    return "";
+  }
+  if (raw.includes(" · ")) {
+    // Ex: "Mariage · Bouquet de Roses" ou "Mariage · Awa & Mustapha · Blanc & or"
+    return "";
+  }
+
+  const resolvedModelName = modelName || resolveCatalogModelName(modelId);
+  if (resolvedModelName) {
+    const foldedModel = fold(resolvedModelName);
+    if (foldedModel && (folded === foldedModel || folded.includes(foldedModel))) {
+      return "";
+    }
+    // Vérifie aussi chaque segment significatif du nom du modèle (séparé par "·")
+    const segments = foldedModel
+      .split("·")
+      .map((s) => s.trim())
+      .filter((s) => s.length >= 5);
+    if (segments.some((seg) => folded === seg || folded.endsWith(seg))) {
+      return "";
+    }
+  }
+
+  if (modelId) {
+    const slugWords = fold(slugOfModelId(modelId).replace(/[-_]+/g, " "));
+    if (slugWords.length >= 5 && (folded === slugWords || folded.includes(slugWords))) {
+      return "";
+    }
+  }
+
+  // Comparaison contre tous les noms de modèles connus du catalogue
+  for (const known of KNOWN_MODEL_NAMES_FOLDED) {
+    if (folded === known || folded.includes(known)) {
+      return "";
+    }
+  }
+
+  return raw;
+}
+
 /**
  * Normalise un type d'événement pour le routing des messages
  */
@@ -177,7 +313,6 @@ export function generateAccompanimentMessage(params: AccompanimentParams): strin
   const {
     serviceType = "",
     eventType = "",
-    eventName = "notre cérémonie",
     guestName,
     dateFormatted,
     time,
@@ -189,6 +324,9 @@ export function generateAccompanimentMessage(params: AccompanimentParams): strin
   } = params;
 
   const ctx = detectInvitationContext(params);
+  // Ne jamais afficher le titre du modèle acheté dans le message d'accompagnement
+  const safeEventName = sanitizeEventNameForMessage(params.eventName, params.modelName, params.modelId);
+  const eventName = safeEventName;
   const rawTone = params.tone || ctx.defaultTone;
   const tone: AccompanimentTone =
     rawTone === "religieux"
@@ -418,12 +556,14 @@ export function generateAccompanimentMessage(params: AccompanimentParams): strin
 
   // A. Anniversaire de mariage
   if (eType === "anniversaire de mariage" || (eType.includes("anniversaire") && eType.includes("mariage"))) {
+    const titleLine = eventName ? `👑 *${eventName}*\n` : "";
+    const titleLineAlt = eventName ? `🕊️ *${eventName}*\n` : "";
     if (tone === "prestige") {
       return (
         `🥂 *CÉLÉBRATION DES NOCES · INVITATION OFFICIELLE D'HONNEUR* ⚜️\n\n` +
         `${salutationPrestige}\n\n` +
         `À l'occasion de la célébration de notre anniversaire de mariage :\n` +
-        `👑 *${eventName}*\n` +
+        titleLine +
         (whenText ? `📅 *${whenText}*\n` : "") +
         (whereText ? `🏛️ *${whereText}*\n` : "") +
         `\nNous avons l'immense honneur de solliciter votre présence pour commémorer ces années d'amour et renouveler nos vœux les plus précieux.\n` +
@@ -434,7 +574,9 @@ export function generateAccompanimentMessage(params: AccompanimentParams): strin
     if (tone === "court") {
       return (
         `🥂 *JOYEUX ANNIVERSAIRE DE MARIAGE ! · SAVE THE DATE* ✨\n\n` +
-        `Nous fêtons nos années d'amour et d'union : *${eventName}* !\n` +
+        (eventName
+          ? `Nous fêtons nos années d'amour et d'union : *${eventName}* !\n`
+          : `Nous fêtons nos années d'amour et d'union !\n`) +
         (whenText ? `📅 *${whenText}*\n` : "") +
         (whereText ? `📍 *${whereText}*\n` : "") +
         `\nRetrouvez tous les détails et confirmez votre venue en 1 clic :` +
@@ -445,7 +587,7 @@ export function generateAccompanimentMessage(params: AccompanimentParams): strin
       `✨ *DES ANNÉES D'AMOUR QUI CONTINUENT DE S'ÉCRIRE...* 🥂💍\n\n` +
       `${salutation}\n\n` +
       `C'est le cœur rempli d'émotion et de gratitude que nous vous convions à célébrer notre anniversaire de mariage :\n` +
-      `🕊️ *${eventName}*\n` +
+      titleLineAlt +
       (whenText ? `📅 *${whenText}*\n` : "") +
       (whereText ? `📍 *${whereText}*\n` : "") +
       `\nNous avons créé une invitation interactive spécialement pour vous. Découvrez tous les détails et partagez ce grand bonheur avec nous :` +
@@ -455,10 +597,11 @@ export function generateAccompanimentMessage(params: AccompanimentParams): strin
 
   // B. Mariage, Fiançailles, Demande en mariage
   if (eType === "mariage" || eType === "fiançailles" || eType === "demande en mariage" || ctx.isMarriage) {
-    const cleanEventName = eventName
-      .replace(/^(carte\s*·\s*)?(mariage\s*(musulman|chr[eé]tien|[àa]\s*l['’][eé]glise)?\s*[·:\-]?\s*(de\s*|d['’]\s*)?)/i, "")
-      .trim();
-    const hostsSign = cleanEventName || eventName;
+    const hostsSign = eventName
+      ? eventName
+          .replace(/^(carte\s*·\s*)?(mariage\s*(musulman|chr[eé]tien|[àa]\s*l['’][eé]glise)?\s*[·:\-]?\s*(de\s*|d['’]\s*)?)/i, "")
+          .trim()
+      : "";
     const datePhrase = whenText
       ? whenText.toLowerCase().startsWith("ce ") || whenText.toLowerCase().startsWith("le ")
         ? `qui aura lieu ${whenText}`
@@ -475,7 +618,7 @@ export function generateAccompanimentMessage(params: AccompanimentParams): strin
         `Votre présence à nos côtés ainsi que vos duas pour notre foyer seront notre plus beau cadeau. Qu'Allah vous bénisse. 🤲\n\n` +
         `Voici ${cardNoun} pour consulter les détails et confirmer votre présence :` +
         linkSuffix +
-        `\n\n${hostsSign} 🤍`
+        (hostsSign ? `\n\n${hostsSign} 🤍` : "")
       );
     }
     if (tone === "chretien") {
@@ -486,24 +629,28 @@ export function generateAccompanimentMessage(params: AccompanimentParams): strin
         `Votre présence, votre affection et vos prières pour notre union devant Dieu nous honoreront tout particulièrement.\n\n` +
         `Voici ${cardNoun} pour découvrir tous les détails et confirmer votre présence :` +
         linkSuffix +
-        `\n\n${hostsSign} 🤍`
+        (hostsSign ? `\n\n${hostsSign} 🤍` : "")
       );
     }
     if (tone === "prestige") {
       return (
         `Avec la bénédiction de nos familles ⚜️\n\n` +
         `${salutationPrestige}\n\n` +
-        `Nous avons l'honneur et la grande joie de vous convier au mariage de *${hostsSign}*${timeAndPlace}.\n\n` +
+        (hostsSign
+          ? `Nous avons l'honneur et la grande joie de vous convier au mariage de *${hostsSign}*${timeAndPlace}.\n\n`
+          : `Nous avons l'honneur et la grande joie de vous convier à notre mariage${timeAndPlace}.\n\n`) +
         `Nous serions très heureux de partager ce moment précieux entourés de ceux qui nous sont chers.\n\n` +
         `Consultez ${cardNoun} et confirmez votre présence ici :` +
         linkSuffix +
-        `\n\n${hostsSign}`
+        (hostsSign ? `\n\n${hostsSign}` : "")
       );
     }
     if (tone === "court") {
       return (
         `Nous nous disons oui ! 💍✨\n\n` +
-        `Nous avons la joie de vous inviter au mariage de *${hostsSign}*${timeAndPlace}.\n\n` +
+        (hostsSign
+          ? `Nous avons la joie de vous inviter au mariage de *${hostsSign}*${timeAndPlace}.\n\n`
+          : `Nous avons la joie de vous inviter à notre mariage${timeAndPlace}.\n\n`) +
         `Retrouvez ${cardNounShort} et confirmez votre présence ici :` +
         linkSuffix
       );
@@ -514,7 +661,7 @@ export function generateAccompanimentMessage(params: AccompanimentParams): strin
       `Votre présence à nos côtés pour partager ce beau moment sera pour nous le plus précieux des cadeaux. 🤍\n\n` +
       `Voici ${cardNoun} pour découvrir les détails et nous confirmer votre présence :` +
       linkSuffix +
-      `\n\n${hostsSign} 💍`
+      (hostsSign ? `\n\n${hostsSign} 💍` : "")
     );
   }
 
@@ -524,8 +671,9 @@ export function generateAccompanimentMessage(params: AccompanimentParams): strin
       return (
         `⚜️ *RÉCEPTION PRIVÉE · JUBILÉ D'EXCEPTION* 🥂\n\n` +
         `${salutationPrestige}\n\n` +
-        `À l'occasion d'une célébration marquante et privilégiée, vous êtes convié(e) d'honneur à la réception donnée pour :\n` +
-        `✨ *${eventName}*\n` +
+        (eventName
+          ? `À l'occasion d'une célébration marquante et privilégiée, vous êtes convié(e) d'honneur à la réception donnée pour :\n✨ *${eventName}*\n`
+          : `À l'occasion de cette célébration d'anniversaire, vous êtes convié(e) d'honneur à notre réception :\n`) +
         (whenText ? `📅 *${whenText}*\n` : "") +
         (whereText ? `🏛️ *${whereText}*\n` : "") +
         `\nConsultez ${cardNoun} et confirmez votre présence ici :` +
@@ -535,21 +683,24 @@ export function generateAccompanimentMessage(params: AccompanimentParams): strin
     if (tone === "court") {
       return (
         `⚡ *IT'S PARTY TIME !* 🎂🥳\n\n` +
-        `C'est officiel : on se retrouve tous pour fêter *${eventName}* !\n` +
+        (eventName
+          ? `C'est officiel : on se retrouve tous pour fêter *${eventName}* !\n`
+          : `C'est officiel : on se retrouve tous pour fêter cet anniversaire !\n`) +
         (whenText ? `📅 *${whenText}*\n` : "") +
         (whereText ? `📍 *${whereText}*\n` : "") +
-        `\nVotre invitation interactive et le formulaire de réponse rapide sont juste ici :` +
+        `\nVotre invitation et la confirmation de présence sont juste ici :` +
         linkSuffix
       );
     }
     return (
       `🎂 *UNE NOUVELLE BOUGIE, UNE FÊTE INOUBLIABLE !* ✨\n\n` +
       `${salutation}\n\n` +
-      `Parce que les plus beaux moments ne valent que s'ils sont partagés avec les personnes chères, je vous invite chaleureusement à célébrer :\n` +
-      `🎉 *${eventName}*\n` +
+      (eventName
+        ? `Parce que les plus beaux moments ne valent que s'ils sont partagés avec les personnes chères, je vous invite chaleureusement à célébrer :\n🎉 *${eventName}*\n`
+        : `Parce que les plus beaux moments ne valent que s'ils sont partagés avec les personnes chères, je vous invite chaleureusement à célébrer cet anniversaire :\n`) +
       (whenText ? `📅 *${whenText}*\n` : "") +
       (whereText ? `📍 *${whereText}*\n` : "") +
-      `\nOuvrez votre invitation interactive pour plonger dans l'ambiance et découvrir toutes les surprises :` +
+      `\nOuvrez ${cardNoun} pour découvrir tous les détails et confirmer votre présence :` +
       linkSuffix
     );
   }
@@ -616,8 +767,8 @@ export function generateAccompanimentMessage(params: AccompanimentParams): strin
     return (
       `⚜️ *SOIRÉE DE PRESTIGE & GALA D'HONNEUR* 🥂✨\n\n` +
       `${salutationPrestige}\n\n` +
-      `Nous avons le privilège exclusif de solliciter votre présence distinguée lors de la prestigieuse réception :\n` +
-      `🌟 *${eventName}*\n` +
+      `Nous avons le privilège exclusif de solliciter votre présence distinguée lors de notre soirée de gala` +
+      (eventName ? ` :\n🌟 *${eventName}*\n` : `.\n`) +
       (whenText ? `📅 *${whenText}*\n` : "") +
       (whereText ? `🏛️ *${whereText}*\n` : "") +
       `\nConsultez ${cardNoun} et confirmez votre présence ici :` +
@@ -630,8 +781,8 @@ export function generateAccompanimentMessage(params: AccompanimentParams): strin
     return (
       `🎤 *INVITATION OFFICIELLE PROTOCOLAIRE* 🏛️\n\n` +
       `Madame, Monsieur,\n\n` +
-      `Nous avons l'honneur de vous convier à la conférence d'exception :\n` +
-      `🌟 *${eventName}*\n` +
+      `Nous avons l'honneur de vous convier à notre conférence` +
+      (eventName ? ` :\n🌟 *${eventName}*\n` : `.\n`) +
       (whenText ? `📅 *${whenText}*\n` : "") +
       (whereText ? `📍 *${whereText}*\n` : "") +
       `\nVeuillez consulter le programme officiel et enregistrer votre accréditation via ce lien :` +
@@ -644,11 +795,11 @@ export function generateAccompanimentMessage(params: AccompanimentParams): strin
     return (
       `🎄 *MAGIE DE NOËL & MOMENT DE PARTAGE* ✨🎁\n\n` +
       `${salutation}\n\n` +
-      `La féerie de Noël se vit ensemble ! C'est avec une grande joie que nous vous invitons à célébrer :\n` +
-      `🌟 *${eventName}*\n` +
+      `La féerie de Noël se vit ensemble ! C'est avec une grande joie que nous vous invitons à célébrer Noël` +
+      (eventName ? ` :\n🌟 *${eventName}*\n` : ` à nos côtés.\n`) +
       (whenText ? `📅 *${whenText}*\n` : "") +
       (whereText ? `📍 *${whereText}*\n` : "") +
-      `\nDécouvrez votre invitation festive et confirmez votre présence ici :` +
+      `\nDécouvrez ${cardNoun} et confirmez votre présence ici :` +
       linkSuffix
     );
   }
@@ -656,11 +807,11 @@ export function generateAccompanimentMessage(params: AccompanimentParams): strin
     return (
       `🐣 *FÊTE DE PÂQUES · JOIE & ESPÉRANCE* 🌸✨\n\n` +
       `${salutation}\n\n` +
-      `Dans la joie du renouveau et du partage, nous vous convions chaleureusement à notre fête de Pâques :\n` +
-      `🕊️ *${eventName}*\n` +
+      `Dans la joie du renouveau et du partage, nous vous convions chaleureusement à notre fête de Pâques` +
+      (eventName ? ` :\n🕊️ *${eventName}*\n` : `.\n`) +
       (whenText ? `📅 *${whenText}*\n` : "") +
       (whereText ? `📍 *${whereText}*\n` : "") +
-      `\nDécouvrez votre carton d'invitation et confirmez votre présence :` +
+      `\nDécouvrez ${cardNoun} et confirmez votre présence :` +
       linkSuffix
     );
   }
@@ -668,11 +819,11 @@ export function generateAccompanimentMessage(params: AccompanimentParams): strin
     return (
       `🕊️ *CÉLÉBRATION SACRÉE & FERVEUR COMMUNE* ⚜️\n\n` +
       `${salutationPrestige}\n\n` +
-      `C'est dans la paix, la foi et l'allégresse que nous vous convions à la sainte célébration de :\n` +
-      `✨ *${eventName}*\n` +
+      `C'est dans la paix, la foi et l'allégresse que nous vous convions à cette sainte célébration` +
+      (eventName ? ` :\n✨ *${eventName}*\n` : `.\n`) +
       (whenText ? `📅 *${whenText}*\n` : "") +
       (whereText ? `⛪ *${whereText}*\n` : "") +
-      `\nDécouvrez votre invitation solennelle et partagez cette bénédiction à nos côtés :` +
+      `\nDécouvrez ${cardNoun} et partagez cette bénédiction à nos côtés :` +
       linkSuffix
     );
   }
@@ -682,11 +833,11 @@ export function generateAccompanimentMessage(params: AccompanimentParams): strin
     return (
       `🌿 *HENNE TIME · BEAUTÉ DES TRADITIONS & COMPLICITÉ* 🌸✨\n\n` +
       `${salutation}\n\n` +
-      `Entre rires, chants et douceur des traditions, nous vous invitons à partager notre cérémonie de Henné :\n` +
-      `💐 *${eventName}*\n` +
+      `Entre rires, chants et douceur des traditions, nous vous invitons à partager notre cérémonie de Henné` +
+      (eventName ? ` :\n💐 *${eventName}*\n` : `.\n`) +
       (whenText ? `📅 *${whenText}*\n` : "") +
       (whereText ? `📍 *${whereText}*\n` : "") +
-      `\nDécouvrez l'ambiance et votre invitation personnalisée en un clic :` +
+      `\nDécouvrez ${cardNoun} en un clic :` +
       linkSuffix
     );
   }
@@ -694,22 +845,23 @@ export function generateAccompanimentMessage(params: AccompanimentParams): strin
     return (
       `🪘 *YENDOU TRADITIONNEL · ÉLÉGANCE & CONVIVIALITÉ* 🌺\n\n` +
       `${salutation}\n\n` +
-      `L'art de recevoir et de célébrer ensemble dans la pure tradition ! Vous êtes cordialement convié(e) à notre Yendou :\n` +
-      `✨ *${eventName}*\n` +
+      `L'art de recevoir et de célébrer ensemble dans la pure tradition ! Vous êtes cordialement convié(e) à notre Yendou` +
+      (eventName ? ` :\n✨ *${eventName}*\n` : `.\n`) +
       (whenText ? `📅 *${whenText}*\n` : "") +
       (whereText ? `📍 *${whereText}*\n` : "") +
-      `\nOuvrez votre carton officiel pour découvrir le programme et confirmer votre présence :` +
+      `\nOuvrez ${cardNoun} pour découvrir le programme et confirmer votre présence :` +
       linkSuffix
     );
   }
   if (eType.includes("jeune fille") || eType.includes("evjf")) {
     return (
       `👑 *ENTERREMENT DE VIE DE JEUNE FILLE · TOP SECRET & FUN* 🥂🥳\n\n` +
-      `Alerte générale ! On prépare un EVJF inoubliable pour :\n` +
-      `✨ *${eventName}* !\n` +
+      (eventName
+        ? `Alerte générale ! On prépare un EVJF inoubliable pour :\n✨ *${eventName}* !\n`
+        : `Alerte générale ! On prépare un EVJF inoubliable !\n`) +
       (whenText ? `📅 *${whenText}*\n` : "") +
       (whereText ? `📍 *${whereText}*\n` : "") +
-      `\nDécouvrez le programme exclusif, les surprises et confirmez vite votre place sur ce lien :` +
+      `\nDécouvrez le programme, les surprises et confirmez vite votre place sur ce lien :` +
       linkSuffix
     );
   }
@@ -717,8 +869,8 @@ export function generateAccompanimentMessage(params: AccompanimentParams): strin
     return (
       `🧺 *PICNIC CHIC · NATURE & MOMENT PARTAGÉ* ☀️🌿\n\n` +
       `${salutation}\n\n` +
-      `Un rayon de soleil, de la bonne humeur et de délicieuses saveurs en plein air pour fêter :\n` +
-      `🍃 *${eventName}*\n` +
+      `Un rayon de soleil, de la bonne humeur et de délicieuses saveurs en plein air` +
+      (eventName ? ` pour fêter :\n🍃 *${eventName}*\n` : ` !\n`) +
       (whenText ? `📅 *${whenText}*\n` : "") +
       (whereText ? `📍 *${whereText}*\n` : "") +
       `\nDécouvrez tous les détails et confirmez votre venue en 1 clic :` +
@@ -732,32 +884,34 @@ export function generateAccompanimentMessage(params: AccompanimentParams): strin
       return (
         `🎓 *CÉRÉMONIE OFFICIELLE DE GRADUATION & REMISE DE DIPLÔME* ⚜️\n\n` +
         `${salutationPrestige}\n\n` +
-        `Nous avons l'honneur et la fierté de solliciter votre présence lors de la cérémonie officielle de :\n` +
-        `🌟 *${eventName}*\n` +
+        `Nous avons l'honneur et la fierté de solliciter votre présence lors de notre cérémonie de remise de diplôme` +
+        (eventName ? ` :\n🌟 *${eventName}*\n` : `.\n`) +
         (whenText ? `📅 *${whenText}*\n` : "") +
         (whereText ? `🏛️ *${whereText}*\n` : "") +
-        `\nAccédez à votre invitation d'apparat et confirmez votre présence en ligne :` +
+        `\nAccédez à ${cardNoun} et confirmez votre présence en ligne :` +
         linkSuffix
       );
     }
     if (tone === "court") {
       return (
         `🎓 *DIPLÔME EN VUE ! · VENEZ FÊTER ÇA !* 🎉🥂\n\n` +
-        `C'est le grand jour ! Rejoignez-nous pour célébrer *${eventName}* :\n` +
+        (eventName
+          ? `C'est le grand jour ! Rejoignez-nous pour célébrer *${eventName}* :\n`
+          : `C'est le grand jour ! Rejoignez-nous pour fêter cette belle réussite :\n`) +
         (whenText ? `📅 *${whenText}*\n` : "") +
         (whereText ? `📍 *${whereText}*\n` : "") +
-        `\nVotre carton interactif et confirmation en 1 clic :` +
+        `\nRetrouvez ${cardNounShort} et confirmez en 1 clic :` +
         linkSuffix
       );
     }
     return (
       `🎓 *UNE GRANDE RÉUSSITE À CÉLÉBRER ENSEMBLE !* 🌟🥂\n\n` +
       `${salutation}\n\n` +
-      `Des années d'efforts couronnées de succès ! Nous serions comblés de vous avoir parmi nous pour la fête de graduation :\n` +
-      `✨ *${eventName}*\n` +
+      `Des années d'efforts couronnées de succès ! Nous serions comblés de vous avoir parmi nous pour cette fête de graduation` +
+      (eventName ? ` :\n✨ *${eventName}*\n` : `.\n`) +
       (whenText ? `📅 *${whenText}*\n` : "") +
       (whereText ? `📍 *${whereText}*\n` : "") +
-      `\nDécouvrez votre invitation interactive et partagez ce grand bonheur avec nous :` +
+      `\nDécouvrez ${cardNoun} et partagez ce grand bonheur avec nous :` +
       linkSuffix
     );
   }
@@ -767,11 +921,11 @@ export function generateAccompanimentMessage(params: AccompanimentParams): strin
     return (
       `🌙 *SOIRÉE D'EXCEPTION · AMBIANCE & ÉVASION* ✨\n\n` +
       `${salutation}\n\n` +
-      `Une nuit magique se prépare... Nous avons le plaisir de vous inviter à notre soirée exclusive :\n` +
-      `🥂 *${eventName}*\n` +
+      `Une belle soirée se prépare... Nous avons le plaisir de vous inviter` +
+      (eventName ? ` à :\n🥂 *${eventName}*\n` : ` à notre soirée.\n`) +
       (whenText ? `📅 *${whenText}*\n` : "") +
       (whereText ? `📍 *${whereText}*\n` : "") +
-      `\nDécouvrez votre carton d'accès et réservez votre présence en 1 clic :` +
+      `\nDécouvrez ${cardNoun} et confirmez votre présence en 1 clic :` +
       linkSuffix
     );
   }
@@ -779,11 +933,11 @@ export function generateAccompanimentMessage(params: AccompanimentParams): strin
     return (
       `🍾 *RÉCEPTION PRIVÉE · ART DE RECEVOIR* 🥂\n\n` +
       `${salutationPrestige}\n\n` +
-      `Nous serions particulièrement honorés de vous compter parmi nos invités d'honneur à la réception donnée pour :\n` +
-      `🌟 *${eventName}*\n` +
+      `Nous serions particulièrement honorés de vous compter parmi nos invités à notre réception` +
+      (eventName ? ` :\n🌟 *${eventName}*\n` : `.\n`) +
       (whenText ? `📅 *${whenText}*\n` : "") +
       (whereText ? `🏛️ *${whereText}*\n` : "") +
-      `\nVeuillez consulter votre invitation interactive et confirmer votre venue :` +
+      `\nVeuillez consulter ${cardNoun} et confirmer votre venue :` +
       linkSuffix
     );
   }
@@ -791,8 +945,8 @@ export function generateAccompanimentMessage(params: AccompanimentParams): strin
     return (
       `🍽️ *DÎNER SIGNATURE · GASTRONOMIE & PARTAGE* ✨\n\n` +
       `${salutation}\n\n` +
-      `Pour un moment d'exception autour d'une table raffinée, vous êtes cordialement convié(e) à :\n` +
-      `✨ *${eventName}*\n` +
+      `Pour un moment convivial autour d'une belle table, vous êtes cordialement convié(e) à notre dîner` +
+      (eventName ? ` :\n✨ *${eventName}*\n` : `.\n`) +
       (whenText ? `📅 *${whenText}*\n` : "") +
       (whereText ? `📍 *${whereText}*\n` : "") +
       `\nDécouvrez tous les détails et validez votre confirmation en ligne :` +
@@ -803,11 +957,11 @@ export function generateAccompanimentMessage(params: AccompanimentParams): strin
     return (
       `🥐 *BRUNCH FESTIF · DOUCEUR & CONVIVIALITÉ* ☕✨\n\n` +
       `${salutation}\n\n` +
-      `Un délicieux instant de partage et de gourmandise nous attend ! Rejoignez-nous pour fêter :\n` +
-      `🌸 *${eventName}*\n` +
+      `Un délicieux instant de partage et de gourmandise nous attend ! Rejoignez-nous pour notre brunch` +
+      (eventName ? ` :\n🌸 *${eventName}*\n` : `.\n`) +
       (whenText ? `📅 *${whenText}*\n` : "") +
       (whereText ? `📍 *${whereText}*\n` : "") +
-      `\nDécouvrez votre invitation interactive et confirmez votre venue :` +
+      `\nDécouvrez ${cardNoun} et confirmez votre venue :` +
       linkSuffix
     );
   }
@@ -817,20 +971,21 @@ export function generateAccompanimentMessage(params: AccompanimentParams): strin
     return (
       `✨ *FÊTES DE FIN D'ANNÉE · CÉLÉBRATION D'EXCEPTION* 🥂🍾\n\n` +
       `${salutation}\n\n` +
-      `Pour clôturer cette belle année sous le signe du partage et de l'élégance, rejoignez-nous pour :\n` +
-      `🌟 *${eventName}*\n` +
+      `Pour clôturer cette belle année sous le signe du partage et de la convivialité, rejoignez-nous` +
+      (eventName ? ` pour :\n🌟 *${eventName}*\n` : ` pour notre célébration de fin d'année.\n`) +
       (whenText ? `📅 *${whenText}*\n` : "") +
       (whereText ? `📍 *${whereText}*\n` : "") +
-      `\nDécouvrez votre invitation interactive et confirmez votre présence :` +
+      `\nDécouvrez ${cardNoun} et confirmez votre présence :` +
       linkSuffix
     );
   }
 
-  // Par défaut : Message élégant et naturel
+  // Par défaut : Message élégant et naturel (sans jamais mentionner le titre du modèle acheté)
+  const targetLabel = eventName ? `*${eventName}*` : "notre événement";
   if (tone === "prestige") {
     return (
       `${salutationPrestige}\n\n` +
-      `Nous avons l'honneur de vous convier à *${eventName}*` +
+      `Nous avons l'honneur de vous convier à ${targetLabel}` +
       (whenText ? ` le ${whenText}` : "") +
       (whereText ? ` à ${whereText}` : "") +
       `.\n\nVoici ${cardNoun} pour consulter les détails et confirmer votre présence :` +
@@ -839,7 +994,7 @@ export function generateAccompanimentMessage(params: AccompanimentParams): strin
   }
   if (tone === "court") {
     return (
-      `Bonjour ! Vous êtes invité(e) à *${eventName}*` +
+      `Bonjour ! Vous êtes invité(e) à ${targetLabel}` +
       (whenText ? ` le ${whenText}` : "") +
       (whereText ? ` à ${whereText}` : "") +
       `.\n\nRetrouvez ${cardNounShort} et confirmez votre présence ici :` +
@@ -849,7 +1004,7 @@ export function generateAccompanimentMessage(params: AccompanimentParams): strin
 
   return (
     `${salutation}\n\n` +
-    `Nous avons la grande joie de vous inviter à *${eventName}*` +
+    `Nous avons la grande joie de vous inviter à ${targetLabel}` +
     (whenText ? ` le ${whenText}` : "") +
     (whereText ? ` à ${whereText}` : "") +
     `.\n\nVoici ${cardNoun} pour découvrir tous les détails et confirmer votre présence :` +

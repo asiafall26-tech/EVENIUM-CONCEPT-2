@@ -125,3 +125,102 @@ export async function notifyRsvpReceived(clientId: string, guestName: string, ev
     console.warn("Échec notification push RSVP:", err);
   }
 }
+
+/** Notifie tous les administrateurs en temps réel lorsqu'une réclamation arrive au support. */
+export async function notifyAdminsNewSupportTicket(userName: string, subject: string) {
+  try {
+    const admin = getSupabaseAdmin();
+    const { data: admins } = await admin.from("profiles").select("id").eq("role", "admin");
+    if (!admins || admins.length === 0) return;
+
+    await Promise.all(
+      admins.map((a) =>
+        sendPushToUser(a.id, {
+          title: "Nouvelle réclamation support 🛟",
+          body: `${userName || "Un utilisateur"} : « ${subject} »`,
+          url: "/admin/support",
+          tag: `support-new-${Date.now()}`,
+        })
+      )
+    );
+  } catch (err) {
+    console.warn("Échec notification push nouveau ticket support:", err);
+  }
+}
+
+/** Notifie l'utilisateur lorsque le support passe sa réclamation en cours de résolution ou résolue. */
+export async function notifyUserSupportStatusChanged(
+  userId: string,
+  subject: string,
+  status: string,
+  adminNote?: string | null
+) {
+  if (!userId) return;
+  try {
+    const admin = getSupabaseAdmin();
+    const { data: userProf } = await admin.from("profiles").select("role").eq("id", userId).maybeSingle();
+    const targetUrl = userProf?.role === "prestataire" ? "/prestataire/messages" : "/dashboard/messages";
+
+    const s = status.toLowerCase();
+    const isResolved = s === "résolu" || s === "resolu";
+    const isInProgress = s.includes("cours");
+
+    const title = isResolved
+      ? "Réclamation résolue ✅"
+      : isInProgress
+        ? "Réclamation en cours de résolution 🛠️"
+        : "Mise à jour de votre réclamation 🛟";
+
+    const baseBody = isResolved
+      ? `Votre demande « ${subject} » a été marquée résolue. Merci de confirmer si le problème est bien réglé.`
+      : isInProgress
+        ? `Notre équipe est en train de traiter votre demande « ${subject} ».`
+        : `Le statut de votre demande « ${subject} » a été mis à jour (${status}).`;
+
+    const body = adminNote?.trim() ? `${baseBody} — ${adminNote.trim().slice(0, 90)}` : baseBody;
+
+    await sendPushToUser(userId, {
+      title,
+      body,
+      url: targetUrl,
+      tag: `support-status-${Date.now()}`,
+    });
+  } catch (err) {
+    console.warn("Échec notification push statut support:", err);
+  }
+}
+
+/** Notifie le support client lorsque l'utilisateur confirme ou infirme la résolution de son problème. */
+export async function notifyAdminsSupportConfirmation(
+  userName: string,
+  subject: string,
+  confirmed: boolean,
+  note?: string | null
+) {
+  try {
+    const admin = getSupabaseAdmin();
+    const { data: admins } = await admin.from("profiles").select("id").eq("role", "admin");
+    if (!admins || admins.length === 0) return;
+
+    const title = confirmed
+      ? "Résolution confirmée par le client ✅"
+      : "Problème toujours en cours ⚠️";
+    const baseBody = confirmed
+      ? `${userName || "Le client"} a confirmé que « ${subject} » est bien résolu.`
+      : `${userName || "Le client"} indique que « ${subject} » n'est pas encore résolu.`;
+    const body = note?.trim() ? `${baseBody} : ${note.trim().slice(0, 90)}` : baseBody;
+
+    await Promise.all(
+      admins.map((a) =>
+        sendPushToUser(a.id, {
+          title,
+          body,
+          url: "/admin/support",
+          tag: `support-confirm-${Date.now()}`,
+        })
+      )
+    );
+  } catch (err) {
+    console.warn("Échec notification push confirmation support:", err);
+  }
+}

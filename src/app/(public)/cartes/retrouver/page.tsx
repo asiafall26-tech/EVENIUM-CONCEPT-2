@@ -54,7 +54,7 @@ export default function RetrouverCartesPage() {
       <div className="border-b border-[#e6d7c3] bg-white/60 backdrop-blur-md px-4 sm:px-8 py-5">
         <div className="max-w-4xl mx-auto flex items-center justify-between">
           <Link
-            href="/voeux"
+            href="/invitations"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8f6f33] hover:text-[#1a0f07] transition-colors"
           >
             <ArrowLeft size={14} />

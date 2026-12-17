@@ -77,7 +77,7 @@ export default function VoeuxPage() {
           {/* Bouton Voir les modèles */}
           <div className="pt-4">
             <Link
-              href="/create?category=Vœux"
+              href="/create?category=voeux"
               className="btn-lux px-8 py-3.5 text-xs sm:text-sm !tracking-[0.16em] cursor-pointer inline-flex items-center gap-2 shadow-xl hover:scale-105 transition-all"
             >
               <span>Voir les modèles</span>
@@ -105,7 +105,7 @@ export default function VoeuxPage() {
           {VOEUX_OCCASIONS.map((occ) => (
             <Link
               key={occ.id}
-              href="/create?category=Vœux"
+              href="/create?category=voeux"
               className="group card-lux rounded-3xl p-6 sm:p-7 border border-[#e6d7c3] bg-white/95 shadow-sm hover:shadow-xl hover:border-[#b8924a] transition-all duration-300 cursor-pointer flex flex-col justify-between"
             >
               <div className="space-y-3">
@@ -158,13 +158,22 @@ export default function VoeuxPage() {
             </p>
           </div>
 
-          <Link
-            href="/mots-doux"
-            className="shrink-0 px-6 py-3.5 rounded-full bg-gradient-to-r from-[#d62828] to-[#9e1b23] hover:brightness-110 text-white text-xs font-bold shadow-lg shadow-red-950/40 transition-all flex items-center gap-2 cursor-pointer"
-          >
-            <span>Explorer l'Espace Amoureux</span>
-            <ArrowRight size={14} />
-          </Link>
+          <div className="flex flex-wrap items-center justify-center gap-2.5 shrink-0">
+            <Link
+              href="/invitations?cat=mots_doux"
+              className="px-5 py-3 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+            >
+              <span>Mots doux</span>
+              <ArrowRight size={13} />
+            </Link>
+            <Link
+              href="/invitations?cat=couple"
+              className="px-6 py-3 rounded-full bg-gradient-to-r from-[#d62828] to-[#9e1b23] hover:brightness-110 text-white text-xs font-bold shadow-lg shadow-red-950/40 transition-all flex items-center gap-2 cursor-pointer"
+            >
+              <span>Espace Couple</span>
+              <ArrowRight size={14} />
+            </Link>
+          </div>
         </div>
       </section>
 

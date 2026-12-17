@@ -1,9 +1,9 @@
-import { Home as TabHome, User as TabUser } from "lucide-react";
+import { Home as TabHome, MessageSquare as TabMessages, User as TabUser } from "lucide-react";
 import { DashboardFrame } from "@/components/layout/DashboardFrame";
 import { DashboardSidebar } from "@/components/layout/DashboardSidebar";
-import { Bell, Plus, ChevronDown } from "lucide-react";
 import { NotificationBell } from "@/components/ui/NotificationBell";
 import { UserMenu } from "@/components/ui/UserMenu";
+import { HeaderMessagesLink } from "@/components/messaging/DashboardMessagesButton";
 import { createClient } from "@/utils/supabase/server";
 import { isSuperAdminEmail } from "@/lib/adminAuth";
 import { redirect } from "next/navigation";
@@ -45,6 +45,7 @@ export default async function DashboardLayout({
     <DashboardFrame
       mobileTabs={[
         { href: "/dashboard", label: "Accueil", icon: <TabHome size={21} />, exact: true },
+        { href: "/dashboard/messages", label: "Messagerie", icon: <TabMessages size={21} />, badge: "unreadMessages" },
         { href: "/dashboard/settings", label: "Compte", icon: <TabUser size={21} /> },
       ]}
       homeHref="/dashboard"
@@ -63,6 +64,7 @@ export default async function DashboardLayout({
                 <span>Panneau Admin ⚡</span>
               </a>
             )}
+            <HeaderMessagesLink href="/dashboard/messages" />
             <NotificationBell role="client" />
             <span className="hidden sm:block w-px h-8 bg-gray-100" />
             <UserMenu

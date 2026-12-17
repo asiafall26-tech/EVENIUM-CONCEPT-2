@@ -8,6 +8,7 @@ import { useEvents } from "@/store/EventsContext";
 import { createClient } from "@/utils/supabase/client";
 import WhatsAppShareWidget from "@/components/invitations/WhatsAppShareWidget";
 import { ContactSupportButton } from "@/components/ContactSupportButton";
+import { MessagesPillButton } from "@/components/messaging/DashboardMessagesButton";
 import PendingPaymentBanner from "@/components/payments/PendingPaymentBanner";
 import { extractGroupAndWish } from "@/lib/guestImportUtils";
 import { getWishRepliesAction } from "@/app/actions/wishReplies";
@@ -309,7 +310,7 @@ export default function EventDashboardPage({ params }: { params: Promise<{ id: s
           </section>
         )}
 
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1 pb-4">
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-1 pb-4">
           <Link
             href="/dashboard/new"
             style={{ backgroundColor: "#1c140e", color: "#f0d999" }}
@@ -317,6 +318,7 @@ export default function EventDashboardPage({ params }: { params: Promise<{ id: s
           >
             <Plus size={14} /> Créer une autre carte ou invitation
           </Link>
+          <MessagesPillButton href="/dashboard/messages" label="Messagerie" />
           <ContactSupportButton
             audience="client"
             label="Contacter le support"
@@ -508,8 +510,9 @@ export default function EventDashboardPage({ params }: { params: Promise<{ id: s
         </div>
       </section>
 
-      {/* Support */}
-      <div className="flex justify-center pt-1 pb-4">
+      {/* Messagerie & Support */}
+      <div className="flex flex-wrap items-center justify-center gap-3 pt-1 pb-4">
+        <MessagesPillButton href="/dashboard/messages" label="Ma messagerie" />
         <ContactSupportButton audience="client" label="Contacter le support" fullWidth={false} className="!gap-2 px-5 py-2.5 rounded-full border border-gray-200 bg-white hover:!bg-white hover:!text-black hover:border-[#b8924a]/50" />
       </div>
     </div>

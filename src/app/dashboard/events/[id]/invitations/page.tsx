@@ -23,7 +23,11 @@ import Link from "next/link";
 import { useEvents } from "@/store/EventsContext";
 import { markRsvpSeen } from "@/store/BadgeStore";
 import { createClient } from "@/utils/supabase/client";
-import { generateAccompanimentMessage } from "@/lib/accompanimentMessages";
+import {
+  generateAccompanimentMessage,
+  resolveCatalogModelName,
+  sanitizeEventNameForMessage,
+} from "@/lib/accompanimentMessages";
 import { exportGuestsToExcel, extractGroupAndWish } from "@/lib/guestImportUtils";
 import { deleteGuestAction, updateGuestStatusAction } from "@/app/actions/guestsImport";
 import { getWishRepliesAction } from "@/app/actions/wishReplies";
@@ -280,6 +284,7 @@ function InvitationsDashboardInner({ id }: { id: string }) {
   const buildGuestWhatsAppUrl = (guest: GuestRow) => {
     const text = generateAccompanimentMessage({
       modelId: event.invitationModelId,
+      modelName: resolveCatalogModelName(event.invitationModelId),
       serviceType: event.format,
       eventType: event.type,
       eventName: event.name,
@@ -301,13 +306,40 @@ function InvitationsDashboardInner({ id }: { id: string }) {
 
   const buildGuestSmsUrl = (guest: GuestRow) => {
     const cleanPhone = (guest.telephone || "").replace(/\D/g, "");
-    const text = `Bonjour ${guest.nom} ! Nous avons la joie de vous inviter à « ${event?.name || "notre événement"} ».\n\nRetrouvez tous les détails et confirmez votre présence sur votre lien personnel :\n${personalInviteUrl(guest.id)}`;
+    const text = generateAccompanimentMessage({
+      modelId: event.invitationModelId,
+      modelName: resolveCatalogModelName(event.invitationModelId),
+      serviceType: event.format,
+      eventType: event.type,
+      eventName: event.name,
+      guestName: guest.nom,
+      dateFormatted: formatEventDate(event.date),
+      time: event.time && event.time !== "À définir" ? event.time : undefined,
+      location: event.location && event.location !== "À définir" ? event.location : undefined,
+      link: personalInviteUrl(guest.id),
+    });
     return cleanPhone ? `sms:${cleanPhone}?&body=${encodeURIComponent(text)}` : `sms:?&body=${encodeURIComponent(text)}`;
   };
 
   const buildGuestEmailUrl = (guest: GuestRow) => {
-    const subject = `Invitation personnelle · ${event?.name || "Votre événement"}`;
-    const body = `Bonjour ${guest.nom},\n\nNous avons le plaisir de vous convier à « ${event?.name || "notre événement"} ».\n\nConfirmez votre présence sur votre lien personnel :\n${personalInviteUrl(guest.id)}\n\nAu plaisir de célébrer ce moment avec vous !`;
+    const safeName = sanitizeEventNameForMessage(
+      event?.name,
+      resolveCatalogModelName(event?.invitationModelId),
+      event?.invitationModelId,
+    );
+    const subject = safeName ? `Invitation personnelle · ${safeName}` : "Invitation personnelle";
+    const body = generateAccompanimentMessage({
+      modelId: event.invitationModelId,
+      modelName: resolveCatalogModelName(event.invitationModelId),
+      serviceType: event.format,
+      eventType: event.type,
+      eventName: event.name,
+      guestName: guest.nom,
+      dateFormatted: formatEventDate(event.date),
+      time: event.time && event.time !== "À définir" ? event.time : undefined,
+      location: event.location && event.location !== "À définir" ? event.location : undefined,
+      link: personalInviteUrl(guest.id),
+    });
     return `mailto:${guest.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
 

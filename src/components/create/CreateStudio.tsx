@@ -259,33 +259,32 @@ function CreateExpressStudioContent({
   const eventParam = searchParams.get('event') || searchParams.get('evt');
 
   const resolveInitialService = (fmt: string | null, cat: string | null): ServiceFilter => {
-    const f = (fmt || "").toLowerCase().trim();
+    const f = (fmt || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
     if (f === "carte" || f === "cartes" || f === "statique" || f === "statiques") return "carte";
-    if (f === "animée" || f === "animee" || f === "animees" || f === "video") return "animée";
-    const c = (cat || "").toLowerCase().trim();
+    if (f === "animee" || f === "animees" || f === "video") return "animée";
+    const c = (cat || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
     if (c === "carte" || c === "cartes" || c === "statique" || c === "statiques") return "carte";
-    if (c === "animée" || c === "animee" || c === "animees") return "animée";
-    if (c === "voeux" || c === "vœux" || c === "voeu") return "voeu";
-    if (c === "mots_doux" || c === "mots-doux" || c === "mot_doux" || c === "mots doux" || c === "mot doux") return "mot_doux";
-    if (c === "couple" || c === "espace_couple" || c === "espace-couple") return "couple";
+    if (c === "animee" || c === "animees") return "animée";
+    if (c === "voeux" || c === "voeu") return "voeu";
+    if (c === "mots_doux" || c === "mots-doux" || c === "mot_doux" || c === "mot-doux" || c === "mots doux" || c === "mot doux") return "mot_doux";
+    if (c === "couple" || c === "espace_couple" || c === "espace-couple" || c === "invitations_couple") return "couple";
     return "tous";
   };
 
   const resolveInitialEvent = (evt: string | null, cat: string | null): string => {
     if (evt && evt.trim() && evt.toLowerCase() !== "all" && evt.toLowerCase() !== "tous") return evt.trim();
-    const c = (cat || "").toLowerCase().trim();
-    if (!c || ["tous", "all", "invitations", "invitation", "evenementielles", "carte", "cartes", "statique", "animée", "animee", "voeux", "vœux", "voeu", "mots_doux", "mots-doux", "mot_doux", "mots doux", "mot doux", "couple", "espace_couple", "espace-couple"].includes(c)) {
+    const c = (cat || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+    if (!c || ["tous", "all", "invitations", "invitation", "evenementielles", "carte", "cartes", "statique", "statiques", "animee", "animees", "voeux", "voeu", "mots_doux", "mots-doux", "mot_doux", "mot-doux", "mots doux", "mot doux", "couple", "espace_couple", "espace-couple", "invitations_couple"].includes(c)) {
       return "Tous";
     }
-    if (c === "noel" || c === "noël") return "Noël";
-    if (c === "fetes" || c === "fêtes" || c === "nouvel-an" || c.includes("fin")) return "Fêtes de fin d'année";
+    if (c === "noel") return "Noël";
+    if (c === "fetes" || c === "nouvel-an" || c.includes("fin")) return "Fêtes de fin d'année";
     return cat!.trim();
   };
 
   const [selectedServiceFilter, setSelectedServiceFilter] = useState<ServiceFilter>(() => {
     if (searchParams.get('model') && !categoryParam && !formatParam) return "tous";
-    const rawCat = categoryParam || (typeof window !== "undefined" ? sessionStorage.getItem('evenium:last_category') : null);
-    return resolveInitialService(formatParam, rawCat);
+    return resolveInitialService(formatParam, categoryParam);
   });
 
   const [selectedEventCategory, setSelectedEventCategory] = useState<string>(() => {
@@ -302,11 +301,11 @@ function CreateExpressStudioContent({
     const cat = searchParams.get('category') || searchParams.get('cat');
     const fmt = searchParams.get('format') || searchParams.get('type');
     const evt = searchParams.get('event') || searchParams.get('evt');
-    if (fmt || cat) {
-      setSelectedServiceFilter(resolveInitialService(fmt, cat));
-    }
-    if (evt || cat) {
-      setSelectedEventCategory(resolveInitialEvent(evt, cat));
+    const mdl = searchParams.get('model');
+    setSelectedServiceFilter(resolveInitialService(fmt, cat));
+    setSelectedEventCategory(resolveInitialEvent(evt, cat));
+    if (!mdl && (cat || fmt || evt)) {
+      setHasChosenModel(false);
     }
   }, [searchParams]);
 
@@ -1136,6 +1135,7 @@ function CreateExpressStudioContent({
     : (isStaticCard ? STATIC_CARD_PRICE_FCFA : ANIMATED_INVITATION_PRICE_FCFA);
 
   // Message d'accompagnement adapté au modèle et à son contexte (religieux, musulman, chrétien, baptême…)
+  // Ne jamais injecter le titre du modèle acheté dans le message d'accompagnement.
   const defaultAccompaniment = useMemo(() => {
     return generateAccompanimentMessage({
       modelId: currentModel?.id,
@@ -1143,7 +1143,7 @@ function CreateExpressStudioContent({
       isStatic: isStaticCard,
       serviceType: currentModel?.kind,
       eventType: selectedEventCategory !== "Tous" ? selectedEventCategory : currentModel?.category,
-      eventName: eventMetadata.name || currentModel?.name,
+      eventName: customEventName.trim() || eventMetadata.name,
       isVoeu,
       isMotDoux,
       isCouple,
@@ -1158,6 +1158,7 @@ function CreateExpressStudioContent({
     currentModel?.name,
     isStaticCard,
     selectedEventCategory,
+    customEventName,
     eventMetadata.name,
     eventMetadata.rawDate,
     eventMetadata.rawTime,
@@ -1174,7 +1175,7 @@ function CreateExpressStudioContent({
       isStatic: isStaticCard,
       serviceType: currentModel?.kind,
       eventType: selectedEventCategory !== "Tous" ? selectedEventCategory : currentModel?.category,
-      eventName: eventMetadata.name || currentModel?.name,
+      eventName: customEventName.trim() || eventMetadata.name,
       isVoeu,
       isMotDoux,
       isCouple,
@@ -1189,6 +1190,7 @@ function CreateExpressStudioContent({
     currentModel?.name,
     isStaticCard,
     selectedEventCategory,
+    customEventName,
     eventMetadata.name,
     eventMetadata.rawDate,
     eventMetadata.rawTime,
@@ -2285,7 +2287,7 @@ function CreateExpressStudioContent({
                             isStatic: isStaticCard,
                             serviceType: currentModel?.kind,
                             eventType: selectedEventCategory !== "Tous" ? selectedEventCategory : currentModel?.category,
-                            eventName: newName.trim() || currentModel?.name,
+                            eventName: newName.trim(),
                             isVoeu,
                             isMotDoux,
                             isCouple,

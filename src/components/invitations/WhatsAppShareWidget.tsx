@@ -17,6 +17,8 @@ import {
 import {
   detectInvitationContext,
   generateAccompanimentMessage,
+  resolveCatalogModelName,
+  sanitizeEventNameForMessage,
   type AccompanimentTone,
 } from "@/lib/accompanimentMessages";
 import { createClient } from "@/utils/supabase/client";
@@ -96,16 +98,18 @@ export default function WhatsAppShareWidget({
   className = "",
 }: WhatsAppShareWidgetProps) {
   const personalKind = detectPersonalKind({ type: eventType, invitationModelId: modelId });
+  const catalogModelName = useMemo(() => resolveCatalogModelName(modelId), [modelId]);
   const invCtx = useMemo(
     () =>
       detectInvitationContext({
         modelId,
+        modelName: catalogModelName,
         serviceType: format,
         eventType,
         eventName,
         location,
       }),
-    [modelId, format, eventType, eventName, location],
+    [modelId, catalogModelName, format, eventType, eventName, location],
   );
   const initialTone: AccompanimentTone = defaultTone || invCtx.defaultTone;
 
@@ -145,22 +149,29 @@ export default function WhatsAppShareWidget({
   }, [eventId, fallbackThumb, usesSmartOg]);
 
   const previewTitle = useMemo(() => {
-    if (personalKind === "mot_doux") return eventName || "Un mot doux pour toi";
-    if (personalKind === "couple") return eventName || "Une invitation secrète pour nous deux";
-    if (personalKind === "voeu") return eventName || "Un vœu spécial pour toi";
+    const cleanForPreview = sanitizeEventNameForMessage(eventName, catalogModelName, modelId);
+    if (personalKind === "mot_doux") return cleanForPreview || "Un mot doux pour toi";
+    if (personalKind === "couple") return cleanForPreview || "Une invitation secrète pour nous deux";
+    if (personalKind === "voeu") return cleanForPreview || "Un vœu spécial pour toi";
 
-    const cleanName = eventName.replace(/^(mariage|baptême|bapteme|anniversaire)\s*[·:\-]?\s*(de\s+|d['’]\s*)?/i, "").trim();
+    if (!cleanForPreview) {
+      if (eventType.toLowerCase().includes("mariage")) return "Invitation de mariage";
+      if (eventType.toLowerCase().includes("anniversaire")) return "Invitation d'anniversaire";
+      if (eventType.toLowerCase().includes("bapt")) return "Invitation de baptême";
+      return "Votre invitation";
+    }
+    const cleanName = cleanForPreview.replace(/^(mariage|baptême|bapteme|anniversaire)\s*[·:\-]?\s*(de\s+|d['’]\s*)?/i, "").trim();
     if (eventType.toLowerCase().includes("mariage")) {
-      return `Mariage de ${cleanName || eventName}`;
+      return `Mariage de ${cleanName || cleanForPreview}`;
     }
     if (eventType.toLowerCase().includes("anniversaire")) {
-      return `Anniversaire de ${cleanName || eventName}`;
+      return `Anniversaire de ${cleanName || cleanForPreview}`;
     }
     if (eventType.toLowerCase().includes("bapt")) {
-      return `Baptême de ${cleanName || eventName}`;
+      return `Baptême de ${cleanName || cleanForPreview}`;
     }
-    return eventName;
-  }, [eventName, eventType, personalKind]);
+    return cleanForPreview;
+  }, [eventName, catalogModelName, modelId, eventType, personalKind]);
 
   const previewSubtitle = useMemo(() => {
     if (personalKind === "mot_doux") return "Touchez pour ouvrir votre mot doux";
@@ -198,6 +209,7 @@ export default function WhatsAppShareWidget({
     }
     return generateAccompanimentMessage({
       modelId,
+      modelName: catalogModelName,
       isStatic: invCtx.isStatic,
       serviceType: format || eventType,
       eventType,
@@ -208,7 +220,7 @@ export default function WhatsAppShareWidget({
       link: shareUrl,
       tone,
     });
-  }, [personalKind, modelId, invCtx.isStatic, format, eventType, eventName, formattedDate, time, location, shareUrl, tone]);
+  }, [personalKind, modelId, catalogModelName, invCtx.isStatic, format, eventType, eventName, formattedDate, time, location, shareUrl, tone]);
 
   // Initialiser le message si aucun message personnalisé n'était sauvegardé
   useEffect(() => {

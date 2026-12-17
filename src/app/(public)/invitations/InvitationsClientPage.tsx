@@ -4,7 +4,8 @@ import { mockInvitationModels, defaultClassification } from "@/data/mock/invitat
 import { ArrowRight, Search, X, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import ModelCard from "@/components/landing/ModelCard";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import {
   classificationOf,
@@ -43,53 +44,95 @@ interface InvitationsClientPageProps {
   initialCategories?: ServiceCategory[];
 }
 
-export default function InvitationsClientPage({
+function normalizeCategoryAndFormat(
+  rawCat: string | null,
+  rawFormat: string | null,
+): { category: string; format: InvitationFormatFilter } {
+  const c = (rawCat || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+  const f = (rawFormat || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+
+  let format: InvitationFormatFilter = "all";
+  if (f === "carte" || f === "cartes" || f === "statique" || f === "statiques") {
+    format = "statique";
+  } else if (f === "animee" || f === "animees" || f === "video") {
+    format = "animée";
+  }
+
+  if (c === "voeux" || c === "voeu") {
+    return { category: "voeux", format: "all" };
+  }
+  if (c === "mots_doux" || c === "mots-doux" || c === "mot_doux" || c === "mot-doux" || c === "mots doux" || c === "mot doux") {
+    return { category: "mots_doux", format: "all" };
+  }
+  if (c === "couple" || c === "espace_couple" || c === "espace-couple" || c === "invitations_couple") {
+    return { category: "couple", format: "all" };
+  }
+  if (c === "carte" || c === "cartes" || c === "statique" || c === "statiques") {
+    return { category: "invitations", format: "statique" };
+  }
+  if (c === "animee" || c === "animees") {
+    return { category: "invitations", format: "animée" };
+  }
+  if (c === "invitations" || c === "invitation" || c === "evenementielles") {
+    return { category: "invitations", format };
+  }
+  if (c && c !== "tous" && c !== "all") {
+    return { category: rawCat!.toLowerCase().trim(), format };
+  }
+  if (format !== "all") {
+    return { category: "invitations", format };
+  }
+  return { category: "tous", format: "all" };
+}
+
+function InvitationsClientPageInner({
   initialRows = {},
   initialCustoms = [],
   initialCategories = FALLBACK_CATEGORIES,
 }: InvitationsClientPageProps) {
-  const [selectedCategory, setSelectedCategory] = useState<string>("tous");
-  const [selectedFormat, setSelectedFormat] = useState<InvitationFormatFilter>("all");
-  const [selectedEvent, setSelectedEvent] = useState<string>("all");
-  const [searchQuery, setSearchQuery] = useState<string>("");
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const initialParsed = normalizeCategoryAndFormat(
+    searchParams.get("cat") || searchParams.get("category"),
+    searchParams.get("format") || searchParams.get("type"),
+  );
+
+  const [selectedCategory, setSelectedCategory] = useState<string>(initialParsed.category);
+  const [selectedFormat, setSelectedFormat] = useState<InvitationFormatFilter>(initialParsed.format);
+  const [selectedEvent, setSelectedEvent] = useState<string>(() => searchParams.get("event") || searchParams.get("evt") || "all");
+  const [searchQuery, setSearchQuery] = useState<string>(() => searchParams.get("q") || searchParams.get("search") || "");
   const [categories, setCategories] = useState<ServiceCategory[]>(initialCategories);
   const [rows, setRows] = useState<Record<string, ModelDefaultRow>>(initialRows);
   const [customs, setCustoms] = useState<CustomModelRow[]>(initialCustoms);
 
-  // Initialisation avec la catégorie / le format / l'événement / la recherche de l'URL
+  // Synchronisation réactive à chaque changement d'URL (clic Vœux, Mots doux, Couple, Statique, Animée depuis n'importe quel menu)
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const sp = new URLSearchParams(window.location.search);
-      const fromUrl = sp.get("cat") || sp.get("category");
-      const fromEvent = sp.get("event") || sp.get("evt");
-      const fromFormat = (sp.get("format") || sp.get("type") || "").toLowerCase().trim();
-      const fromQuery = sp.get("q") || sp.get("search");
-      if (fromEvent) setSelectedEvent(fromEvent);
-      if (fromQuery) setSearchQuery(fromQuery);
-      if (fromFormat === "carte" || fromFormat === "cartes" || fromFormat === "statique" || fromFormat === "statiques") {
-        setSelectedFormat("statique");
-      } else if (fromFormat === "animée" || fromFormat === "animee" || fromFormat === "animees" || fromFormat === "video") {
-        setSelectedFormat("animée");
-      }
-      if (fromUrl) {
-        const normalized = fromUrl.toLowerCase();
-        setSelectedCategory(normalized);
-        try {
-          sessionStorage.setItem("evenium:last_category", normalized);
-        } catch { }
-      }
-    }
-  }, []);
+    const rawCat = searchParams.get("cat") || searchParams.get("category");
+    const rawFmt = searchParams.get("format") || searchParams.get("type");
+    const fromEvent = searchParams.get("event") || searchParams.get("evt") || "all";
+    const fromQuery = searchParams.get("q") || searchParams.get("search") || "";
+    const parsed = normalizeCategoryAndFormat(rawCat, rawFmt);
+
+    setSelectedCategory(parsed.category);
+    setSelectedFormat(parsed.format);
+    setSelectedEvent(fromEvent);
+    setSearchQuery(fromQuery);
+  }, [searchParams]);
 
   const syncUrlParams = (catSlug: string, fmt: InvitationFormatFilter) => {
-    if (typeof window === "undefined") return;
-    try {
-      const params = new URLSearchParams();
-      if (catSlug && catSlug !== "tous" && catSlug !== "all") params.set("cat", catSlug);
-      if (fmt && fmt !== "all") params.set("format", fmt);
-      const qs = params.toString();
-      window.history.replaceState(null, "", qs ? `${window.location.pathname}?${qs}` : window.location.pathname);
-    } catch { }
+    const params = new URLSearchParams();
+    if (catSlug && catSlug !== "tous" && catSlug !== "all") params.set("cat", catSlug);
+    if (fmt && fmt !== "all") params.set("format", fmt);
+    const qs = params.toString();
+    router.replace(qs ? `/invitations?${qs}` : "/invitations", { scroll: false });
   };
 
   const handleSelectCategory = (catSlug: string) => {
@@ -97,15 +140,6 @@ export default function InvitationsClientPage({
     setSelectedCategory(slug);
     setSelectedFormat("all");
     setSelectedEvent("all");
-    if (typeof window !== "undefined") {
-      try {
-        if (slug === "tous" || slug === "all") {
-          sessionStorage.removeItem("evenium:last_category");
-        } else {
-          sessionStorage.setItem("evenium:last_category", slug);
-        }
-      } catch { }
-    }
     syncUrlParams(slug, "all");
   };
 
@@ -738,7 +772,19 @@ export default function InvitationsClientPage({
             Prêt à créer votre <span className="italic text-gold-foil font-normal">invitation</span> ?
           </h2>
           <Link
-            href="/create"
+            href={
+              selectedCategory === "voeux"
+                ? "/create?category=voeux"
+                : selectedCategory === "mots_doux"
+                  ? "/create?category=mots_doux"
+                  : selectedCategory === "couple"
+                    ? "/create?category=couple"
+                    : selectedFormat === "statique"
+                      ? "/create?format=statique"
+                      : selectedFormat === "animée"
+                        ? "/create?format=animée"
+                        : "/create"
+            }
             className="btn-gold-foil group"
             style={{
               display: "inline-flex",
@@ -762,5 +808,13 @@ export default function InvitationsClientPage({
         </div>
       </main>
     </div>
+  );
+}
+
+export default function InvitationsClientPage(props: InvitationsClientPageProps) {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#fbf6ee]" />}>
+      <InvitationsClientPageInner {...props} />
+    </Suspense>
   );
 }
