@@ -144,9 +144,14 @@ export function DashboardFrame({
 
   const isDark = variant === "dark";
   const isSidebarDark = sidebarVariant ? sidebarVariant === "dark" : isDark;
+  const isMessagesPage = Boolean(pathname?.includes("/messages"));
 
   return (
-    <div className={`min-h-dvh flex ${isDark ? "bg-[#241b13] text-stone-100" : "bg-[#F8F7F4] text-stone-900"}`}>
+    <div
+      className={`${
+        isMessagesPage ? "h-dvh overflow-hidden" : "min-h-dvh"
+      } flex ${isDark ? "bg-[#241b13] text-stone-100" : "bg-[#F8F7F4] text-stone-900"}`}
+    >
       {/* MOBILE BACKDROP */}
       {mobileOpen && (
         <div
@@ -224,11 +229,11 @@ export function DashboardFrame({
       </aside>
 
       {/* MAIN WRAPPER (HEADER + CONTENT) */}
-      <div className="flex-1 flex flex-col min-w-0">
-        {/* TOPBAR / HEADER (Masquée sur mobile pour la messagerie afin d'éviter le double en-tête et offrir le plein écran) */}
+      <div className={`flex-1 flex flex-col min-w-0 ${isMessagesPage ? "h-full overflow-hidden" : ""}`}>
+        {/* TOPBAR / HEADER */}
         <header
-          className={`sticky top-0 z-30 px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4 border-b backdrop-blur-md transition-all ${
-            pathname?.includes("/messages") ? "hidden md:flex" : "flex"
+          className={`sticky top-0 z-30 px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4 border-b backdrop-blur-md transition-all shrink-0 ${
+            isMessagesPage ? "hidden md:flex" : "flex"
           } ${
             isDark
               ? "bg-[#0B0907]/90 border-[#b8924a]/15"
@@ -283,8 +288,10 @@ export function DashboardFrame({
         {/* PAGE CONTENT */}
         <main
           className={
-            pathname?.includes("/messages")
-              ? "flex-1 min-w-0 min-h-0 flex flex-col p-0 overflow-hidden h-dvh md:h-[calc(100dvh-5rem)]"
+            isMessagesPage
+              ? `flex-1 min-w-0 min-h-0 flex flex-col p-0 overflow-hidden ${
+                  mobileTabs?.length ? "pb-[calc(4rem+env(safe-area-inset-bottom,0px))] lg:pb-0" : ""
+                }`
               : `flex-1 min-w-0 px-3 pt-4 sm:px-6 sm:pt-6 lg:px-8 lg:pt-8 overflow-x-hidden ${
                   mobileTabs?.length
                     ? "pb-[calc(6rem+env(safe-area-inset-bottom,0px))] lg:pb-8"
@@ -294,7 +301,7 @@ export function DashboardFrame({
         >
           {children}
         </main>
-        {mobileTabs?.length && !pathname?.includes("/messages") ? <MobileTabBar tabs={mobileTabs} dark={isDark} /> : null}
+        {mobileTabs?.length ? <MobileTabBar tabs={mobileTabs} dark={isDark} /> : null}
       </div>
     </div>
   );

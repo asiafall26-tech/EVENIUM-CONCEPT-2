@@ -1,17 +1,20 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import { MessagingView } from "@/components/messaging/MessagingView";
 import { getMessagesForUser, getProfiles, sendMessage, sendBroadcastMessage } from "@/app/actions/messages";
 import { markConversationRead } from "@/app/actions/notifications";
 import { useBadgeStore } from "@/store/BadgeStore";
 
-export default function AdminMessagesPage() {
+function AdminMessagesInner() {
+  const searchParams = useSearchParams();
+  const targetUserId = searchParams.get("userId") || searchParams.get("contactId");
   const [messages, setMessages] = useState<any[]>([]);
   const [profiles, setProfiles] = useState<Record<string, any>>({});
   const [conversations, setConversations] = useState<any[]>([]);
-  const [activeConvId, setActiveConvId] = useState<string | null>(null);
+  const [activeConvId, setActiveConvId] = useState<string | null>(targetUserId || null);
   
   // Modal states
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -30,45 +33,74 @@ export default function AdminMessagesPage() {
   }, [messages, activeConvId]);
 
   const fetchData = async () => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
-    setMyId(user.id);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      setMyId(user.id);
 
-    const profData = await getProfiles();
-    const profMap: Record<string, any> = {};
-    profData?.forEach((p: any) => profMap[p.id] = p);
-    setProfiles(profMap);
-
-    const msgData = await getMessagesForUser(user.id);
-
-    if (msgData) {
-      setMessages(msgData);
-      
-      const grouped: Record<string, any> = {};
-      msgData.forEach(m => {
-        const otherId = m.sender_id === user.id ? m.receiver_id : m.sender_id;
-        if (!grouped[otherId]) {
-          grouped[otherId] = {
-            id: otherId,
-            profile: profMap[otherId],
-            lastMessage: m,
-            messages: [],
-            unread: 0
-          };
-        }
-        grouped[otherId].messages.push(m);
-        if (m.receiver_id === user.id && !m.is_read) grouped[otherId].unread++;
-        grouped[otherId].lastMessage = m;
+      const profData = await getProfiles();
+      const profMap: Record<string, any> = {};
+      profData?.forEach((p: any) => {
+        if (p?.id) profMap[p.id] = p;
       });
+      setProfiles(profMap);
 
-      const convs = Object.values(grouped).sort((a, b) => 
-        new Date(b.lastMessage.created_at).getTime() - new Date(a.lastMessage.created_at).getTime()
-      );
+      const msgData = await getMessagesForUser(user.id);
+      const convs: any[] = [];
+
+      if (msgData) {
+        setMessages(msgData);
+
+        const grouped: Record<string, any> = {};
+        msgData.forEach(m => {
+          const otherId = m.sender_id === user.id ? m.receiver_id : m.sender_id;
+          if (!otherId || otherId === "evenium_assistant") return;
+          if (!grouped[otherId]) {
+            grouped[otherId] = {
+              id: otherId,
+              profile: profMap[otherId],
+              lastMessage: m,
+              messages: [],
+              unread: 0
+            };
+          }
+          grouped[otherId].messages.push(m);
+          if (m.receiver_id === user.id && !m.is_read) grouped[otherId].unread++;
+          grouped[otherId].lastMessage = m;
+        });
+
+        convs.push(
+          ...Object.values(grouped).sort((a, b) =>
+            new Date(b.lastMessage.created_at).getTime() - new Date(a.lastMessage.created_at).getTime()
+          )
+        );
+      }
+
+      if (targetUserId && !convs.some((c) => c.id === targetUserId)) {
+        convs.unshift({
+          id: targetUserId,
+          profile: profMap[targetUserId] || { id: targetUserId, full_name: "Utilisateur", role: "client" },
+          lastMessage: {
+            id: "new",
+            sender_id: user.id,
+            receiver_id: targetUserId,
+            content: "Démarrer une discussion",
+            created_at: new Date().toISOString(),
+            is_read: true,
+          },
+          messages: [],
+          unread: 0,
+        });
+        setActiveConvId(targetUserId);
+      }
+
       setConversations(convs);
-    }
 
-    const allValidContactIds = Object.values(profMap).filter(p => p.role !== 'admin' && p.id !== user.id).map(p => p.id);
-    setPotentialContacts(allValidContactIds.map(id => profMap[id]).filter(Boolean));
+      const allValidContactIds = Object.values(profMap).filter(p => p.role !== 'admin' && p.id !== user.id).map(p => p.id);
+      setPotentialContacts(allValidContactIds.map(id => profMap[id]).filter(Boolean));
+    } catch (err) {
+      console.error("Erreur chargement messagerie admin:", err);
+    }
   };
 
 
@@ -76,10 +108,16 @@ export default function AdminMessagesPage() {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch: state is only set once the request resolves
     fetchData();
-    return useBadgeStore.subscribe((s, prev) => {
+    const onMsgsUpdated = () => fetchData();
+    window.addEventListener("evenium_messages_updated", onMsgsUpdated);
+    const sub = useBadgeStore.subscribe((s, prev) => {
       if (s.unreadMessages > prev.unreadMessages) fetchData();
     });
-  }, []);
+    return () => {
+      window.removeEventListener("evenium_messages_updated", onMsgsUpdated);
+      sub();
+    };
+  }, [targetUserId]);
 
   const activeUnread = conversations.find(c => c.id === activeConvId)?.unread ?? 0;
 
@@ -181,5 +219,13 @@ export default function AdminMessagesPage() {
         ],
       }}
     />
+  );
+}
+
+export default function AdminMessagesPage() {
+  return (
+    <Suspense fallback={<div className="p-6 text-center text-sm text-stone-500">Chargement de la messagerie…</div>}>
+      <AdminMessagesInner />
+    </Suspense>
   );
 }

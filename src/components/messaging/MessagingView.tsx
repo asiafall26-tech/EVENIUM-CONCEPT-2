@@ -925,7 +925,7 @@ export function MessagingView({
   const activeBadge = activeConv ? priorityBadges.find((b) => b.id === convBadges[activeConv.id]) : undefined;
 
   return (
-    <div className="h-full w-full flex overflow-hidden min-h-0 bg-white rounded-none border-0 animate-in fade-in duration-300">
+    <div className="flex-1 h-full w-full flex overflow-hidden min-h-0 bg-white rounded-none border-0">
       {/* ===== Colonne Conversations ===== */}
       <aside
         className={`${

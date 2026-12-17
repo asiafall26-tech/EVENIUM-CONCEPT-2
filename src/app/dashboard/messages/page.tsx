@@ -56,6 +56,7 @@ function ClientMessagesInner() {
   const [newMessage, setNewMessage] = useState(() => (initialMsgParam ? decodeURIComponent(initialMsgParam) : ""));
   
   const [myId, setMyId] = useState<string | null>(null);
+  const [loadingInbox, setLoadingInbox] = useState(true);
   const supabase = createClient();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const refreshBadges = useBadgeStore((s) => s.refresh);
@@ -77,144 +78,165 @@ function ClientMessagesInner() {
   }, [initialMsgParam]);
 
   const fetchData = async () => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
-    setMyId(user.id);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        setLoadingInbox(false);
+        return;
+      }
+      setMyId(user.id);
 
-    const profData = await getProfiles();
-    const profMap: Record<string, any> = {};
-    profData?.forEach((p: any) => profMap[p.id] = p);
-    setProfiles(profMap);
-
-    const providerEventMap: Record<string, { name: string; type?: string }> = {};
-
-    // Charger les événements de l'organisateur pour rattacher automatiquement chaque prestataire à son événement
-    const { data: clientEvents } = await supabase
-      .from('events')
-      .select('id, name, type')
-      .eq('client_id', user.id);
-
-    if (clientEvents && clientEvents.length > 0) {
-      const eventIds = clientEvents.map(e => e.id);
-      const evMap: Record<string, { name: string; type?: string }> = {};
-      clientEvents.forEach(e => { evMap[e.id] = { name: e.name, type: e.type }; });
-
-      const { data: devisRows } = await supabase
-        .from('devis')
-        .select('event_id, prestataire_id')
-        .in('event_id', eventIds);
-
-      (devisRows || []).forEach(d => {
-        if (d.prestataire_id && evMap[d.event_id]) {
-          providerEventMap[d.prestataire_id] = evMap[d.event_id];
-        }
+      let profData: any[] = [];
+      try {
+        profData = (await getProfiles()) || [];
+      } catch (err) {
+        console.warn("getProfiles client fallback:", err);
+      }
+      const profMap: Record<string, any> = {};
+      profData.forEach((p: any) => {
+        if (p?.id) profMap[p.id] = p;
       });
+      setProfiles(profMap);
 
-      const { data: demandesRows } = await supabase
-        .from('demandes_devis')
-        .select('event_id, prestataire_id')
-        .in('event_id', eventIds);
+      const providerEventMap: Record<string, { name: string; type?: string }> = {};
 
-      (demandesRows || []).forEach(d => {
-        if (d.prestataire_id && evMap[d.event_id]) {
-          providerEventMap[d.prestataire_id] = evMap[d.event_id];
+      // Charger les événements de l'organisateur (sans jamais bloquer la messagerie en cas d'erreur)
+      try {
+        const { data: clientEvents } = await supabase
+          .from('events')
+          .select('id, name, type')
+          .eq('client_id', user.id);
+
+        if (clientEvents && clientEvents.length > 0) {
+          const eventIds = clientEvents.map(e => e.id);
+          const evMap: Record<string, { name: string; type?: string }> = {};
+          clientEvents.forEach(e => { evMap[e.id] = { name: e.name, type: e.type }; });
+
+          const [{ data: devisRows }, { data: demandesRows }] = await Promise.all([
+            supabase.from('devis').select('event_id, prestataire_id').in('event_id', eventIds),
+            supabase.from('demandes_devis').select('event_id, prestataire_id').in('event_id', eventIds),
+          ]);
+
+          (devisRows || []).forEach(d => {
+            if (d.prestataire_id && evMap[d.event_id]) {
+              providerEventMap[d.prestataire_id] = evMap[d.event_id];
+            }
+          });
+
+          (demandesRows || []).forEach(d => {
+            if (d.prestataire_id && evMap[d.event_id]) {
+              providerEventMap[d.prestataire_id] = evMap[d.event_id];
+            }
+          });
         }
-      });
-    }
+      } catch (evErr) {
+        console.warn("clientEvents lookup notice:", evErr);
+      }
 
-    if (contactIdParam && eventNameParam) {
-      providerEventMap[contactIdParam] = {
-        name: decodeURIComponent(eventNameParam),
-        type: eventTypeParam ? decodeURIComponent(eventTypeParam) : undefined
-      };
-    }
+      if (contactIdParam && eventNameParam) {
+        providerEventMap[contactIdParam] = {
+          name: decodeURIComponent(eventNameParam),
+          type: eventTypeParam ? decodeURIComponent(eventTypeParam) : undefined
+        };
+      }
 
-    const msgData = await getMessagesForUser(user.id);
-    const convs: any[] = [];
+      let msgData: any[] = [];
+      try {
+        msgData = (await getMessagesForUser(user.id)) || [];
+      } catch (msgErr) {
+        console.warn("getMessagesForUser fallback:", msgErr);
+      }
+      const convs: any[] = [];
 
-    if (msgData) {
-      setMessages(msgData);
-      
-      const grouped: Record<string, any> = {};
-      msgData.forEach(m => {
-        const otherId = m.sender_id === user.id ? m.receiver_id : m.sender_id;
-        if (!grouped[otherId]) {
-          grouped[otherId] = {
-            id: otherId,
-            profile: profMap[otherId],
-            lastMessage: m,
-            messages: [],
-            unread: 0,
-            eventContext: providerEventMap[otherId]
-          };
-        }
-        grouped[otherId].messages.push(m);
-        if (m.receiver_id === user.id && !m.is_read) grouped[otherId].unread++;
-        grouped[otherId].lastMessage = m;
-      });
+      if (msgData.length > 0) {
+        setMessages(msgData);
 
-      const sortedConvs = Object.values(grouped).sort((a, b) => 
-        new Date(b.lastMessage.created_at).getTime() - new Date(a.lastMessage.created_at).getTime()
-      );
-      convs.push(...sortedConvs);
-    }
-
-    // SI UN CONTACT EST CIBLÉ DANS L'URL (?prestataire=... ou ?contactId=...)
-    if (contactIdParam && contactIdParam !== 'evenium_assistant') {
-      const existingConv = convs.find(c => c.id === contactIdParam);
-      if (existingConv) {
-        if (!existingConv.eventContext && providerEventMap[contactIdParam]) {
-          existingConv.eventContext = providerEventMap[contactIdParam];
-        }
-        setActiveConvId(contactIdParam);
-      } else {
-        let targetProfile = profMap[contactIdParam];
-        if (!targetProfile) {
-          const { data: directProf } = await supabase.from('profiles').select('*').eq('id', contactIdParam).single();
-          if (directProf) {
-            targetProfile = directProf;
-            profMap[contactIdParam] = directProf;
-          } else {
-            targetProfile = {
-              id: contactIdParam,
-              full_name: contactNameParam ? decodeURIComponent(contactNameParam) : 'Prestataire',
-              role: 'prestataire'
+        const grouped: Record<string, any> = {};
+        msgData.forEach(m => {
+          const otherId = m.sender_id === user.id ? m.receiver_id : m.sender_id;
+          if (!otherId || otherId === 'evenium_assistant') return;
+          if (!grouped[otherId]) {
+            grouped[otherId] = {
+              id: otherId,
+              profile: profMap[otherId] || { id: otherId, full_name: "Support Evenium", role: "admin" },
+              lastMessage: m,
+              messages: [],
+              unread: 0,
+              eventContext: providerEventMap[otherId]
             };
           }
-        }
+          grouped[otherId].messages.push(m);
+          if (m.receiver_id === user.id && !m.is_read) grouped[otherId].unread++;
+          grouped[otherId].lastMessage = m;
+        });
 
-        const newConv = {
-          id: contactIdParam,
-          profile: targetProfile,
-          lastMessage: {
-            id: 'new',
-            sender_id: user.id,
-            receiver_id: contactIdParam,
-            content: 'Démarrer une discussion',
-            created_at: new Date().toISOString(),
-            is_read: true,
-          },
-          messages: [],
-          unread: 0,
-          eventContext: providerEventMap[contactIdParam]
-        };
-
-        convs.unshift(newConv);
-        setActiveConvId(contactIdParam);
+        const sortedConvs = Object.values(grouped).sort((a, b) =>
+          new Date(b.lastMessage.created_at).getTime() - new Date(a.lastMessage.created_at).getTime()
+        );
+        convs.push(...sortedConvs);
       }
-    } else if (!activeConvId && convs.length > 0) {
-      setActiveConvId(convs[0].id);
+
+      // SI UN CONTACT EST CIBLÉ DANS L'URL (?prestataire=... ou ?contactId=...)
+      if (contactIdParam && contactIdParam !== 'evenium_assistant') {
+        const existingConv = convs.find(c => c.id === contactIdParam);
+        if (existingConv) {
+          if (!existingConv.eventContext && providerEventMap[contactIdParam]) {
+            existingConv.eventContext = providerEventMap[contactIdParam];
+          }
+          setActiveConvId(contactIdParam);
+        } else {
+          let targetProfile = profMap[contactIdParam];
+          if (!targetProfile) {
+            const { data: directProf } = await supabase.from('profiles').select('*').eq('id', contactIdParam).maybeSingle();
+            if (directProf) {
+              targetProfile = directProf;
+              profMap[contactIdParam] = directProf;
+            } else {
+              targetProfile = {
+                id: contactIdParam,
+                full_name: contactNameParam ? decodeURIComponent(contactNameParam) : 'Prestataire',
+                role: 'prestataire'
+              };
+            }
+          }
+
+          const newConv = {
+            id: contactIdParam,
+            profile: targetProfile,
+            lastMessage: {
+              id: 'new',
+              sender_id: user.id,
+              receiver_id: contactIdParam,
+              content: 'Démarrer une discussion',
+              created_at: new Date().toISOString(),
+              is_read: true,
+            },
+            messages: [],
+            unread: 0,
+            eventContext: providerEventMap[contactIdParam]
+          };
+
+          convs.unshift(newConv);
+          setActiveConvId(contactIdParam);
+        }
+      } else if (!activeConvId && convs.length > 0 && typeof window !== "undefined" && window.innerWidth >= 768) {
+        setActiveConvId(convs[0].id);
+      }
+
+      setConversations(convs);
+
+      // Contacts potentiels pour démarrer un nouveau message : Tous les prestataires et l'administration
+      const validContacts = Object.values(profMap).filter((p: any) =>
+        p.id !== user.id &&
+        p.id !== 'evenium_assistant' &&
+        (p.role === 'prestataire' || p.role === 'admin')
+      );
+      setPotentialContacts(validContacts);
+    } catch (err) {
+      console.error("Erreur chargement messagerie client:", err);
+    } finally {
+      setLoadingInbox(false);
     }
-
-    setConversations(convs);
-
-    // Contacts potentiels pour démarrer un nouveau message : Tous les prestataires et l'administration
-    const validContacts = Object.values(profMap).filter((p: any) => 
-      p.id !== user.id && 
-      p.id !== 'evenium_assistant' &&
-      (p.role === 'prestataire' || p.role === 'admin')
-    );
-    setPotentialContacts(validContacts);
   };
 
   useEffect(() => {
@@ -319,6 +341,15 @@ function ClientMessagesInner() {
 
   const providerContacts = potentialContacts.filter(c => c.role === 'prestataire');
   const adminContacts = potentialContacts.filter(c => c.role === 'admin');
+
+  if (loadingInbox && conversations.length === 0) {
+    return (
+      <div className="flex-1 h-full w-full flex flex-col items-center justify-center gap-3 bg-white text-stone-600 p-6">
+        <div className="w-8 h-8 border-2 border-[#b8924a] border-t-transparent rounded-full animate-spin" />
+        <p className="text-sm font-medium">Chargement de votre messagerie…</p>
+      </div>
+    );
+  }
 
   return (
     <MessagingView
