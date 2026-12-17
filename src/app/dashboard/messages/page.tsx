@@ -56,7 +56,6 @@ function ClientMessagesInner() {
   const [newMessage, setNewMessage] = useState(() => (initialMsgParam ? decodeURIComponent(initialMsgParam) : ""));
   
   const [myId, setMyId] = useState<string | null>(null);
-  const [loadingInbox, setLoadingInbox] = useState(true);
   const supabase = createClient();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const refreshBadges = useBadgeStore((s) => s.refresh);
@@ -80,10 +79,7 @@ function ClientMessagesInner() {
   const fetchData = async () => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) {
-        setLoadingInbox(false);
-        return;
-      }
+      if (!user) return;
       setMyId(user.id);
 
       let profData: any[] = [];
@@ -234,8 +230,6 @@ function ClientMessagesInner() {
       setPotentialContacts(validContacts);
     } catch (err) {
       console.error("Erreur chargement messagerie client:", err);
-    } finally {
-      setLoadingInbox(false);
     }
   };
 
@@ -341,15 +335,6 @@ function ClientMessagesInner() {
 
   const providerContacts = potentialContacts.filter(c => c.role === 'prestataire');
   const adminContacts = potentialContacts.filter(c => c.role === 'admin');
-
-  if (loadingInbox && conversations.length === 0) {
-    return (
-      <div className="flex-1 h-full w-full flex flex-col items-center justify-center gap-3 bg-white text-stone-600 p-6">
-        <div className="w-8 h-8 border-2 border-[#b8924a] border-t-transparent rounded-full animate-spin" />
-        <p className="text-sm font-medium">Chargement de votre messagerie…</p>
-      </div>
-    );
-  }
 
   return (
     <MessagingView

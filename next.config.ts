@@ -16,14 +16,14 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_BUILD_VERSION: BUILD_VERSION ?? "local",
   },
-  // Espace client épuré : invitation, réponses, budget, agenda et attentions (vœux, mots doux, couple).
-  // Les autres outils de gestion (prestataires, checklist, devis, messagerie…) sont mis de côté pour le moment.
+  // Espace client : invitation, réponses, budget, agenda, messagerie et attentions (vœux, mots doux, couple).
+  // Les autres outils de gestion (prestataires, checklist, devis…) sont mis de côté pour le moment.
   async redirects() {
     return [
-      { source: "/dashboard/events/:id/(prestataires|checklist|statistiques|participants|messages|settings)", destination: "/dashboard/events/:id", permanent: false },
-      { source: "/dashboard/events/:id/(prestataires|checklist|statistiques|participants|messages|settings)/:path*", destination: "/dashboard/events/:id", permanent: false },
-      { source: "/dashboard/(devis|messages)", destination: "/dashboard", permanent: false },
-      { source: "/dashboard/(devis|messages)/:path*", destination: "/dashboard", permanent: false },
+      { source: "/dashboard/events/:id/(prestataires|checklist|statistiques|participants|settings)", destination: "/dashboard/events/:id", permanent: false },
+      { source: "/dashboard/events/:id/(prestataires|checklist|statistiques|participants|settings)/:path*", destination: "/dashboard/events/:id", permanent: false },
+      { source: "/dashboard/devis", destination: "/dashboard", permanent: false },
+      { source: "/dashboard/devis/:path*", destination: "/dashboard", permanent: false },
     ];
   },
   // Static invitation pages are edited in place: always revalidate them so purchased invitations get fixes immediately
