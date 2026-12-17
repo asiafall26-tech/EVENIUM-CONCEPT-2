@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Brush, CheckCircle2, Loader2, RotateCcw, Tag, ExternalLink, Search, X, VolumeX, Type } from "lucide-react";
+import { Brush, CheckCircle2, Loader2, RotateCcw, Tag, ExternalLink, Search, X, VolumeX, Type, Star } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import {
   classificationOf,
@@ -32,6 +32,7 @@ import {
   setModelDeletedAction,
   resetModelDefaultAction,
   removeModelSoundAction,
+  saveHomepageShowcaseAction,
 } from "@/app/actions/adminModelActions";
 import ModelCard from "@/components/admin/models/ModelCard";
 import { SITE_MODELS, type ModelContent, type SiteModel } from "@/components/admin/models/registry";
@@ -43,6 +44,8 @@ import RenameModelModal from "@/components/admin/models/RenameModelModal";
 import CoverModal from "@/components/admin/models/CoverModal";
 import CategoriesManagerSection from "@/components/admin/models/CategoriesManagerSection";
 import ModelNamingPanel, { type NamingItem } from "@/components/admin/models/ModelNamingPanel";
+import HomepageShowcaseManager from "@/components/admin/models/HomepageShowcaseManager";
+import { buildShowcase, getPinnedShowcaseIds, resolveFeaturedShowcase } from "@/lib/showcase";
 import { suggestModelNames } from "@/lib/modelNaming";
 import { modelMatchesQuery } from "@/lib/modelSearch";
 import { defaultClassification } from "@/data/mock/invitations";
@@ -84,7 +87,7 @@ function status(row?: ModelDefaultRow) {
 /** Studio admin fusionné : modèles d'invitation et gestion des catégories & tarifs associés. */
 export default function AdminModelsStudioPage() {
   const [supabase] = useState(() => createClient());
-  const [activeTab, setActiveTab] = useState<"modeles" | "categories" | "noms">("modeles");
+  const [activeTab, setActiveTab] = useState<"modeles" | "vitrine" | "categories" | "noms">("modeles");
   const [rows, setRows] = useState<Record<string, ModelDefaultRow>>({});
   const [customModels, setCustomModels] = useState<CustomModelRow[]>([]);
   const [categories, setCategories] = useState<ServiceCategory[]>(FALLBACK_CATEGORIES);
@@ -107,6 +110,8 @@ export default function AdminModelsStudioPage() {
         setActiveTab("categories");
       } else if (sp.get("tab") === "noms") {
         setActiveTab("noms");
+      } else if (sp.get("tab") === "vitrine") {
+        setActiveTab("vitrine");
       }
     }
   }, []);
@@ -294,6 +299,27 @@ export default function AdminModelsStudioPage() {
     if (!res.ok) throw new Error(d.error || "Nom non enregistré.");
   };
 
+  // Tous les modèles publiés sur le site + classement Top 4 actuel pour la vitrine de l'accueil
+  const publishedSiteModels = useMemo(() => buildShowcase(rows, customModels), [rows, customModels]);
+  const pinnedShowcaseIds = useMemo(() => getPinnedShowcaseIds(rows), [rows]);
+  const effectiveShowcaseTop4 = useMemo(
+    () => resolveFeaturedShowcase(publishedSiteModels, pinnedShowcaseIds),
+    [publishedSiteModels, pinnedShowcaseIds],
+  );
+
+  const handleSaveHomepageShowcase = async (modelIds: string[]) => {
+    await saveHomepageShowcaseAction(modelIds);
+    broadcastChange("models");
+    await load(true);
+    setNotice({
+      ok: true,
+      text:
+        modelIds.length > 0
+          ? `Vitrine d'accueil mise à jour (${modelIds.length} modèle${modelIds.length > 1 ? "s" : ""} classé${modelIds.length > 1 ? "s" : ""}).`
+          : "Vitrine d'accueil réinitialisée en ordre automatique.",
+    });
+  };
+
   // Compteur de modèles par catégorie pour la section catégories
   const modelsCountByCategory = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -337,8 +363,8 @@ export default function AdminModelsStudioPage() {
         </Link>
       </div>
 
-      {/* Barre d'onglets fusionnée : Modèles d'invitation vs Catégories & Tarifs */}
-      <div className="flex gap-2 p-1.5 bg-gray-100 rounded-2xl w-fit border border-gray-200">
+      {/* Barre d'onglets fusionnée : Modèles d'invitation, Vitrine Top 4, Catégories & Tarifs, Noms */}
+      <div className="flex flex-wrap gap-2 p-1.5 bg-gray-100 rounded-2xl w-fit border border-gray-200">
         <button
           type="button"
           onClick={() => {
@@ -357,6 +383,27 @@ export default function AdminModelsStudioPage() {
           <span>Modèles d&apos;invitation</span>
           <span className="text-[11px] px-2 py-0.5 rounded-full bg-gray-100 text-gray-700 font-bold">
             {activeModels.length + customModels.filter((m) => m.status !== "hidden").length}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setActiveTab("vitrine");
+            if (typeof window !== "undefined") {
+              window.history.replaceState(null, "", `${window.location.pathname}?tab=vitrine`);
+            }
+          }}
+          className={`px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 cursor-pointer ${
+            activeTab === "vitrine"
+              ? "bg-white text-gray-900 shadow-sm border border-gray-200"
+              : "text-gray-600 hover:text-black"
+          }`}
+        >
+          <Star size={15} className="text-[#b8924a] fill-[#b8924a]" />
+          <span>Vitrine Accueil (Top 4)</span>
+          <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold">
+            {pinnedShowcaseIds.length}/4
           </span>
         </button>
 
@@ -411,6 +458,21 @@ export default function AdminModelsStudioPage() {
         </div>
       )}
 
+      {/* ONGLET VITRINE ACCUEIL : classement des 4 meilleurs modèles affichés sur la page d'accueil */}
+      {activeTab === "vitrine" && (
+        loading ? (
+          <div className="flex items-center justify-center py-16">
+            <Loader2 size={28} className="animate-spin text-[#b8924a]" />
+          </div>
+        ) : (
+          <HomepageShowcaseManager
+            allModels={publishedSiteModels}
+            initialPinnedIds={pinnedShowcaseIds}
+            onSave={handleSaveHomepageShowcase}
+          />
+        )
+      )}
+
       {/* ONGLET NOMS : propositions de noms courts pour chaque modèle, enregistrement groupé */}
       {activeTab === "noms" && (
         loading ? (
@@ -433,6 +495,52 @@ export default function AdminModelsStudioPage() {
       {/* ONGLET 1 : GESTION DES MODÈLES D'INVITATION (STUDIO COMPLET) */}
       {activeTab === "modeles" && (
         <div className="space-y-6">
+          {/* Bandeau rapide Vitrine Accueil (Top 4) */}
+          <div className="rounded-3xl bg-gradient-to-r from-[#fbf7f0] via-white to-[#fbf7f0] border border-[#e6d7bd] p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-2xs">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="flex -space-x-2 shrink-0">
+                {effectiveShowcaseTop4.slice(0, 4).map((m, idx) => (
+                  <div
+                    key={m.id}
+                    className="relative w-10 h-13 rounded-lg overflow-hidden border-2 border-white shadow-sm bg-[#1c140e]"
+                    title={`N°${idx + 1} · ${m.name}`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={m.thumbnail} alt={m.name} className="w-full h-full object-cover" />
+                    <span className="absolute bottom-0 right-0 px-1 bg-black/80 text-[8px] font-bold text-[#f0d999]">
+                      {idx + 1}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#8f6f33] flex items-center gap-1">
+                  <Star size={11} className="fill-[#b8924a] text-[#b8924a]" />
+                  Vitrine Accueil · Nos modèles
+                </p>
+                <p className="text-xs sm:text-sm font-semibold text-gray-900 truncate mt-0.5">
+                  {pinnedShowcaseIds.length > 0
+                    ? `${pinnedShowcaseIds.length}/4 modèles classés manuellement`
+                    : "Affichage automatique — choisissez vos 4 meilleurs modèles"}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab("vitrine");
+                if (typeof window !== "undefined") {
+                  window.history.replaceState(null, "", `${window.location.pathname}?tab=vitrine`);
+                }
+              }}
+              style={{ backgroundColor: "#1c140e", color: "#f0d999" }}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold hover:opacity-95 transition-opacity shrink-0 cursor-pointer"
+            >
+              <Star size={13} className="fill-[#f0d999]" />
+              <span>Classer les 4 modèles de l&apos;accueil</span>
+            </button>
+          </div>
+
           {/* Studio Toolbar : Formats / Services, Recherche rapide & Événements disponibles */}
           <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-4 sm:p-5 space-y-3.5">
             {/* Ligne 1 : Filtre par format / service */}

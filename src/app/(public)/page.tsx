@@ -10,7 +10,7 @@ import { mockInvitationModels } from "@/data/mock/invitations";
 import { createClient } from "@/utils/supabase/server";
 import { fetchModelDefaults } from "@/lib/modelDefaults";
 import { fetchCustomModels } from "@/lib/customModels";
-import { buildShowcase } from "@/lib/showcase";
+import { buildShowcase, getPinnedShowcaseIds, resolveFeaturedShowcase } from "@/lib/showcase";
 import AfterSendSection from "@/components/landing/AfterSendSection";
 
 // Vitrine toujours à jour en temps réel : un modèle désactivé disparaît immédiatement
@@ -24,10 +24,15 @@ async function getShowcaseModels() {
       fetchModelDefaults(supabase, true),
       fetchCustomModels(supabase, { publishedOnly: true, force: true }),
     ]);
-    return buildShowcase(rows, customs);
+    const all = buildShowcase(rows, customs);
+    const pinned = getPinnedShowcaseIds(rows);
+    return {
+      models: resolveFeaturedShowcase(all, pinned),
+      pinnedIds: pinned,
+    };
   } catch (e) {
     console.error("Erreur getShowcaseModels:", e);
-    return mockInvitationModels.slice(0, 4);
+    return { models: mockInvitationModels.slice(0, 4), pinnedIds: [] as string[] };
   }
 }
 
@@ -72,7 +77,7 @@ const SERVICES: Array<{
 ];
 
 export default async function Home() {
-  const showcaseModels = await getShowcaseModels();
+  const { models: showcaseModels, pinnedIds } = await getShowcaseModels();
   return (
     <main className="flex-1 bg-[#fbf6ee] overflow-x-clip">
       {/* 1. HERO */}
@@ -82,7 +87,7 @@ export default async function Home() {
       <MobileModelShowcase />
 
       {/* 3. LA COLLECTION */}
-      <HomeShowcase initialModels={showcaseModels} />
+      <HomeShowcase initialModels={showcaseModels} initialPinnedIds={pinnedIds} />
 
       {/* 4. APRÈS L'ENVOI */}
       <AfterSendSection />

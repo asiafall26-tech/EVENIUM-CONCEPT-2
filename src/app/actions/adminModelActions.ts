@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
 import { createClient as createServerClient } from "@/utils/supabase/server";
 import { MODEL_DEFAULTS_TABLE, invalidateModelDefaultsCache, type ModelClassification, type ModelDefaultRow } from "@/lib/modelDefaults";
+import { HOMEPAGE_SHOWCASE_ROW_ID, SHOWCASE_SIZE } from "@/lib/showcase";
 import { CUSTOM_MODELS_TABLE, invalidateCustomModelsCache, withoutMusicValues, type CustomField, type CustomModelRow } from "@/lib/customModels";
 import { withoutMusic } from "@/lib/staticCard";
 
@@ -361,4 +362,34 @@ export async function removeModelSoundAction(modelId: string): Promise<void> {
 
   await writeModelDefault(payload);
   purgeModelCaches();
+}
+
+/** Enregistre le classement des 4 modèles mis en avant dans la section « Collection · Nos modèles » de la page d'accueil. */
+export async function saveHomepageShowcaseAction(modelIds: string[]): Promise<{ ok: true; modelIds: string[] }> {
+  const userId = await verifyAdmin();
+  const seen = new Set<string>();
+  const cleaned: string[] = [];
+  for (const raw of Array.isArray(modelIds) ? modelIds : []) {
+    if (typeof raw !== "string") continue;
+    const id = raw.trim();
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    cleaned.push(id);
+    if (cleaned.length >= SHOWCASE_SIZE) break;
+  }
+
+  const now = new Date().toISOString();
+  await writeModelDefault({
+    model_id: HOMEPAGE_SHOWCASE_ROW_ID,
+    name: "Vitrine Accueil Top 4",
+    content: { model_ids: cleaned },
+    draft_content: { model_ids: cleaned },
+    is_hidden: true,
+    updated_at: now,
+    published_at: now,
+    updated_by: userId,
+  });
+
+  purgeModelCaches();
+  return { ok: true, modelIds: cleaned };
 }

@@ -9,16 +9,19 @@ import type { InvitationModel } from "@/data/mock/invitations";
 import { createClient } from "@/utils/supabase/client";
 import { fetchModelDefaults, invalidateModelDefaultsCache } from "@/lib/modelDefaults";
 import { fetchCustomModels, invalidateCustomModelsCache } from "@/lib/customModels";
-import { buildShowcase, featureCoreEvents, SHOWCASE_SIZE } from "@/lib/showcase";
+import { buildShowcase, getPinnedShowcaseIds, resolveFeaturedShowcase, SHOWCASE_SIZE } from "@/lib/showcase";
 import { previewHref } from "@/lib/modelPreview";
 import { subscribeToSync } from "@/lib/syncService";
 
 interface HomeShowcaseProps {
   initialModels: InvitationModel[];
+  initialPinnedIds?: string[];
 }
 
-export default function HomeShowcase({ initialModels }: HomeShowcaseProps) {
-  const [showcaseModels, setShowcaseModels] = useState<InvitationModel[]>(initialModels);
+export default function HomeShowcase({ initialModels, initialPinnedIds = [] }: HomeShowcaseProps) {
+  const [featuredModels, setFeaturedModels] = useState<InvitationModel[]>(() =>
+    resolveFeaturedShowcase(initialModels, initialPinnedIds, SHOWCASE_SIZE),
+  );
 
   useEffect(() => {
     const supabase = createClient();
@@ -33,7 +36,9 @@ export default function HomeShowcase({ initialModels }: HomeShowcaseProps) {
           fetchModelDefaults(supabase, force),
           fetchCustomModels(supabase, { publishedOnly: true, force }),
         ]);
-        setShowcaseModels(buildShowcase(rows, customs));
+        const all = buildShowcase(rows, customs);
+        const pinned = getPinnedShowcaseIds(rows);
+        setFeaturedModels(resolveFeaturedShowcase(all, pinned, SHOWCASE_SIZE));
       } catch (err) {
         console.error("Erreur lors de l'actualisation des modèles vitrine :", err);
       }
@@ -62,8 +67,6 @@ export default function HomeShowcase({ initialModels }: HomeShowcaseProps) {
       supabase.removeChannel(channel);
     };
   }, []);
-
-  const featuredModels = featureCoreEvents(showcaseModels).slice(0, SHOWCASE_SIZE);
 
   return (
     <section style={{ backgroundColor: "#ffffff", padding: "clamp(4rem, 7vw, 6rem) clamp(1.25rem, 4vw, 2.5rem)" }}>

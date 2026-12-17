@@ -7,6 +7,65 @@ import { classificationOf, hiddenModelIds, modelCoverOf, modelNameOf, type Model
 import { customModelId, customModelUrl, type CustomModelRow } from "@/lib/customModels";
 
 export const SHOWCASE_SIZE = 4;
+/** Ligne réservée dans `invitation_model_defaults` pour le classement Top 4 choisi par l'admin. */
+export const HOMEPAGE_SHOWCASE_ROW_ID = "__homepage_showcase__";
+
+/** Extrait la liste ordonnée des IDs choisis par l'admin pour la vitrine de l'accueil (max 4). */
+export function getPinnedShowcaseIds(rows: Record<string, ModelDefaultRow>): string[] {
+  const raw = rows[HOMEPAGE_SHOWCASE_ROW_ID]?.content;
+  if (!raw || typeof raw !== "object") return [];
+  const ids = (raw as { model_ids?: unknown }).model_ids;
+  if (!Array.isArray(ids)) return [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const item of ids) {
+    if (typeof item !== "string") continue;
+    const clean = item.trim();
+    if (!clean || seen.has(clean)) continue;
+    seen.add(clean);
+    out.push(clean);
+    if (out.length >= SHOWCASE_SIZE) break;
+  }
+  return out;
+}
+
+/**
+ * Retourne les 4 modèles à afficher dans la section « Collection · Nos modèles » de l'accueil :
+ * 1. D'abord ceux désignés par l'admin, dans l'ordre exact choisi (#1 à #4).
+ * 2. Si moins de 4 sont définis (ou si un modèle choisi a été masqué), complète avec `featureCoreEvents`.
+ */
+export function resolveFeaturedShowcase(
+  allModels: InvitationModel[],
+  pinnedIds: string[],
+  limit = SHOWCASE_SIZE,
+): InvitationModel[] {
+  const byId = new Map<string, InvitationModel>();
+  for (const m of allModels) {
+    byId.set(m.id, m);
+  }
+
+  const chosen: InvitationModel[] = [];
+  const used = new Set<string>();
+
+  for (const id of pinnedIds) {
+    const match = byId.get(id);
+    if (match && !used.has(match.id)) {
+      chosen.push(match);
+      used.add(match.id);
+      if (chosen.length >= limit) return chosen;
+    }
+  }
+
+  for (const m of featureCoreEvents(allModels)) {
+    if (!used.has(m.id)) {
+      chosen.push(m);
+      used.add(m.id);
+      if (chosen.length >= limit) break;
+    }
+  }
+
+  return chosen;
+}
 
 export function buildShowcase(rows: Record<string, ModelDefaultRow>, customs: CustomModelRow[]): InvitationModel[] {
   const hidden = hiddenModelIds(rows);
