@@ -293,6 +293,61 @@ const io=new IntersectionObserver(L=>L.forEach(e=>{if(e.isIntersecting){e.target
 const ajuste=()=>$$('#mono b,.nm,footer p:first-child,.et b').forEach(e=>{e.style.whiteSpace='nowrap';e.style.fontSize='';const r=document.createRange();r.selectNodeContents(e);const p=e.closest('.et')?e.closest('.et').clientWidth:e.closest('.sec,.stage').clientWidth-36,k=r.getBoundingClientRect().width*1.14+4;if(k>p)e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*p/k+'px'});addEventListener('resize',ajuste);setTimeout(ajuste);document.fonts&&document.fonts.ready.then(ajuste);setTimeout(ajuste,900);
 $$('.rv,#nua').forEach(e=>io.observe(e));
 
+/* ===================== vitrine (accueil Evenium, ?autoShowcase=1) =====================
+   La vitrine ouvre elle-même l'invitation (clé, portes, voiture, arrivée, prénoms), puis fait la visite
+   guidée de toutes les sections ; à la fin, retour aux portes, et ça recommence en boucle.
+   Un défilement manuel met la visite en pause (reprise seule après 6 s). « Rejouer » de l'accueil :
+   message { type: "evenium:replay-showcase" }. Le son ne démarre qu'après un geste du visiteur. */
+if(/[?&]autoShowcase=1(&|$)/.test(location.search)&&!EVS.STUDIO){
+ const sc=document.createElement('style');
+ sc.textContent='html,body{scroll-behavior:auto!important;scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}#skip,#again,#monpass{display:none!important}'+
+  '#scSound{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:98;padding:8px 14px;border-radius:999px;background:rgba(60,8,14,.72);color:#fff;font:600 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.02em;pointer-events:none;backdrop-filter:blur(6px);transition:opacity .5s;white-space:nowrap}#scSound.off{opacity:0}'+
+  '#scFade{position:fixed;inset:0;z-index:99;background:#fffdf8;opacity:0;pointer-events:none;transition:opacity .6s ease}#scFade.on{opacity:1}';
+ document.head.appendChild(sc);
+ const fade=el('div');fade.id='scFade';document.body.appendChild(fade);
+ let au=null,viewPaused=false,visible=true;
+ const getAu=()=>au||(au=[...document.querySelectorAll('audio')].find(a=>a.src)||null);
+ const userMuted=()=>!!document.querySelector('.evs-mbtn.off');
+ window.__evShowcaseSound=()=>{const a=getAu();if(!a||userMuted()||!visible||!a.paused)return;a.volume=.8;const pr=a.play();if(pr&&pr.then)pr.then(()=>{const b=document.querySelector('.evs-mbtn');if(b)b.classList.add('show')}).catch(()=>{})};
+ const findAudio=n=>{const a=[...document.querySelectorAll('audio')].find(x=>x.src);if(!a){if(n<20)window.setTimeout(()=>findAudio(n+1),500);return}if(!a.paused)return;
+  const hint=el('div','',"♪  Touchez l'écran pour le son");hint.id='scSound';document.body.appendChild(hint);a.addEventListener('playing',()=>{hint.classList.add('off');window.setTimeout(()=>hint.remove(),600)},{once:true})};
+ findAudio(0);
+ const SE=document.scrollingElement||document.documentElement;
+ let run=0,paused=false,resumeT=null,rafS=null,phase='idle',stops=[],si=0;const T=[];
+ const later=(fn,ms)=>{const r=run;const id=window.setTimeout(()=>{if(r===run)fn()},ms);T.push(id);return id};
+ const clearAll=()=>{T.splice(0).forEach(clearTimeout);if(rafS)cancelAnimationFrame(rafS);rafS=null};
+ const whenReady=fn=>{if(paused||!visible||document.hidden)later(()=>whenReady(fn),500);else fn()};
+ const absTop=e=>e.getBoundingClientRect().top+SE.scrollTop;
+ function buildStops(){const vh=innerHeight,out=[];
+  $$('section.sec, footer.sec').forEach(s=>{const top=absTop(s),h=s.offsetHeight;
+   out.push({y:top,wait:s.id==='galerie'?6500:s.id==='tenue'?4500:3000});
+   // Le programme : le tapis rouge se déroule au fil du défilement, on descend doucement marche après marche
+   const pas=s.id==='programme'?.45:.7,w=s.id==='programme'?1800:2500;
+   for(let y=top+vh*pas;y<top+h-vh*.95;y+=vh*pas)out.push({y,wait:w});
+   if(h>vh*1.05)out.push({y:top+h-vh,wait:2700})});
+  const max=SE.scrollHeight-vh;
+  return out.map(s=>({y:Math.max(0,Math.min(max,Math.round(s.y))),wait:s.wait})).filter((s,i,a)=>!i||Math.abs(s.y-a[i-1].y)>40)}
+ function glide(to,ms,done){const from=SE.scrollTop,d=to-from,t0=performance.now();if(Math.abs(d)<3)return done();
+  const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,r=run;
+  const step=now=>{if(r!==run)return;if(paused){rafS=null;return}const p=Math.min(1,(now-t0)/ms);SE.scrollTop=from+d*ease(p);if(p<1)rafS=window.requestAnimationFrame(step);else{rafS=null;done()}};
+  rafS=window.requestAnimationFrame(step)}
+ function nextStop(){phase='tour';if(si>=stops.length)return later(restart,3200);const s=stops[si];
+  whenReady(()=>glide(s.y,Math.min(2600,1000+Math.abs(s.y-SE.scrollTop)*.9),()=>{si++;later(nextStop,s.wait)}))}
+ function startTour(){stops=buildStops();si=0;later(nextStop,3800)} // le temps de lire les prénoms
+ function resetToGate(){tour++;etat=0;pet=false;$('reveal').classList.remove('on');[va,v1,sc1].forEach(e=>e.classList.remove('fin'));v1.classList.remove('glisse');sc1.classList.remove('go');
+  [va,v1,v2].forEach(v=>{try{v.pause();v.currentTime=0}catch(x){}});document.body.classList.add('lock');SE.scrollTop=0}
+ // Ouverture par le vrai bouton du modèle, puis visite dès que les prénoms sont affichés (filet de sécurité : 40 s)
+ function open(){phase='open';window.__evShowcaseSound();ouvrir();const wait=n=>{if(etat===2)return startTour();if(n>130){fin();return startTour()}later(()=>wait(n+1),300)};later(()=>wait(0),500)}
+ function restart(){phase='restart';fade.classList.add('on');later(()=>{resetToGate();later(()=>{fade.classList.remove('on');later(()=>whenReady(open),1600)},350)},650)}
+ function begin(){run++;clearAll();paused=false;fade.classList.remove('on');resetToGate();later(()=>whenReady(open),1400)}
+ const onUser=()=>{if(phase!=='tour')return;paused=true;if(rafS){cancelAnimationFrame(rafS);rafS=null}clearTimeout(resumeT);
+  resumeT=window.setTimeout(()=>{paused=false;run++;clearAll();const y=SE.scrollTop;stops=buildStops();si=stops.findIndex(s=>s.y>y+20);if(si<0)si=stops.length;later(nextStop,600)},6000)};
+ ['wheel','touchmove','keydown'].forEach(t=>window.addEventListener(t,onUser,{passive:true}));
+ try{new window.IntersectionObserver(es=>{visible=es[0].isIntersecting;const a=getAu();if(!a)return;if(!visible&&!a.paused){a.pause();viewPaused=true}else if(visible&&viewPaused&&!userMuted()){viewPaused=false;a.play().catch(()=>{})}}).observe(document.body)}catch(x){}
+ window.addEventListener('message',e=>{if(e.data&&e.data.type==='evenium:replay-showcase')begin()});
+ begin();
+}
+
 if(EVS.EDIT){fin();$$('.rv,#nua').forEach(e=>e.classList.add('in'))}
 }
 const go=()=>dessine(_st,_si,_raf,_ael,_IO,_RO);

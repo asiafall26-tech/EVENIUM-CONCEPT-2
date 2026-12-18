@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Check, RotateCcw } from "lucide-react";
 
 const MODEL_IFRAME_SRC =
-  "/m/mariage-le-pass/index.html?demo=1&hideEdit=1&hideCta=1&autoShowcase=1";
+  "/m/mariage-dieynaba-lamine-palace/index.html?demo=1&hideEdit=1&hideCta=1&autoShowcase=1";
 
 const HIGHLIGHTS = [
   "Vidéo d'ouverture & musique d'ambiance",
@@ -160,7 +160,7 @@ export default function MobileModelShowcase() {
             style={{ gap: "0.85rem" }}
           >
             <Link
-              href="/create?model=custom%3Amariage-le-pass"
+              href="/create?model=custom%3Amariage-dieynaba-lamine-palace"
               className="btn-gold-foil inline-flex items-center justify-center gap-2.5 rounded-full font-bold uppercase w-full sm:w-auto group"
               style={{
                 padding: "1rem 1.9rem",
@@ -289,7 +289,7 @@ export default function MobileModelShowcase() {
                     height: "clamp(650px, 82vh, 760px)",
                     borderRadius: "2.35rem",
                     overflow: "hidden",
-                    backgroundColor: "#2a1018",
+                    backgroundColor: "#fffdf8",
                   }}
                 >
                   {/* Dynamic Island discret */}
@@ -329,7 +329,7 @@ export default function MobileModelShowcase() {
                     <iframe
                       ref={iframeRef}
                       src={MODEL_IFRAME_SRC}
-                      title="Démonstration — Mariage au bord de la mer V2"
+                      title="Démonstration — Mariage Grand Hôtel"
                       allow="autoplay"
                       style={{
                         width: "100%",
@@ -341,8 +341,8 @@ export default function MobileModelShowcase() {
                     />
                   ) : (
                     <img
-                      src="/invitations/mariage-le-pass/portes.jpg"
-                      alt="Mariage au bord de la mer V2"
+                      src="/invitations/mariage-dieynaba-lamine-palace/portes0.jpg"
+                      alt="Mariage Grand Hôtel"
                       style={{
                         width: "100%",
                         height: "100%",
