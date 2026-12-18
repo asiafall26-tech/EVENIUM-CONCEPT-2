@@ -1068,6 +1068,19 @@
           },
         });
       });
+      // Textes faits uniquement de prénoms déjà dans « L'essentiel » (ex. « Carine & Paul », « Paul & Marie Sarr ») :
+      // ils suivent les prénoms saisis, on ne les propose pas une seconde fois dans « Textes »
+      var nameVals = nameTargets.map(function (t) { return String(state.names[t.n.label] || t.n.text); }).filter(Boolean)
+        .sort(function (a, b) { return b.length - a.length; });
+      if (nameVals.length) nameTargets.forEach(function (t) {
+        t.ids.forEach(function (id) {
+          var el = document.querySelector('[data-e="' + id + '"]');
+          if (!el || used[id]) return;
+          var rest = plainOf(el);
+          nameVals.forEach(function (v) { rest = rest.split(v).join(" "); });
+          if (!rest.replace(/[\s&,.·’'\-–—+]|\bet\b/gi, "")) used[id] = 1;
+        });
+      });
       Array.prototype.forEach.call(document.querySelectorAll("h1[data-e]"), function (el) { var id = el.getAttribute("data-e"); if (used[id]) return; used[id] = 1; essentials.push(textField(id, "Titre principal")); });
       // Textes : une carte repliable par rubrique de la page
       var textGroups = autoGroups().filter(function (g) { return g.fields.some(function (x) { return x.el; }); }).map(function (g, gi) {
@@ -1147,7 +1160,22 @@
   /** Remplace un nom en mot entier seulement (pendant la frappe, « M » ne doit pas toucher « Marie ») */
   function swapName(text, old, v) {
     var e = String(old).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    try { return String(text).replace(new RegExp("(^|[^\\p{L}\\p{N}])" + e + "(?![\\p{L}\\p{N}])", "gu"), function (a, pre) { return pre + v; }); }
+    // « de Mamadou » → « d’Aïcha », « d’Aïcha » → « de Mamadou » (idem que / qu’)
+    var voy = /^[aeiouyàâäéèêëîïôöùûüœæ]/i.test(String(v).trim());
+    var art = function (a) {
+      if (!a) return "";
+      var up = a.charAt(0) === a.charAt(0).toUpperCase();
+      var q = /^qu/i.test(a), apo = /[’']$/.test(a) ? a.slice(-1) : "’";
+      var r = voy ? (q ? "qu" + apo : "d" + apo) : (q ? "que " : "de ");
+      return up ? r.charAt(0).toUpperCase() + r.slice(1) : r;
+    };
+    try {
+      return String(text).replace(new RegExp("(^|[^\\p{L}\\p{N}])((?:de |qu?e |d[’']|qu[’'])?)" + e + "(?![\\p{L}\\p{N}])", "giu"), function (a, pre, a2) {
+        // Le prénom lui-même doit correspondre à la casse près
+        if (a.slice(pre.length + a2.length) !== String(old)) return a;
+        return pre + art(a2) + v;
+      });
+    }
     catch (x) { return String(text).split(old).join(v); }
   }
   var changeListeners = [];
