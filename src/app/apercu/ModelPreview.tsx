@@ -112,7 +112,7 @@ export default function ModelPreview({ src, name, cover, category, showBack }: P
       {/* Corps : centré dans mockup smartphone sur grand écran, plein écran fluide sur mobile */}
       <div className="relative z-20 flex-1 min-h-0 w-full flex items-center justify-center p-0 sm:p-4 md:p-6 overflow-hidden">
         <div
-          className="relative w-full h-full sm:w-[430px] sm:h-[min(90vh,880px)] sm:max-h-[880px] bg-white sm:rounded-[36px] sm:shadow-[0_0_80px_rgba(0,0,0,0.7)] sm:border sm:border-[#c9a45e]/70 overflow-hidden flex flex-col"
+          className="relative w-full h-full sm:w-[min(430px,100%)] sm:h-full sm:max-h-[880px] bg-white sm:rounded-[36px] sm:shadow-[0_0_80px_rgba(0,0,0,0.7)] sm:border sm:border-[#c9a45e]/70 overflow-hidden flex flex-col"
         >
           <iframe
             src={frameSrc}

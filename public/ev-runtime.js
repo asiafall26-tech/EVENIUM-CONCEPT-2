@@ -954,6 +954,65 @@
         el.setAttribute("data-ev-fit", "");
       }
     });
+    encre();
+  }
+
+  /*
+   * Textes en dégradé (background-clip:text) : le dégradé n'est peint que dans la boîte de l'élément,
+   * alors que les lettres des polices manuscrites (boucles du « e », majuscules ornées) en débordent.
+   * On agrandit la boîte (padding) et on compense par une marge négative : la mise en page ne bouge pas,
+   * et si le texte se déplace malgré tout, on annule.
+   */
+  var INK_X = 0.22, INK_Y = 0.14; // en em
+  function encre() {
+    document.querySelectorAll("[data-ev-ink]").forEach(function (el) {
+      ["padding", "margin", "transition"].forEach(function (p) {
+        var old = el.getAttribute("data-ev-ink-" + p);
+        if (old) el.style.setProperty(p, old); else el.style.removeProperty(p);
+        el.removeAttribute("data-ev-ink-" + p);
+      });
+      el.removeAttribute("data-ev-ink");
+    });
+    var els = document.body ? document.body.getElementsByTagName("*") : [];
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.closest("svg, #ev-end-cta")) continue;
+      var cs = getComputedStyle(el);
+      if (cs.webkitBackgroundClip !== "text" && cs.backgroundClip !== "text") continue;
+      if (cs.display === "none" || !el.textContent.trim()) continue;
+      var fs = parseFloat(cs.fontSize) || 16, px = fs * INK_X, py = fs * INK_Y;
+      var range = document.createRange();
+      range.selectNodeContents(el);
+      var before = range.getBoundingClientRect();
+      ["padding", "margin", "transition"].forEach(function (p) {
+        if (el.style.getPropertyValue(p)) el.setAttribute("data-ev-ink-" + p, el.style.getPropertyValue(p));
+      });
+      var side = function (v, d) { return "calc(" + v + " + " + d + "px)"; };
+      var pad = [cs.paddingTop, cs.paddingRight, cs.paddingBottom, cs.paddingLeft];
+      var mar = [cs.marginTop, cs.marginRight, cs.marginBottom, cs.marginLeft];
+      el.style.transition = "none";
+      el.setAttribute("data-ev-ink", "");
+      // D'abord tout autour, sinon seulement en hauteur, sinon seulement en largeur
+      var moved = 99;
+      [[px, py], [0, py], [px, 0]].some(function (d) {
+        el.style.padding = [side(pad[0], d[1]), side(pad[1], d[0]), side(pad[2], d[1]), side(pad[3], d[0])].join(" ");
+        el.style.margin = [side(mar[0], -d[1]), side(mar[1], -d[0]), side(mar[2], -d[1]), side(mar[3], -d[0])].join(" ");
+        var after = range.getBoundingClientRect();
+        moved = Math.abs(after.left - before.left) + Math.abs(after.top - before.top) + Math.abs(after.width - before.width) + Math.abs(after.height - before.height);
+        return moved <= 1;
+      });
+      if (moved > 1) {
+        ["padding", "margin"].forEach(function (p) {
+          var old = el.getAttribute("data-ev-ink-" + p);
+          if (old) el.style.setProperty(p, old); else el.style.removeProperty(p);
+          el.removeAttribute("data-ev-ink-" + p);
+        });
+        el.removeAttribute("data-ev-ink");
+      }
+      var t = el.getAttribute("data-ev-ink-transition");
+      if (t) el.style.transition = t; else el.style.removeProperty("transition");
+      el.removeAttribute("data-ev-ink-transition");
+    }
   }
   var fitTimer = null;
   function scheduleFit() {
