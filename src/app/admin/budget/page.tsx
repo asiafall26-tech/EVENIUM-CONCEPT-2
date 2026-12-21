@@ -3,6 +3,7 @@ import { Wallet, TrendingUp, PieChart, Activity, Sparkles, ArrowRight, ShieldChe
 import { createClient } from "@/utils/supabase/server";
 import { getSupabaseAdmin } from "@/utils/supabase/admin";
 import { invitationPrice } from "@/lib/payments/pricing";
+import { fetchModelPrices } from "@/lib/modelPricing";
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -17,10 +18,13 @@ export default async function AdminFinancesPage() {
     .order('date', { ascending: false });
 
   // 2. Fetch all real events to calculate exact client revenue even if some transactions are legacy
-  const { data: dbEvents } = await supabase
-    .from('events')
-    .select('id, name, plan, format, created_at, client_id')
-    .order('created_at', { ascending: false });
+  const [{ data: dbEvents }, modelPrices] = await Promise.all([
+    supabase
+      .from('events')
+      .select('id, name, plan, format, invitation_model_id, created_at, client_id')
+      .order('created_at', { ascending: false }),
+    fetchModelPrices(supabase, true),
+  ]);
 
   // 3. Fetch prestataires
   const { data: prestataires } = await supabase
@@ -60,9 +64,9 @@ export default async function AdminFinancesPage() {
   const clientTxs = (txs || []).filter(t => t.type === 'revenu' && (t.event_id || !t.prestataire_id));
   const clientTxSum = clientTxs.reduce((sum, t) => sum + Number(t.montant || 0), 0);
 
-  // Estimation basée sur les événements réels (barème officiel)
+  // Estimation basée sur les événements réels (barème officiel + tarifs personnalisés par modèle)
   const eventsRevenueEstimate = (dbEvents || []).reduce((sum, e) => {
-    return sum + invitationPrice({ plan: e.plan, format: e.format });
+    return sum + invitationPrice({ plan: e.plan, format: e.format, invitation_model_id: e.invitation_model_id }, modelPrices);
   }, 0);
 
   // Chiffre d'affaires invitations = le max entre transactions directes et estimation des événements
@@ -88,7 +92,7 @@ export default async function AdminFinancesPage() {
     })
     : (dbEvents || []).map(e => {
       const isAnim = !(e.format || '').toLowerCase().includes('carte') && !(e.format || '').toLowerCase().includes('statique');
-      const amount = invitationPrice({ plan: e.plan, format: e.format });
+      const amount = invitationPrice({ plan: e.plan, format: e.format, invitation_model_id: e.invitation_model_id }, modelPrices);
       return {
         id: `ev-${e.id}`,
         libelle: `Achat ${e.plan || "Invitation"} (${isAnim ? "Animée" : "Carte"})`,

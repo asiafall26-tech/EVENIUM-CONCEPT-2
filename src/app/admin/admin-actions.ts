@@ -282,6 +282,7 @@ export async function getClientsWithStats(): Promise<{ data: AdminClientRow[]; e
     paymentsRes,
     authUsersRes,
     modelNamesMap,
+    modelPrices,
   ] = await Promise.all([
     supabaseAdmin.from("profiles").select("*").order("created_at", { ascending: false }),
     supabaseAdmin.from("events").select("*").order("created_at", { ascending: false }),
@@ -292,6 +293,7 @@ export async function getClientsWithStats(): Promise<{ data: AdminClientRow[]; e
       .limit(1000),
     supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 500 }).catch(() => ({ data: { users: [] }, error: null })),
     import("@/lib/payments/modelLabel").then((m) => m.fetchAdminModelNamesMap(supabaseAdmin)),
+    import("@/lib/modelPricing").then((m) => m.fetchModelPrices(supabaseAdmin, true)),
   ]);
 
   if (profilesRes.error && !profilesRes.data) {
@@ -460,7 +462,7 @@ export async function getClientsWithStats(): Promise<{ data: AdminClientRow[]; e
           })
         : [];
     const legacyAmount = legacyPaidEvents.reduce((sum, e: any) => {
-      return sum + invitationPrice({ plan: e.plan, format: e.format });
+      return sum + invitationPrice({ plan: e.plan, format: e.format, invitation_model_id: e.invitation_model_id }, modelPrices);
     }, 0);
 
     const purchaseAmount = paidFromInvoices > 0 ? paidFromInvoices : legacyAmount;

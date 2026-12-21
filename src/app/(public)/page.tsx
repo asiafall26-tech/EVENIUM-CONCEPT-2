@@ -10,6 +10,7 @@ import { mockInvitationModels } from "@/data/mock/invitations";
 import { createClient } from "@/utils/supabase/server";
 import { fetchModelDefaults } from "@/lib/modelDefaults";
 import { fetchCustomModels } from "@/lib/customModels";
+import { fetchModelPrices, summarizeKindPricing } from "@/lib/modelPricing";
 import { buildShowcase, fetchPinnedShowcaseIds, resolveFeaturedShowcase } from "@/lib/showcase";
 import AfterSendSection from "@/components/landing/AfterSendSection";
 
@@ -17,22 +18,43 @@ import AfterSendSection from "@/components/landing/AfterSendSection";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-async function getShowcaseModels() {
+async function getShowcaseData() {
   try {
     const supabase = await createClient();
-    const [rows, customs, pinned] = await Promise.all([
+    const [rows, customs, pinned, prices] = await Promise.all([
       fetchModelDefaults(supabase, true),
       fetchCustomModels(supabase, { publishedOnly: true, force: true }),
       fetchPinnedShowcaseIds(supabase, true),
+      fetchModelPrices(supabase, true),
     ]);
-    const all = buildShowcase(rows, customs);
+    const all = buildShowcase(rows, customs, prices);
+    const carteSummary = summarizeKindPricing(all.filter((m) => m.type === "carte"), "carte", prices);
+    const animeeSummary = summarizeKindPricing(all.filter((m) => m.type === "animée"), "animée", prices);
+    const voeuSummary = summarizeKindPricing(all.filter((m) => m.type === "voeu"), "voeu", prices);
+    const motDouxSummary = summarizeKindPricing(all.filter((m) => m.type === "mot_doux"), "mot_doux", prices);
+    const coupleSummary = summarizeKindPricing(all.filter((m) => m.type === "couple"), "couple", prices);
+
+    const invitationMin = Math.min(carteSummary.min, animeeSummary.min);
     return {
       models: resolveFeaturedShowcase(all, pinned),
       pinnedIds: pinned,
+      startingPriceFcfa: Number.isFinite(invitationMin) ? invitationMin : 2000,
+      pricingSummaries: {
+        carte: carteSummary,
+        "animée": animeeSummary,
+        voeu: voeuSummary,
+        mot_doux: motDouxSummary,
+        couple: coupleSummary,
+      },
     };
   } catch (e) {
-    console.error("Erreur getShowcaseModels:", e);
-    return { models: mockInvitationModels.slice(0, 4), pinnedIds: [] as string[] };
+    console.error("Erreur getShowcaseData:", e);
+    return {
+      models: mockInvitationModels.slice(0, 4),
+      pinnedIds: [] as string[],
+      startingPriceFcfa: 2000,
+      pricingSummaries: undefined,
+    };
   }
 }
 
@@ -77,11 +99,11 @@ const SERVICES: Array<{
 ];
 
 export default async function Home() {
-  const { models: showcaseModels, pinnedIds } = await getShowcaseModels();
+  const { models: showcaseModels, pinnedIds, startingPriceFcfa, pricingSummaries } = await getShowcaseData();
   return (
     <main className="flex-1 bg-[#fbf6ee] overflow-x-clip">
       {/* 1. HERO */}
-      <HeroEvents />
+      <HeroEvents startingPriceFcfa={startingPriceFcfa} />
 
       {/* 2. APERÇU MOBILE EN DIRECT — modèle Loy · Lin & Or */}
       <MobileModelShowcase />
@@ -208,7 +230,7 @@ export default async function Home() {
       </section>
 
       {/* 7. TARIFS */}
-      <PricingSection />
+      <PricingSection summaries={pricingSummaries} />
 
       {/* 8. CTA FINAL */}
       <section style={{ backgroundColor: "#f8efe2", padding: "clamp(3.5rem, 6vw, 5rem) clamp(1.25rem, 4vw, 2.5rem)" }}>

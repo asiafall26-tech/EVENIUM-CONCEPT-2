@@ -4,6 +4,7 @@ import { FileText, Download, BarChart2, Calendar, Users, Wallet, RefreshCw } fro
 import { useState, useEffect } from "react";
 import { createClient } from "@/utils/supabase/client";
 import { invitationPrice } from "@/lib/payments/pricing";
+import { fetchModelPrices } from "@/lib/modelPricing";
 
 export default function AdminRapportsPage() {
   const [isExporting, setIsExporting] = useState<string | null>(null);
@@ -16,14 +17,17 @@ export default function AdminRapportsPage() {
       let filename = "";
 
       if (type === 'events') {
-        const { data: events } = await supabase.from('events').select('*');
-        const { data: profiles } = await supabase.from('profiles').select('id, full_name, email');
+        const [{ data: events }, { data: profiles }, modelPrices] = await Promise.all([
+          supabase.from('events').select('*'),
+          supabase.from('profiles').select('id, full_name, email'),
+          fetchModelPrices(supabase, true),
+        ]);
         const profileMap = new Map((profiles || []).map((p: any) => [p.id, p]));
         
         dataToExport = (events || []).map(e => {
           const prof = profileMap.get(e.client_id);
           const isAnim = !(e.format?.toLowerCase().includes('carte') || e.format?.toLowerCase().includes('statique'));
-          const purchaseAmount = invitationPrice({ plan: e.plan, format: e.format });
+          const purchaseAmount = invitationPrice({ plan: e.plan, format: e.format, invitation_model_id: e.invitation_model_id }, modelPrices);
 
           return {
             ID: e.id,

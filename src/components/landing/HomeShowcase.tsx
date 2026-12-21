@@ -9,6 +9,7 @@ import type { InvitationModel } from "@/data/mock/invitations";
 import { createClient } from "@/utils/supabase/client";
 import { fetchModelDefaults, invalidateModelDefaultsCache } from "@/lib/modelDefaults";
 import { fetchCustomModels, invalidateCustomModelsCache } from "@/lib/customModels";
+import { fetchModelPrices, invalidateModelPricesCache } from "@/lib/modelPricing";
 import {
   buildShowcase,
   fetchPinnedShowcaseIds,
@@ -38,13 +39,15 @@ export default function HomeShowcase({ initialModels, initialPinnedIds = [] }: H
           invalidateModelDefaultsCache();
           invalidateCustomModelsCache();
           invalidatePinnedShowcaseCache();
+          invalidateModelPricesCache();
         }
-        const [rows, customs, pinned] = await Promise.all([
+        const [rows, customs, pinned, prices] = await Promise.all([
           fetchModelDefaults(supabase, force),
           fetchCustomModels(supabase, { publishedOnly: true, force }),
           fetchPinnedShowcaseIds(supabase, force),
+          fetchModelPrices(supabase, force),
         ]);
-        const all = buildShowcase(rows, customs);
+        const all = buildShowcase(rows, customs, prices);
         setFeaturedModels(resolveFeaturedShowcase(all, pinned, SHOWCASE_SIZE));
       } catch (err) {
         console.error("Erreur lors de l'actualisation des modèles vitrine :", err);
@@ -99,6 +102,7 @@ export default function HomeShowcase({ initialModels, initialPinnedIds = [] }: H
                 name={model.name}
                 image={model.thumbnail}
                 kind={model.type}
+                priceFcfa={model.priceFcfa}
                 eyebrow={model.category}
                 priority={i < 2}
                 sizes="(min-width: 768px) 14rem, 44vw"

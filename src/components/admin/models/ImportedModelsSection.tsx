@@ -3,10 +3,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { FileArchive, Loader2, UploadCloud, VolumeX } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
-import { BUILTIN_CUSTOM_MODELS, customModelUrl, fetchCustomModel, fetchCustomModels, invalidateCustomModelsCache, type CustomModelRow } from "@/lib/customModels";
+import { BUILTIN_CUSTOM_MODELS, customModelId, customModelUrl, fetchCustomModel, fetchCustomModels, invalidateCustomModelsCache, type CustomModelRow } from "@/lib/customModels";
+import { getCustomModelPrice, resolveModelPrice, type ModelPriceMap } from "@/lib/modelPricing";
 import { suggestModelNames } from "@/lib/modelNaming";
 import { modelMatchesQuery } from "@/lib/modelSearch";
-import { removeModelSoundAction, saveCustomModelAction } from "@/app/actions/adminModelActions";
+import { removeModelSoundAction, saveModelPriceAction } from "@/app/actions/adminModelActions";
 import { broadcastChange, subscribeToSync } from "@/lib/syncService";
 import type { InvitationKind } from "@/lib/modelDefaults";
 import ImportModelModal from "./ImportModelModal";
@@ -14,6 +15,7 @@ import AdminModelStudio from "./AdminModelStudio";
 import ClassifyModal from "./ClassifyModal";
 import CoverModal from "./CoverModal";
 import ModelCard from "./ModelCard";
+import PriceModelModal from "./PriceModelModal";
 import RenameModelModal from "./RenameModelModal";
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
@@ -29,6 +31,7 @@ interface Props {
   kindFilter: "Tous" | InvitationKind;
   eventFilter: string;
   searchQuery?: string;
+  modelPrices?: ModelPriceMap;
   onNotice: (n: { ok: boolean; text: string } | null) => void;
   onReload?: () => Promise<void> | void;
 }
@@ -44,7 +47,7 @@ async function updateCustomModel(slug: string, patch: any) {
 }
 
 /** Modèles importés (ZIP / HTML) : import, studio, publication, retrait, classement, suppression. */
-export default function ImportedModelsSection({ kindFilter, eventFilter, searchQuery = "", onNotice, onReload }: Props) {
+export default function ImportedModelsSection({ kindFilter, eventFilter, searchQuery = "", modelPrices = {}, onNotice, onReload }: Props) {
   const [supabase] = useState(() => createClient());
   const [models, setModels] = useState<CustomModelRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -54,6 +57,7 @@ export default function ImportedModelsSection({ kindFilter, eventFilter, searchQ
   const [classifyingSlug, setClassifyingSlug] = useState<string | null>(null);
   const [coverSlug, setCoverSlug] = useState<string | null>(null);
   const [renamingSlug, setRenamingSlug] = useState<string | null>(null);
+  const [pricingSlug, setPricingSlug] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
   const load = useCallback(async (force = false) => {
@@ -126,6 +130,7 @@ export default function ImportedModelsSection({ kindFilter, eventFilter, searchQ
   const editing = models.find((m) => m.slug === editingSlug) ?? null;
   const classifying = models.find((m) => m.slug === classifyingSlug) ?? null;
   const renaming = models.find((m) => m.slug === renamingSlug) ?? null;
+  const pricing = models.find((m) => m.slug === pricingSlug) ?? null;
 
   return (
     <section className="space-y-3">
@@ -156,7 +161,11 @@ export default function ImportedModelsSection({ kindFilter, eventFilter, searchQ
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
-          {shown.map((m) => (
+          {shown.map((m) => {
+            const cid = customModelId(m.slug);
+            const customPrice = getCustomModelPrice(modelPrices, cid);
+            const effectivePrice = resolveModelPrice(cid, m.invitation_type, modelPrices);
+            return (
             <ModelCard
               key={m.slug}
               name={m.name}
@@ -165,6 +174,8 @@ export default function ImportedModelsSection({ kindFilter, eventFilter, searchQ
               presence={m.status === "published" ? "online" : m.status === "hidden" ? "hidden" : "draft"}
               kind={m.invitation_type}
               events={m.event_types}
+              priceFcfa={effectivePrice}
+              isCustomPrice={customPrice !== null}
               info="Éditeur complet · publié partout sur le site"
               busy={busy === m.slug}
               viewUrl={customModelUrl(m)}
@@ -181,6 +192,7 @@ export default function ImportedModelsSection({ kindFilter, eventFilter, searchQ
               onRename={() => setRenamingSlug(m.slug)}
               onClassify={() => setClassifyingSlug(m.slug)}
               onCover={() => setCoverSlug(m.slug)}
+              onPrice={() => setPricingSlug(m.slug)}
               onPublish={() => act(m, () => publish(m), `« ${m.name} » est publié sur le site.`)}
               onShow={() => act(m, () => updateCustomModel(m.slug, { status: "published" }), `« ${m.name} » est de retour sur le site.`)}
               onHide={() => {
@@ -204,7 +216,8 @@ export default function ImportedModelsSection({ kindFilter, eventFilter, searchQ
                 },
               ]}
             />
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -292,6 +305,29 @@ export default function ImportedModelsSection({ kindFilter, eventFilter, searchQ
             setClassifyingSlug(null);
             onNotice({ ok: true, text: `« ${classifying.name} » est classé.` });
             await load();
+            await onReload?.();
+          }}
+        />
+      )}
+
+      {pricing && (
+        <PriceModelModal
+          modelName={pricing.name}
+          modelImage={pricing.cover_url}
+          kind={pricing.invitation_type}
+          currentCustomPrice={getCustomModelPrice(modelPrices, customModelId(pricing.slug))}
+          onClose={() => setPricingSlug(null)}
+          onSave={async (priceFcfa) => {
+            await saveModelPriceAction(customModelId(pricing.slug), priceFcfa);
+            setPricingSlug(null);
+            onNotice({
+              ok: true,
+              text:
+                priceFcfa !== null
+                  ? `Tarif de « ${pricing.name} » mis à jour : ${priceFcfa.toLocaleString("fr-FR")} FCFA.`
+                  : `Tarif de « ${pricing.name} » rétabli au barème par défaut.`,
+            });
+            broadcastChange("models");
             await onReload?.();
           }}
         />

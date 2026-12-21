@@ -10,7 +10,7 @@ const EASE = [0.16, 1, 0.3, 1] as const;
  * Accueil : une arche dorée (clin d'œil aux portes des cérémonies), un titre calligraphié
  * et la promesse en une ligne.
  */
-export default function HeroEvents() {
+export default function HeroEvents({ startingPriceFcfa = 2000 }: { startingPriceFcfa?: number }) {
   const fade = (delay: number, y = 12) => ({
     initial: { opacity: 0, y },
     animate: { opacity: 1, y: 0 },
@@ -86,7 +86,7 @@ export default function HeroEvents() {
         </motion.div>
 
         <motion.p {...fade(0.44, 6)} style={{ marginTop: "1.4rem", fontSize: "clamp(0.9rem, 1.8vw, 1rem)", color: "#6b5434" }}>
-          5 minutes · dès <strong style={{ color: "#22160d", fontWeight: 600 }}>2 000 F</strong> · sans abonnement
+          5 minutes · dès <strong style={{ color: "#22160d", fontWeight: 600 }}>{startingPriceFcfa.toLocaleString("fr-FR")} F</strong> · sans abonnement
         </motion.p>
 
       </div>

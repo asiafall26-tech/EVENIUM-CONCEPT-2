@@ -23,8 +23,21 @@ export function modelPriceFcfa(kind?: string | null): number {
   return ANIMATED_INVITATION_PRICE_FCFA;
 }
 
-/** Invitation achetée depuis le studio : services courts à prix fixe, sinon carte statique / invitation animée. */
-export function invitationPrice(ev: { plan?: string | null; format?: string | null }): number {
+/** Invitation achetée depuis le studio : tarif personnalisé du modèle si défini, sinon barème officiel par format/service. */
+export function invitationPrice(
+  ev: { plan?: string | null; format?: string | null; invitation_model_id?: string | null },
+  modelPrices?: Record<string, number> | null,
+): number {
+  if (ev.invitation_model_id && modelPrices) {
+    const raw = String(ev.invitation_model_id).trim();
+    const direct = modelPrices[raw];
+    if (typeof direct === "number" && Number.isFinite(direct) && direct >= 100) return Math.round(direct);
+    const slug = raw.replace(/^(custom:|invit-)/i, "");
+    const byCustom = modelPrices[`custom:${slug}`];
+    if (typeof byCustom === "number" && Number.isFinite(byCustom) && byCustom >= 100) return Math.round(byCustom);
+    const bySlug = modelPrices[slug];
+    if (typeof bySlug === "number" && Number.isFinite(bySlug) && bySlug >= 100) return Math.round(bySlug);
+  }
   const plan = (ev.plan || "").toLowerCase().trim();
   if (plan.includes("mot doux") || plan.includes("mots doux") || plan === "mot_doux") return MOT_DOUX_PRICE_FCFA;
   if (plan.includes("vœu") || plan.includes("voeu")) return VOEU_PRICE_FCFA;
@@ -35,8 +48,20 @@ export function invitationPrice(ev: { plan?: string | null; format?: string | nu
     : ANIMATED_INVITATION_PRICE_FCFA;
 }
 
-/** Tarif d'une carte virtuelle (pages Vœux / Mots doux / Couple). */
-export function cardPrice(cardType?: string | null): number {
+/** Tarif d'une carte virtuelle (pages Vœux / Mots doux / Couple), avec prise en charge d'un tarif modèle personnalisé. */
+export function cardPrice(
+  cardType?: string | null,
+  templateId?: string | null,
+  modelPrices?: Record<string, number> | null,
+): number {
+  if (templateId && modelPrices) {
+    const raw = String(templateId).trim();
+    const direct = modelPrices[raw];
+    if (typeof direct === "number" && Number.isFinite(direct) && direct >= 100) return Math.round(direct);
+    const slug = raw.replace(/^(custom:|invit-)/i, "");
+    const byCustom = modelPrices[`custom:${slug}`];
+    if (typeof byCustom === "number" && Number.isFinite(byCustom) && byCustom >= 100) return Math.round(byCustom);
+  }
   const t = (cardType || "").toLowerCase().trim();
   if (t === "invitation_couple" || t === "couple") return COUPLE_PRICE_FCFA;
   if (t === "mot_doux" || t === "mots_doux") return MOT_DOUX_PRICE_FCFA;

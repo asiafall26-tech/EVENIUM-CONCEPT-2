@@ -5,6 +5,15 @@ import { createClient } from "@supabase/supabase-js";
 import { createClient as createServerClient } from "@/utils/supabase/server";
 import { MODEL_DEFAULTS_TABLE, invalidateModelDefaultsCache, type ModelClassification, type ModelDefaultRow } from "@/lib/modelDefaults";
 import { HOMEPAGE_SHOWCASE_ROW_ID, SHOWCASE_SIZE, invalidatePinnedShowcaseCache } from "@/lib/showcase";
+import {
+  MAX_MODEL_PRICE_FCFA,
+  MIN_MODEL_PRICE_FCFA,
+  MODEL_PRICING_ROW_ID,
+  invalidateModelPricesCache,
+  normalizeModelPriceKey,
+  parseModelPriceMap,
+  type ModelPriceMap,
+} from "@/lib/modelPricing";
 import { CUSTOM_MODELS_TABLE, invalidateCustomModelsCache, withoutMusicValues, type CustomField, type CustomModelRow } from "@/lib/customModels";
 import { withoutMusic } from "@/lib/staticCard";
 import { isSuperAdminEmail } from "@/lib/adminAuth";
@@ -13,6 +22,7 @@ function purgeModelCaches() {
   invalidateModelDefaultsCache();
   invalidateCustomModelsCache();
   invalidatePinnedShowcaseCache();
+  invalidateModelPricesCache();
   try {
     revalidatePath("/", "layout");
     revalidatePath("/invitations");
@@ -394,4 +404,61 @@ export async function saveHomepageShowcaseAction(modelIds: string[]): Promise<{ 
 
   purgeModelCaches();
   return { ok: true, modelIds: cleaned };
+}
+
+/** Met à jour le tarif personnalisé (en FCFA) d'un seul modèle, ou le réinitialise au barème par défaut (`priceFcfa = null`). */
+export async function saveModelPriceAction(
+  modelId: string,
+  priceFcfa: number | null,
+): Promise<{ ok: true; prices: ModelPriceMap }> {
+  return saveModelPricesBulkAction({ [modelId]: priceFcfa });
+}
+
+/** Enregistre plusieurs tarifs personnalisés de modèles en une seule opération atomique (null = retour au tarif par défaut). */
+export async function saveModelPricesBulkAction(
+  updates: Record<string, number | null>,
+): Promise<{ ok: true; prices: ModelPriceMap }> {
+  const userId = await verifyAdmin();
+  const client = getAdminClient();
+
+  const { data: existing } = await client
+    .from(MODEL_DEFAULTS_TABLE)
+    .select("content")
+    .eq("model_id", MODEL_PRICING_ROW_ID)
+    .maybeSingle();
+
+  const nextPrices: ModelPriceMap = { ...parseModelPriceMap(existing?.content) };
+
+  for (const [rawId, rawPrice] of Object.entries(updates || {})) {
+    const key = normalizeModelPriceKey(rawId);
+    if (!key) continue;
+
+    if (rawPrice === null || rawPrice === undefined) {
+      delete nextPrices[key];
+      continue;
+    }
+
+    const num = Math.round(Number(rawPrice));
+    if (!Number.isFinite(num) || num < MIN_MODEL_PRICE_FCFA || num > MAX_MODEL_PRICE_FCFA) {
+      throw new Error(
+        `Tarif invalide pour « ${rawId} » : indiquez un montant entre ${MIN_MODEL_PRICE_FCFA.toLocaleString("fr-FR")} et ${MAX_MODEL_PRICE_FCFA.toLocaleString("fr-FR")} FCFA.`,
+      );
+    }
+    nextPrices[key] = num;
+  }
+
+  const now = new Date().toISOString();
+  await writeModelDefault({
+    model_id: MODEL_PRICING_ROW_ID,
+    name: "Tarifs des modèles",
+    content: { prices: nextPrices },
+    draft_content: { prices: nextPrices },
+    is_hidden: true,
+    updated_at: now,
+    published_at: now,
+    updated_by: userId,
+  });
+
+  purgeModelCaches();
+  return { ok: true, prices: nextPrices };
 }

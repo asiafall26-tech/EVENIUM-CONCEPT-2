@@ -9,6 +9,8 @@ interface ModelCardProps {
   name: string;
   image: string;
   kind: Kind;
+  /** Tarif effectif du modèle en FCFA (sinon barème par défaut du format) */
+  priceFcfa?: number;
   /** Petit sur-titre (catégorie ou collection) */
   eyebrow?: string;
   description?: string;
@@ -42,6 +44,7 @@ export default function ModelCard({
   name,
   image,
   kind,
+  priceFcfa,
   eyebrow,
   badge,
   href,
@@ -53,7 +56,8 @@ export default function ModelCard({
   className = "",
 }: ModelCardProps) {
   const kindLabel = KIND_LABEL[kind] ?? "";
-  const priceText = `${modelPriceFcfa(kind).toLocaleString("fr-FR")} F`;
+  const effectivePrice = typeof priceFcfa === "number" && Number.isFinite(priceFcfa) ? priceFcfa : modelPriceFcfa(kind);
+  const priceText = `${effectivePrice.toLocaleString("fr-FR")} F`;
   const meta = [eyebrow, kindLabel, priceText].filter((x, i, a) => x && a.indexOf(x) === i).join(" · ");
 
   const phone = (

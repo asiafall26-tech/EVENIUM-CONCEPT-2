@@ -11,6 +11,7 @@ import { NotificationSoundSettings } from "@/components/settings/NotificationSou
 import { useImageEditor } from "@/components/media/ImageEditorModal";
 import { fetchAdminModelNamesMap, resolveModelNameFromMap } from "@/lib/payments/modelLabel";
 import { invitationPrice } from "@/lib/payments/pricing";
+import { fetchModelPrices } from "@/lib/modelPricing";
 
 // Helper pour calculer les initiales de manière consistante avec la navbar
 const getInitials = (name?: string) => {
@@ -49,14 +50,15 @@ export default function GlobalSettingsPage() {
           });
         }
 
-        // Load real events for this client ONLY + noms publics des modèles paramétrés côté admin
-        const [{ data: userEventsData }, modelNamesMap] = await Promise.all([
+        // Load real events for this client ONLY + noms publics et tarifs des modèles paramétrés côté admin
+        const [{ data: userEventsData }, modelNamesMap, modelPrices] = await Promise.all([
           supabase
             .from('events')
             .select('id, name, plan, format, status, date, created_at, invitation_model_id')
             .eq('client_id', user.id)
             .order('created_at', { ascending: false }),
           fetchAdminModelNamesMap(supabase),
+          fetchModelPrices(supabase, true),
         ]);
 
         if (userEventsData && userEventsData.length > 0) {
@@ -68,7 +70,7 @@ export default function GlobalSettingsPage() {
           const realInvoices = enriched
             .filter((e: any) => e.status !== 'pending_payment')
             .map((e: any) => {
-              const priceFcfa = invitationPrice({ plan: e.plan, format: e.format });
+              const priceFcfa = invitationPrice({ plan: e.plan, format: e.format, invitation_model_id: e.invitation_model_id }, modelPrices);
               const amount = `${priceFcfa.toLocaleString('fr-FR')} FCFA`;
               const formatLabel = e.format === 'Carte' || e.format === 'Statique' ? 'Carte' : 'Animée';
               return {

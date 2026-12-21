@@ -36,12 +36,19 @@ import {
 } from "@/lib/serviceCategories";
 import { EVENT_TYPES } from "@/lib/eventTypes";
 import { modelMatchesQuery } from "@/lib/modelSearch";
-import { ANIMATED_INVITATION_PRICE_FCFA, STATIC_CARD_PRICE_FCFA } from "@/lib/payments/pricing";
+import {
+  fetchModelPrices,
+  invalidateModelPricesCache,
+  resolveModelPrice,
+  summarizeKindPricing,
+  type ModelPriceMap,
+} from "@/lib/modelPricing";
 
 interface InvitationsClientPageProps {
   initialRows?: Record<string, ModelDefaultRow>;
   initialCustoms?: CustomModelRow[];
   initialCategories?: ServiceCategory[];
+  initialPrices?: ModelPriceMap;
 }
 
 function normalizeCategoryAndFormat(
@@ -97,6 +104,7 @@ function InvitationsClientPageInner({
   initialRows = {},
   initialCustoms = [],
   initialCategories = FALLBACK_CATEGORIES,
+  initialPrices = {},
 }: InvitationsClientPageProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -112,6 +120,7 @@ function InvitationsClientPageInner({
   const [categories, setCategories] = useState<ServiceCategory[]>(initialCategories);
   const [rows, setRows] = useState<Record<string, ModelDefaultRow>>(initialRows);
   const [customs, setCustoms] = useState<CustomModelRow[]>(initialCustoms);
+  const [modelPrices, setModelPrices] = useState<ModelPriceMap>(initialPrices);
 
   // Synchronisation réactive à chaque changement d'URL (clic Vœux, Mots doux, Couple, Statique, Animée depuis n'importe quel menu)
   useEffect(() => {
@@ -156,14 +165,17 @@ function InvitationsClientPageInner({
       if (force) {
         invalidateModelDefaultsCache();
         invalidateCustomModelsCache();
+        invalidateModelPricesCache();
       }
-      const [modelRows, customRows, serviceCats] = await Promise.all([
+      const [modelRows, customRows, serviceCats, pricesMap] = await Promise.all([
         fetchModelDefaults(supabase, force),
         fetchCustomModels(supabase, { publishedOnly: true, force }),
         fetchServiceCategories(supabase, force),
+        fetchModelPrices(supabase, force),
       ]);
       setRows(modelRows);
       setCustoms(customRows);
+      setModelPrices(pricesMap);
       if (serviceCats && serviceCats.length > 0) setCategories(serviceCats);
     };
 
@@ -216,6 +228,7 @@ function InvitationsClientPageInner({
           type: c.type,
           category: (c.events[0] ?? m.category) as (typeof mockInvitationModels)[number]["category"],
           events: c.events,
+          priceFcfa: resolveModelPrice(m.id, c.type, modelPrices),
         };
       });
 
@@ -225,8 +238,9 @@ function InvitationsClientPageInner({
         const mockMatch = mockInvitationModels.find(
           (b) => b.id === `invit-${m.slug}` || b.liveUrl?.includes(m.slug)
         );
+        const id = customModelId(m.slug);
         return {
-          id: customModelId(m.slug),
+          id,
           name: m.name,
           type: m.invitation_type,
           category: (m.event_types?.[0] ?? mockMatch?.category ?? "Mariage") as (typeof mockInvitationModels)[number]["category"],
@@ -235,6 +249,7 @@ function InvitationsClientPageInner({
           isPremium: true,
           description: mockMatch?.description || "Création exclusive Evenium, personnalisable de A à Z.",
           liveUrl: customModelUrl(m),
+          priceFcfa: resolveModelPrice(id, m.invitation_type, modelPrices),
         };
       });
 
@@ -245,7 +260,7 @@ function InvitationsClientPageInner({
     });
 
     return [...imported, ...filteredBuiltIn];
-  }, [rows, customs]);
+  }, [rows, customs, modelPrices]);
 
   // Onglets éditoriaux épurés (sans emojis ni bruit visuel)
   const categoryTabs = useMemo(() => {
@@ -268,12 +283,16 @@ function InvitationsClientPageInner({
       selectedCategory === "tous" || selectedCategory === "all"
         ? siteModels
         : siteModels.filter((m) => modelMatchesCategory(m, selectedCategory));
+    const animeeModels = base.filter((m) => modelMatchesFormat(m, "animée"));
+    const statiqueModels = base.filter((m) => modelMatchesFormat(m, "statique"));
     return {
       all: base.length,
-      animee: base.filter((m) => modelMatchesFormat(m, "animée")).length,
-      statique: base.filter((m) => modelMatchesFormat(m, "statique")).length,
+      animee: animeeModels.length,
+      statique: statiqueModels.length,
+      animeePriceLabel: summarizeKindPricing(animeeModels, "animée", modelPrices).shortLabel,
+      statiquePriceLabel: summarizeKindPricing(statiqueModels, "carte", modelPrices).shortLabel,
     };
-  }, [siteModels, selectedCategory]);
+  }, [siteModels, selectedCategory, modelPrices]);
 
   const showFormatSwitch =
     (selectedCategory === "invitations" ||
@@ -469,8 +488,8 @@ function InvitationsClientPageInner({
                 {(
                   [
                     { id: "all", label: "Tous", count: formatCounts.all, price: "" },
-                    { id: "animée", label: "Invitations animées", count: formatCounts.animee, price: `${ANIMATED_INVITATION_PRICE_FCFA.toLocaleString("fr-FR")} F` },
-                    { id: "statique", label: "Cartes statiques", count: formatCounts.statique, price: `${STATIC_CARD_PRICE_FCFA.toLocaleString("fr-FR")} F` },
+                    { id: "animée", label: "Invitations animées", count: formatCounts.animee, price: formatCounts.animeePriceLabel },
+                    { id: "statique", label: "Cartes statiques", count: formatCounts.statique, price: formatCounts.statiquePriceLabel },
                   ] as const
                 ).map((f) => {
                   const active = selectedFormat === f.id;
@@ -682,6 +701,7 @@ function InvitationsClientPageInner({
                 name={model.name}
                 image={model.thumbnail}
                 kind={model.type as "animée" | "carte" | "voeu" | "mot_doux" | "couple"}
+                priceFcfa={model.priceFcfa}
                 eyebrow={model.category || "Evenium"}
                 sizes={
                   filteredModels.length <= 2

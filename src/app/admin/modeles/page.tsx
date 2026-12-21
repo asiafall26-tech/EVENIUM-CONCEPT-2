@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Brush, CheckCircle2, Loader2, RotateCcw, Tag, ExternalLink, Search, X, VolumeX, Type, Star } from "lucide-react";
+import { Banknote, Brush, CheckCircle2, Loader2, RotateCcw, Tag, ExternalLink, Search, X, VolumeX, Type, Star } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import {
   classificationOf,
@@ -17,10 +17,19 @@ import {
 } from "@/lib/modelDefaults";
 import {
   BUILTIN_CUSTOM_MODELS,
+  customModelId,
   fetchCustomModels,
   invalidateCustomModelsCache,
   type CustomModelRow,
 } from "@/lib/customModels";
+import {
+  fetchModelPrices,
+  getCustomModelPrice,
+  invalidateModelPricesCache,
+  resolveModelPrice,
+  summarizeKindPricing,
+  type ModelPriceMap,
+} from "@/lib/modelPricing";
 import { broadcastChange, subscribeToSync } from "@/lib/syncService";
 import {
   saveModelDraftAction,
@@ -33,6 +42,8 @@ import {
   resetModelDefaultAction,
   removeModelSoundAction,
   saveHomepageShowcaseAction,
+  saveModelPriceAction,
+  saveModelPricesBulkAction,
 } from "@/app/actions/adminModelActions";
 import ModelCard from "@/components/admin/models/ModelCard";
 import { SITE_MODELS, type ModelContent, type SiteModel } from "@/components/admin/models/registry";
@@ -42,8 +53,10 @@ import ClassifyModal from "@/components/admin/models/ClassifyModal";
 import ImportedModelsSection from "@/components/admin/models/ImportedModelsSection";
 import RenameModelModal from "@/components/admin/models/RenameModelModal";
 import CoverModal from "@/components/admin/models/CoverModal";
+import PriceModelModal from "@/components/admin/models/PriceModelModal";
 import CategoriesManagerSection from "@/components/admin/models/CategoriesManagerSection";
 import ModelNamingPanel, { type NamingItem } from "@/components/admin/models/ModelNamingPanel";
+import ModelPricingPanel, { type PricingModelItem } from "@/components/admin/models/ModelPricingPanel";
 import HomepageShowcaseManager from "@/components/admin/models/HomepageShowcaseManager";
 import {
   buildShowcase,
@@ -92,9 +105,10 @@ function status(row?: ModelDefaultRow) {
 /** Studio admin fusionné : modèles d'invitation et gestion des catégories & tarifs associés. */
 export default function AdminModelsStudioPage() {
   const [supabase] = useState(() => createClient());
-  const [activeTab, setActiveTab] = useState<"modeles" | "vitrine" | "categories" | "noms">("modeles");
+  const [activeTab, setActiveTab] = useState<"modeles" | "tarifs" | "vitrine" | "categories" | "noms">("modeles");
   const [rows, setRows] = useState<Record<string, ModelDefaultRow>>({});
   const [customModels, setCustomModels] = useState<CustomModelRow[]>([]);
+  const [modelPrices, setModelPrices] = useState<ModelPriceMap>({});
   const [pinnedShowcaseIds, setPinnedShowcaseIds] = useState<string[]>([]);
   const [categories, setCategories] = useState<ServiceCategory[]>(FALLBACK_CATEGORIES);
   const [loading, setLoading] = useState(true);
@@ -104,20 +118,24 @@ export default function AdminModelsStudioPage() {
   const [classifyingId, setClassifyingId] = useState<string | null>(null);
   const [renamingModel, setRenamingModel] = useState<SiteModel | null>(null);
   const [coverModel, setCoverModel] = useState<SiteModel | null>(null);
+  const [pricingModel, setPricingModel] = useState<SiteModel | null>(null);
   const [kindFilter, setKindFilter] = useState<"Tous" | InvitationKind>("Tous");
   const [eventFilter, setEventFilter] = useState<string>("Tous");
   const [searchQuery, setSearchQuery] = useState<string>("");
 
-  // Détection du paramètre d'URL tab=categories
+  // Détection du paramètre d'URL tab=...
   useEffect(() => {
     if (typeof window !== "undefined") {
       const sp = new URLSearchParams(window.location.search);
-      if (sp.get("tab") === "categories") {
+      const tab = sp.get("tab");
+      if (tab === "categories") {
         setActiveTab("categories");
-      } else if (sp.get("tab") === "noms") {
+      } else if (tab === "noms") {
         setActiveTab("noms");
-      } else if (sp.get("tab") === "vitrine") {
+      } else if (tab === "vitrine") {
         setActiveTab("vitrine");
+      } else if (tab === "tarifs" || tab === "pricing") {
+        setActiveTab("tarifs");
       }
     }
   }, []);
@@ -127,18 +145,21 @@ export default function AdminModelsStudioPage() {
       invalidateModelDefaultsCache();
       invalidateCustomModelsCache();
       invalidatePinnedShowcaseCache();
+      invalidateModelPricesCache();
     }
     try {
-      const [modelRows, customs, cats, pinnedIds] = await Promise.all([
+      const [modelRows, customs, cats, pinnedIds, pricesMap] = await Promise.all([
         fetchModelDefaults(supabase, force),
         fetchCustomModels(supabase, { force }),
         fetchAllServiceCategories(supabase),
         fetchPinnedShowcaseIds(supabase, force),
+        fetchModelPrices(supabase, force),
       ]);
       setRows(modelRows);
       setCustomModels(customs);
       setCategories(cats);
       setPinnedShowcaseIds(pinnedIds);
+      setModelPrices(pricesMap);
     } catch {
       // ignore
     } finally {
@@ -309,11 +330,57 @@ export default function AdminModelsStudioPage() {
   };
 
   // Tous les modèles publiés sur le site + classement Top 4 actuel pour la vitrine de l'accueil
-  const publishedSiteModels = useMemo(() => buildShowcase(rows, customModels), [rows, customModels]);
+  const publishedSiteModels = useMemo(() => buildShowcase(rows, customModels, modelPrices), [rows, customModels, modelPrices]);
   const effectiveShowcaseTop4 = useMemo(
     () => resolveFeaturedShowcase(publishedSiteModels, pinnedShowcaseIds),
     [publishedSiteModels, pinnedShowcaseIds],
   );
+
+  // Liste complète des modèles pour l'onglet Tarifs par modèle
+  const pricingItems = useMemo<PricingModelItem[]>(() => [
+    ...customModels.map((m) => ({
+      source: "custom" as const,
+      id: customModelId(m.slug),
+      name: m.name,
+      cover: m.cover_url,
+      kind: m.invitation_type,
+      events: m.event_types || [],
+      hidden: m.status !== "published",
+    })),
+    ...activeModels.map((m) => ({
+      source: "site" as const,
+      id: m.id,
+      name: currentName(m),
+      cover: modelCoverOf(rows[m.id], m.image),
+      kind: classOf(m).type,
+      events: classOf(m).events,
+      hidden: !!rows[m.id]?.is_hidden,
+    })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  ], [customModels, rows]);
+
+  const customPricedCount = useMemo(
+    () => pricingItems.filter((it) => !it.hidden && getCustomModelPrice(modelPrices, it.id) !== null).length,
+    [pricingItems, modelPrices],
+  );
+
+  const kindPriceLabel = (k: InvitationKind) => {
+    const subset = pricingItems.filter((it) => !it.hidden && it.kind === k);
+    return summarizeKindPricing(subset, k, modelPrices).shortLabel;
+  };
+
+  const handleSaveModelPricesBulk = async (updates: Record<string, number | null>) => {
+    const res = await saveModelPricesBulkAction(updates);
+    setModelPrices(res.prices);
+    invalidateModelPricesCache();
+    broadcastChange("models");
+    await load(true);
+    const n = Object.keys(updates).length;
+    setNotice({
+      ok: true,
+      text: `${n} tarif${n > 1 ? "s" : ""} enregistré${n > 1 ? "s" : ""} et publié${n > 1 ? "s" : ""} sur l'ensemble du site et du paiement.`,
+    });
+  };
 
   const handleSaveHomepageShowcase = async (modelIds: string[]) => {
     const res = await saveHomepageShowcaseAction(modelIds);
@@ -399,6 +466,29 @@ export default function AdminModelsStudioPage() {
         <button
           type="button"
           onClick={() => {
+            setActiveTab("tarifs");
+            if (typeof window !== "undefined") {
+              window.history.replaceState(null, "", `${window.location.pathname}?tab=tarifs`);
+            }
+          }}
+          className={`px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 cursor-pointer ${
+            activeTab === "tarifs"
+              ? "bg-white text-gray-900 shadow-sm border border-gray-200"
+              : "text-gray-600 hover:text-black"
+          }`}
+        >
+          <Banknote size={15} className="text-[#b8924a]" />
+          <span>Tarifs par modèle</span>
+          {customPricedCount > 0 && (
+            <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#2b2118] text-[#f5dfaa] font-bold">
+              {customPricedCount}
+            </span>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
             setActiveTab("vitrine");
             if (typeof window !== "undefined") {
               window.history.replaceState(null, "", `${window.location.pathname}?tab=vitrine`);
@@ -466,6 +556,21 @@ export default function AdminModelsStudioPage() {
         >
           <CheckCircle2 size={16} className="shrink-0" /> {notice.text}
         </div>
+      )}
+
+      {/* ONGLET TARIFS PAR MODÈLE : gestion individuelle et par lot du pricing */}
+      {activeTab === "tarifs" && (
+        loading ? (
+          <div className="flex items-center justify-center py-16">
+            <Loader2 size={28} className="animate-spin text-[#b8924a]" />
+          </div>
+        ) : (
+          <ModelPricingPanel
+            items={pricingItems}
+            prices={modelPrices}
+            onSaveBulk={handleSaveModelPricesBulk}
+          />
+        )
       )}
 
       {/* ONGLET VITRINE ACCUEIL : classement des 4 meilleurs modèles affichés sur la page d'accueil */}
@@ -570,14 +675,14 @@ export default function AdminModelsStudioPage() {
                     {k === "Tous"
                       ? "✨ Tous les formats"
                       : k === "animée"
-                      ? "🎬 Animées · 14 000 F"
+                      ? `🎬 Animées · ${kindPriceLabel("animée")}`
                       : k === "carte"
-                      ? "📜 Cartes · 2 000 F"
+                      ? `📜 Cartes · ${kindPriceLabel("carte")}`
                       : k === "voeu"
-                      ? "🎁 Vœux · 1 500 F"
+                      ? `🎁 Vœux · ${kindPriceLabel("voeu")}`
                       : k === "mot_doux"
-                      ? "💌 Mots doux · 1 500 F"
-                      : "❤️ Couple · 5 000 F"}
+                      ? `💌 Mots doux · ${kindPriceLabel("mot_doux")}`
+                      : `❤️ Couple · ${kindPriceLabel("couple")}`}
                   </span>
                   <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
                     kindFilter === k ? "bg-white/20 text-[#f5eee1]" : "bg-gray-100 text-gray-600"
@@ -680,6 +785,7 @@ export default function AdminModelsStudioPage() {
             kindFilter={kindFilter}
             eventFilter={eventFilter}
             searchQuery={searchQuery}
+            modelPrices={modelPrices}
             onReload={() => load(true)}
             onNotice={setNotice}
           />
@@ -710,6 +816,8 @@ export default function AdminModelsStudioPage() {
                     const name = currentName(model);
                     const st = status(row);
                     const cls = classOf(model);
+                    const customPrice = getCustomModelPrice(modelPrices, model.id);
+                    const effectivePrice = resolveModelPrice(model.id, cls.type, modelPrices);
                     return (
                       <ModelCard
                         key={model.id}
@@ -720,6 +828,8 @@ export default function AdminModelsStudioPage() {
                         presence={row?.is_hidden ? "hidden" : "online"}
                         kind={cls.type}
                         events={cls.events}
+                        priceFcfa={effectivePrice}
+                        isCustomPrice={customPrice !== null}
                         info={row?.published_at ? `Publié le ${formatDate(row.published_at)}` : row ? `Modifié le ${formatDate(row.updated_at)}` : "Contenu d'origine du modèle"}
                         busy={busyId === model.id}
                         viewUrl={model.liveUrl}
@@ -730,6 +840,7 @@ export default function AdminModelsStudioPage() {
                         onRename={() => setRenamingModel(model)}
                         onClassify={() => setClassifyingId(model.id)}
                         onCover={() => setCoverModel(model)}
+                        onPrice={() => setPricingModel(model)}
                         onPublish={async () => act(model, async () => {
                           const res = await fetch("/api/admin/model-defaults", {
                             method: "POST",
@@ -847,6 +958,30 @@ export default function AdminModelsStudioPage() {
             setNotice({
               ok: true,
               text: `L'invitation s'appelle désormais « ${newName} » sur l'ensemble du site.`,
+            });
+            broadcastChange("models");
+            await load(true);
+          }}
+        />
+      )}
+
+      {pricingModel && (
+        <PriceModelModal
+          modelName={currentName(pricingModel)}
+          modelImage={modelCoverOf(rows[pricingModel.id], pricingModel.image)}
+          kind={classOf(pricingModel).type}
+          currentCustomPrice={getCustomModelPrice(modelPrices, pricingModel.id)}
+          onClose={() => setPricingModel(null)}
+          onSave={async (priceFcfa) => {
+            const res = await saveModelPriceAction(pricingModel.id, priceFcfa);
+            setModelPrices(res.prices);
+            setPricingModel(null);
+            setNotice({
+              ok: true,
+              text:
+                priceFcfa !== null
+                  ? `Tarif de « ${currentName(pricingModel)} » mis à jour : ${priceFcfa.toLocaleString("fr-FR")} FCFA.`
+                  : `Tarif de « ${currentName(pricingModel)} » rétabli au barème par défaut.`,
             });
             broadcastChange("models");
             await load(true);

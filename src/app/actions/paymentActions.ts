@@ -14,6 +14,7 @@ import {
   type DirectPaymentSettings,
 } from "@/lib/payments/directConfig";
 import { cardPrice, campaignPrice, invitationPrice, type PaymentPurpose } from "@/lib/payments/pricing";
+import { fetchModelPrices } from "@/lib/modelPricing";
 import { resolveSingleAdminModelName } from "@/lib/payments/modelLabel";
 import { fulfill, markCompleted, markFailed } from "@/lib/payments/fulfill";
 import { sendPushToUser } from "@/lib/notifications/serverPush";
@@ -113,14 +114,20 @@ export async function startCheckoutAction(p: StartParams): Promise<StartResult> 
       if (!ev) return { ok: false, error: "Événement introuvable." };
       if (ev.client_id && ev.client_id !== user.id) return { ok: false, error: "Cet événement n'appartient pas à votre compte." };
       if (ev.status === "active") return { ok: false, error: "Cette invitation est déjà payée." };
-      amount = invitationPrice(ev);
-      const modelPublicName = await resolveSingleAdminModelName(admin, ev.invitation_model_id);
+      const [modelPrices, modelPublicName] = await Promise.all([
+        fetchModelPrices(admin, true),
+        resolveSingleAdminModelName(admin, ev.invitation_model_id),
+      ]);
+      amount = invitationPrice(ev, modelPrices);
       label = `${modelPublicName} — ${ev.name || "Événement"}`;
     } else if (p.purpose === "carte") {
-      const { data: card } = await admin.from("cartes_virtuelles").select("id, type, title, payment_status").eq("id", p.targetId).maybeSingle();
+      const [{ data: card }, modelPrices] = await Promise.all([
+        admin.from("cartes_virtuelles").select("id, type, title, template_id, payment_status").eq("id", p.targetId).maybeSingle(),
+        fetchModelPrices(admin, true),
+      ]);
       if (!card) return { ok: false, error: "Carte introuvable." };
       if (card.payment_status === "paid") return { ok: false, error: "Cette carte est déjà payée." };
-      amount = cardPrice(card.type);
+      amount = cardPrice(card.type, card.template_id, modelPrices);
       label = `Carte ${card.type === "voeu" ? "Vœu" : card.type === "mot_doux" ? "Mot doux" : "Invitation couple"} - ${card.title || ""}`.trim();
     } else if (p.purpose === "campagne") {
       if (!user) return { ok: false, error: "Veuillez vous connecter pour finaliser le paiement." };
@@ -692,7 +699,10 @@ export async function createPendingCardAction(card: VirtualCard): Promise<{ ok: 
   try {
     const admin = getSupabaseAdmin();
     const supabase = await createClient();
-    const { data: auth } = await supabase.auth.getUser();
+    const [{ data: auth }, modelPrices] = await Promise.all([
+      supabase.auth.getUser(),
+      fetchModelPrices(admin, true),
+    ]);
     const id = /^c_[a-z_]{1,8}_[a-z0-9]{4,12}$/i.test(card.id) ? card.id : `c_${Math.random().toString(36).slice(2, 10)}`;
     const { error } = await admin.from("cartes_virtuelles").insert([
       {
@@ -717,7 +727,7 @@ export async function createPendingCardAction(card: VirtualCard): Promise<{ ok: 
         buyer_name: card.buyerName,
         buyer_email: card.buyerEmail,
         buyer_phone: card.buyerPhone,
-        amount: cardPrice(card.type),
+        amount: cardPrice(card.type, card.templateId, modelPrices),
         payment_method: card.paymentMethod,
         payment_status: "pending",
         created_at: new Date().toISOString(),

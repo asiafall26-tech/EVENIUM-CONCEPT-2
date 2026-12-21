@@ -6,6 +6,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { defaultClassification, mockInvitationModels, type InvitationModel } from "@/data/mock/invitations";
 import { classificationOf, hiddenModelIds, MODEL_DEFAULTS_TABLE, modelCoverOf, modelNameOf, type ModelDefaultRow } from "@/lib/modelDefaults";
 import { customModelId, customModelUrl, type CustomModelRow } from "@/lib/customModels";
+import { resolveModelPrice, type ModelPriceMap } from "@/lib/modelPricing";
 import { registerInvalidator } from "@/lib/syncService";
 
 export const SHOWCASE_SIZE = 4;
@@ -109,7 +110,11 @@ export function resolveFeaturedShowcase(
   return chosen;
 }
 
-export function buildShowcase(rows: Record<string, ModelDefaultRow>, customs: CustomModelRow[]): InvitationModel[] {
+export function buildShowcase(
+  rows: Record<string, ModelDefaultRow>,
+  customs: CustomModelRow[],
+  prices?: ModelPriceMap | null,
+): InvitationModel[] {
   const hidden = hiddenModelIds(rows);
   const builtIn = mockInvitationModels
     .filter((m) => !hidden.has(m.id))
@@ -122,22 +127,27 @@ export function buildShowcase(rows: Record<string, ModelDefaultRow>, customs: Cu
         type: c.type,
         category: (c.events[0] ?? m.category) as InvitationModel["category"],
         events: c.events,
+        priceFcfa: resolveModelPrice(m.id, c.type, prices),
       };
     });
   const imported: InvitationModel[] = customs
     .filter((m) => m.status === "published")
     .sort((a, b) => (b.published_at ?? "").localeCompare(a.published_at ?? ""))
-    .map((m) => ({
-      id: customModelId(m.slug),
-      name: m.name,
-      type: m.invitation_type,
-      category: (m.event_types?.[0] ?? "Mariage") as InvitationModel["category"],
-      events: Array.isArray(m.event_types) ? m.event_types : [],
-      thumbnail: m.cover_url || "/invit-velours-cover.jpg",
-      isPremium: true,
-      description: "Création exclusive Evenium, personnalisable de A à Z.",
-      liveUrl: customModelUrl(m),
-    }));
+    .map((m) => {
+      const id = customModelId(m.slug);
+      return {
+        id,
+        name: m.name,
+        type: m.invitation_type,
+        category: (m.event_types?.[0] ?? "Mariage") as InvitationModel["category"],
+        events: Array.isArray(m.event_types) ? m.event_types : [],
+        thumbnail: m.cover_url || "/invit-velours-cover.jpg",
+        isPremium: true,
+        description: "Création exclusive Evenium, personnalisable de A à Z.",
+        liveUrl: customModelUrl(m),
+        priceFcfa: resolveModelPrice(id, m.invitation_type, prices),
+      };
+    });
   return [
     ...imported,
     ...builtIn,

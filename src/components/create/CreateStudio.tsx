@@ -54,6 +54,15 @@ import {
   STATIC_CARD_PRICE_FCFA,
   VOEU_PRICE_FCFA,
 } from '@/lib/payments/pricing';
+import {
+  MODEL_PRICING_ROW_ID,
+  fetchModelPrices,
+  getCustomModelPrice,
+  invalidateModelPricesCache,
+  resolveModelPrice,
+  summarizeKindPricing,
+  type ModelPriceMap,
+} from '@/lib/modelPricing';
 import { getAvailablePaymentModesAction, startCheckoutAction } from '@/app/actions/paymentActions';
 import type { CreditCardData } from '@/components/ui/CreditCardFields';
 
@@ -232,6 +241,7 @@ interface CreateStudioProps {
   mode?: CreateStudioMode;
   initialPublishedModels?: Record<string, ModelDefaultRow>;
   initialCustomModels?: CustomModelRow[];
+  initialModelPrices?: ModelPriceMap;
   initialVerifiedUser?: VerifiedClientUser | null;
 }
 
@@ -239,6 +249,7 @@ function CreateExpressStudioContent({
   mode,
   initialPublishedModels = {},
   initialCustomModels = [],
+  initialModelPrices = {},
   initialVerifiedUser = null,
 }: CreateStudioProps & { mode: CreateStudioMode }) {
   const inDashboard = mode === 'dashboard';
@@ -329,6 +340,7 @@ function CreateExpressStudioContent({
 
   // Modèles ajustés, classés ou retirés du site par l'admin (studio des modèles)
   const [publishedModels, setPublishedModels] = useState<Record<string, ModelDefaultRow>>(initialPublishedModels);
+  const [modelPrices, setModelPrices] = useState<ModelPriceMap>(initialModelPrices);
   const classifiedModels = useMemo(
     () =>
       CATALOG_MODELS.map((m) => {
@@ -340,9 +352,10 @@ function CreateExpressStudioContent({
           compatibleEvents: c.events,
           category: c.events[0] ?? m.category,
           kind: c.type as InvitationKind,
+          priceFcfa: resolveModelPrice(m.id, c.type, modelPrices),
         };
       }),
-    [publishedModels]
+    [publishedModels, modelPrices]
   );
   // Modèles importés par l'admin (ZIP / HTML), publiés
   const [customModels, setCustomModels] = useState<CustomModelRow[]>(initialCustomModels);
@@ -361,8 +374,9 @@ function CreateExpressStudioContent({
     () =>
       customModels.map((m) => {
         const mockMatch = mockInvitationModels.find((b) => b.id === `invit-${m.slug}` || b.liveUrl?.includes(m.slug));
+        const id = customModelId(m.slug);
         return {
-          id: customModelId(m.slug),
+          id,
           name: m.name,
           subtitle: mockMatch?.description || "Création exclusive Evenium",
           image: m.cover_url || mockMatch?.thumbnail || "/invit-velours-cover.jpg",
@@ -373,9 +387,10 @@ function CreateExpressStudioContent({
           compatibleEvents: m.event_types && m.event_types.length > 0 ? m.event_types : (mockMatch?.events || ["Mariage"]),
           liveUrl: customModelUrl(m),
           kind: m.invitation_type as InvitationKind,
+          priceFcfa: resolveModelPrice(id, m.invitation_type, modelPrices),
         };
       }),
-    [customModels]
+    [customModels, modelPrices]
   );
   const siteModels = useMemo(() => {
     const isExcluded = (idOrSlug: string) => {
@@ -406,18 +421,23 @@ function CreateExpressStudioContent({
   /** Contenu en cours d'un modèle importé (sinon celui publié par l'admin) */
   const customContentOf = (m: CustomModelRow) => customContents[customModelId(m.slug)] ?? customValues(m.fields, m.content);
 
-  // Onglets de formats & services (Invitations animées, Cartes statiques, Vœux, Mots doux, Couple) avec tarifs et compteurs
+  // Onglets de formats & services (Invitations animées, Cartes statiques, Vœux, Mots doux, Couple) avec tarifs dynamiques et compteurs
   const serviceTabs = useMemo(() => {
+    const animee = siteModels.filter((m) => matchesServiceFilter(m, "animée"));
+    const carte = siteModels.filter((m) => matchesServiceFilter(m, "carte"));
+    const voeu = siteModels.filter((m) => matchesServiceFilter(m, "voeu"));
+    const motDoux = siteModels.filter((m) => matchesServiceFilter(m, "mot_doux"));
+    const couple = siteModels.filter((m) => matchesServiceFilter(m, "couple"));
     const list: { id: ServiceFilter; label: string; price?: string; count: number }[] = [
       { id: "tous", label: "Tous", count: siteModels.length },
-      { id: "animée", label: "Invitations animées", price: `${ANIMATED_INVITATION_PRICE_FCFA.toLocaleString("fr-FR")} F`, count: siteModels.filter((m) => matchesServiceFilter(m, "animée")).length },
-      { id: "carte", label: "Cartes statiques", price: `${STATIC_CARD_PRICE_FCFA.toLocaleString("fr-FR")} F`, count: siteModels.filter((m) => matchesServiceFilter(m, "carte")).length },
-      { id: "voeu", label: "Vœux", price: `${VOEU_PRICE_FCFA.toLocaleString("fr-FR")} F`, count: siteModels.filter((m) => matchesServiceFilter(m, "voeu")).length },
-      { id: "mot_doux", label: "Mots doux", price: `${MOT_DOUX_PRICE_FCFA.toLocaleString("fr-FR")} F`, count: siteModels.filter((m) => matchesServiceFilter(m, "mot_doux")).length },
-      { id: "couple", label: "Couple", price: `${COUPLE_PRICE_FCFA.toLocaleString("fr-FR")} F`, count: siteModels.filter((m) => matchesServiceFilter(m, "couple")).length },
+      { id: "animée", label: "Invitations animées", price: summarizeKindPricing(animee, "animée", modelPrices).shortLabel, count: animee.length },
+      { id: "carte", label: "Cartes statiques", price: summarizeKindPricing(carte, "carte", modelPrices).shortLabel, count: carte.length },
+      { id: "voeu", label: "Vœux", price: summarizeKindPricing(voeu, "voeu", modelPrices).shortLabel, count: voeu.length },
+      { id: "mot_doux", label: "Mots doux", price: summarizeKindPricing(motDoux, "mot_doux", modelPrices).shortLabel, count: motDoux.length },
+      { id: "couple", label: "Couple", price: summarizeKindPricing(couple, "couple", modelPrices).shortLabel, count: couple.length },
     ];
     return list.filter((t) => t.id === "tous" || t.count > 0);
-  }, [siteModels]);
+  }, [siteModels, modelPrices]);
 
   // Sous-filtres d'événements pour le format/service sélectionné
   const eventCategories = useMemo(() => {
@@ -514,8 +534,12 @@ function CreateExpressStudioContent({
       if (force) {
         invalidateModelDefaultsCache();
         invalidateCustomModelsCache();
+        invalidateModelPricesCache();
       }
       reloadCustoms(force);
+      fetchModelPrices(supabase, force).then((pricesMap) => {
+        if (!cancelled) setModelPrices(pricesMap);
+      });
       fetchModelDefaults(supabase, force).then((rows) => {
         if (cancelled) return;
         setPublishedModels(rows);
@@ -534,7 +558,7 @@ function CreateExpressStudioContent({
 
     const unsubSync = subscribeToSync("models", () => reload(true));
 
-    // Abonnement Supabase Realtime : ignorer les clés internes système (__evenium_*)
+    // Abonnement Supabase Realtime : recharger aussi quand la grille des tarifs par modèle change
     const channel = supabase
       .channel("create_studio_models_realtime")
       .on(
@@ -542,6 +566,13 @@ function CreateExpressStudioContent({
         { event: "*", schema: "public", table: "invitation_model_defaults" },
         (payload) => {
           const id = String((payload.new as { model_id?: string } | null)?.model_id || (payload.old as { model_id?: string } | null)?.model_id || "");
+          if (id === MODEL_PRICING_ROW_ID) {
+            invalidateModelPricesCache();
+            fetchModelPrices(supabase, true).then((pricesMap) => {
+              if (!cancelled) setModelPrices(pricesMap);
+            });
+            return;
+          }
           if (id.startsWith("__")) return;
           reload(true);
         }
@@ -1122,7 +1153,7 @@ function CreateExpressStudioContent({
   }, [currentModel, selectedEventCategory, isMotDoux]);
 
   const isMicroService = isVoeu || isMotDoux || isCouple;
-  // Barème officiel : Cartes statiques 2 000 F, Animées 14 000 F, Mots doux 1 500 F, Vœux 1 500 F, Couple 5 000 F
+  // Tarif personnalisé du modèle s'il est configuré dans l'admin, sinon barème officiel par format/service
   const microFixedPrice = isMotDoux
     ? MOT_DOUX_PRICE_FCFA
     : isVoeu
@@ -1130,9 +1161,11 @@ function CreateExpressStudioContent({
       : isCouple
         ? COUPLE_PRICE_FCFA
         : COUPLE_PRICE_FCFA;
-  const currentActualPrice = isMicroService
+  const fallbackActualPrice = isMicroService
     ? microFixedPrice
     : (isStaticCard ? STATIC_CARD_PRICE_FCFA : ANIMATED_INVITATION_PRICE_FCFA);
+  const customSelectedPrice = getCustomModelPrice(modelPrices, currentModel?.id || selectedModelId);
+  const currentActualPrice = customSelectedPrice !== null ? customSelectedPrice : fallbackActualPrice;
 
   // Message d'accompagnement adapté au modèle et à son contexte (religieux, musulman, chrétien, baptême…)
   // Ne jamais injecter le titre du modèle acheté dans le message d'accompagnement.
@@ -1740,6 +1773,7 @@ function CreateExpressStudioContent({
                   name={model.name}
                   image={model.image}
                   kind={model.kind}
+                  priceFcfa={model.priceFcfa}
                   badge={model.badge}
                   eyebrow={model.category}
                   description={model.subtitle}
@@ -2423,6 +2457,7 @@ export default function CreateStudio({
   mode = 'public',
   initialPublishedModels = {},
   initialCustomModels = [],
+  initialModelPrices = {},
   initialVerifiedUser = null,
 }: CreateStudioProps) {
   return (
@@ -2437,6 +2472,7 @@ export default function CreateStudio({
         mode={mode}
         initialPublishedModels={initialPublishedModels}
         initialCustomModels={initialCustomModels}
+        initialModelPrices={initialModelPrices}
         initialVerifiedUser={initialVerifiedUser}
       />
     </Suspense>

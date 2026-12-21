@@ -4,12 +4,14 @@ import { createClient } from "@supabase/supabase-js";
 import { createClient as createServerClient } from "@/utils/supabase/server";
 import { CUSTOM_MODELS_TABLE, CUSTOM_STORAGE_DIR, invalidateCustomModelsCache, storageKey } from "@/lib/customModels";
 import { MODEL_DEFAULTS_TABLE, invalidateModelDefaultsCache } from "@/lib/modelDefaults";
+import { invalidateModelPricesCache } from "@/lib/modelPricing";
 
 export const dynamic = "force-dynamic";
 
 function purgeSiteCaches() {
   invalidateCustomModelsCache();
   invalidateModelDefaultsCache();
+  invalidateModelPricesCache();
   try {
     revalidatePath("/", "layout");
     revalidatePath("/invitations");

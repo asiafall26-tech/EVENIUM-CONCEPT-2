@@ -298,6 +298,7 @@ export default function HomepageShowcaseManager({
                         />
                         <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-black/70 backdrop-blur-sm text-[10px] font-bold text-[#f0d999]">
                           {KIND_LABELS[pinnedModel.type] || pinnedModel.type}
+                          {typeof pinnedModel.priceFcfa === "number" ? ` · ${pinnedModel.priceFcfa.toLocaleString("fr-FR")} F` : ""}
                         </span>
                       </div>
                       <div className="p-3 flex-1 flex flex-col justify-between gap-2.5">
@@ -467,6 +468,7 @@ export default function HomepageShowcaseManager({
                     )}
                     <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-black/65 text-[10px] font-bold text-white">
                       {KIND_LABELS[m.type] || m.type}
+                      {typeof m.priceFcfa === "number" ? ` · ${m.priceFcfa.toLocaleString("fr-FR")} F` : ""}
                     </span>
                   </div>
                   <div className="p-2.5 space-y-0.5">

@@ -25,6 +25,8 @@ export interface InvitationModel {
   description: string;
   /** Live, interactive version of the model */
   liveUrl?: string;
+  /** Tarif personnalisé ou effectif (FCFA), résolu depuis le dashboard Admin */
+  priceFcfa?: number;
 }
 
 export const mockInvitationModels: InvitationModel[] = [

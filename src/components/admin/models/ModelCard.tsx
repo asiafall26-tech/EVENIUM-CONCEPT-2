@@ -1,9 +1,10 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Camera, ExternalLink, EyeOff, FileArchive, Globe, Loader2, Pencil, Sparkles, Tags, Trash2 } from "lucide-react";
+import { Banknote, Camera, ExternalLink, EyeOff, FileArchive, Globe, Loader2, Pencil, Sparkles, Tags, Trash2 } from "lucide-react";
 import { EVENT_TYPE_ICONS } from "@/lib/eventTypes";
 import type { InvitationKind } from "@/lib/modelDefaults";
+import { modelPriceFcfa } from "@/lib/payments/pricing";
 
 export interface ModelCardAction {
   label: string;
@@ -29,6 +30,10 @@ interface Props {
   presence: "online" | "hidden" | "draft";
   kind: InvitationKind;
   events: string[];
+  /** Tarif effectif en FCFA affiché sur la carte */
+  priceFcfa?: number;
+  /** true si le modèle utilise un tarif personnalisé différent du barème par défaut */
+  isCustomPrice?: boolean;
   info: string;
   busy: boolean;
   viewUrl: string;
@@ -36,6 +41,7 @@ interface Props {
   onRename: () => void;
   onClassify: () => void;
   onCover: () => void;
+  onPrice?: () => void;
   onPublish: () => void;
   onHide: () => void;
   onShow: () => void;
@@ -142,16 +148,45 @@ export default function ModelCard(p: Props) {
               ? "💌 Mots doux"
               : "❤️ Couple"}
           </span>
+          {(() => {
+            const effectivePrice = typeof p.priceFcfa === "number" ? p.priceFcfa : modelPriceFcfa(p.kind);
+            const priceLabel = `${effectivePrice.toLocaleString("fr-FR")} F`;
+            return p.onPrice ? (
+              <button
+                type="button"
+                onClick={p.onPrice}
+                title={p.isCustomPrice ? "Tarif personnalisé — cliquer pour modifier" : "Barème par défaut — cliquer pour personnaliser le tarif"}
+                className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full border transition-colors cursor-pointer tabular-nums ${
+                  p.isCustomPrice
+                    ? "bg-[#2b2118] text-[#f5dfaa] border-[#2b2118] hover:bg-black"
+                    : "bg-[#fbf7f0] text-[#8f6f33] border-[#c9a45e]/45 hover:bg-[#f2e7d2]"
+                }`}
+              >
+                <Banknote size={11} />
+                <span>{priceLabel}</span>
+              </button>
+            ) : (
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#fbf7f0] text-[#8f6f33] border border-[#c9a45e]/45 tabular-nums">
+                <Banknote size={11} />
+                <span>{priceLabel}</span>
+              </span>
+            );
+          })()}
           {p.events.map((e) => (
             <span key={e} className="text-[11px] px-2 py-0.5 rounded-full bg-[#fbf7f0] border border-[#b8924a]/25 text-[#6f5527]">
               {EVENT_TYPE_ICONS[e as keyof typeof EVENT_TYPE_ICONS]} {e}
             </span>
           ))}
           <div className="ml-auto flex items-center gap-2">
-            <button type="button" onClick={p.onRename} className="inline-flex items-center gap-1 text-xs font-semibold text-gray-600 hover:text-gray-900">
+            {p.onPrice && (
+              <button type="button" onClick={p.onPrice} className="inline-flex items-center gap-1 text-xs font-semibold text-[#8f6f33] hover:text-black cursor-pointer">
+                <Banknote size={12} /> Tarif
+              </button>
+            )}
+            <button type="button" onClick={p.onRename} className="inline-flex items-center gap-1 text-xs font-semibold text-gray-600 hover:text-gray-900 cursor-pointer">
               <Pencil size={12} /> Renommer
             </button>
-            <button type="button" onClick={p.onClassify} className="inline-flex items-center gap-1 text-xs font-semibold text-[#8f6f33]">
+            <button type="button" onClick={p.onClassify} className="inline-flex items-center gap-1 text-xs font-semibold text-[#8f6f33] cursor-pointer">
               <Tags size={13} /> Classer
             </button>
           </div>

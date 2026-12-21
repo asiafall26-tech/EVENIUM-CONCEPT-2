@@ -10,6 +10,7 @@ interface Props {
   name: string;
   cover: string | null;
   category?: string;
+  priceFcfa?: number;
   showBack: boolean;
 }
 
@@ -20,7 +21,7 @@ interface Props {
  * - Sur mobile : en-tête compact + barre d'action inférieure au pouce.
  * - Sur ordinateur : mockup smartphone centré devant l'arrière-plan flouté.
  */
-export default function ModelPreview({ src, name, cover, category, showBack }: Props) {
+export default function ModelPreview({ src, name, cover, category, priceFcfa, showBack }: Props) {
   const backUrl = category && category !== "Tous" ? `/invitations?cat=${encodeURIComponent(category)}` : "/invitations";
 
   const chooseUrl = (() => {
@@ -95,7 +96,9 @@ export default function ModelPreview({ src, name, cover, category, showBack }: P
         ) : <div />}
 
         <div className="text-center min-w-0 max-w-md">
-          <span className="text-[10px] uppercase tracking-[0.2em] text-[#D4AF37] font-extrabold block">Aperçu du modèle</span>
+          <span className="text-[10px] uppercase tracking-[0.2em] text-[#D4AF37] font-extrabold block">
+            Aperçu du modèle{typeof priceFcfa === "number" ? ` · ${priceFcfa.toLocaleString("fr-FR")} F` : ""}
+          </span>
           <p className="font-serif text-xs sm:text-sm text-white/90 truncate font-medium">{name}</p>
         </div>
 

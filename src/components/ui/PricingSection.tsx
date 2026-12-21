@@ -2,34 +2,44 @@ import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import Reveal from "@/components/landing/Reveal";
 import SectionHeading from "@/components/landing/SectionHeading";
+import type { KindPriceSummary } from "@/lib/modelPricing";
 
-/* Les montants doivent rester alignés sur le tunnel d'achat (CreateStudio). */
-const PLANS = [
-  {
-    name: "Carte statique",
-    price: "2 000",
-    tagline: "L'essentiel, avec élégance",
-    features: ["Carte digitale HD", "Réponses des invités", "Partage WhatsApp"],
-    href: "/create?format=statique",
-    featured: false,
-  },
-  {
-    name: "Invitation animée",
-    price: "14 000",
-    tagline: "L'émotion dès l'ouverture",
-    features: ["Vidéo d'ouverture", "Musique au choix", "Photos & programme", "Réponses des invités"],
-    href: "/create?format=animée",
-    featured: true,
-  },
-];
+export interface PricingSectionSummaries {
+  carte?: KindPriceSummary;
+  animée?: KindPriceSummary;
+  mot_doux?: KindPriceSummary;
+  voeu?: KindPriceSummary;
+  couple?: KindPriceSummary;
+}
 
-const EXTRAS = [
-  { name: "Mot doux", price: "1 500", href: "/create?category=mots_doux" },
-  { name: "Vœux", price: "1 500", href: "/create?category=voeux" },
-  { name: "Couple", price: "5 000", href: "/create?category=couple" },
-];
+export default function PricingSection({ summaries }: { summaries?: PricingSectionSummaries }) {
+  /* Les montants reflètent automatiquement les tarifs configurés par modèle dans l'admin. */
+  const PLANS = [
+    {
+      name: "Carte statique",
+      price: summaries?.carte?.displayNumber ?? "2 000",
+      isFrom: summaries?.carte?.isFromPrice ?? false,
+      tagline: "L'essentiel, avec élégance",
+      features: ["Carte digitale HD", "Réponses des invités", "Partage WhatsApp"],
+      href: "/create?format=statique",
+      featured: false,
+    },
+    {
+      name: "Invitation animée",
+      price: summaries?.animée?.displayNumber ?? "14 000",
+      isFrom: summaries?.animée?.isFromPrice ?? false,
+      tagline: "L'émotion dès l'ouverture",
+      features: ["Vidéo d'ouverture", "Musique au choix", "Photos & programme", "Réponses des invités"],
+      href: "/create?format=animée",
+      featured: true,
+    },
+  ];
 
-export default function PricingSection() {
+  const EXTRAS = [
+    { name: "Mot doux", price: summaries?.mot_doux?.shortLabel ?? "1 500 F", href: "/create?category=mots_doux" },
+    { name: "Vœux", price: summaries?.voeu?.shortLabel ?? "1 500 F", href: "/create?category=voeux" },
+    { name: "Couple", price: summaries?.couple?.shortLabel ?? "5 000 F", href: "/create?category=couple" },
+  ];
   return (
     <section id="tarifs" style={{ backgroundColor: "#fbf6ee", padding: "clamp(4rem, 7vw, 6rem) clamp(1.25rem, 4vw, 2.5rem)" }}>
       <div className="max-w-4xl mx-auto">
@@ -74,7 +84,12 @@ export default function PricingSection() {
                 </h3>
                 <p style={{ marginTop: "0.25rem", fontSize: "0.85rem", color: dark ? "rgba(243, 232, 214, 0.7)" : "#6b5434" }}>{p.tagline}</p>
 
-                <p className="flex items-baseline" style={{ gap: "0.4rem", marginTop: "1.4rem" }}>
+                <p className="flex items-baseline flex-wrap" style={{ gap: "0.4rem", marginTop: "1.4rem" }}>
+                  {p.isFrom && (
+                    <span style={{ fontSize: "0.85rem", color: dark ? "rgba(243, 232, 214, 0.72)" : "#6b5434" }}>
+                      Dès
+                    </span>
+                  )}
                   <span className={`font-serif ${dark ? "text-gold-foil" : ""}`} style={{ fontSize: "clamp(2.8rem, 6vw, 3.4rem)", lineHeight: 1, fontWeight: 500 }}>
                     {p.price}
                   </span>
@@ -124,7 +139,7 @@ export default function PricingSection() {
               >
                 <span>{x.name}</span>
                 <span style={{ width: "1px", height: "0.9rem", background: "#e2d4bb" }} />
-                <strong style={{ fontWeight: 600, color: "#8f6f33" }}>{x.price} F</strong>
+                <strong style={{ fontWeight: 600, color: "#8f6f33" }}>{x.price}</strong>
               </Link>
             ))}
           </div>

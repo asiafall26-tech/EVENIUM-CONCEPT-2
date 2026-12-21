@@ -2,6 +2,7 @@ import { getSupabaseAdmin } from "@/utils/supabase/admin";
 import { getInvitationModelThumbnail } from "@/data/mock/invitations";
 import { fetchAdminModelNamesMap, resolveModelNameFromMap } from "@/lib/payments/modelLabel";
 import { invitationPrice } from "@/lib/payments/pricing";
+import { fetchModelPrices } from "@/lib/modelPricing";
 import { computeEventDates } from "@/utils/date-helpers";
 import AdminEventsManager, { type AdminEventCardItem } from "@/components/admin/AdminEventsManager";
 
@@ -15,7 +16,7 @@ function makeInvoiceRef(id: string): string {
 export default async function AdminEvenementsPage() {
   const admin = getSupabaseAdmin();
 
-  const [eventsRes, profilesRes, paymentsRes, modelNamesMap] = await Promise.all([
+  const [eventsRes, profilesRes, paymentsRes, modelNamesMap, modelPrices] = await Promise.all([
     admin.from("events").select("*").order("created_at", { ascending: false }).limit(300),
     admin.from("profiles").select("id, full_name, email"),
     admin
@@ -24,6 +25,7 @@ export default async function AdminEvenementsPage() {
       .order("created_at", { ascending: false })
       .limit(500),
     fetchAdminModelNamesMap(admin),
+    fetchModelPrices(admin, true),
   ]);
 
   const events = eventsRes.data || [];
@@ -53,7 +55,7 @@ export default async function AdminEvenementsPage() {
     const modelId = e.invitation_model_id || e.invitationModelId || null;
     const modelName = resolveModelNameFromMap(modelNamesMap, modelId);
     const modelThumbnail = modelId ? getInvitationModelThumbnail(modelId) : null;
-    const fallbackAmount = invitationPrice({ plan: e.plan, format: e.format });
+    const fallbackAmount = invitationPrice({ plan: e.plan, format: e.format, invitation_model_id: modelId }, modelPrices);
     const linkedPay = payByTarget.get(e.id) || null;
     const datesInfo = computeEventDates(e.date, e.end_date);
 
