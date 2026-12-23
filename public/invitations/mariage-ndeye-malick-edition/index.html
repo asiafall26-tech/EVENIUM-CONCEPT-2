@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Ndèye &amp; Malick, l’édition</title>
+<meta name="claude:search" content="Invitation de mariage musulman de style éditorial haute couture, en ivoire, chocolat profond et or, animée et silencieuse. Un trait d'or fend l'écran pour révéler la vidéo des mariés sous une pergola. L'invitation se lit en chapitres : verset, notre histoire avec lettrine, album qui défile à l'horizontale, détails révélés en volet, date en grands chiffres dorés avec compte à rebours et calendrier, programme, les deux lieux avec itinéraires Google Maps et Waze, dress code en nuancier de soie, réponse avec bouton « Envoyer ma réponse » et remerciement final.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Amiri&family=Jost:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light;--iv:#f6f0e7;--iv2:#ede4d6;--ch:#2c1a14;--cb:#4a2c22;--ro:#c4416c;--en:#2b1d18;--dx:#5b4840;--ln:#d8c6a8;
+--or:linear-gradient(115deg,#8a6a2e 0%,#e9d39f 22%,#b48f4b 42%,#f4e4b8 58%,#a5803e 78%,#d9bd7f 100%);--orp:#7f5f25;--od:linear-gradient(115deg,#5f4517 0%,#9b7633 30%,#6e521d 52%,#a8843f 72%,#634819 100%);
+--bo:"Bodoni Moda","Didot","Bodoni 72",Georgia,serif;--se:"Cormorant Garamond",Georgia,serif;--sa:Jost,"Helvetica Neue",Arial,sans-serif;--ar:Amiri,"Geeza Pro",serif}
+*{box-sizing:border-box;margin:0;padding:0}html{-webkit-text-size-adjust:100%}
+body{font:500 19px/1.65 var(--se);color:var(--en);background:#cdbba5;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-60px;background:url(video1.jpg) center/cover;filter:blur(30px) saturate(.9) brightness(.9);z-index:-1}
+body.lock{overflow:hidden;height:100svh}
+.col{max-width:480px;margin:0 auto;background:var(--iv);box-shadow:0 0 80px #1a0f0b55;position:relative;overflow:clip}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+.num{font-variant-numeric:lining-nums tabular-nums}
+.foil{background:var(--od);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:foil 7s ease-in-out infinite;padding:.08em .06em .12em}
+@keyframes foil{50%{background-position:100% 0}}
+#verset .foil,#tenue .foil,#fin .foil,#menu .foil{background:var(--or);background-size:220% 100%;-webkit-background-clip:text;background-clip:text}
+.sec{padding:110px 28px 100px;position:relative}
+.chap{display:flex;align-items:baseline;gap:14px;margin-bottom:22px}
+.chap .no{font:italic 400 44px/1 var(--bo)}
+.chap .kk{font:500 11.5px var(--sa);letter-spacing:.36em;text-transform:uppercase;color:var(--dx);flex:1;display:flex;align-items:center;gap:12px}
+.chap .kk::after{content:"";flex:1;height:1px;background:var(--ln);transform-origin:left;transform:scaleX(0);transition:transform 1.4s .2s cubic-bezier(.6,0,.2,1)}
+.chap.in .kk::after{transform:none}
+h2{font:400 clamp(44px,12.4vw,58px)/1.08 var(--bo);letter-spacing:-.01em;color:var(--ch)}
+h2 em{font-style:italic;font-weight:400}
+.rv{opacity:0;transform:translateY(30px);transition:opacity 1.2s ease,transform 1.2s cubic-bezier(.2,.7,.2,1)}.rv.in{opacity:1;transform:none}
+.mots .w{display:inline-block;opacity:0;transform:translateY(14px);filter:blur(4px);transition:opacity .9s,transform .9s,filter .9s;transition-delay:calc(var(--i)*28ms)}
+.mots.in .w{opacity:1;transform:none;filter:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:54px;padding:0 34px;border:1px solid currentColor;background:none;font:500 12px var(--sa);letter-spacing:.32em;text-transform:uppercase;text-decoration:none;cursor:pointer;color:var(--ch);transition:background .5s,color .5s;-webkit-tap-highlight-color:transparent;padding-left:calc(34px + .32em)}
+.btn:hover{background:var(--ch);color:var(--iv)}
+.btn.p{background:var(--ch);color:var(--iv);border-color:var(--ch)}.btn.p:hover{background:var(--cb)}
+.lien{display:inline-flex;align-items:center;gap:10px;font:500 11.5px var(--sa);letter-spacing:.28em;text-transform:uppercase;color:var(--ch);text-decoration:none;padding:8px 0;border-bottom:1px solid var(--ch)}
+.lien svg{width:16px;height:16px;transition:transform .5s}.lien:hover svg{transform:translateX(5px)}
+
+/* ---------- Ouverture : le trait d'or ---------- */
+#intro{position:fixed;top:0;bottom:0;left:50%;width:min(480px,100%);transform:translateX(-50%);z-index:30;pointer-events:none}
+#intro>*{pointer-events:auto}
+#intro.fini{visibility:hidden}
+.moitie{position:absolute;left:0;right:0;height:50.2%;background:var(--iv);transition:transform 1.6s cubic-bezier(.75,0,.2,1)}
+#mh{top:0}#mb{bottom:0}
+#mh::after,#mb::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 100%,#fff8 0,#fff0 60%);pointer-events:none}#mb::after{background:radial-gradient(ellipse at 50% 0,#fff8 0,#fff0 60%)}
+#intro.fend #mh{transform:translateY(-101%)}#intro.fend #mb{transform:translateY(101%)}
+#trait{position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:var(--or);transform:scaleX(0);transition:transform 1s cubic-bezier(.7,0,.2,1),opacity .8s .9s;box-shadow:0 0 14px #e9d39f}
+#intro.trace #trait{transform:none}#intro.fend #trait{opacity:0}
+#ic{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 24px;transition:opacity .6s}
+#intro.trace #ic{opacity:0;pointer-events:none}
+#blason{width:min(170px,44vw);height:auto;overflow:visible}
+#blason .c{fill:none;stroke:url(#orl);stroke-dasharray:1;stroke-dashoffset:1;animation:trace 2.4s .2s cubic-bezier(.6,0,.2,1) forwards}
+#blason .c2{animation-delay:.5s}
+@keyframes trace{to{stroke-dashoffset:0}}
+#blason .fe{fill:url(#orl);opacity:0;animation:apparait .7s forwards}
+@keyframes apparait{to{opacity:1}}
+#blason text{font-family:var(--bo);fill:url(#orl)}
+#blason .ini{opacity:0;animation:apparait 1.4s 1.4s forwards}
+.bism{font:400 clamp(20px,5.6vw,24px)/1.6 var(--ar);color:var(--cb);direction:rtl;margin-top:22px;white-space:nowrap;opacity:0;animation:monte 1.2s 1.6s forwards}
+#ic .k{font:500 11.5px var(--sa);letter-spacing:.36em;text-transform:uppercase;color:var(--dx);margin-top:12px;opacity:0;animation:monte 1.2s 1.8s forwards;padding-left:.42em}
+#ic .nm{font:400 clamp(40px,11.6vw,54px)/1.12 var(--bo);color:var(--ch);margin-top:8px;opacity:0;animation:monte 1.4s 2s forwards}
+#ic .nm em{display:block;font:italic 400 .52em/1.3 var(--bo);color:var(--orp)}
+#ic .dt{font:500 11px var(--sa);letter-spacing:.36em;text-transform:uppercase;margin:16px 0 30px;opacity:0;animation:monte 1.2s 2.2s forwards;padding-left:.36em}
+#openBtn{opacity:0;animation:monte 1.2s 2.5s forwards}
+@keyframes monte{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- Vidéo ---------- */
+.stage{position:relative;height:100svh;min-height:560px;max-height:1400px;overflow:hidden;background:var(--ch)}
+#va{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#reveal{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:180px 28px 46px;color:#fff;background:linear-gradient(#2c1a1400,#2c1a14b5 50%,#21130eee);opacity:0;pointer-events:none;transition:opacity 1.4s}
+#reveal.on{opacity:1;pointer-events:auto}
+.ln{display:block;opacity:0;transform:translateY(18px)}#reveal.on .ln{animation:monte 1.3s var(--d) both}
+#reveal .k{font:500 11.5px var(--sa);letter-spacing:.36em;text-transform:uppercase;color:#f6ebde}
+#reveal .nm{font:400 clamp(44px,12.4vw,58px)/1.08 var(--bo);margin:10px 0 14px}
+#reveal .nm em{font-style:italic;color:#e9d39f}
+#reveal .bas{display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid #ffffff40;padding-top:14px;font:500 10.5px var(--sa);letter-spacing:.24em;text-transform:uppercase;color:#f2e6d8}
+#reveal .bas span:last-child{text-align:right}
+#reveal a{display:inline-flex;align-items:center;gap:10px;margin-top:22px;color:#fff;font:500 10.5px var(--sa);letter-spacing:.36em;text-transform:uppercase;text-decoration:none}
+#reveal a i{width:36px;height:1px;background:#fff;position:relative;overflow:hidden}
+#reveal a i::after{content:"";position:absolute;inset:0;background:#e9d39f;transform:translateX(-100%);animation:file 2s infinite}
+@keyframes file{to{transform:translateX(100%)}}
+.coin{position:absolute;top:16px;left:16px;z-index:6;display:none;background:#2c1a1466;color:#fff;border:1px solid #fff6;padding:8px 16px;font:500 11px var(--sa);letter-spacing:.2em;text-transform:uppercase;backdrop-filter:blur(6px);cursor:pointer}
+
+/* ---------- Menu et progression ---------- */
+#prog{position:fixed;top:0;left:50%;width:min(480px,100%);transform:translateX(-50%);height:2px;z-index:26;pointer-events:none}
+#prog i{display:block;height:100%;background:var(--or);transform-origin:left;transform:scaleX(var(--p,0))}
+#mbtn{position:fixed;top:14px;right:max(14px,calc(50% - 226px));z-index:27;display:none;align-items:center;gap:10px;height:42px;padding:0 16px 0 18px;background:#f6f0e7e6;backdrop-filter:blur(8px);border:1px solid var(--ln);color:var(--ch);font:500 10.5px var(--sa);letter-spacing:.3em;text-transform:uppercase;cursor:pointer}
+#mbtn.on{display:inline-flex;animation:fi .8s}@keyframes fi{from{opacity:0}}
+#mbtn b{display:grid;gap:5px}#mbtn b i{display:block;width:18px;height:1px;background:currentColor}
+#menu{position:fixed;inset:0;z-index:45;display:flex;justify-content:center;visibility:hidden;opacity:0;transition:opacity .6s,visibility 0s .6s}
+#menu.on{visibility:visible;opacity:1;transition:opacity .6s}
+#menu .in2{width:min(480px,100%);height:100%;background:var(--ch);color:var(--iv);padding:80px 34px 40px;display:flex;flex-direction:column;overflow:auto}
+#menu ol{list-style:none;margin-top:10px}
+#menu li{border-bottom:1px solid #ffffff1f;opacity:0;transform:translateY(16px);transition:opacity .6s,transform .6s;transition-delay:calc(var(--i)*60ms + .1s)}
+#menu.on li{opacity:1;transform:none}
+#menu a{display:flex;align-items:baseline;gap:18px;padding:15px 0;color:var(--iv);text-decoration:none;font:400 27px/1.2 var(--bo)}
+#menu a span{font:italic 400 17px var(--bo);color:#ecd39c;width:30px}
+#mx{position:absolute;top:18px;right:max(18px,calc(50% - 222px));background:none;border:1px solid #ffffff40;color:var(--iv);width:44px;height:44px;font:300 24px var(--sa);cursor:pointer}
+#menu .sign{margin-top:auto;padding-top:30px;font:500 11px var(--sa);letter-spacing:.3em;text-transform:uppercase;color:#e6d4b8}
+
+/* ---------- I. Verset ---------- */
+#verset{background:var(--ch);color:var(--iv);text-align:center;padding:100px 30px}
+#verset .chap .kk{color:#e6d4b8}#verset .chap .kk::after{background:#ffffff25}
+#verset .ar{font:400 clamp(36px,10vw,46px)/1.75 var(--ar);direction:rtl;margin-top:16px}
+#verset .fr{font:italic 400 clamp(22px,6vw,26px)/1.4 var(--bo);margin-top:10px}
+#verset .rf{font:500 11px var(--sa);letter-spacing:.3em;text-transform:uppercase;color:#e6d4b8;margin-top:18px}
+
+/* ---------- II. Histoire ---------- */
+#histoire .txt{margin-top:28px;font-size:20px;line-height:1.7;text-align:justify;hyphens:auto}
+#histoire .txt p+p{margin-top:14px}
+.lettrine{float:left;font:400 92px/.8 var(--bo);margin:8px 12px 0 0;padding:.04em .04em .1em}
+.exergue{margin:38px 0 6px;padding:24px 0;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);font:italic 400 clamp(24px,6.6vw,29px)/1.35 var(--bo);text-align:center;color:var(--ch)}
+.sig{font:italic 400 24px var(--bo);text-align:right;color:var(--orp);margin-top:16px}
+
+/* ---------- III. Album horizontal ---------- */
+#album{background:var(--iv2)}
+#cadre{position:relative;aspect-ratio:4/5;overflow:hidden;margin-top:30px;background:#e4d8c6;touch-action:pan-y;cursor:pointer}
+.gl{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease}.gl.on{opacity:1;z-index:1}
+.gl img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.04)}
+.gl.on img{animation:kb 6.5s ease-out forwards}@keyframes kb{to{transform:scale(1.14) translateY(-1.5%)}}
+#cadre::after{content:"";position:absolute;inset:12px;border:1px solid #ffffff70;z-index:2;pointer-events:none}
+#glc{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-top:18px}
+#gln{font:italic 400 30px/1 var(--bo);color:var(--ch)}
+#gln small{font:500 11px var(--sa);letter-spacing:.24em;color:var(--dx);font-style:normal;margin-left:6px}
+#glt{font:italic 400 22px/1.2 var(--bo);color:var(--ch);text-align:right;transition:opacity .5s}
+#glb{display:flex;gap:6px;margin-top:16px}
+#glb button{flex:1;height:14px;border:0;background:none;padding:6px 0;cursor:pointer}
+#glb button i{display:block;height:2px;background:var(--ln);position:relative;overflow:hidden}
+#glb button i b{position:absolute;inset:0;background:var(--ch);transform-origin:left;transform:scaleX(0)}
+#glb button.vu i b{transform:none}
+#glb button.on i b{animation:barre var(--t) linear forwards}@keyframes barre{to{transform:none}}
+#cadre.pause .gl.on img,#cadre.pause~#glb .on i b{animation-play-state:paused}
+
+/* ---------- Détails ---------- */
+.vo{position:relative;margin-top:42px}
+.vo .im{width:84%;aspect-ratio:4/5;overflow:hidden;clip-path:inset(0 100% 0 0);transition:clip-path 1.6s cubic-bezier(.7,0,.2,1)}
+.vo.d .im{margin-left:auto;clip-path:inset(0 0 0 100%)}
+.vo.in .im{clip-path:inset(0)}
+.vo .im img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.2);transition:transform 2.2s cubic-bezier(.2,.7,.2,1)}
+.vo.in .im img{transform:none}
+.vo .lg{position:absolute;bottom:-18px;right:0;background:var(--iv);padding:12px 16px 4px;text-align:right;opacity:0;transform:translateY(16px);transition:opacity 1s 1s,transform 1s 1s}
+.vo.d .lg{right:auto;left:0;text-align:left}
+.vo.in .lg{opacity:1;transform:none}
+.vo .lg span{display:block;font:italic 400 34px/1 var(--bo)}
+.vo .lg b{display:block;font:400 26px/1.3 var(--bo);color:var(--ch);font-weight:400}
+
+/* ---------- IV. Date ---------- */
+#date{text-align:center}
+#date .chap{text-align:left}
+.gros{display:flex;justify-content:center;align-items:flex-end;gap:4px;margin-top:10px}
+.gros b{font:400 clamp(120px,36vw,170px)/.9 var(--bo);color:transparent;-webkit-text-stroke:1.5px #7f5f25;background:var(--od) no-repeat;background-size:0% 100%;-webkit-background-clip:text;background-clip:text;transition:background-size 2.2s cubic-bezier(.6,0,.2,1) .3s;padding:0 .04em .06em}
+#date.in .gros b{background-size:100% 100%}
+.gros span{text-align:left;padding-bottom:22px;font:500 11px/1.9 var(--sa);letter-spacing:.32em;text-transform:uppercase}
+.gros span em{display:block;font:italic 400 30px/1 var(--bo);letter-spacing:0;text-transform:none;color:var(--ch)}
+#heure{font:italic 400 22px var(--bo);margin-top:14px}
+#reb{display:grid;grid-template-columns:repeat(4,1fr);margin:34px 0 0;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}
+#reb div{padding:16px 0}#reb div+div{border-left:1px solid var(--ln)}
+#reb b{display:block;font:400 clamp(30px,8.4vw,38px)/1.1 var(--bo)}
+#reb span{font:500 10.5px var(--sa);letter-spacing:.2em;text-transform:uppercase;color:var(--dx)}
+#cal{list-style:none;display:grid;grid-template-columns:repeat(7,1fr);row-gap:4px;max-width:320px;margin:34px auto 0;font:400 16px var(--bo)}
+#cal .t{font:500 11px var(--sa);letter-spacing:.14em;color:var(--dx);padding-bottom:6px}
+#cal li{line-height:36px;position:relative}
+#cal .ici{color:var(--iv);z-index:0}
+#cal .ici::before{content:"";position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:var(--ch);z-index:-1;transform:scale(0);transition:transform .9s cubic-bezier(.3,1.4,.5,1) 1.6s}
+#cal .ici::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:1px solid #b48f4b;transform:scale(0);transition:transform 1s cubic-bezier(.3,1.4,.5,1) 1.8s}
+#date.in #cal .ici::before,#date.in #cal .ici::after{transform:none}
+#agenda{margin-top:34px}
+
+/* ---------- V. Programme ---------- */
+#programme{background:var(--iv2)}
+.rg{display:grid;grid-template-columns:92px 1fr;gap:18px;padding:22px 0;position:relative}
+.rg::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--ln);transform-origin:left;transform:scaleX(0);transition:transform 1.4s cubic-bezier(.6,0,.2,1)}
+.rg:last-child::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--ln)}
+.rg.in::before{transform:none}
+.rg time{font:400 38px/1 var(--bo);opacity:0;transform:translateX(-16px);transition:opacity 1s .3s,transform 1s .3s}
+.rg time small{font-size:.5em;vertical-align:.7em;margin-left:2px}
+.rg .t{opacity:0;transform:translateY(12px);transition:opacity 1s .5s,transform 1s .5s}
+.rg.in time,.rg.in .t{opacity:1;transform:none}
+.rg b{display:block;font:500 11.5px var(--sa);letter-spacing:.28em;text-transform:uppercase;color:var(--ch)}
+.rg p{font-style:italic;font-size:18px;line-height:1.45;margin:6px 0}
+.rg small.l{font:500 11px var(--sa);letter-spacing:.16em;text-transform:uppercase;color:#9c2c52}
+
+/* ---------- VI. Lieux ---------- */
+.li{padding:30px 0 34px;border-top:1px solid var(--ln)}.li:last-child{border-bottom:1px solid var(--ln)}
+.li .ty{display:flex;justify-content:space-between;font:500 11.5px var(--sa);letter-spacing:.24em;text-transform:uppercase;color:var(--dx)}
+.li .ty b{font:italic 400 22px/1 var(--bo);letter-spacing:0;text-transform:none}
+.li h3{font:400 clamp(34px,9.6vw,44px)/1.1 var(--bo);color:var(--ch);margin:14px 0 6px;font-weight:400}
+.li .ad{font-style:italic;color:var(--dx)}
+.li svg.pl{display:block;width:100%;height:110px;margin:20px 0 18px}
+.li .pl path{fill:none;stroke:#bba486;stroke-width:1}
+.li .pl .rt{stroke:url(#orl);stroke-width:1.6;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.4s cubic-bezier(.6,0,.2,1) .3s}
+.li.in .pl .rt{stroke-dashoffset:0}
+.li .pl circle{fill:var(--ch)}.li .pl .halo{fill:none;stroke:#b48f4b;animation:halo 2.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes halo{from{transform:scale(.4);opacity:1}to{transform:scale(2.6);opacity:0}}
+.li .liens{display:flex;gap:28px;flex-wrap:wrap}
+
+/* ---------- VII. Dress code ---------- */
+#tenue{background:var(--ch);color:var(--iv)}
+#tenue h2{color:var(--iv)}#tenue .chap .kk{color:#e6d4b8}#tenue .chap .kk::after{background:#ffffff25}
+#tenue .lead{font:italic 400 22px/1.4 var(--bo);color:#e9d9c6;margin-top:8px}
+#nuan{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:34px;height:300px;align-items:end}
+.nu{height:100%;display:flex;flex-direction:column}
+.nu i{flex:1;background:var(--c);transform-origin:bottom;transform:scaleY(0);transition:transform 1.6s cubic-bezier(.6,0,.2,1);transition-delay:calc(var(--k)*.18s);position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px #ffffff14}
+.nu i::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(100deg,#fff0 0 18px,#ffffff10 22px,#fff0 30px),linear-gradient(105deg,#0000 20%,#ffffff35 45%,#0000 60%);background-size:auto,250% 100%;animation:soie 6s ease-in-out infinite}
+@keyframes soie{50%{background-position:0 0,100% 0}}
+#tenue.in .nu i{transform:none}
+.nu b{display:block;font:400 21px/1.2 var(--bo);margin-top:12px;font-weight:400}
+.nu small{font:500 10.5px var(--sa);letter-spacing:.2em;text-transform:uppercase;color:#e6d4b8}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:40px;border-top:1px solid #ffffff25;padding-top:24px}
+.duo b{display:block;font:italic 400 26px/1.2 var(--bo);color:#e9d39f;font-weight:400}
+.duo span{display:block;font-size:17px;line-height:1.45;margin-top:6px;color:#f2e6d8}
+.note{margin-top:26px;font-style:italic;color:#e6d4b8}
+
+/* ---------- VIII. Réponse ---------- */
+form{display:grid;gap:30px;margin-top:30px}
+fieldset{border:0;display:grid;gap:12px}
+.lb{display:block;font:500 11.5px var(--sa);letter-spacing:.24em;text-transform:uppercase;color:var(--dx);margin-bottom:6px}
+.fi{width:100%;min-height:48px;padding:8px 0;border:0;border-bottom:1px solid var(--ch);background:none;font:400 22px var(--bo);color:var(--en);outline:0;border-radius:0;transition:border-color .3s}
+.fi::placeholder{color:#8f7a6c;font-style:italic}
+.fi:focus{border-bottom-color:var(--orp);box-shadow:0 1px 0 var(--orp)}textarea.fi{resize:vertical;font-size:19px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg label,.go2 label{position:relative;cursor:pointer}
+.seg input,.go2 input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:grid;place-items:center;min-height:56px;border:1px solid var(--ch);font:500 11.5px var(--sa);letter-spacing:.26em;text-transform:uppercase;transition:.4s}
+.seg input:checked+span,.go2 input:checked+span{background:var(--ch);color:var(--iv)}
+.seg input:focus-visible+span,.go2 input:focus-visible+span{outline:2px solid var(--orp);outline-offset:3px}
+.go2{display:flex;flex-wrap:wrap;gap:8px}
+.go2 span{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--ln);font:500 11px var(--sa);letter-spacing:.2em;text-transform:uppercase;transition:.4s}
+.go2 span.pl{border-style:dashed}.go2 span.pl::before{content:"+";margin-right:8px}
+.voie{display:grid;gap:28px;animation:fi .6s}
+.voie[hidden],#after[hidden],form[hidden]{display:none}
+.mot2{font:italic 400 26px/1.3 var(--bo);color:var(--ch);text-align:center}
+.qty{display:flex;align-items:center;justify-content:space-between}.qty .lb{margin:0}.qty div{display:flex;align-items:center}
+.qty button{width:44px;height:44px;border:1px solid var(--ch);background:none;color:var(--ch);font:300 22px var(--sa);cursor:pointer}
+.qty button:disabled{opacity:.3}.qty output{width:56px;text-align:center;font:400 30px var(--bo)}
+#err{color:var(--ro);font:500 15px var(--sa);min-height:1.4em;text-align:center}
+form .btn{width:100%;min-height:60px}
+#send.att{opacity:.7;cursor:wait}#send:disabled{pointer-events:none}
+#after{text-align:center;margin-top:30px;outline:0;animation:fi .8s}
+#after .gr{font:italic 400 clamp(56px,16vw,72px)/1 var(--bo)}
+#after p{margin:14px auto 24px;max-width:20em}
+
+/* ---------- Fin ---------- */
+#fin{position:relative;min-height:100svh;padding:0;color:#fff;display:flex;align-items:flex-end;overflow:hidden}
+#fin>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;transform:scale(1.1);transition:transform 6s ease-out}
+#fin.in>img{transform:none}
+#fin::after{content:"";position:absolute;inset:0;background:linear-gradient(#2c1a1400 30%,#2c1a14cc 72%,#21130ef2)}
+#fin .cont{position:relative;z-index:1;padding:0 28px 110px;width:100%;text-align:center}
+#fin .mer{font:italic 400 clamp(72px,21vw,96px)/1 var(--bo)}
+#fin p{max-width:20em;margin:14px auto 0;color:#f2e6d8}
+#fin .nm{font:400 clamp(26px,7.4vw,32px)/1.2 var(--bo);margin-top:26px}
+#fin .bn{font:500 11px var(--sa);letter-spacing:.3em;text-transform:uppercase;color:#f1dca6;margin-top:10px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv,.mots .w,.rg time,.rg .t,.vo .lg{opacity:1;transform:none;filter:none}.vo .im{clip-path:none}#blason .c{stroke-dashoffset:0}#blason .fe,#blason .ini,.bism,#ic .k,#ic .nm,#ic .dt,#openBtn{opacity:1}}
+</style></head>
+<body class="lock"><canvas id="fx" aria-hidden="true"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="orl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5f4517"/><stop offset=".3" stop-color="#9b7633"/><stop offset=".52" stop-color="#6e521d"/><stop offset=".74" stop-color="#a8843f"/><stop offset="1" stop-color="#634819"/></linearGradient></defs></svg>
+
+<div id="intro" data-ev-title="L’ouverture"><div class="moitie" id="mh"></div><div class="moitie" id="mb"></div><div id="trait"></div>
+ <div id="ic"><svg id="blason" viewBox="0 0 200 200" aria-hidden="true"><circle class="c" pathLength="1" cx="100" cy="100" r="94" stroke-width="1.2" transform="rotate(90 100 100)"/><circle class="c c2" pathLength="1" cx="100" cy="100" r="86" stroke-width=".6" transform="rotate(-90 100 100)"/><g id="lauriers"></g>
+  <text class="ini" x="70" y="118" font-size="56" text-anchor="middle" id="i1"></text><text class="ini" x="100" y="110" font-size="20" font-style="italic" text-anchor="middle">&amp;</text><text class="ini" x="130" y="118" font-size="56" text-anchor="middle" id="i2"></text></svg>
+  <p class="bism" lang="ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p><p class="k" data-e="t1">Le mariage de</p><p class="nm" id="nmI"></p><p class="dt num" data-k="dateCaps"></p>
+  <button class="btn" id="openBtn" type="button">Vous êtes conviés</button></div></div>
+
+<div id="prog" aria-hidden="true"><i></i></div>
+<button id="mbtn" type="button" aria-haspopup="dialog" aria-controls="menu">Menu<b aria-hidden="true"><i></i><i></i></b></button>
+<div id="menu" data-ev-title="Le sommaire" role="dialog" aria-modal="true" aria-label="Sommaire"><div class="in2"><button id="mx" type="button" aria-label="Fermer le sommaire">×</button><p class="chap"><span class="kk" style="color:#e6d4b8" data-e="t2">Sommaire</span></p><ol id="som"></ol><p class="sign" data-k="namesCaps"></p></div></div>
+
+<div class="col">
+<section class="stage" id="stage" aria-label="Les mariés" data-ev-title="L’ouverture"><video id="va" muted playsinline preload="auto" poster="video0.jpg" aria-label="Les mariés marchent main dans la main sous une pergola de bougainvilliers"></video>
+ <div id="reveal"><span class="ln k" style="--d:.2s" data-e="t3">Nous nous marions</span><span class="ln nm" style="--d:.6s" id="nmV"></span><span class="ln bas num" style="--d:1.2s"><span data-k="dateCaps"></span><span data-k="ville"></span></span><a class="ln" style="--d:1.8s" href="#verset"><i></i>Entrer</a></div>
+ <button class="coin" id="skip" type="button">Passer</button><button class="coin" id="again" type="button">Revoir</button></section>
+
+<section class="sec" id="verset" data-titre="Le verset" data-ev-title="Le verset"><header class="chap rv"><span class="no foil" data-e="t4">I</span><span class="kk" data-e="t5">Le verset</span></header>
+ <p class="ar rv" lang="ar">وَخَلَقْنَاكُمْ أَزْوَاجًا</p><p class="fr rv" data-e="t6">« Et Nous vous avons créés en couples. »</p><p class="rf rv" data-e="t7">Sourate An-Naba · verset 8</p></section>
+
+<section class="sec" id="histoire" data-titre="Notre histoire" data-ev-title="Notre histoire"><header class="chap rv"><span class="no foil" data-e="t8">II</span><span class="kk" data-e="t9">Notre histoire</span></header>
+ <h2 class="rv">Une rencontre,<br><em data-e="t10">une évidence</em></h2><div class="txt" id="txt"></div><p class="exergue rv" data-e="t11">« Une main dans la tienne, pour toute la vie. »</p><p class="sig rv" data-k="namesAnd"></p></section>
+
+<section class="sec" id="album" data-titre="L’album" data-ev-title="L’album"><header class="chap rv"><span class="no foil" data-e="t12">III</span><span class="kk" data-e="t13">L’album</span></header><h2 class="rv">Nos <em data-e="t14">instants</em></h2><div id="cadre" class="rv" role="region" aria-roledescription="diaporama" aria-label="Album photo"></div><div id="glc"><span id="gln" class="num"></span><span id="glt" aria-live="polite"></span></div><div id="glb"></div></section>
+
+<section class="sec" id="details" data-titre="Les détails" data-ev-title="Les détails"><header class="chap rv"><span class="no foil" data-e="t15">IV</span><span class="kk" data-e="t16">Les détails</span></header><h2 class="rv">Main dans <em data-e="t17">la main</em></h2><div id="vos"></div></section>
+
+<section class="sec" id="date" data-titre="La date" data-ev-title="La date"><header class="chap rv"><span class="no foil" data-e="t18">V</span><span class="kk" data-e="t19">La date</span></header>
+ <div class="gros"><b class="num" id="gj"></b><span><em id="gm"></em><span id="ga"></span></span></div><p id="heure" class="rv"></p>
+ <div id="reb" class="rv" role="timer" aria-label="Compte à rebours"></div><ol id="cal" class="rv"></ol><a class="btn" id="agenda" target="_blank" rel="noopener">Ajouter à mon agenda</a></section>
+
+<section class="sec" id="programme" data-titre="Le programme" data-ev-title="Le programme"><header class="chap rv"><span class="no foil" data-e="t20">VI</span><span class="kk" data-e="t21">Le programme</span></header><h2 class="rv">Le <em data-e="t22">déroulé</em></h2><div id="rgs" style="margin-top:30px"></div></section>
+
+<section class="sec" id="lieux" data-titre="Les lieux" data-ev-title="Les lieux"><header class="chap rv"><span class="no foil" data-e="t23">VII</span><span class="kk" data-e="t24">Les lieux</span></header><h2 class="rv">Nous <em data-e="t25">rejoindre</em></h2><div id="lis" style="margin-top:30px"></div></section>
+
+<section class="sec" id="tenue" data-titre="Dress code" data-ev-title="Dress code"><header class="chap rv"><span class="no foil" data-e="t26">VIII</span><span class="kk" data-e="t27">Dress code</span></header><h2 class="rv">L’<em data-e="t28">élégance</em></h2><p class="lead rv" data-k="tenue"></p><div id="nuan"></div><div class="duo rv" id="duo"></div><p class="note rv" data-k="dress"></p></section>
+
+<section class="sec" id="rep" data-titre="Votre réponse" data-ev-title="Votre réponse"><header class="chap rv"><span class="no foil" data-e="t29">IX</span><span class="kk" data-e="t30">RSVP</span></header><h2 class="rv">Votre <em data-e="t31">réponse</em></h2><p class="rv" style="font-style:italic;color:var(--dx);margin-top:8px">Merci de nous répondre avant le <span data-k="avant"></span>.</p>
+ <form id="form" novalidate><label><span class="lb" data-e="t32">Votre nom</span><input class="fi" id="nom" name="nom" autocomplete="name" maxlength="60" placeholder="Prénom et nom"></label>
+  <fieldset><legend class="lb" data-e="t33">Serez-vous des nôtres ?</legend><div class="seg"><label><input type="radio" name="presence" id="oui" value="oui"><span data-e="t34">Avec joie</span></label><label><input type="radio" name="presence" id="non" value="non"><span data-e="t35">Hélas, non</span></label></div></fieldset>
+  <div class="voie" id="voie-oui" hidden><p class="mot2" data-e="t36">Quelle joie de vous compter parmi nous.</p><div class="qty"><span class="lb" data-e="t37">Nombre de personnes</span><div><button type="button" id="moins" aria-label="Une personne de moins">−</button><output class="num" id="qte" aria-live="polite">1</output><button type="button" id="plus" aria-label="Une personne de plus">+</button></div></div><div id="qs" style="display:grid;gap:28px"></div></div>
+  <div class="voie" id="voie-non" hidden><p class="mot2" data-e="t38">Vous nous manquerez.</p><label><span class="lb" data-e="t39">Un mot pour les mariés</span><textarea class="fi" id="mot" name="mot" rows="2" maxlength="400" placeholder="Si vous le souhaitez"></textarea></label></div>
+  <div><p id="err" role="alert"></p><button class="btn p" type="submit" id="send">Envoyer ma réponse</button></div></form>
+ <div id="after" tabindex="-1" hidden><p class="gr foil" data-e="t40">Merci</p><p id="afterTxt"></p><button class="btn" type="button" id="edit">Modifier ma réponse</button></div></section>
+
+<section id="fin" data-titre="Merci" data-ev-title="Merci"><img src="photo1.jpg" alt="Les mariés assis dans le jardin" loading="lazy" data-e-src="m1" data-label="Photo · Les mariés assis dans le jardin"><div class="cont"><p class="mer rv" data-e="t41">Merci</p><p class="rv" data-e="t42">Votre présence à nos côtés est le plus beau des cadeaux. Merci de partager avec nous ce jour de joie.</p><p class="nm rv" data-k="namesAnd"></p><p class="bn rv" data-e="t43">Qu’Allah bénisse cette union</p></div></section>
+</div>
+<ul id="evpal" hidden aria-hidden="true"><li><i style="background:#4a2a1f" data-c="#4a2a1f"></i>Chocolat</li><li><i style="background:#eadfcc" data-c="#eadfcc"></i>Crème</li><li><i style="background:#c94d7c" data-c="#c94d7c"></i>Bougainvillier</li></ul>
+<script src="/ev-studio.js"></script>
+<script>
+/* Éditeur guidé Evenium : les mariés, date, lieux, programme, photos, dress code (palette), questions aux invités */
+EVS.setupStatic({slug:"mariage-ndeye-malick-edition",mapsField:false,
+ names:[{"text":"Ndèye","label":"La mariée","always":true},{"text":"Malick","label":"Le marié","always":true}],
+ defaults:{settings:{date:"2027-04-17",time:"17:00"}},
+ editCss:"#intro,#skip,#again{display:none!important}",
+ title:function(){return "Mariage de "+EVS.name("La mariée","Ndèye")+" & "+EVS.name("Le marié","Malick")},
+ location:function(){var c=EVS.items("lieux")[0]||{};return [c.lieu,c.adresse].filter(Boolean).join(", ")},
+ mapsCard:{list:"lieux",name:"titre",key:"maps",place:"lieu"},
+ programmeScroll:"#programme",
+ palettes:[{key:"couleurs",container:"#evpal",item:"li",swatch:"i",title:"Couleurs du dress code"}],
+ dataLists:[
+  {name:"lieux",step:"essentiel",title:"Les deux lieux",itemLabel:"lieu",min:2,max:2,items:[{"titre":"Takk Diakk","time":"17:00","lieu":"Mosquée de Mermoz","adresse":"Mermoz, Dakar","maps":""},{"titre":"Réception","time":"20:00","lieu":"Villa Les Bougainvilliers","adresse":"Ngor, Dakar","maps":""}],
+   summary:function(it){return [it.time,it.titre].filter(Boolean).join(" · ")},
+   fields:[{key:"titre",label:"Titre (ex. Cérémonie religieuse)"},{key:"time",type:"time",label:"Heure",half:true},{key:"lieu",label:"Lieu"},{key:"adresse",label:"Adresse (quartier, ville)"}]},
+  {name:"infos",step:"essentiel",title:"Informations",itemLabel:"information",min:1,max:1,items:[{"ville":"Dakar","avant":"1er avril 2027"}],
+   summary:function(){return "Informations de l’invitation"},
+   fields:[{"key":"ville","label":"Ville"},{"key":"avant","label":"Répondre avant le"}]},
+  {name:"programme",title:"",itemLabel:"moment",addLabel:"un moment",min:1,max:10,items:[{"time":"17:00","titre":"Takk Diakk","texte":"La célébration religieuse de notre union, dans la prière et en présence de nos familles.","lieu":"Mosquée de Mermoz"},{"time":"20:00","titre":"Réception","texte":"Accueil des invités et cocktail au coucher du soleil.","lieu":"Villa Les Bougainvilliers"},{"time":"21:00","titre":"Dîner","texte":"Un dîner pour partager ensemble ce moment de joie.","lieu":"Villa Les Bougainvilliers"},{"time":"23:00","titre":"Soirée","texte":"Musique et danse jusqu’au bout de la nuit.","lieu":"Villa Les Bougainvilliers"}],
+   summary:function(it){return [it.time,it.titre].filter(Boolean).join(" · ")},
+   newItem:function(){return {"time":"21:00","titre":"Nouveau moment","texte":"","lieu":""}},
+   fields:[{key:"time",type:"time",label:"Heure",half:true},{key:"titre",label:"Moment"},{key:"texte",type:"area",label:"Description"},{key:"lieu",label:"Lieu"}]},
+  {name:"histoire",step:"textes",title:"Notre histoire",itemLabel:"paragraphe",addLabel:"un paragraphe",min:1,max:6,items:[{"texte":"Il y a des rencontres qui ne doivent rien au hasard. La nôtre s’est faite simplement, presque discrètement, au détour d’une conversation qui ne devait durer que quelques minutes."},{"texte":"Les minutes sont devenues des heures, les heures des années. Aujourd’hui, par la grâce d’Allah, nous choisissons de marcher ensemble pour la vie, et nous serions heureux de vous avoir à nos côtés."}],
+   summary:function(it,i){return "Paragraphe "+(i+1)},newItem:function(){return {texte:""}},
+   fields:[{key:"texte",type:"area",label:"Texte"}]},
+  {name:"album",step:"photos",title:"L’album",itemLabel:"photo",addLabel:"une photo",min:1,max:12,items:[{"src":"photo3.jpg","alt":"Sous la pergola"},{"src":"album4.jpg","alt":"Le premier pas"},{"src":"photo2.jpg","alt":"Front contre front"},{"src":"album5.jpg","alt":"Main dans la main"},{"src":"album3.jpg","alt":"Le regard"},{"src":"album6.jpg","alt":"Ensemble"}],
+   summary:function(it,i){return (it.alt||"Photo "+(i+1))},newItem:function(){return {src:"",alt:""}},
+   fields:[{key:"src",type:"media",kind:"image",label:"Photo"},{key:"alt",label:"Légende"}]},
+  {name:"details",step:"photos",title:"Les détails",itemLabel:"photo",addLabel:"une photo",min:1,max:12,items:[{"src":"detail1.jpg","alt":"La promesse"},{"src":"detail2.jpg","alt":"Tendresse"},{"src":"detail3.jpg","alt":"Toi et moi"},{"src":"detail4.jpg","alt":"Pour la vie"}],
+   summary:function(it,i){return (it.alt||"Photo "+(i+1))},newItem:function(){return {src:"",alt:""}},
+   fields:[{key:"src",type:"media",kind:"image",label:"Photo"},{key:"alt",label:"Légende"}]},
+  {name:"dress",step:"textes",title:"Le dress code",itemLabel:"texte",min:1,max:1,items:[{"tenue":"Dans les tons de la journée.","texte":"Le blanc est réservé à la mariée."}],
+   summary:function(){return "La tenue demandée"},
+   fields:[{key:"tenue",label:"La tenue"},{key:"texte",type:"area",label:"La précision"}]},
+  {name:"duo",step:"textes",title:"Les tenues",itemLabel:"tenue",min:1,max:2,items:[{"qui":"Mesdames","tenue":"Robe longue, couleurs de la journée"},{"qui":"Messieurs","tenue":"Grand boubou ou costume sombre"}],
+   summary:function(it){return it.qui||"Tenue"},
+   fields:[{key:"qui",label:"Pour qui"},{key:"tenue",label:"La tenue"}]},
+  {name:"questions",step:"textes",title:"Les questions aux invités",itemLabel:"question",addLabel:"une question",min:1,max:6,items:[{"label":"Votre menu","nom":"Menu","type":"multi","options":"Poisson\nViande\nVégétarien","autre":"Autre","exemple":"Ce qui vous ferait plaisir"},{"label":"Allergies ou régime","nom":"Allergies ou régime","type":"texte","options":"","autre":"","exemple":"Rien à signaler"},{"label":"Un mot pour les mariés","nom":"Mot pour les mariés","type":"long","options":"","autre":"","exemple":"Écrivez ici"}],
+   summary:function(it){return it.label||it.nom||"Question"},newItem:function(){return {label:"Nouvelle question",nom:"",type:"texte",options:"",autre:"",exemple:""}},
+   fields:[{key:"label",label:"La question"},{key:"type",type:"select",label:"Type de réponse",options:[["choix","Un seul choix"],["multi","Plusieurs choix"],["texte","Réponse courte"],["long","Réponse longue"]],rerender:true},
+    {key:"options",type:"area",label:"Les choix (un par ligne)",show:function(it){return it.type==="choix"||it.type==="multi"}},
+    {key:"autre",label:"Bouton « autre » (vide = aucun)",show:function(it){return it.type==="choix"||it.type==="multi"}},
+    {key:"exemple",label:"Texte d’exemple dans la case"},
+    {key:"nom",label:"Titre dans la réponse reçue"}]}]});
+</script>
+<script>
+(function(){
+/* ============ CONTENU DU MODÈLE : lu dans l'éditeur Evenium ============ */
+const INV0={"epouse":"Ndèye","epoux":"Malick","date":{"y":2027,"m":4,"d":17,"h":17,"min":0},"ville":"Dakar","repondreAvant":"1er avril 2027","ceremonie":{"titre":"Takk Diakk","heure":"17 h","lieu":"Mosquée de Mermoz","adresse":"Mermoz, Dakar"},"reception":{"titre":"Réception","heure":"20 h","lieu":"Villa Les Bougainvilliers","adresse":"Ngor, Dakar"},"histoire":["Il y a des rencontres qui ne doivent rien au hasard. La nôtre s’est faite simplement, presque discrètement, au détour d’une conversation qui ne devait durer que quelques minutes.","Les minutes sont devenues des heures, les heures des années. Aujourd’hui, par la grâce d’Allah, nous choisissons de marcher ensemble pour la vie, et nous serions heureux de vous avoir à nos côtés."],"album":[["photo3.jpg","Sous la pergola"],["album4.jpg","Le premier pas"],["photo2.jpg","Front contre front"],["album5.jpg","Main dans la main"],["album3.jpg","Le regard"],["album6.jpg","Ensemble"]],"details":[["detail1.jpg","La promesse"],["detail2.jpg","Tendresse"],["detail3.jpg","Toi et moi"],["detail4.jpg","Pour la vie"]],"programme":[["17 h","Takk Diakk","La célébration religieuse de notre union, dans la prière et en présence de nos familles.","Mosquée de Mermoz"],["20 h","Réception","Accueil des invités et cocktail au coucher du soleil.","Villa Les Bougainvilliers"],["21 h","Dîner","Un dîner pour partager ensemble ce moment de joie.","Villa Les Bougainvilliers"],["23 h","Soirée","Musique et danse jusqu’au bout de la nuit.","Villa Les Bougainvilliers"]],"dresscode":{"tenue":"Dans les tons de la journée.","texte":"Le blanc est réservé à la mariée.","couleurs":[["#4a2a1f","Chocolat"],["#eadfcc","Crème"],["#c94d7c","Bougainvillier"]],"duo":[["Mesdames","Robe longue, couleurs de la journée"],["Messieurs","Grand boubou ou costume sombre"]]},"questions":[{"nom":"Menu","type":"multi","label":"Votre menu","options":["Poisson","Viande","Végétarien"],"autre":["Autre","Ce qui vous ferait plaisir"]},{"nom":"Allergies ou régime","type":"texte","label":"Allergies ou régime","exemple":"Rien à signaler"},{"nom":"Mot pour les mariés","type":"long","label":"Un mot pour les mariés","exemple":"Écrivez ici"}]};
+const hTxt=t=>{const q=String(t||'').match(/^(\d{1,2}):(\d{2})/);return q?Number(q[1])+' h'+(q[2]!=='00'?' '+q[2]:''):''};
+const lieuDe=(i,o)=>{const c=EVS.items('lieux')[i]||{};return {...o,titre:c.titre||'',heure:hTxt(c.time),lieu:c.lieu||'',adresse:c.adresse||'',maps:c.maps||'',photo:c.photo||o.photo}};
+const INFO=k=>String((EVS.items('infos')[0]||{})[k]||'');
+const DRESS=()=>{const d=EVS.items('dress')[0]||{};return {tenue:d.tenue||'',texte:d.texte||''}};
+const DUO=()=>EVS.items('duo').map(x=>[x.qui||'',x.tenue||'']);
+// Palette du dress code : la teinte choisie (photo de tissu d'origine tant que la couleur n'a pas été changée)
+const PALO=INV0.dresscode.couleurs||INV0.dresscode.palette||[];
+const PALI=()=>EVS.items('couleurs').map((x,i)=>[x.g&&PALO[i]&&!/^#/.test(PALO[i][0])?PALO[i][0]:'',x.n||EVS.colorName(x.c),x.c]);
+const PALH=()=>EVS.items('couleurs').map(x=>[x.c,x.n||EVS.colorName(x.c)]);
+const _lit=k=>{
+ if(k==='epouse')return EVS.name('La mariée',INV0.epouse);
+ if(k==='epoux')return EVS.name('Le marié',INV0.epoux);
+ 
+ if(k==='date'){const d=EVS.date()||new Date(Date.UTC(2027,3,17,17,0));return {y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate(),h:d.getUTCHours(),min:d.getUTCMinutes()}}
+ if(k==='questions')return EVS.items('questions').map(x=>{const t=x.type||'texte',o={nom:(x.nom||x.label||'Réponse').trim(),type:t,label:x.label||x.nom||''};if(t==='choix'||t==='multi'){o.options=String(x.options||'').split('\n').map(z=>z.trim()).filter(Boolean);if(String(x.autre||'').trim())o.autre=[x.autre.trim(),x.exemple||'']}else o.exemple=x.exemple||'';return o});
+ if(k==='ceremonie')return lieuDe(0,INV0.ceremonie);if(k==='reception')return lieuDe(1,INV0.reception);
+ if(k==='ville')return INFO('ville');if(k==='repondreAvant')return INFO('avant');
+ if(k==='histoire')return EVS.items('histoire').map(x=>x.texte||'').filter(Boolean);
+ if(k==='album')return EVS.items('album').filter(x=>x.src).map(x=>[x.src,x.alt||'']);
+ if(k==='details')return EVS.items('details').filter(x=>x.src).map(x=>[x.src,x.alt||'']);
+ if(k==='programme')return EVS.items('programme').map(x=>[hTxt(x.time),x.titre||'',x.texte||'',x.lieu||'']);
+ if(k==='dresscode')return {...DRESS(),duo:DUO(),couleurs:PALH()};
+ return INV0[k]};
+const INV=new Proxy(INV0,{get:(t,k)=>typeof k==='string'?_lit(k):t[k]});
+/* Réponse de l'invité : enregistrée par le site dans l'espace des mariés (suivi des réponses). Studio : simple aperçu. */
+async function envoyerReponse(r){if(EVS.STUDIO)return;const oui=r.presence==='oui';
+ const msg=oui?['Nombre de personnes : '+r.personnes,...Object.entries(r.reponses||{}).map(([q,v])=>q+' : '+v)].join('\n'):(r.mot||'');
+ const ok=await EVS.rsvp({name:r.nom,attending:oui,guests:oui?r.personnes:0,message:msg});if(!ok)throw new Error(ok===null?'sans confirmation':'refusée')}
+// Studio : l'invitation se redessine à chaque modification (minuteries, écouteurs et observateurs précédents arrêtés)
+const ROOTS=[".col","#intro","#menu"].map(q=>document.querySelector(q)),SNAPS=ROOTS.map(r=>r.innerHTML),OFF=[];let gen=0;
+const _st=(f,d,...a)=>{const g=gen;return setTimeout(()=>{if(g===gen)f(...a)},d)};
+const _si=(f,d)=>{const g=gen,id=setInterval(()=>{if(g!==gen)clearInterval(id);else f()},d);return id};
+const _raf=f=>{const g=gen;return requestAnimationFrame(t=>{if(g===gen)f(t)})};
+const _ael=(t,f,o)=>{window.addEventListener(t,f,o);OFF.push(()=>window.removeEventListener(t,f,o))};
+class _IO extends IntersectionObserver{constructor(c,o){super(c,o);OFF.push(()=>this.disconnect())}}
+class _RO extends ResizeObserver{constructor(c){super(c);OFF.push(()=>this.disconnect())}}
+function dessine(setTimeout,setInterval,requestAnimationFrame,addEventListener,IntersectionObserver,ResizeObserver){
+
+const $=i=>document.getElementById(i),$$=s=>[...document.querySelectorAll(s)],still=EVS.EDIT||matchMedia('(prefers-reduced-motion:reduce)').matches,lim=(x,a,b)=>Math.min(b,Math.max(a,x)),pad=n=>String(n).padStart(2,'0'),NS='http://www.w3.org/2000/svg';
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},sv=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+const D=INV.date,EV=new Date(D.y,D.m-1,D.d,D.h,D.min),MO=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'],JO=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+const long=`${JO[EV.getDay()]} ${D.d} ${MO[D.m-1]} ${D.y}`,C=INV.ceremonie,Rc=INV.reception;
+const K={dateCaps:long,ville:INV.ville,namesAnd:INV.epouse+' & '+INV.epoux,namesCaps:INV.epouse+' & '+INV.epoux,tenue:INV.dresscode.tenue,dress:INV.dresscode.texte,avant:INV.repondreAvant};
+$$('[data-k]').forEach(e=>e.textContent=K[e.dataset.k]);
+['nmI','nmV'].forEach(i=>{const e=$(i);e.append(INV.epouse,el('em','','&'),INV.epoux);if(i==='nmV'){e.textContent='';e.append(INV.epouse+' ',el('em','','&'),' '+INV.epoux)}});
+$('i1').textContent=INV.epouse[0];$('i2').textContent=INV.epoux[0];
+// Lauriers du blason
+{const g=$('lauriers');for(const sd of [1,-1])for(let k=0;k<11;k++){const ph=(90-k*14)*Math.PI/180,x=100+sd*78*Math.cos(ph),y=100+78*Math.sin(ph),rot=sd>0?(90-k*14)-90-28:-((90-k*14)-90-28);const e=sv('ellipse',{class:'fe',cx:x.toFixed(1),cy:y.toFixed(1),rx:7,ry:2.6,transform:`rotate(${rot.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})`});e.style.animationDelay=(.8+k*.07)+'s';g.append(e)}
+ const f=sv('circle',{cx:100,cy:180,r:3.4,fill:'#c4416c',class:'fe'});f.style.animationDelay='1.7s';g.append(f)}
+
+// Poussière d'or
+const cv=$('fx'),cx=cv.getContext('2d'),R=Math.min(2,devicePixelRatio||1);let W,H,PE=[],vif=false;
+const rs=()=>{W=innerWidth;H=innerHeight;cv.width=W*R;cv.height=H*R;cx.setTransform(R,0,0,R,0,0)};rs();addEventListener('resize',rs);
+const dor=(x,y,vx,vy,s,l)=>PE.push({x,y,vx,vy,s,l,t:0,v:140+Math.random()*160});
+function burst(x,y,n,f){if(still)return;for(let i=0;i<n;i++){const a=Math.random()*6.283,v=f*(.2+Math.random());dor(x,y,Math.cos(a)*v,Math.sin(a)*v,1+Math.random()*2.2,1)}}
+setInterval(()=>{if(vif&&!still&&!document.hidden&&PE.length<22)dor(Math.random()*W,H*(.3+Math.random()*.7),(Math.random()-.5)*.15,-.12-Math.random()*.25,.8+Math.random()*1.8,0)},420);
+(function loop(){cx.clearRect(0,0,W,H);PE=PE.filter(p=>p.t<p.v);for(const p of PE){p.t++;if(p.l){p.vx*=.96;p.vy*=.96}p.x+=p.vx;p.y+=p.vy;const k=p.t/p.v,o=Math.min(1,k*5)*(1-k)*(.6+.4*Math.sin(p.t*.15));cx.globalAlpha=o;cx.fillStyle='#f1dca6';cx.shadowColor='#f4e4b8';cx.shadowBlur=6;cx.beginPath();cx.arc(p.x,p.y,p.s,0,6.283);cx.fill()}cx.globalAlpha=1;requestAnimationFrame(loop)})();
+
+// Ouverture : le trait d'or fend la page, la vidéo apparaît
+const va=$('va'),intro=$('intro');let tour=0,etat=0;
+// Vidéo : lue en direct si elle n'est pas encore chargée (ev-studio.js)
+const films=EVS.films(EVS.EDIT?[]:[[va,'video.mp4']]),pret=EVS.EDIT?Promise.resolve():films.prete(va),attends=ms=>new Promise(r=>setTimeout(r,ms));
+const jusque=(v,t,av=.06)=>new Promise(r=>{const f=()=>{if(t!==tour)return;if(v.ended||v.error||(v.duration&&v.currentTime>=v.duration-av))return r();setTimeout(f,70)};f()});
+async function ouvrir(revoir){if(etat)return;etat=1;const t=++tour;
+ if(!revoir){intro.classList.add('trace');if(still){intro.classList.add('fend','fini');return fin()}await attends(1000);const b=intro.getBoundingClientRect();burst(b.left+b.width/2,b.top+b.height/2,40,2.4);await Promise.race([pret,attends(4000)]);if(t!==tour)return;try{va.currentTime=0;va.play().catch(()=>{})}catch{}intro.classList.add('fend');vif=true;await attends(1700);intro.classList.add('fini')}
+ setTimeout(()=>{if(etat===1&&t===tour)$('skip').style.display='block'},1200);
+ await Promise.race([pret,attends(12000)]);if(t!==tour)return;
+ try{if(revoir)va.currentTime=0;if(va.paused)await va.play();await jusque(va,t)}catch{}if(t===tour)fin()}
+function fin(){tour++;etat=2;vif=true;va.pause();intro.classList.add('trace','fend','fini');if(va.duration&&va.currentTime<va.duration-.2)va.currentTime=va.duration-.05;$('reveal').classList.add('on');$('skip').style.display='none';$('again').style.display=still?'none':'block';document.body.classList.remove('lock');$('mbtn').classList.add('on');calcAlbum()}
+$('openBtn').onclick=()=>ouvrir();$('skip').onclick=fin;$('again').onclick=()=>{$('reveal').classList.remove('on');$('again').style.display='none';etat=0;ouvrir(1)};
+
+// Sommaire
+{const S=$$('section[data-titre]'),R2=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];S.forEach((s,i)=>{const li=el('li'),a=el('a');a.href='#'+s.id;a.append(el('span','',R2[i]||''),s.dataset.titre);li.style.setProperty('--i',i);a.onclick=()=>ferme();li.append(a);$('som').append(li)});
+ const m=$('menu'),ferme=()=>{m.classList.remove('on');$('mbtn').focus()};$('mbtn').onclick=()=>{m.classList.add('on');$('mx').focus()};$('mx').onclick=ferme;addEventListener('keydown',e=>{if(e.key==='Escape'&&m.classList.contains('on'))ferme()})}
+addEventListener('scroll',()=>{const h=document.documentElement.scrollHeight-innerHeight;$('prog').style.setProperty('--p',h>0?(scrollY/h).toFixed(4):0)},{passive:true});
+
+// Histoire : lettrine et mots qui apparaissent
+{const T=$('txt');INV.histoire.forEach((x,i)=>{const p=el('p','mots');let n=0;if(i===0){p.append(el('span','lettrine foil',x[0]));x=x.slice(1)}x.split(' ').forEach((w,k)=>{const s=el('span','w',w);s.style.setProperty('--i',n++);p.append(s,' ')});T.append(p)})}
+
+// Album : défilement horizontal piloté par le défilement vertical
+// Album : les photos se succèdent toutes seules
+const calcAlbum=()=>{};
+{const A=INV.album,T=4800,S=[],B=[];let cur=0,tm=0,vis=false;
+ A.forEach(([f,c],i)=>{const d=el('div','gl'),im=el('img');im.src=f;im.alt=c;im.loading=i?'lazy':'eager';d.append(im);$('cadre').append(d);S.push(d);const b=el('button'),ii=el('i');ii.append(el('b'));b.append(ii);b.type='button';b.setAttribute('aria-label','Photo '+(i+1));b.onclick=()=>{montre(i);arme()};$('glb').append(b);B.push(b)});
+ const montre=i=>{cur=(i+A.length)%A.length;S.forEach((s,k)=>{s.classList.toggle('on',k===cur);if(k===cur){const im=s.firstChild;im.style.animation='none';void im.offsetWidth;im.style.animation=''}});B.forEach((b,k)=>{b.classList.toggle('vu',k<cur);b.classList.remove('on');b.style.setProperty('--t',T+'ms')});if(vis&&!still){void B[cur].offsetWidth;B[cur].classList.add('on')}else B[cur].classList.add('vu');$('gln').innerHTML='';$('gln').append(pad(cur+1),el('small','','/ '+pad(A.length)));const t=$('glt');t.style.opacity=0;setTimeout(()=>{t.textContent=A[cur][1];t.style.opacity=1},still?0:300)};
+ const arme=()=>{clearInterval(tm);if(vis&&!still){tm=setInterval(()=>montre(cur+1),T);B[cur].classList.remove('vu');void B[cur].offsetWidth;B[cur].classList.add('on')}};
+ const C=$('cadre');let x0=null,t0=0;C.addEventListener('pointerdown',e=>{x0=e.clientX;t0=Date.now()});C.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0;if(Math.abs(dx)>40)montre(cur+(dx<0?1:-1));else if(Date.now()-t0<400)montre(cur+(e.clientX-C.getBoundingClientRect().left<C.clientWidth*.3?-1:1));arme();x0=null});
+ montre(0);new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(!vis)clearInterval(tm);arme()},{threshold:.5}).observe(C)}
+
+// Détails : volets
+INV.details.forEach(([f,c],i)=>{const v=el('div','vo'+(i%2?' d':'')),im=el('div','im'),g=el('img'),lg=el('div','lg');g.src=f;g.alt=c;g.loading='lazy';im.append(g);lg.append(el('span','foil',['i.','ii.','iii.','iv.'][i]||''),el('b','',c));v.append(im,lg);$('vos').append(v)});
+
+// Date
+{$('gj').textContent=pad(D.d);$('gm').textContent=MO[D.m-1];$('ga').textContent=JO[EV.getDay()]+' · '+D.y;$('heure').textContent=`à partir de ${D.h} heures${D.min?' '+pad(D.min):''}`;
+ const o=$('cal');['L','M','M','J','V','S','D'].forEach(j=>o.append(el('li','t',j)));const dec=(new Date(D.y,D.m-1,1).getDay()+6)%7,n=new Date(D.y,D.m,0).getDate();for(let i=0;i<dec;i++)o.append(el('li'));
+ for(let i=1;i<=n;i++){const l=el('li',i===D.d?'ici':'',i);if(i===D.d)l.setAttribute('aria-label',`${i} ${MO[D.m-1]}, le jour du mariage`);o.append(l)}
+ new IntersectionObserver((e,ob)=>{if(e[0].isIntersecting){$('date').classList.add('in');ob.disconnect()}},{threshold:.4}).observe($('gj'))}
+const U=[['jours',864e5],['heures',36e5],['min',6e4],['sec',1e3]].map(([n,u])=>{const d=el('div'),b=el('b','num');d.append(b,el('span','',n));$('reb').append(d);return[b,u]});
+const tic=()=>{let t=Math.max(0,EV-Date.now());U.forEach(([b,u],i)=>{const v=Math.floor(t/u);t-=v*u;b.textContent=i?pad(v):v})};tic();setInterval(tic,1000);
+const gc=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+pad(d.getHours())+pad(d.getMinutes())+'00';$('agenda').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(`Mariage de ${INV.epouse} & ${INV.epoux}`)+'&dates='+gc(EV)+'/'+gc(new Date(+EV+9*36e5))+'&location='+encodeURIComponent(C.lieu+', '+C.adresse);
+
+// Programme
+INV.programme.forEach(([h,t,x,l])=>{const r=el('div','rg'),tm=el('time','num'),[a,b]=h.split(' h');tm.append(a);if((b||'').trim())tm.append(el('small','',':'+b.trim()));else tm.append(el('small','','h'));const d=el('div','t');d.append(el('b','',t),el('p','',x),el('small','l',l));r.append(tm,d);$('rgs').append(r)});
+
+// Lieux
+const ARR='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.200"/></svg>';
+[[C,'I'],[Rc,'II']].forEach(([l,n],k)=>{const b=el('div','li'),ty=el('div','ty'),q=encodeURIComponent(l.lieu+', '+l.adresse);ty.append(el('span','',`${n} — ${l.titre}`),el('b','num',l.heure));b.append(ty,el('h3','',l.lieu),el('p','ad',l.adresse));
+ const s=sv('svg',{class:'pl',viewBox:'0 0 400 110',preserveAspectRatio:'none','aria-hidden':'true'});(k?['M0 30H400','M0 80C120 70 260 95 400 76','M90 0V110','M300 0C290 40 320 70 305 110']:['M0 60H400','M0 20C150 30 250 10 400 24','M140 0C150 50 120 80 140 110','M330 0V110']).forEach(d=>s.append(sv('path',{d})));
+ const rt=k?'M30 96C120 90 160 40 230 46S330 30 300 55':'M40 20C110 70 180 90 240 60S330 40 340 55';s.append(sv('path',{class:'rt',d:rt,pathLength:1}));const [ex,ey]=k?[300,55]:[340,55];s.append(sv('circle',{class:'halo',cx:ex,cy:ey,r:6}),sv('circle',{cx:ex,cy:ey,r:4}));b.append(s);
+ const ls=el('div','liens');[['Google Maps',(/^https?:\/\//.test(l.maps||'')?l.maps.trim():'https://www.google.com/maps/dir/?api=1&destination='+q)],['Waze','https://waze.com/ul?navigate=yes&q='+q]].forEach(([t,h])=>{const a=el('a','lien');a.href=h;a.target='_blank';a.rel='noopener';a.innerHTML=t+' '+ARR;a.setAttribute('aria-label',t+' vers '+l.lieu);ls.append(a)});b.append(ls);$('lis').append(b)});
+
+// Dress code
+INV.dresscode.couleurs.forEach(([c,n],k)=>{const d=el('div','nu'),i=el('i');i.style.setProperty('--c',c);i.style.setProperty('--k',k);d.append(i,el('b','',n));$('nuan').append(d)});
+INV.dresscode.duo.forEach(([t,x])=>{const d=el('div');d.append(el('b','',t),el('span','',x));$('duo').append(d)});
+new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){$('tenue').classList.add('in');o.disconnect()}},{threshold:.35}).observe($('nuan'));
+
+// Réponse
+const nom=$('nom'),oui=$('oui'),non=$('non');let nb=1;
+const maj=()=>{$('qte').textContent=nb;$('moins').disabled=nb<2;$('plus').disabled=nb>9;$('err').textContent=''};
+nom.oninput=maj;oui.onchange=non.onchange=()=>{$('voie-oui').hidden=!oui.checked;$('voie-non').hidden=!non.checked;maj()};$('moins').onclick=()=>{nb--;maj()};$('plus').onclick=()=>{nb++;maj()};maj();
+const REP={},LIBRE='autre',val=c=>{const v=REP[c.nom],l=(REP[c.nom+'+']||'').trim(),f=z=>z===LIBRE?l:z;return(Array.isArray(v)?v.map(f).filter(Boolean).join(', '):f(v||'')).trim()};
+INV.questions.forEach(c=>{const k=c.nom;if(c.type==='choix'||c.type==='multi'){const f=el('fieldset'),g2=el('div','go2');let lib=null;f.append(el('legend','lb',c.label||k));[...c.options,...(c.autre?[LIBRE]:[])].forEach(o=>{const l=el('label'),x=el('input');x.type=c.type==='multi'?'checkbox':'radio';x.name=k;x.value=o;x.onchange=()=>{if(c.type==='choix')REP[k]=o;else{const a=(REP[k]||[]).filter(z=>z!==o);if(x.checked)a.push(o);REP[k]=a}if(lib){const on=[].concat(REP[k]).includes(LIBRE);lib.hidden=!on;if(on&&o===LIBRE)lib.focus()}};l.append(x,el('span',o===LIBRE?'pl':'',o===LIBRE?c.autre[0]:o));g2.append(l)});f.append(g2);if(c.autre){lib=el('input','fi lib');lib.hidden=true;lib.maxLength=200;lib.placeholder=c.autre[1];lib.setAttribute('aria-label',c.autre[0]);lib.oninput=()=>REP[k+'+']=lib.value;f.append(lib)}$('qs').append(f)}
+ else{const l=el('label'),x=el(c.type==='long'?'textarea':'input','fi');l.append(el('span','lb',c.label||k));if(c.type==='long')x.rows=2;x.maxLength=400;x.placeholder=c.exemple||'';x.oninput=()=>REP[k]=x.value;l.append(x);$('qs').append(l)}});
+let envoi=false;
+$('form').onsubmit=async e=>{e.preventDefault();if(envoi)return;const n=nom.value.trim(),v=oui.checked;if(!n){$('err').textContent='Écrivez votre nom.';return nom.focus()}if(!v&&!non.checked)return void($('err').textContent='Dites-nous si vous serez des nôtres.');
+ const btn=$('send'),lab=btn.textContent;envoi=true;btn.disabled=true;btn.classList.add('att');btn.textContent='Envoi en cours…';
+ try{await envoyerReponse({nom:n,presence:v?'oui':'non',personnes:v?nb:0,reponses:v?Object.fromEntries(INV.questions.map(c=>[c.nom,val(c)]).filter(x=>x[1])):{},mot:v?'':$('mot').value.trim(),envoyeLe:new Date().toISOString()})}
+ catch(x){$('err').textContent='L’envoi n’a pas abouti. Vérifiez votre connexion et réessayez.';return}
+ finally{envoi=false;btn.disabled=false;btn.classList.remove('att');btn.textContent=lab}
+ $('form').hidden=true;$('after').hidden=false;$('afterTxt').textContent=v?`${n}, votre réponse a bien été envoyée. À très bientôt, in shā’ Allah.`:`${n}, votre réponse a bien été transmise aux mariés.`;$('after').focus({preventScroll:true});$('rep').scrollIntoView({behavior:still?'auto':'smooth',block:'center'});
+ if(v)setTimeout(()=>{const b=$('after').getBoundingClientRect();burst(b.left+b.width/2,b.top+40,50,3)},600);calcAlbum()};
+$('edit').onclick=()=>{$('after').hidden=true;$('form').hidden=false;calcAlbum()};
+
+const io=new IntersectionObserver(L=>L.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.18,rootMargin:'0px 0px -6% 0px'});$$('.rv,.mots,.vo,.rg,.li,#fin').forEach(e=>io.observe(e));
+document.fonts&&document.fonts.ready.then(calcAlbum);
+
+if(EVS.EDIT){fin();$$('.rv,.mots,.vo,.rg,.li,#fin').forEach(e=>e.classList.add('in'));['date','tenue'].forEach(i=>$(i).classList.add('in'))}
+}
+const _go=()=>dessine(_st,_si,_raf,_ael,_IO,_RO);
+_go();
+// L'heure de l'invitation est celle du premier lieu
+if(EVS.EDIT)EVS.onChange(k=>{const st=EVS.state.settings,c=EVS.items('lieux')[0];if(c){if(k==='settings'){if(st.time&&st.time!==c.time)c.time=st.time}else if(c.time&&c.time!==st.time)st.time=c.time}
+ const y=scrollY;gen++;OFF.splice(0).forEach(f=>f());ROOTS.forEach((r,i)=>{r.innerHTML=SNAPS[i];EVS.refresh(r)});_go();scrollTo(0,y)});
+})();
+</script>
+</body></html>

@@ -201,11 +201,38 @@ BUILTIN_CUSTOM_MODELS.push(
   }))
 );
 
+/** Lot du 23/12/26 : sept mariages (questions aux invités modifiables, réponses via le site) */
+const LOT_231226: { slug: string; name: string; cover: string; events: string[]; kind?: InvitationKind }[] = [
+  { slug: "mariage-aissatou-ibrahima-champagne", name: "Mariage · Aïssatou & Ibrahima · Champagne et or", cover: "/invitations/mariage-aissatou-ibrahima-champagne/ouverture0.jpg", events: ["Mariage"] },
+  { slug: "mariage-aissatou-ibrahima-croissant", name: "Mariage · Aïssatou & Ibrahima · Nuit du croissant", cover: "/invitations/mariage-aissatou-ibrahima-croissant/boucle0.jpg", events: ["Mariage"] },
+  { slug: "mariage-coutumier-en-stories", name: "Mariage coutumier · Grâce & Yannick · En stories", cover: "/invitations/mariage-coutumier-en-stories/photo3.jpg", events: ["Mariage"] },
+  { slug: "mariage-coutumier-enveloppe-bordeaux", name: "Mariage coutumier · Grâce & Yannick · L’enveloppe bordeaux", cover: "/invitations/mariage-coutumier-enveloppe-bordeaux/photo3.jpg", events: ["Mariage"] },
+  { slug: "mariage-ndeye-malick-jardin", name: "Mariage · Ndèye & Malick · Le jardin des bougainvilliers", cover: "/invitations/mariage-ndeye-malick-jardin/video0.jpg", events: ["Mariage"] },
+  { slug: "mariage-ndeye-malick-edition", name: "Mariage · Ndèye & Malick · L’édition", cover: "/invitations/mariage-ndeye-malick-edition/video0.jpg", events: ["Mariage"] },
+  { slug: "mariage-ndeye-malick-pergola", name: "Mariage · Ndèye & Malick · Sous les bougainvilliers", cover: "/invitations/mariage-ndeye-malick-pergola/video1.jpg", events: ["Mariage"] },
+];
+BUILTIN_CUSTOM_MODELS.push(
+  ...LOT_231226.map((m) => ({
+    slug: m.slug,
+    name: m.name,
+    entry: "index.html",
+    fields: [],
+    content: {},
+    draft_content: null,
+    cover_url: m.cover,
+    invitation_type: (m.kind ?? "animée") as InvitationKind,
+    event_types: m.events,
+    status: "published" as CustomStatus,
+    updated_at: "2026-12-23T12:00:00.000Z",
+    published_at: "2026-12-23T12:00:00.000Z",
+  }))
+);
+
 /**
  * Modèles qui embarquent leur propre éditeur complet (mode ?studio=1) :
  * le studio du site n'affiche alors qu'une barre « Modifier en ligne · Aperçu · Sauvegarder ».
  */
-export const NATIVE_STUDIO_SLUGS = [LOY_SLUG, ...LOT_031226.map((m) => m.slug), ...LOT_071226.map((m) => m.slug), ...LOT_151226.map((m) => m.slug), ...LOT_161226.map((m) => m.slug)];
+export const NATIVE_STUDIO_SLUGS = [LOY_SLUG, ...LOT_031226.map((m) => m.slug), ...LOT_071226.map((m) => m.slug), ...LOT_151226.map((m) => m.slug), ...LOT_161226.map((m) => m.slug), ...LOT_231226.map((m) => m.slug)];
 export const hasNativeStudio = (slug?: string | null) => !!slug && NATIVE_STUDIO_SLUGS.includes(slug);
 /** Brouillon local du studio natif (à effacer une fois l'invitation achetée) */
 export const nativeStudioDraftKey = (slug: string) => `evenium-${slug}-draft-v1`;
